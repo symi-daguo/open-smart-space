@@ -2,6 +2,22 @@
 
 本项目遵循 [语义化版本](https://semver.org/lang/zh-CN/)。
 
+## 1.0.1 (2026-12-18)
+
+数字孪生能力融合（小版本迭代；不改变主版本号）：
+
+- **3D 数字孪生视图**：方案演示页新增「孪生」模式（`frontend/admin/src/views/saas/plan/twin/`），浅色全屏 3D 户型舞台，多楼层切换、4 模块胶囊导航（设备/环境/能源/安防）、左侧 12 类子系统栏与分类清单、楼层 SVG 缩略图卡、设备搜索（`Ctrl/Cmd+K`）。
+- **设备交互与实时状态**：TwinInspector 支持灯光（开关/亮度/色温/色相预设）、暖通（模式/温度/风速/风向）、窗帘、开关、摄像头（本地模拟明示）、传感器/门锁/阀门只读等；控制统一走 `PUT /admin-api/saas/plan/designer/item/control`，持久化 `plan_item.local_state`（jsonb）并同步 3D 状态；免登录分享页使用本地模拟并明示。
+- **动态特效与渲染**：PMREM `RoomEnvironment`、程序化 CanvasTexture PBR 材质（木地板/瓷砖/光晕/气流/窗帘）、ACESFilmic、PCFSoft 阴影、静态几何合并、灯光光晕、空调气流、摄像头视锥、告警/聚焦环、路径流光、窗帘开合；按需渲染、质量档位、DPR/阴影降档、完整 `dispose`。
+- **漫游与剖切**：第一人称漫游（WASD/方向键 + 拖动环视 + 触屏方向盘 + 2D 墙体/家具碰撞），一键剖切/完整墙高切换与复位视角。
+- **模型往返（TwinManifest 0.2.0）**：由现有户型设计数据自动生成孪生清单（无需 Blender）；支持本地导出 `scene.glb + twin.json`、导入 GLB+TwinManifest（按 `mesh_node` 绑定设备、schema 校验与诊断定位）、恢复自动户型、渲染诊断面板（Draw calls/三角形/几何体/纹理/质量档）。
+- **技术方案**：对比 `docs/ha-digital-twin`（React+R3F 立项方案，无运行时代码）与既有闭源商业演示方案（Three.js 0.187，写实渲染最佳但闭源不可复用），定案为「TwinManifest 0.2.0 契约 + 项目既有 Vue 3 + Three.js 0.187 原生实现 + 独立重写的程序化 PBR/漫游技术」，不引入 React/R3F 与新依赖，不复制闭源代码与素材，详见 `docs/3d-digital-twin.md`。
+- **全屏与快捷键修复**：方案演示页改为全屏 fixed 布局（兼容后台菜单 Layout 包裹，修复底部视角条裁切）；孪生搜索在捕获阶段处理 `Ctrl/Cmd+K`，避免与全局菜单搜索冲突。
+- **文档**：新增 `docs/3d-digital-twin.md`；README 目录结构补充 `twin/` 模块与数字孪生文档；`docs/ha-digital-twin/` 立项规格包脱敏（移除全部第三方视频截图、链接、作者/品牌信息与逐帧拆解记录，仅保留原创规格与 TwinManifest 0.2.0 Schema）。
+- **许可合规**：孪生模块为项目原创（AGPL-3.0），仅使用项目既有 three.js 0.187（MIT）及其自带 addons，无外部 HDR/模型/贴图/字体素材；`docs/license-audit.md` 已登记。
+- **版本统一**：`VERSION`、Maven `revision`、前端各 `package.json` 统一升至 `1.0.1`。
+- **本地验证**：管理端生产构建通过；真实后端 + PostgreSQL + nginx 的 Playwright 全链路 E2E 55 项检查全部通过、0 页面错误/0 console.error（覆盖控制落库、多楼层、搜索、漫游、剖切、GLB+TwinManifest 导出/导入/恢复、非法清单诊断、2D 回退、移动端布局）。
+
 ## 1.0.0 (2026-12-18)
 
 首个正式开源版本（v1.0.0）：

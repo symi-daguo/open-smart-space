@@ -31,6 +31,7 @@ Open Smart Space 自有代码以 **GNU Affero General Public License v3.0（AGPL
 - `frontend/admin/public/social/*.svg` 为本项目自绘的通用图标与卡片占位图。
 - 上游管理端自带的第三方示例图片（动漫头像、真人照片、风景图、客服表情包）已删除或替换为自绘占位图。
 - `frontend/admin/src/assets/` 中的 SVG 图标来自上游 MIT 仓库；其中涉及支付渠道的商标图形仅用于支付方式指示。
+- 3D 数字孪生（`frontend/admin/src/views/saas/plan/twin/`）的贴图、家具、光晕/气流/窗帘效果均为运行时程序化生成（原创，AGPL-3.0）；未使用任何外部 HDR、模型、贴图或字体素材。
 
 ## 运行时依赖
 
@@ -42,3 +43,4 @@ Open Smart Space 自有代码以 **GNU Affero General Public License v3.0（AGPL
 - 第三方表单系统（TDuck 快照前端 / 建库脚本 / 对接代码）：授权不明，已整体剥离，详见 `docs/modules.md`。
 - 微信小程序模板（saas-uniapp / sheep 模板及 uni_modules）：素材许可不完整且依赖已移除模块，已排除。
 - 上游仓库自带的 README 截图目录（`.image/`）、演示账号 / 租户 / 示例密钥与演示数据：已移除（见 `docs/license-audit.md`）。
+- 数字孪生立项规格包中的第三方视频截图、逐帧拆解文档、视频链接、作者与品牌信息：已在 v1.0.1 开源发布前全部移除（仅保留原创规格与 TwinManifest 0.2.0 Schema）。

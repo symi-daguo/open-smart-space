@@ -8,7 +8,7 @@
   <div
     v-else
     class="pv-page"
-    :class="{ 'skin-st': stSkin }"
+    :class="{ 'skin-st': stSkin, 'is-twin': viewMode === 'twin' }"
     :data-daypart="daypart"
     v-loading="loading"
   >
@@ -68,14 +68,14 @@
           <span>温度</span>
           <span class="m-val">{{ tempSensor.numericValue }}{{ tempSensor.unit || '℃' }}</span>
         </div>
-        <div class="m-bar"><i :style="{ width: tempPct + '%' }" /></div>
+        <div class="m-bar"><i :style="{ width: tempPct + '%' }"></i></div>
       </div>
       <div v-if="humiditySensor" class="pv-metric">
         <div class="m-head">
           <span>湿度</span>
           <span class="m-val">{{ humiditySensor.numericValue }}{{ humiditySensor.unit || '%' }}</span>
         </div>
-        <div class="m-bar"><i :style="{ width: humidityPct + '%' }" /></div>
+        <div class="m-bar"><i :style="{ width: humidityPct + '%' }"></i></div>
       </div>
       <div v-if="!tempSensor && !humiditySensor" class="pv-hint">
         这个方案还没绑温湿度传感器，接上后这里会显示实时曲线
@@ -121,7 +121,7 @@
     </aside>
 
     <!-- 舞台：点击捕获只用来记点位坐标（给锚定小卡定位），不影响舞台自己的点击 -->
-    <main class="pv-main" :style="{ background: stageBg }" @click.capture="rememberAnchor" @click="onStageClick">
+    <main class="pv-main" :style="{ background: viewMode === 'twin' ? '#e7edf4' : stageBg }" @click.capture="rememberAnchor" @click="onStageClick">
       <!--
         场景条浮在舞台顶部（和底部视角切换对称）
         舞台组件是绝对定位铺满的，放进普通流会把布局顶乱。
@@ -130,7 +130,7 @@
         信息栏展开时给场景条让出左侧安全区：pv-side z-index 9 盖在场景条 z-index 6 上，
         实测「回家」chip 被压住 2550px²，客户点不到。这里只在展开态加左内边距。
       -->
-      <div class="pv-scenes" :class="{ 'is-side-open': sideOpen }">
+      <div v-if="viewMode !== 'twin'" class="pv-scenes" :class="{ 'is-side-open': sideOpen }">
         <ViewerSceneBar
           :scenes="scenes"
           :active-code="scenePlay.activeCode.value"
@@ -192,6 +192,33 @@
         </div>
         <p v-if="stage3dRetry >= 2" class="fail-hint">已连续重试 2 次仍失败，请刷新页面后再试。</p>
       </div>
+      <TwinStage
+        v-else-if="viewMode === 'twin' && !stageTwinFailed"
+        :key="stageTwinKey"
+        :plan-name="planName"
+        :floorplan="activeFloorplan"
+        :rooms="activeRooms"
+        :items="activeItems"
+        :walls="walls3d"
+        :floors="floorplansWithData"
+        :active-floor-id="activeFloorplanId"
+        :quality="quality"
+        :share-mode="Boolean(shareToken)"
+        :control-request="onTwinControlRequest"
+        @fallback="onTwinFallback"
+        @floor-change="pickFloor"
+      />
+      <div v-else-if="viewMode === 'twin'" class="pv-3d-fail" role="alert">
+        <Icon icon="mdi:cube-off-outline" :size="34" class="fail-icon" />
+        <p class="fail-title">3D 数字孪生加载失败</p>
+        <p class="fail-desc">可能是网络不稳，孪生视图素材包没下载完整。平面图与设备控制照常可用。</p>
+        <div class="fail-actions">
+          <el-button v-if="stageTwinRetry < 2" type="primary" size="small" @click="retryTwin">重试</el-button>
+          <el-button size="small" @click="switchView('top')">切回平面图</el-button>
+          <el-button v-if="stageTwinRetry >= 2" link size="small" @click="reloadPage">刷新页面</el-button>
+        </div>
+        <p v-if="stageTwinRetry >= 2" class="fail-hint">已连续重试 2 次仍失败，请刷新页面后再试。</p>
+      </div>
       <ViewerStage
         v-else
         :base-map-url="demoBaseMap"
@@ -242,8 +269,16 @@
         >
           <Icon icon="mdi:cube-outline" :size="15" /><span>3D</span>
         </button>
+        <button
+          v-if="tier !== 'L0' && tier !== 'L1'"
+          class="pv-view-btn"
+          :class="{ on: viewMode === 'twin' }"
+          @click="switchView('twin')"
+        >
+          <Icon icon="mdi:home-city-outline" :size="15" /><span>孪生</span>
+        </button>
         <template v-if="viewMode === '3d'">
-          <i class="pv-view-sep" />
+          <i class="pv-view-sep"></i>
           <!--
             主题下拉只在管理端出现（2026-11-25）。
             客户拿到的是「看效果」的链接，看到四个风格选项第一反应是「方案还没定稿」，
@@ -276,7 +311,7 @@
           管理端仍常驻，降档后还能一键调回。
         -->
         <template v-if="tier !== 'L0' && !shareToken">
-          <i class="pv-view-sep" />
+          <i class="pv-view-sep"></i>
           <el-tooltip :content="tierTip" placement="top">
             <el-button class="pv-view-quality" size="small" @click="cycleTier">{{ tierButtonText }}</el-button>
           </el-tooltip>
@@ -285,6 +320,7 @@
 
       <!-- 楼层切换（复用设计器那套，语义一致：ALL = 叠墙段） -->
       <FloorSwitcher
+        v-if="viewMode !== 'twin'"
         :floorplans="floorplansWithData"
         :active-id="activeFloorplanId"
         :show-all="showAll"
@@ -296,7 +332,7 @@
         演示效果面板是内部调参工具（底图暗度/图标亮度），只给管理端用。
         客户页 ?token= 隐藏：右下角那个齿轮面板会让客户误以为进了后台配置界面。
       -->
-      <div class="pv-visual" v-if="!shareToken">
+      <div class="pv-visual" v-if="!shareToken && viewMode !== 'twin'">
         <DemoVisualPanel v-model:dim="dim" v-model:glow="glow" placement="top" />
       </div>
     </main>
@@ -337,7 +373,8 @@
       </el-alert>
       <el-form :model="hallConfig" label-width="120px">
         <el-form-item label="HA 实例">
-          <el-input-number v-model="hallConfig.instanceId" :min="1" :controls="false"
+          <el-input-number
+v-model="hallConfig.instanceId" :min="1" :controls="false"
             placeholder="留空取第一个可用实例" style="width: 220px" />
         </el-form-item>
         <el-form-item label="电视实体">
@@ -387,6 +424,7 @@ import { computed, defineAsyncComponent, onMounted, reactive, ref } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
 import { ElMessage } from 'element-plus'
 import {
+  controlPlanItem,
   getDesignerData,
   getPlanScenes,
   type DesignerItem,
@@ -439,6 +477,22 @@ const Iso3DStage = defineAsyncComponent({
       return
     }
     stage3dFailed.value = true
+    fail()
+  }
+})
+/** 3D 数字孪生（TwinManifest + 程序化 PBR 户型）同样按需加载，失败兜底与 3D 一致 */
+const stageTwinFailed = ref(false)
+const stageTwinRetry = ref(0)
+const stageTwinKey = ref(0)
+const TwinStage = defineAsyncComponent({
+  loader: () => import('../twin/TwinStage.vue'),
+  timeout: 20000,
+  onError(_err, retry, fail, attempts) {
+    if (attempts <= 2) {
+      retry()
+      return
+    }
+    stageTwinFailed.value = true
     fail()
   }
 })
@@ -686,7 +740,7 @@ const openDoc = () => {
 const activeFloorplanId = ref<any>(null)
 const showAll = ref(false)
 /** top = 正面俯视（2D）/ iso = 等轴测斜视（CSS）/ 3d = three.js 真实渲染 */
-const viewMode = ref<'top' | 'iso' | '3d'>('top')
+const viewMode = ref<'top' | 'iso' | '3d' | 'twin'>('top')
 const theme3d = ref<'glass' | 'cartoon' | 'cream' | 'night'>('glass')
 const activeItem = ref<DesignerItem | null>(null)
 
@@ -730,7 +784,7 @@ const cycleTier = () => {
   tier.value = r.tier
   tierReasons.value = r.reasons
   tierSource.value = r.source
-  if ((r.tier === 'L0' || r.tier === 'L1') && viewMode.value === '3d') {
+  if ((r.tier === 'L0' || r.tier === 'L1') && (viewMode.value === '3d' || viewMode.value === 'twin')) {
     viewMode.value = 'iso'
     activeItem.value = null
     stageRef.value?.fit?.()
@@ -741,16 +795,16 @@ const cycleTier = () => {
 }
 
 /** 切视角：3D 是按需动态加载的组件，切走时它会被销毁并释放 WebGL 资源 */
-const switchView = (v: 'top' | 'iso' | '3d') => {
+const switchView = (v: 'top' | 'iso' | '3d' | 'twin') => {
   // 双保险：按钮已按档隐藏，这里再挡一次直接调用
-  if (v === '3d' && (tier.value === 'L0' || tier.value === 'L1')) return
+  if ((v === '3d' || v === 'twin') && (tier.value === 'L0' || tier.value === 'L1')) return
   if (v === 'iso' && tier.value === 'L0') return
   /*
    * 进 3D 前先确认当前楼层有东西可画。
    * 设计器会留下「建了楼层但一间房都没画」的空层，客户点进去是一片空板，
    * 看上去像 3D 坏了 —— 这里自动落到第一层有数据的楼层。
    */
-  if (v === '3d' && !floorHasData(activeFloorplan.value)) {
+  if ((v === '3d' || v === 'twin') && !floorHasData(activeFloorplan.value)) {
     const first = floorplansWithData.value[0]
     if (first) {
       activeFloorplanId.value = first.id
@@ -759,7 +813,7 @@ const switchView = (v: 'top' | 'iso' | '3d') => {
   }
   viewMode.value = v
   activeItem.value = null
-  if (v !== '3d') stageRef.value?.fit?.()
+  if (v !== '3d' && v !== 'twin') stageRef.value?.fit?.()
 }
 
 /**
@@ -774,6 +828,11 @@ const retry3d = () => {
   stage3dRetry.value += 1
   stage3dFailed.value = false
   stage3dKey.value += 1
+}
+const retryTwin = () => {
+  stageTwinRetry.value += 1
+  stageTwinFailed.value = false
+  stageTwinKey.value += 1
 }
 
 const reloadPage = () => window.location.reload()
@@ -792,7 +851,10 @@ const on3dPick = (item: DesignerItem, pos: { x: number; y: number }) => {
 /** 每次进入 3D 递增；异步链回来时 token 变了就丢弃，避免快速来回切时两链互抢帧率 */
 let probeToken = 0
 watch(viewMode, async (v) => {
-  if (v !== '3d' || override.value) return
+  if (v !== '3d' || override.value) {
+    probeToken++
+    return
+  }
   const my = ++probeToken
   await new Promise((r) => setTimeout(r, 1200))
   /*
@@ -810,9 +872,11 @@ watch(viewMode, async (v) => {
   tierSource.value = 'perf'
   tierReasons.value = [`实测 ${fps.toFixed(0)}fps，自动降到 ${lower}`]
   if (lower === 'L1') {
-    viewMode.value = 'iso'
-    activeItem.value = null
-    stageRef.value?.fit?.()
+    if (viewMode.value === '3d' || viewMode.value === 'twin') {
+      viewMode.value = 'iso'
+      activeItem.value = null
+      stageRef.value?.fit?.()
+    }
     ElMessage.warning(`当前设备实测 ${fps.toFixed(0)}fps，已切到轻量斜视`)
   } else {
     ElMessage.info(`当前设备实测 ${fps.toFixed(0)}fps，画质已降到中`)
@@ -821,6 +885,11 @@ watch(viewMode, async (v) => {
 
 /** WebGL 不可用/上下文丢失：退回平面图，绝不留在黑屏 */
 const on3dFallback = (reason: string) => {
+  viewMode.value = 'top'
+  ElMessage.warning(`${reason}，已切回平面图`)
+}
+/** 孪生视图不可用：与 3D 一致退回平面图，避免黑屏 */
+const onTwinFallback = (reason: string) => {
   viewMode.value = 'top'
   ElMessage.warning(`${reason}，已切回平面图`)
 }
@@ -1184,6 +1253,48 @@ const onShareControl = (payload?: { service: string; data?: Record<string, any> 
   onControlChanged(payload)
 }
 
+/**
+ * 孪生视图（TwinStage）的控制入口
+ *
+ * - 免登录分享页（?token=）：与 2D 演示一致，只改本地 deviceVisual，不发请求（避免 401 弹窗）。
+ * - 管理端：走统一入口 controlPlanItem（绑了 HA 实体转发真机；未绑走本地虚拟设备）。
+ *   成功后用接口返回的 visual（没有就 applyLocalControl 本地换算）写回点位，
+ *   同一份数据在 floorplans[].items 里的引用一起更新，3D 舞台 / 2D 视图共享状态。
+ */
+const onTwinControlRequest = async (
+  item: DesignerItem,
+  payload: { service: string; data?: Record<string, any> }
+): Promise<{ ok: boolean; message?: string }> => {
+  if (!item) return { ok: false, message: '点位不存在' }
+  const applyVisual = (next: any) => {
+    if (!next) return
+    item.deviceVisual = next
+    for (const fp of data.value?.floorplans || []) {
+      const hit = (fp.items || []).find((x: any) => String(x.id) === String(item.id))
+      if (hit) hit.deviceVisual = next
+    }
+  }
+  if (shareToken.value) {
+    applyVisual(applyLocalControl(item, payload))
+    return { ok: true }
+  }
+  try {
+    const res: any = await controlPlanItem({
+      itemId: item.id,
+      service: payload.service,
+      data: payload.data
+    })
+    if (res && res.success === false) {
+      return { ok: false, message: res.message || '控制下发失败' }
+    }
+    const next = res?.visual || applyLocalControl(item, payload)
+    applyVisual(next)
+    return { ok: true }
+  } catch (err: any) {
+    return { ok: false, message: err?.msg || err?.message || '控制下发失败' }
+  }
+}
+
 const onPick = (item: DesignerItem) => {
   activeItem.value = item
   /*
@@ -1236,15 +1347,19 @@ onMounted(async () => {
 
 .pv-page {
   display: flex;
-  position: relative;
+  /*
+   * 整屏演示：固定铺满视口，不依赖路由是否套 Layout。
+   * 登录态下 /plan/viewer 会命中后台动态菜单（SaasPlanViewer）而被 Layout 包住，
+   * 原来的 position:relative + height:100vh 会让页面从 80px 顶栏下方开始、底部 80px 溢出折屏外
+   * （视角切换条被裁掉、页面出现滚动条）。fixed 全屏后与电视/分享页表现一致。
+   * z-index 800 高于后台外壳（20），低于 Element Plus 弹层（2000+）。
+   */
+  position: fixed;
+  inset: 0;
+  z-index: 800;
   /* 深色兜底：SVG 会比容器大一圈（viewBox 裁剪），溢出部分透出的就是这层 */
   background: #0d1119;
-  /*
-   * 演示页是静态路由，**不套 Layout** —— 没有 85px 顶栏，也没有 20px 内容区 padding。
-   * 之前沿用设计器的 calc(100vh - 105px)，于是页面底部恒定留一条 105px 黑带
-   * （视口 847 → 页面 742；1920×1080 → 975），占屏高 12.4%。
-   * 整屏演示直接用满视口；dvh 兜 iOS/移动端浏览器地址栏收缩。
-   */
+  width: 100vw;
   height: 100vh;
   height: 100dvh;
   overflow: hidden;
@@ -1611,6 +1726,23 @@ onMounted(async () => {
   right: 14px;
   bottom: 18px;
   z-index: 8;
+}
+
+/* 孪生视图：整屏交给 TwinStage，隐藏演示页外围浮层（侧栏 / 场景条 / 效果面板） */
+.pv-page.is-twin {
+  .pv-side,
+  .pv-scenes,
+  .pv-visual {
+    display: none !important;
+  }
+  .pv-main {
+    overflow: hidden;
+  }
+  .pv-view-toggle {
+    z-index: 14;
+    /* 孪生模式只保留视角切换按钮（无主题/复位/画质），容器收窄 */
+    box-shadow: 0 8px 24px -10px rgb(31 42 61 / 28%);
+  }
 }
 
 .pv-view-toggle {
