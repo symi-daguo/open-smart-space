@@ -39,7 +39,11 @@
           </el-button>
           <el-button size="small" @click="readerOpen = true">
             <Icon icon="mdi:presentation-play" class="mr-4px" />
-            逐页演示
+            交互 PPT
+          </el-button>
+          <el-button size="small" :loading="pptxExporting" @click="downloadPptxFromHeader">
+            <Icon v-if="!pptxExporting" icon="mdi:file-powerpoint-box" class="mr-4px" />
+            下载 PPT
           </el-button>
           <el-button size="small" @click="copyLink">
             <Icon icon="mdi:link-variant" class="mr-4px" />
@@ -122,12 +126,20 @@
         :floor-name="activeFloorplanName"
       />
 
-      <!-- 逐页演示：全屏覆盖层，与 ShareDeck 共用同一份页序与主题 -->
+      <!-- 交互 PPT：全屏 16:9 舞台，交付册页 + 每层 3D 实景交互页 -->
       <PlanReader
-        v-if="readerOpen && deckPages.length"
+        v-if="readerOpen"
+        ref="readerRef"
         :pages="deckPages"
         :theme="deckTheme"
         :plan-name="planName"
+        :plan="data?.plan"
+        :scenes="scenes"
+        :entity-item-map="data?.entityItemMap || {}"
+        :token="token"
+        :allow-device="allowDevice"
+        :mode="data?.mode || 1"
+        @device-change="onTwinDeviceChanged"
         @close="readerOpen = false"
       />
     </template>
@@ -135,7 +147,7 @@
 </template>
 
 <script setup lang="ts">
-import { computed, onBeforeUnmount, onMounted, ref } from 'vue'
+import { computed, nextTick, onBeforeUnmount, onMounted, ref } from 'vue'
 import { useRoute } from 'vue-router'
 import { getSharedPlan, type SharedPlanVO, type SharedScene } from '@/api/saas/plan/share'
 import { useSharePlayer } from '../viewer/useSharePlayer'
@@ -221,8 +233,37 @@ const scenes = computed(() => data.value?.scenes || [])
 const doc = computed(() => data.value?.doc || null)
 const hasDeck = computed(() => Boolean(doc.value?.pages?.length))
 
-/** 逐页演示开关（与 openImmersive 的设备控制台是两条独立入口） */
+/** 交互 PPT 开关（与 openImmersive 的设备控制台是两条独立入口） */
 const readerOpen = ref(false)
+const readerRef = ref<any>(null)
+const pptxExporting = ref(false)
+
+/** 交互 PPT 里控制 3D 设备后，同步回分享页 overrides 与底层方案数据 */
+const onTwinDeviceChanged = (payload: { itemId: string; visual: any }) => {
+  if (!payload?.itemId || !payload.visual) return
+  overrides.value[String(payload.itemId)] = payload.visual
+  for (const fp of floorplans.value) {
+    for (const it of fp.items || []) {
+      if (String(it.id) === String(payload.itemId)) {
+        it.deviceVisual = { ...(it.deviceVisual || {}), ...payload.visual }
+      }
+    }
+  }
+}
+
+/** 顶栏「下载 PPT」：打开交互 PPT 抓取 3D 画面快照后导出，成功即自动收起 */
+const downloadPptxFromHeader = async () => {
+  if (pptxExporting.value) return
+  pptxExporting.value = true
+  readerOpen.value = true
+  await nextTick()
+  try {
+    const ok = await readerRef.value?.downloadPptx?.()
+    if (ok) readerOpen.value = false
+  } finally {
+    pptxExporting.value = false
+  }
+}
 
 /** 主题兜底：与 ShareDeck 完全同一套，服务端没下发 themeDetail 时也得有颜色 */
 const FALLBACK_THEME: DocThemeVO = {
@@ -563,6 +604,11 @@ onMounted(async () => {
   brandName.value = document.title?.split('-')[0]?.trim() || ''
   await load()
   activeFloorplanId.value = floorplans.value[0]?.id ?? null
+  // 链接带 ?present=1 时直接进入交互 PPT（给客户发「直接演示」链接用）
+  const present = String(route.query.present || '')
+  if (!error.value && data.value && (present === '1' || present === 'true')) {
+    readerOpen.value = true
+  }
 })
 </script>
 

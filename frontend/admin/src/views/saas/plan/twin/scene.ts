@@ -46,6 +46,8 @@ export interface TwinSceneOptions {
   style?: 'home' | 'office'
   /** 已加载的办公家具套件（办公风可选） */
   officeKit?: any
+  /** 设备造型偏好（itemId / adapter → 造型 id） */
+  deviceModels?: Record<string, string>
 }
 
 interface MarkerRuntime {
@@ -173,6 +175,7 @@ export class TwinScene {
   // 场景风格 / 办公套件
   private forcedStyle: 'home' | 'office' | undefined = undefined
   private officeKit: any = null
+  private deviceModels: Record<string, string> = {}
   // 顶部机电动效（气流 / 灯带）
   private ceilingHvacTarget = 0
   private ceilingHvacMix = 0
@@ -220,6 +223,7 @@ export class TwinScene {
     this.reducedMotion = !!opts.reducedMotion
     this.forcedStyle = opts.style
     this.officeKit = opts.officeKit || null
+    this.deviceModels = opts.deviceModels || {}
   }
 
   // ==================== 初始化 ====================
@@ -406,7 +410,8 @@ export class TwinScene {
       systems: this.systems,
       lib: this.lib!,
       style: this.forcedStyle,
-      officeKit: this.officeKit
+      officeKit: this.officeKit,
+      deviceModels: this.deviceModels
     })
     this.data = data
     this.contentRoot = data.root
@@ -617,6 +622,9 @@ export class TwinScene {
       coneVisible = show && (this.selectedNodeId === rig.nodeId || this.showCameraCones)
     } else if (rig.adapter === 'binary_sensor') {
       rt.alert = show && rt.alertRaw
+    }
+    if (rig.adapter !== 'light' && rig.glowMat && show && rt.on) {
+      emissive = rig.adapter === 'climate' ? 1.1 : 1.35
     }
     rt.haloTarget = halo
     rt.haloScaleTarget = haloScale
@@ -1635,6 +1643,32 @@ export class TwinScene {
     this.rebuildPlan(this.autoManifest, this.plan, this.systems)
   }
 
+  /** 导出当前 3D 画面为 JPEG Data URL（用于固定 PPT 的 3D 页快照） */
+  captureSnapshot(width = 1600, height = 900, quality = 0.9): string | null {
+    if (!this.renderer || !this.scene) return null
+    try {
+      this.renderNow()
+      const src = this.renderer.domElement
+      if (!src || !src.width || !src.height) return null
+      const canvas = document.createElement('canvas')
+      canvas.width = width
+      canvas.height = height
+      const ctx = canvas.getContext('2d')
+      if (!ctx) return null
+      ctx.fillStyle = '#e7edf4'
+      ctx.fillRect(0, 0, width, height)
+      const sw = src.width
+      const sh = src.height
+      const scale = Math.max(width / sw, height / sh)
+      const dw = sw * scale
+      const dh = sh * scale
+      ctx.drawImage(src, (width - dw) / 2, (height - dh) / 2, dw, dh)
+      return canvas.toDataURL('image/jpeg', quality)
+    } catch {
+      return null
+    }
+  }
+
   /** 导出当前方案（程序化）为 GLB + 对应 manifest */
   async exportScene(): Promise<{ glb: Blob; manifest: TwinManifest } | null> {
     if (!this.plan || !this.lib) return null
@@ -1677,7 +1711,8 @@ export class TwinScene {
       systems: this.systems,
       lib: this.lib!,
       style: this.forcedStyle,
-      officeKit: this.officeKit
+      officeKit: this.officeKit,
+      deviceModels: this.deviceModels
     })
     this.data = data
     this.contentRoot = data.root
@@ -1716,6 +1751,13 @@ export class TwinScene {
   /** 当前实际生效的场景风格（由几何层回填） */
   getStyle(): 'home' | 'office' | null {
     return this.data?.style || null
+  }
+
+  /** 更新设备造型偏好（保持相机视角，重建当前楼层几何） */
+  setDeviceModels(models: Record<string, string>) {
+    this.deviceModels = { ...(models || {}) }
+    if (!this.ready || !this.plan || this.mode !== 'procedural') return
+    this.updatePlanData(this.plan, this.manifest, this.systems)
   }
 
   setQuality(q: 'low' | 'medium' | 'high') {

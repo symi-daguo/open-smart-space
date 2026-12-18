@@ -6,6 +6,7 @@
  */
 import { THREE } from './three'
 import type { MarkerRig, TwinMaterialLib } from './internal'
+import { resolveDeviceModel } from './deviceModels'
 
 export interface MarkerRigOptions {
   node: any
@@ -23,11 +24,14 @@ export interface MarkerRigOptions {
   exportDark?: any
   /** GLB 模式：不生成主体，只生成特效与拾取球 */
   standalone?: boolean
+  /** 设备造型（deviceModels.ts 目录 id；空则按适配器默认） */
+  model?: string
 }
 
 export const createMarkerRig = (opts: MarkerRigOptions): MarkerRig => {
   const { node, adapter, system, itemId, x, z, lib, extraDispose, exportMode, standalone } = opts
   const y = opts.y || 0
+  const model = resolveDeviceModel(adapter, opts.model)
   const group = new THREE.Group()
   group.name = node.mesh_node || node.id
   group.position.set(x, y, z)
@@ -124,11 +128,6 @@ export const createMarkerRig = (opts: MarkerRigOptions): MarkerRig => {
   rig.core = core
 
   if (adapter === 'light') {
-    const stemGeo = new THREE.CylinderGeometry(0.018, 0.022, 0.42, 10)
-    const stem = new THREE.Mesh(stemGeo, lib.deviceDark)
-    stem.position.y = 0.21
-    core.add(stem)
-    extraDispose.push(() => stemGeo.dispose?.())
     const glowMat = new THREE.MeshStandardMaterial({
       color: 0xfff3dd,
       emissive: 0xffd28a,
@@ -138,12 +137,74 @@ export const createMarkerRig = (opts: MarkerRigOptions): MarkerRig => {
     })
     extraDispose.push(() => glowMat.dispose?.())
     rig.glowMat = glowMat
-    const bulbGeo = new THREE.SphereGeometry(0.088, 18, 14)
-    extraDispose.push(() => bulbGeo.dispose?.())
-    const bulb = new THREE.Mesh(bulbGeo, glowMat)
-    bulb.position.y = 0.5
-    core.add(bulb)
-    rig.center.set(x, 0.5, z)
+    if (model === 'dome') {
+      // 吸顶灯：贴顶圆盘 + 暗色外圈
+      const capGeo = new THREE.CylinderGeometry(0.2, 0.2, 0.022, 26)
+      extraDispose.push(() => capGeo.dispose?.())
+      const cap = new THREE.Mesh(capGeo, lib.deviceDark)
+      cap.position.y = 0.66
+      core.add(cap)
+      const discGeo = new THREE.CylinderGeometry(0.165, 0.15, 0.05, 24)
+      extraDispose.push(() => discGeo.dispose?.())
+      const disc = new THREE.Mesh(discGeo, glowMat)
+      disc.position.y = 0.62
+      core.add(disc)
+      rig.center.set(x, 0.62, z)
+      rig.haloBaseSize = 0.72
+    } else if (model === 'strip') {
+      // 线性灯带：横向灯条 + 金属吊杆
+      const housingGeo = new THREE.BoxGeometry(0.92, 0.045, 0.115)
+      extraDispose.push(() => housingGeo.dispose?.())
+      const housing = new THREE.Mesh(housingGeo, lib.deviceDark)
+      housing.position.y = 0.635
+      core.add(housing)
+      const barGeo = new THREE.BoxGeometry(0.86, 0.028, 0.075)
+      extraDispose.push(() => barGeo.dispose?.())
+      const bar = new THREE.Mesh(barGeo, glowMat)
+      bar.position.y = 0.6
+      core.add(bar)
+      const rodGeo = new THREE.CylinderGeometry(0.008, 0.008, 0.2, 6)
+      extraDispose.push(() => rodGeo.dispose?.())
+      for (const dx of [-0.32, 0.32]) {
+        const rod = new THREE.Mesh(rodGeo, lib.deviceDark)
+        rod.position.set(dx, 0.74, 0)
+        core.add(rod)
+      }
+      rig.center.set(x, 0.6, z)
+      rig.haloBaseSize = 0.95
+    } else if (model === 'spot') {
+      // 嵌入式射灯：短杆 + 小口径灯头
+      const stemGeo = new THREE.CylinderGeometry(0.014, 0.016, 0.16, 8)
+      extraDispose.push(() => stemGeo.dispose?.())
+      const stem = new THREE.Mesh(stemGeo, lib.deviceDark)
+      stem.position.y = 0.36
+      core.add(stem)
+      const ringGeo = new THREE.CylinderGeometry(0.082, 0.082, 0.026, 18)
+      extraDispose.push(() => ringGeo.dispose?.())
+      const ring = new THREE.Mesh(ringGeo, lib.deviceDark)
+      ring.position.y = 0.5
+      core.add(ring)
+      const bulbGeo = new THREE.CylinderGeometry(0.058, 0.066, 0.04, 18)
+      extraDispose.push(() => bulbGeo.dispose?.())
+      const bulb = new THREE.Mesh(bulbGeo, glowMat)
+      bulb.position.y = 0.475
+      core.add(bulb)
+      rig.center.set(x, 0.49, z)
+      rig.haloBaseSize = 0.5
+    } else {
+      // default pendant：吊球灯
+      const stemGeo = new THREE.CylinderGeometry(0.018, 0.022, 0.42, 10)
+      const stem = new THREE.Mesh(stemGeo, lib.deviceDark)
+      stem.position.y = 0.21
+      core.add(stem)
+      extraDispose.push(() => stemGeo.dispose?.())
+      const bulbGeo = new THREE.SphereGeometry(0.088, 18, 14)
+      extraDispose.push(() => bulbGeo.dispose?.())
+      const bulb = new THREE.Mesh(bulbGeo, glowMat)
+      bulb.position.y = 0.5
+      core.add(bulb)
+      rig.center.set(x, 0.5, z)
+    }
     addHalo(rig, lib, extraDispose)
   } else if (adapter === 'cover') {
     const rodGeo = new THREE.CylinderGeometry(0.016, 0.016, 0.82, 8)
@@ -154,7 +215,7 @@ export const createMarkerRig = (opts: MarkerRigOptions): MarkerRig => {
     core.add(rod)
     const curtainMat = new THREE.MeshStandardMaterial({
       map: lib.curtainMap,
-      color: 0xa9bdd8,
+      color: model === 'blind' ? 0xc8c2b4 : 0xa9bdd8,
       roughness: 0.92,
       metalness: 0,
       side: THREE.DoubleSide,
@@ -162,26 +223,90 @@ export const createMarkerRig = (opts: MarkerRigOptions): MarkerRig => {
       opacity: 0.88
     })
     extraDispose.push(() => curtainMat.dispose?.())
-    const curtainGeo = new THREE.PlaneGeometry(0.72, 1.04)
-    extraDispose.push(() => curtainGeo.dispose?.())
-    const curtain = new THREE.Mesh(curtainGeo, curtainMat)
-    curtain.position.y = 0.58
-    curtain.userData.fullWidth = 0.72
-    core.add(curtain)
-    rig.curtain = curtain
+    if (model === 'blind') {
+      // 百叶帘：顶盒 + 多片竖向帘片，整体缩放模拟收拢
+      const headGeo = new THREE.BoxGeometry(0.78, 0.06, 0.07)
+      extraDispose.push(() => headGeo.dispose?.())
+      const head = new THREE.Mesh(headGeo, lib.deviceDark)
+      head.position.y = 1.09
+      core.add(head)
+      const group = new THREE.Group()
+      group.position.x = -0.34
+      const slatGeo = new THREE.PlaneGeometry(0.075, 0.96)
+      extraDispose.push(() => slatGeo.dispose?.())
+      for (let i = 0; i < 7; i++) {
+        const slat = new THREE.Mesh(slatGeo, curtainMat)
+        slat.position.set(i * 0.105 + 0.04, 0.58, 0)
+        group.add(slat)
+      }
+      group.userData.fullWidth = 0.72
+      core.add(group)
+      rig.curtain = group
+    } else {
+      const curtainGeo = new THREE.PlaneGeometry(0.72, 1.04)
+      extraDispose.push(() => curtainGeo.dispose?.())
+      const curtain = new THREE.Mesh(curtainGeo, curtainMat)
+      curtain.position.y = 0.58
+      curtain.userData.fullWidth = 0.72
+      core.add(curtain)
+      rig.curtain = curtain
+    }
   } else if (adapter === 'climate') {
-    const bodyGeo = new THREE.BoxGeometry(0.66, 0.22, 0.16)
-    extraDispose.push(() => bodyGeo.dispose?.())
-    const body = new THREE.Mesh(bodyGeo, lib.deviceBase)
-    body.position.y = 0.62
-    core.add(body)
-    const ventGeo = new THREE.BoxGeometry(0.52, 0.035, 0.02)
-    extraDispose.push(() => ventGeo.dispose?.())
-    const vent = new THREE.Mesh(ventGeo, lib.deviceDark)
-    vent.position.set(0, 0.55, 0.085)
-    core.add(vent)
-    rig.center.set(x, 0.52, z)
-    buildAirflow(rig, lib, extraDispose, 0.52)
+    const glowMat = new THREE.MeshStandardMaterial({
+      color: 0xdff3ff,
+      emissive: 0x7fc8ff,
+      emissiveIntensity: 0.3,
+      roughness: 0.4,
+      metalness: 0
+    })
+    extraDispose.push(() => glowMat.dispose?.())
+    rig.glowMat = glowMat
+    if (model === 'cassette') {
+      // 嵌入式风管机：吊顶方形面板 + 四边风口
+      const bodyGeo = new THREE.BoxGeometry(0.82, 0.075, 0.82)
+      extraDispose.push(() => bodyGeo.dispose?.())
+      const body = new THREE.Mesh(bodyGeo, lib.deviceBase)
+      body.position.y = 0.64
+      core.add(body)
+      const panelGeo = new THREE.BoxGeometry(0.62, 0.02, 0.62)
+      extraDispose.push(() => panelGeo.dispose?.())
+      const panel = new THREE.Mesh(panelGeo, lib.deviceDark)
+      panel.position.y = 0.595
+      core.add(panel)
+      const ventGeo = new THREE.BoxGeometry(0.56, 0.02, 0.045)
+      extraDispose.push(() => ventGeo.dispose?.())
+      for (const dz of [-0.26, 0, 0.26]) {
+        const vent = new THREE.Mesh(ventGeo, lib.deviceDark)
+        vent.position.set(0, 0.585, dz)
+        core.add(vent)
+      }
+      const ledGeo = new THREE.BoxGeometry(0.09, 0.014, 0.03)
+      extraDispose.push(() => ledGeo.dispose?.())
+      const led = new THREE.Mesh(ledGeo, glowMat)
+      led.position.set(0.26, 0.58, 0.26)
+      core.add(led)
+      rig.center.set(x, 0.6, z)
+      buildAirflow(rig, lib, extraDispose, 0.58)
+    } else {
+      // 壁挂空调
+      const bodyGeo = new THREE.BoxGeometry(0.66, 0.22, 0.16)
+      extraDispose.push(() => bodyGeo.dispose?.())
+      const body = new THREE.Mesh(bodyGeo, lib.deviceBase)
+      body.position.y = 0.62
+      core.add(body)
+      const ventGeo = new THREE.BoxGeometry(0.52, 0.035, 0.02)
+      extraDispose.push(() => ventGeo.dispose?.())
+      const vent = new THREE.Mesh(ventGeo, lib.deviceDark)
+      vent.position.set(0, 0.55, 0.085)
+      core.add(vent)
+      const ledGeo = new THREE.BoxGeometry(0.07, 0.016, 0.02)
+      extraDispose.push(() => ledGeo.dispose?.())
+      const led = new THREE.Mesh(ledGeo, glowMat)
+      led.position.set(0.24, 0.66, 0.086)
+      core.add(led)
+      rig.center.set(x, 0.52, z)
+      buildAirflow(rig, lib, extraDispose, 0.52)
+    }
   } else if (adapter === 'camera') {
     const bodyGeo = new THREE.BoxGeometry(0.2, 0.11, 0.13)
     extraDispose.push(() => bodyGeo.dispose?.())
@@ -228,12 +353,24 @@ export const createMarkerRig = (opts: MarkerRigOptions): MarkerRig => {
     const screen = new THREE.Mesh(screenGeo, lib.deviceDark)
     screen.position.y = 0.62
     core.add(screen)
+    rig.glowMat = makeStatusGlow(lib, extraDispose)
+    const ledGeo = new THREE.BoxGeometry(0.08, 0.018, 0.02)
+    extraDispose.push(() => ledGeo.dispose?.())
+    const led = new THREE.Mesh(ledGeo, rig.glowMat)
+    led.position.set(0, 0.4, 0.03)
+    core.add(led)
   } else if (adapter === 'lock') {
     const lockGeo = new THREE.BoxGeometry(0.13, 0.17, 0.08)
     extraDispose.push(() => lockGeo.dispose?.())
     const lock = new THREE.Mesh(lockGeo, lib.deviceDark)
     lock.position.y = 0.5
     core.add(lock)
+    rig.glowMat = makeStatusGlow(lib, extraDispose)
+    const ledGeo = new THREE.SphereGeometry(0.018, 10, 8)
+    extraDispose.push(() => ledGeo.dispose?.())
+    const led = new THREE.Mesh(ledGeo, rig.glowMat)
+    led.position.set(0, 0.54, 0.05)
+    core.add(led)
   } else if (adapter === 'valve') {
     const bodyGeo = new THREE.CylinderGeometry(0.07, 0.07, 0.14, 12)
     extraDispose.push(() => bodyGeo.dispose?.())
@@ -245,8 +382,14 @@ export const createMarkerRig = (opts: MarkerRigOptions): MarkerRig => {
     const handle = new THREE.Mesh(handleGeo, lib.deviceDark)
     handle.position.y = 0.58
     core.add(handle)
+    rig.glowMat = makeStatusGlow(lib, extraDispose)
+    const ledGeo = new THREE.SphereGeometry(0.02, 10, 8)
+    extraDispose.push(() => ledGeo.dispose?.())
+    const led = new THREE.Mesh(ledGeo, rig.glowMat)
+    led.position.set(0.08, 0.58, 0.02)
+    core.add(led)
   } else {
-    // switch / 控制面板 / 其他：小面板体块
+    // switch / 控制面板 / 其他：小面板体块 + 状态指示灯
     const plateGeo = new THREE.BoxGeometry(0.17, 0.17, 0.04)
     extraDispose.push(() => plateGeo.dispose?.())
     const plate = new THREE.Mesh(plateGeo, lib.deviceBase)
@@ -257,9 +400,28 @@ export const createMarkerRig = (opts: MarkerRigOptions): MarkerRig => {
     const key = new THREE.Mesh(keyGeo, lib.deviceDark)
     key.position.y = 0.5
     core.add(key)
+    rig.glowMat = makeStatusGlow(lib, extraDispose)
+    const ledGeo = new THREE.BoxGeometry(0.03, 0.012, 0.012)
+    extraDispose.push(() => ledGeo.dispose?.())
+    const led = new THREE.Mesh(ledGeo, rig.glowMat)
+    led.position.set(0.055, 0.56, 0.024)
+    core.add(led)
   }
 
   return rig
+}
+
+/** 开关/门锁/阀门/影音/空调的状态指示灯材质（随开/关状态亮灭） */
+const makeStatusGlow = (lib: TwinMaterialLib, extraDispose: Array<() => void>) => {
+  const mat = new THREE.MeshStandardMaterial({
+    color: 0xd9efff,
+    emissive: 0x5bb8ff,
+    emissiveIntensity: 0.08,
+    roughness: 0.35,
+    metalness: 0
+  })
+  extraDispose.push(() => mat.dispose?.())
+  return mat
 }
 
 /** 只有光晕 / 视锥 / 气流（GLB 模型节点） */

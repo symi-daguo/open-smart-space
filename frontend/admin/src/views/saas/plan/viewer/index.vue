@@ -8,7 +8,7 @@
   <div
     v-else
     class="pv-page"
-    :class="{ 'skin-st': stSkin, 'is-twin': viewMode === 'twin' }"
+    :class="{ 'skin-st': stSkin, 'is-twin': viewMode === 'twin', 'is-embed-twin': embedTwin }"
     :data-daypart="daypart"
     v-loading="loading"
   >
@@ -19,7 +19,7 @@
       默认收起，只留一个 44px 的浮起按钮 —— 它不再参与 flex 占宽，
       画布因此拿回 190–232px。展开时浮在画布上（带阴影），点画布空白处收起。
     -->
-    <aside class="pv-side" :class="{ 'is-open': sideOpen }">
+    <aside v-if="!embedTwin" class="pv-side" :class="{ 'is-open': sideOpen }">
       <button
         class="pv-toggle"
         type="button"
@@ -130,7 +130,7 @@
         信息栏展开时给场景条让出左侧安全区：pv-side z-index 9 盖在场景条 z-index 6 上，
         实测「回家」chip 被压住 2550px²，客户点不到。这里只在展开态加左内边距。
       -->
-      <div v-if="viewMode !== 'twin'" class="pv-scenes" :class="{ 'is-side-open': sideOpen }">
+      <div v-if="viewMode !== 'twin' && !embedTwin" class="pv-scenes" :class="{ 'is-side-open': sideOpen }">
         <ViewerSceneBar
           :scenes="scenes"
           :active-code="scenePlay.activeCode.value"
@@ -203,6 +203,8 @@
         :floors="floorplansWithData"
         :active-floor-id="activeFloorplanId"
         :quality="quality"
+        ref="twinStageRef"
+        :minimal="embedTwin"
         :share-mode="Boolean(shareToken)"
         :control-request="onTwinControlRequest"
         @fallback="onTwinFallback"
@@ -248,7 +250,7 @@
         elementFromPoint 命中的是别的元素，真人点不到），共用一个容器才能稳稳可点。
       -->
       <!-- data-tier 供 scripts/verify-capability-tier.py 断言真实档位；否则 L2/L3 的 DOM 完全同形 -->
-      <div class="pv-view-toggle" :data-tier="tier">
+      <div v-if="!embedTwin" class="pv-view-toggle" :data-tier="tier">
         <button class="pv-view-btn" :class="{ on: viewMode === 'top' }" @click="switchView('top')">
           <Icon icon="mdi:floor-plan" :size="15" /><span>平面图</span>
         </button>
@@ -320,7 +322,7 @@
 
       <!-- 楼层切换（复用设计器那套，语义一致：ALL = 叠墙段） -->
       <FloorSwitcher
-        v-if="viewMode !== 'twin'"
+        v-if="viewMode !== 'twin' && !embedTwin"
         :floorplans="floorplansWithData"
         :active-id="activeFloorplanId"
         :show-all="showAll"
@@ -332,7 +334,7 @@
         演示效果面板是内部调参工具（底图暗度/图标亮度），只给管理端用。
         客户页 ?token= 隐藏：右下角那个齿轮面板会让客户误以为进了后台配置界面。
       -->
-      <div class="pv-visual" v-if="!shareToken && viewMode !== 'twin'">
+      <div class="pv-visual" v-if="!shareToken && viewMode !== 'twin' && !embedTwin">
         <DemoVisualPanel v-model:dim="dim" v-model:glow="glow" placement="top" />
       </div>
     </main>
@@ -350,10 +352,10 @@
         control-handler   → 走 externalControl 分支，面板只算「要调什么」，不发 controlDevice（会 401）
     -->
     <DevicePopup
-      v-if="activeItem"
+      v-if="activeItem && !embedTwin"
       :item="activeItem"
       :anchor="anchor"
-      :allow-device="!shareToken"
+      :allow-device="shareToken ? shareAllowDevice : true"
       :room-name="roomNameOf(activeItem)"
       :control-handler="shareToken ? onShareControl : undefined"
       @close="activeItem = null"
@@ -432,7 +434,7 @@ import {
   type PlanScene
 } from '@/api/saas/plan/designer'
 import { getPlan } from '@/api/saas/plan'
-import { getSharedPlan } from '@/api/saas/plan/share'
+import { controlSharedItem, getSharedPlan } from '@/api/saas/plan/share'
 import { formatAmount } from '@/utils/format'
 import { controlDevice } from '@/api/saas/iot/device'
 import { getHallConfig, saveHallConfig as saveHallConfigApi, castToHall } from '@/api/saas/iot/hall'
@@ -520,6 +522,16 @@ const planId = computed(() => String(route.query.id || ''))
  * 没有则走原来的登录态接口 —— 两条路拿到的 plan 是同一个类型。
  */
 const shareToken = computed(() => String(route.query.token || ''))
+
+/**
+ * 嵌入模式：/plan/viewer?token=...&embed=twin 仅渲染 3D 孪生舞台，
+ * 供 HTML 交付页/plan-deck 的 3D 页以 iframe 方式嵌入，不显示外围侧栏与视角条。
+ */
+const embedTwin = computed(() => String(route.query.embed || '') === 'twin')
+/** 初始视角：?view=twin / ?view=3d 让「交互 PPT 全屏 3D」直接进入对应视角 */
+const initialView = computed(() => String(route.query.view || ''))
+/** 分享令牌是否开放设备操作（验收模式可下真机，演示模式仅本地预演或由后端按模式处理） */
+const shareAllowDevice = ref(false)
 
 /** SmartThings 皮肤开关：默认关闭，?skin=st 才启用，保证已验证的默认外观零改动 */
 const stSkin = computed(() => String(route.query.skin || '') === 'st')
@@ -934,6 +946,7 @@ const openShareIfAsked = () => {
   }
 }
 const stageRef = ref<any>()
+const twinStageRef = ref<any>(null)
 const stage3dRef = ref<any>()
 /** 演示视觉参数（底图暗度 / 图标亮度），三页共用 localStorage 偏好 */
 const { dim, glow } = useDemoVisual()
@@ -1120,6 +1133,7 @@ const load = async (force = false) => {
        */
       const shared = await getSharedPlan(shareToken.value)
       data.value = shared.plan
+      shareAllowDevice.value = Boolean(shared.allowDevice)
       // 分享的场景是「HA 实体 → 动作」，用 entityItemMap 落回点位编号，
       // 否则场景播放器按 itemId 找不到设备
       const map = shared.entityItemMap || {}
@@ -1151,6 +1165,16 @@ const load = async (force = false) => {
     const pool = usable.length ? usable : list
     if (!pool.some((f) => String(f.id) === String(activeFloorplanId.value))) {
       activeFloorplanId.value = pool[0]?.id ?? null
+    }
+    // 嵌入孪生 / 交互 PPT 全屏入口：加载完成后直接进入 3D 视角
+    if (embedTwin.value || initialView.value === 'twin') {
+      if (!floorHasData(activeFloorplan.value)) {
+        const first = floorplansWithData.value[0]
+        if (first) activeFloorplanId.value = first.id
+      }
+      viewMode.value = 'twin'
+    } else if (initialView.value === '3d') {
+      viewMode.value = '3d'
     }
     /*
      * 报价摘要：**不 await**。
@@ -1221,6 +1245,19 @@ const load = async (force = false) => {
  * 本地显示会短暂和真机有差。切楼层或下次进页面会拉到真实值 ——
  * 演示场景里这个取舍是对的：**响应快比绝对精确更重要**。
  */
+const applyVisualToItem = (item: DesignerItem, next: any) => {
+  if (!item || !next) return
+  item.deviceVisual = next
+  // 同一份数据在 floorplans[].items 里也有一份引用，那边一起改，
+  // 否则舞台上的图标不会跟着变（画布渲染读的是 floorplans 里的对象）
+  for (const fp of data.value?.floorplans || []) {
+    const hit = (fp.items || []).find((x: any) => String(x.id) === String(item.id))
+    if (hit) {
+      hit.deviceVisual = next
+    }
+  }
+}
+
 const onControlChanged = (payload?: { service: string; data?: Record<string, any> }) => {
   const item = activeItem.value
   if (!item) {
@@ -1230,14 +1267,7 @@ const onControlChanged = (payload?: { service: string; data?: Record<string, any
   if (!next) {
     return
   }
-  // 同一份数据在 floorplans[].items 里也有一份引用，那边一起改，
-  // 否则舞台上的图标不会跟着变（画布渲染读的是 floorplans 里的对象）
-  for (const fp of data.value?.floorplans || []) {
-    const hit = (fp.items || []).find((x) => String(x.id) === String(item.id))
-    if (hit) {
-      hit.deviceVisual = next
-    }
-  }
+  applyVisualToItem(item, next)
 }
 
 /**
@@ -1249,8 +1279,25 @@ const onControlChanged = (payload?: { service: string; data?: Record<string, any
  * <p>这里走 DevicePopup 的 externalControl 分支：面板只算「要调什么」，
  * 真正改的是本地 deviceVisual，画面照常动，语义正是「演示」。
  */
-const onShareControl = (payload?: { service: string; data?: Record<string, any> }) => {
-  onControlChanged(payload)
+const onShareControl = async (payload?: { service: string; data?: Record<string, any> }) => {
+  const item = activeItem.value
+  if (!item || !payload) return
+  // 分享只读（allowDevice=false）：只改本地画面，绝不发请求
+  if (!shareAllowDevice.value) {
+    onControlChanged(payload)
+    return
+  }
+  try {
+    const res: any = await controlSharedItem(shareToken.value, String(item.id), payload.service, payload.data || {})
+    if (res && res.success === false) {
+      message.warning(res.message || '控制失败')
+      return
+    }
+    const next = res?.visual || applyLocalControl(item, payload)
+    applyVisualToItem(item, next)
+  } catch (err: any) {
+    message.error(err?.message || '控制失败，请稍后重试')
+  }
 }
 
 /**
@@ -1266,17 +1313,23 @@ const onTwinControlRequest = async (
   payload: { service: string; data?: Record<string, any> }
 ): Promise<{ ok: boolean; message?: string }> => {
   if (!item) return { ok: false, message: '点位不存在' }
-  const applyVisual = (next: any) => {
-    if (!next) return
-    item.deviceVisual = next
-    for (const fp of data.value?.floorplans || []) {
-      const hit = (fp.items || []).find((x: any) => String(x.id) === String(item.id))
-      if (hit) hit.deviceVisual = next
-    }
-  }
+  const applyVisual = (next: any) => applyVisualToItem(item, next)
   if (shareToken.value) {
-    applyVisual(applyLocalControl(item, payload))
-    return { ok: true }
+    // 只读分享：本地虚拟演示；验收分享（allowDevice=true）：走公开控制接口下发真实设备
+    if (!shareAllowDevice.value) {
+      applyVisual(applyLocalControl(item, payload))
+      return { ok: true }
+    }
+    try {
+      const res: any = await controlSharedItem(shareToken.value, String(item.id), payload.service, payload.data || {})
+      if (res && res.success === false) {
+        return { ok: false, message: res.message || '控制下发失败' }
+      }
+      applyVisual(res?.visual || applyLocalControl(item, payload))
+      return { ok: true }
+    } catch (err: any) {
+      return { ok: false, message: err?.message || '控制下发失败' }
+    }
   }
   try {
     const res: any = await controlPlanItem({
@@ -1327,10 +1380,44 @@ const pickAll = () => {
 
 const goDesigner = () => router.push({ path: '/plan/designer', query: { id: planId.value } })
 
+/** 嵌入页与宿主（plan-deck）的 3D 快照桥：postMessage 请求 → 抓取当前孪生画面返回 */
+const onEmbedMessage = (e: MessageEvent) => {
+  const d = e.data
+  if (!d || d.type !== 'twin-capture-request') return
+  if (e.origin !== location.origin) return
+  const reply = (snapshot: string | null) => {
+    try {
+      ;(e.source as Window | null)?.postMessage(
+        { type: 'twin-capture-result', id: d.id, snapshot },
+        e.origin
+      )
+    } catch {
+      // 宿主已关闭 / 跨域来源不处理
+    }
+  }
+  const start = Date.now()
+  const tryCapture = () => {
+    if (twinStageRef.value?.isTwinReady?.()) {
+      const snap = twinStageRef.value?.captureSnapshot?.() || null
+      if (snap || Date.now() - start > 5000) {
+        reply(snap)
+        return
+      }
+    }
+    if (Date.now() - start > 6500) {
+      reply(null)
+      return
+    }
+    window.setTimeout(tryCapture, 180)
+  }
+  tryCapture()
+}
+
 onMounted(async () => {
   await load()
   // 数据到位后再开分享弹窗，否则弹窗里的方案名与链接列表都是空的
   openShareIfAsked()
+  window.addEventListener('message', onEmbedMessage)
 })
 </script>
 
@@ -1345,6 +1432,24 @@ onMounted(async () => {
   background: #0d1119;
 }
 
+.pv-page.is-embed-twin {
+  background: #e7edf4;
+}
+.pv-page.is-embed-twin .pv-view-toggle,
+.pv-page.is-embed-twin .pv-side,
+.pv-page.is-embed-twin .pv-scenes,
+.pv-page.is-embed-twin .pv-visual {
+  display: none !important;
+}
+.pv-page.is-embed-twin .pv-main {
+  position: absolute;
+  inset: 0;
+  width: 100vw;
+  height: 100vh;
+}
+.pv-page.is-embed-twin :deep(.twin) {
+  border-radius: 0;
+}
 .pv-page {
   display: flex;
   /*

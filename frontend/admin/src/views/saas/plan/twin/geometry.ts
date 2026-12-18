@@ -644,6 +644,7 @@ export const buildPlanScene = (input: BuildPlanSceneInput): PlanSceneData => {
     const px = Number(item?.posX)
     const py = Number(item?.posY)
     if (!Number.isFinite(px) || !Number.isFinite(py)) continue
+    const modelPref = (itemId && input.deviceModels?.[itemId]) || input.deviceModels?.[adapter] || ''
     const rig = createMarkerRig({
       node,
       adapter,
@@ -654,7 +655,8 @@ export const buildPlanScene = (input: BuildPlanSceneInput): PlanSceneData => {
       pickRadius: node.pick_radius,
       lib,
       extraDispose,
-      exportMode
+      exportMode,
+      model: modelPref
     })
     root.add(rig.group)
     if (!exportMode) {

@@ -163,4 +163,6 @@ export interface BuildPlanSceneInput {
   style?: 'home' | 'office'
   /** 办公家具 GLB 套件（已加载时使用；未加载则自动降级为程序化家具） */
   officeKit?: any
+  /** 设备造型偏好（itemId 或 adapter → deviceModels.ts 中的造型 id） */
+  deviceModels?: Record<string, string>
 }

@@ -80,6 +80,8 @@ export interface SharedPlanVO {
   token: string
   mode: number
   allowDevice: boolean
+  /** 是否向客户展示报价（缺省视为展示） */
+  allowPrice?: boolean
   expireTime?: string | null
   /** 方案数据；价格字段已被后端剥离 */
   plan: PlanDesignerVO
@@ -151,4 +153,55 @@ export const getSharedPlan = async (token: string): Promise<SharedPlanVO> => {
     throw new Error(body.msg || '链接打不开，请联系设计师重新发一份')
   }
   return body.data as SharedPlanVO
+}
+
+/**
+ * 导出固定静态 PPTX（免登录，凭分享 token）
+ *
+ * <p>不带 snapshot 时走 GET（沿用后端已缓存的渲染图版式）；
+ * 传入当前 3D 实时画面快照（JPEG data URL）时走 POST，后端严格校验后作为第 3 页静态图。
+ * 429（生成并发已满）/ 400（快照不合规）会解析后端中文提示并抛出，直接展示给客户即可。
+ */
+export const exportSharedPptx = async (
+  token: string,
+  snapshot?: string | null
+): Promise<{ blob: Blob; fileName: string }> => {
+  const url = `${publicBase()}/saas/plan/share/public/${encodeURIComponent(token)}/pptx`
+  const resp = snapshot
+    ? await fetch(url, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json', Accept: 'application/json' },
+        body: JSON.stringify({ snapshot })
+      })
+    : await fetch(url, { method: 'GET', headers: { Accept: 'application/json' } })
+  if (!resp.ok) {
+    let msg = ''
+    try {
+      const json = await resp.json()
+      msg = json?.msg || ''
+    } catch {
+      // 非 JSON 错误体（网关错误页等）走默认提示
+    }
+    if (!msg) {
+      msg =
+        resp.status === 429
+          ? '演示册正在生成，请 10 秒后重试'
+          : resp.status === 400
+            ? '3D 快照无法使用，请重试'
+            : `导出失败（${resp.status}），请稍后重试`
+    }
+    throw new Error(msg)
+  }
+  const blob = await resp.blob()
+  let fileName = '方案演示册.pptx'
+  const cd = resp.headers.get('Content-Disposition') || ''
+  const m = /filename\*=UTF-8''([^;]+)/i.exec(cd)
+  if (m && m[1]) {
+    try {
+      fileName = decodeURIComponent(m[1])
+    } catch {
+      // 保留默认文件名
+    }
+  }
+  return { blob, fileName }
 }

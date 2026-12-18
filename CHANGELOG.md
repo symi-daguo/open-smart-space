@@ -2,6 +2,22 @@
 
 本项目遵循 [语义化版本](https://semver.org/lang/zh-CN/)。
 
+## 1.0.3 (2026-12-18)
+
+3D 数字孪生与 HTML 交互 PPT 融合（小版本迭代；继续遵循 1.0.x 节奏）：
+
+- **开源 HTML PPT 技术选型**：调研 GitHub 热门方案——`hakimel/reveal.js`（72.8k★，MIT，6.0.2）、`slidevjs/slidev`（49.9k★，MIT，v53.5.1）、`pipipi-pikachu/PPTist`（9.6k★，AGPL-3.0）、`gitbrent/PptxGenJS`（6.5k★，MIT，4.0.1）、`impress/impress.js`（38.1k★，MIT）、`webslides/WebSlides`（6.3k★，MIT）、`FormidableLabs/spectacle`（10.2k★，MIT，React）。定案：不引入 React/R3F 或整套 Slidev/PPTist 运行时（与项目 Vue 3 + Vite 8 + Three.js 0.187 技术栈匹配度低、体积与集成成本高），借鉴 reveal.js 的 16:9 scale-to-fit 舞台与键盘/触屏导航思路，自研轻量交互 PPT 舞台；普通页复用交付册 `DocPagePreview`，3D 页使用 `DeckTwinSlide` 嵌入真实 `TwinScene` 引擎。
+- **交互式 HTML PPT**：分享页新增「交互 PPT」与「下载 PPT」按钮，支持 `?present=1` 直接进入；`PlanReader.vue` 采用 1280×720 固定设计画布 + `transform` 等比缩放（宽屏/超宽/移动端版式一致），动态页序为「交付册页 + 每层一页 3D 实景交互（紧跟户型总览页）」；支持键盘 `←/→/PageUp/PageDown/Home/End/F/Esc`、触屏左右滑动翻页、全屏、2.5 秒静止自动淡出控制条、`prefers-reduced-motion` 与竖屏「横屏观看效果更佳」提示。
+- **3D 实景交互页（`DeckTwinSlide.vue`）**：按楼层懒加载 three.js 与办公风 CC0 套件（失败自动降级程序化家具）；顶部模式/风格徽标；右侧面板展示设备概览列表与选中设备详情、实时状态、来源标签（HA 实时 / 本地虚拟），支持灯光（开关/亮度/色温/色温预设）、窗帘（全开/暂停/全关/开合度）、空调（温度/模式/风速）、开关/风扇/影音/门锁/阀门控制；底部支持场景本地预览、复位、剖切与全屏 3D；容器查询适配窄容器。
+- **真实设备与本地虚拟分流**：免登录分享页 `allowDevice=true`（验收模式）下控制请求调用公开分享控制接口 `PUT /admin-api/saas/plan/share/public/{token}/control`，后端按 HA 绑定下发并返回最新 `deviceVisual`（未接入 HA 时由 `resolveLocal` 生成本地状态）；`allowDevice=false`（只读演示）及内置示例完全走浏览器本地 `applyLocalControl`，不发送写请求。补齐本地暖通控制 `set_hvac_mode`（含 off）与 `set_fan_mode`，`DeviceVisualResolver.resolveLocal` 增加 `fanSpeed`。
+- **设备 3D 模型造型选择**：新增 `twin/deviceModels.ts`，为灯光（吊球灯/吸顶灯/线性灯带/嵌入式射灯）、空调（壁挂机/嵌入式风管机）、窗帘（布艺窗帘/百叶帘）提供程序化造型变体，按点位持久化到 `localStorage`（`oss-twin-models:*`）；`rig.ts` / `geometry.ts` / `scene.ts` 支持按变体重建几何、为灯/空调/影音/门锁/阀门/开关增加状态指示灯 emissive 联动；`TwinScene` 新增 `setDeviceModels` 与 `captureSnapshot(width,height,quality)`（按 cover 等比裁切输出 JPEG data URL）。
+- **固定 PPT 导出（含 3D 快照）**：后端新增 `POST /admin-api/saas/plan/share/public/{token}/pptx`（`{snapshot}`，JPEG/PNG data URL，严格校验格式、Base64、1KB–1.5MB、320×180–4096×4096 像素，非法返回 400 中文提示；并发忙 429）；沿用 token 校验、限流与价格剥离，一次请求只调用一次 `getPublicData`（避免重复访问/限流计数）；PPTX 第 3 页嵌入快照图与「3D 实时画面快照」标注；缓存键纳入快照哈希与长度，`RENDER_VERSION` 升至 4；无快照 `GET` 导出保持兼容。
+- **HTML 演示册 3D 融合与离线化**：`public/plan-deck/index.html` 在线第 3 页改为同源懒加载 iframe（`/plan/viewer?id=&token=&embed=twin`，仅翻到第 3 页才创建 WebGL）；`viewer` 新增 `embed=twin` 极简模式（隐藏外围与 TwinStage 全部浮层控件，仅保留 3D 画布拖拽/缩放）与同源 `postMessage` 快照桥（`twin-capture-request` / `twin-capture-result`）；演示册「下载 PPT」抓取实时快照走 POST；「下载离线版」固化 3D 快照（`_deck3dSnapshot`）、移除 live iframe 与下载/导出按钮、把真实站点域名写入 `SITE_ORIGIN`，离线打开 `file://` 时展示「3D 静态快照」并支持快照失败回退静态 SVG。
+- **交互 PPT 导出体验**：`PlanReader` 内「下载 PPT」临时切到首个 3D 页等待场景就绪抓取快照，400 自动回退无快照 GET；分享页顶栏「下载 PPT」复用同一流程并在成功后自动收起浮层；下载文件通过 `Content-Disposition` UTF-8 文件名解析；统一 toast 提示（含「已导出固定 PPT（含 3D 实景快照）」）。
+- **文档与合规**：本次未新增 npm/Maven 依赖与第三方素材；HTML PPT 舞台为本项目原创（AGPL-3.0），技术调研仅参考公开开源项目思路、未复制代码；更新 `docs/3d-digital-twin.md`（HTML PPT 对比与融合方案、设备造型、快照导出、验证数据）、`README.md` 目录结构、`NOTICE` / `docs/license-audit.md`、`docs/architecture.md`、`docs/modules.md`。
+- **本地验证**：ESLint 修改文件 0 错误、管理端 `build:prod` 通过、后端 JDK 25 Maven 打包通过；Playwright 全链路 E2E **35 项全部通过，0 页面错误 / 0 console.error / 0 ≥500 响应**（present=1 自动打开、16:9 缩放、3D 交互页加载、设备选中/造型选择与持久化、真实控制接口与只读本地虚拟控制、剖切切换、键盘翻页、两种下载入口、`viewer embed=twin` 极简模式与 postMessage 快照、plan-deck iframe 懒加载/快照 PPT/离线版 file:// 打开、移动端 390×844 无横向溢出）；下载的 PPTX 均含 `ppt/media/image1.jpeg` 快照与快照标注；JS 堆约 54–58 MB；POST 非法快照返回 400、合法快照/无快照/缓存均正常。
+- **版本统一**：`VERSION`、Maven `revision`、前端各 `package.json` 统一升至 `1.0.3`。
+
 ## 1.0.2 (2026-12-18)
 
 3D 数字孪生场景升级（小版本迭代；保持主版本号与 1.0.x 节奏）：

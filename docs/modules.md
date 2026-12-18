@@ -8,7 +8,7 @@
 |---|---|---|
 | 客户管理 | `backend/.../saas/{controller,service}/customer`、`frontend/admin/src/views/saas/customer` | 自研，AGPL-3.0 |
 | 产品库 | `.../product`、`views/saas/product` | 自研，AGPL-3.0（含 3D 模型表 `prd_product_3d_model`） |
-| 方案报价 / 设计器 / 3D 演示 / 数字孪生 / 客户展示页 / 交付册 | `.../plan`、`views/saas/plan`（含 `twin/` 数字孪生模块）、`public/{plan-studio,plan-deck,plan-show,plan-view,immersive}` | 自研 AGPL-3.0；设计器 `plan-studio` 为第三方 MIT（保留 `LICENSE.txt`）；数字孪生仅使用既有 three.js 0.187（MIT）及自带 addons；办公风家具套件 `public/twin-models/office/` 为 3dassets.dev CC0-1.0 素材（保留 `LICENSE-CC0.txt` 与来源 manifest），其余家具/机电/贴图均为原创程序化生成 |
+| 方案报价 / 设计器 / 3D 演示 / 数字孪生 / 客户展示页 / 交付册 | `.../plan`、`views/saas/plan`（含 `twin/` 数字孪生、`share/` 分享页与 HTML 交互 PPT）、`public/{plan-studio,plan-deck,plan-show,plan-view,immersive}` | 自研 AGPL-3.0；设计器 `plan-studio` 为第三方 MIT（保留 `LICENSE.txt`）；数字孪生仅使用既有 three.js 0.187（MIT）及自带 addons；办公风家具套件 `public/twin-models/office/` 为 3dassets.dev CC0-1.0 素材（保留 `LICENSE-CC0.txt` 与来源 manifest），其余家具/机电/贴图均为原创程序化生成 |
 | 电子合同 | `.../contract`、`views/saas/contract` | 自研，AGPL-3.0（PDFBox Apache-2.0） |
 | 项目管理 | `.../project`、`views/saas/project` | 自研，AGPL-3.0 |
 | 库存管理 | `.../stock`、`views/saas/stock` | 自研，AGPL-3.0 |

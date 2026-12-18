@@ -46,7 +46,7 @@ Open Smart Space 采用前后端分离 + 单库多租户（PostgreSQL `tenant_id
 
 - `frontend/admin`：管理后台。上游 `yudao-ui-admin-vue3` 源码 + 自研页面 `src/views/saas/**`
   + 静态单页 `public/{plan-studio,plan-deck,plan-show,plan-view,immersive,score,game,draw,doc-templates}`。
-- 3D 数字孪生：`src/views/saas/plan/twin/`（Vue 3 + Three.js 0.187 动态加载，TwinManifest 0.2.0 契约，自动由户型数据生成并可导出/导入 GLB 模型；家居/办公双风格自动布置、办公风顶部机电与按需懒加载的 CC0 办公家具套件、内置两层总部办公示例；接入 `views/saas/plan/viewer/index.vue`，对接 HA 的真实方案控制仍走方案点位接口并持久化 `plan_item.local_state`，内置示例/分享页本地模拟，详见 `docs/3d-digital-twin.md`）。
+- 3D 数字孪生：`src/views/saas/plan/twin/`（Vue 3 + Three.js 0.187 动态加载，TwinManifest 0.2.0 契约，自动由户型数据生成并可导出/导入 GLB 模型；家居/办公双风格自动布置、办公风顶部机电与按需懒加载的 CC0 办公家具套件、内置两层总部办公示例；接入 `views/saas/plan/viewer/index.vue`（支持 `embed=twin` 极简嵌入与同源快照消息桥）；HTML 交互 PPT 由 `views/saas/plan/share/{PlanReader,DeckTwinSlide}.vue` 实现并融合交付册与每层 3D 实景；对接 HA 的真实方案/验收分享控制走方案点位或公开分享控制接口并持久化 `plan_item.local_state`，只读分享/内置示例本地模拟；固定 PPTX 导出支持可选 3D 快照（`POST /saas/plan/share/public/{token}/pptx`），详见 `docs/3d-digital-twin.md`）。
 - `frontend/packages/theme`：默认品牌与主题色定义（`brand.ts`，默认值中性占位，可被后端 `brand_config` 覆盖）。
 - `frontend/apps/diagnosis`：能力诊断 H5（Vue 3 + Vite，`base=/diagnosis/`）。
 - `frontend/apps/promo`：宣传落地页（纯静态）。

@@ -1,5 +1,5 @@
 <template>
-  <div ref="rootRef" class="twin" :class="{ 'is-walk': walkMode }">
+  <div ref="rootRef" class="twin" :class="{ 'is-walk': walkMode, 'is-minimal': minimal }">
     <div ref="canvasHost" class="twin__canvas"></div>
 
     <!-- ===== 顶部：品牌胶囊 / 模块胶囊 / 工具 ===== -->
@@ -435,6 +435,8 @@ const props = defineProps<{
   activeFloorId?: any
   quality?: 'low' | 'medium' | 'high'
   shareMode?: boolean
+  /** 嵌入模式（HTML PPT / 演示册 iframe）：仅保留 3D 画布与拖拽交互，隐藏完整 Viewer 控件 */
+  minimal?: boolean
   controlRequest?: (
     item: any,
     payload: { service: string; data?: Record<string, any> }
@@ -1315,10 +1317,29 @@ onBeforeUnmount(() => {
     scene = null
   }
 })
+
+/** 对外能力：导出固定 PPT / 嵌入页截图时抓取当前 3D 画面 */
+const captureSnapshot = (): string | null => {
+  if (!scene || loading.value || errorText.value) return null
+  return scene.captureSnapshot(1600, 900, 0.88)
+}
+const isTwinReady = () => !loading.value && !errorText.value && !!scene
+defineExpose({ captureSnapshot, isTwinReady })
 </script>
 
 <style scoped lang="scss">
 .twin {
+  &.is-minimal {
+    .twin-top,
+    .twin-rail,
+    .twin-list,
+    .twin-right,
+    .twin-dpad,
+    .twin-hint,
+    .twin-hover {
+      display: none !important;
+    }
+  }
   --tw-accent: #2f7cf6;
   --tw-ink: #1f2a3d;
   --tw-sub: #64748b;

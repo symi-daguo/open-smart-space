@@ -857,7 +857,15 @@ public class PlanDesignerServiceImpl implements PlanDesignerService {
             case "set_hvac_mode" -> {
                 Object mode = d.get("hvac_mode");
                 if (mode != null) {
-                    state.put("hvac_mode", String.valueOf(mode));
+                    String m = String.valueOf(mode).toLowerCase();
+                    state.put("hvac_mode", m);
+                    state.put("on", !"off".equals(m));
+                }
+            }
+            case "set_fan_mode" -> {
+                Object fan = d.get("fan_mode");
+                if (fan != null) {
+                    state.put("fan_mode", String.valueOf(fan));
                 }
             }
             default -> log.debug("[applyLocalService] 本地状态未处理的 service: {}", service);

@@ -182,6 +182,7 @@ public final class DeviceVisualResolver {
                 vo.setOn(on);
                 vo.setHvacMode(strOf(state, "hvac_mode", "cool"));
                 vo.setTargetTemp(decimalOf(state, "target_temp", "26"));
+                vo.setFanSpeed(strOf(state, "fan_mode", null));
                 vo.setStateText(on ? modeText(vo.getHvacMode()) + " · " + stripZero(vo.getTargetTemp()) + "℃" : "关");
             }
             case "sensor" -> {

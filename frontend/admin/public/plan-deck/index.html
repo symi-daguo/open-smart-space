@@ -234,6 +234,17 @@
   .three-visual{position:relative;border-radius:18px;overflow:hidden;border:1px solid var(--line-2);
     background:var(--grad-three);display:grid;place-items:center;padding:18px;box-shadow:var(--shadow-soft)}
   .three-visual svg{width:100%;height:100%;max-height:100%}
+  .three-visual.is-live{padding:0;background:#e7edf4}
+  .three-visual.is-live .three-fallback{position:absolute;inset:18px;display:grid;place-items:center;opacity:.9}
+  .three-live{position:absolute;inset:0;border:0;width:100%;height:100%;background:#e7edf4;border-radius:17px}
+  .three-open{position:absolute;right:12px;bottom:12px;z-index:2;display:inline-flex;align-items:center;gap:4px;
+    height:30px;padding:0 11px;border-radius:999px;font-size:12px;font-weight:600;color:#fff;text-decoration:none;
+    background:rgba(11,23,40,.72);border:1px solid rgba(255,255,255,.24);backdrop-filter:blur(10px)}
+  .three-open:hover{background:rgba(11,23,40,.9)}
+  .three-shot{width:100%;height:100%;object-fit:cover;border-radius:14px;display:block}
+  .three-shot-alt{position:absolute;inset:18px;display:none;place-items:center}
+  .three-shot-tag{position:absolute;left:12px;top:12px;padding:3px 9px;border-radius:999px;font-size:11px;
+    color:#fff;background:rgba(11,23,40,.62);border:1px solid rgba(255,255,255,.2);backdrop-filter:blur(8px)}
   .three-copy{display:flex;flex-direction:column;justify-content:center;gap:16px}
   .three-copy h3{font-size:24px;line-height:1.3;letter-spacing:-.3px}
   .three-copy p{font-size:15px;color:var(--muted)}
@@ -1032,6 +1043,7 @@
       quote: quote,
       pageImages: pageImages,
       planImage: planImage,
+      snapshot: typeof data._deck3dSnapshot === 'string' ? data._deck3dSnapshot : '',
       allowDevice: !!data.allowDevice
     };
   }
@@ -1211,38 +1223,67 @@
 
   function page3d(m){
     var viewerPath = '/plan/viewer?id=' + encodeURIComponent(m.planId) + '&token=' + encodeURIComponent(m.token);
+    var embedPath = viewerPath + '&embed=twin';
     // 在线用相对路径（同源、便于换域名部署）；离线版必须拼绝对域名，
     // 否则 file:// 下 /plan/viewer 被解析成 file:///plan/viewer（客户会以为跳错地方）。
     var link = location.protocol === 'file:' ? (SITE_ORIGIN + viewerPath) : viewerPath;
-    return '<section class="slide" data-idx="2"><div class="card" data-page="03 / 07">' +
+    var staticSvg =
+      '<svg viewBox="0 0 440 300" aria-hidden="true">' +
+        '<defs><linearGradient id="t3a" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#ffffff"/><stop offset="1" stop-color="#dcebfd"/></linearGradient>' +
+          '<linearGradient id="t3b" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#c9dcf6"/><stop offset="1" stop-color="#aac7ec"/></linearGradient>' +
+          '<linearGradient id="t3c" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#2f74d8"/><stop offset="1" stop-color="#2157AC"/></linearGradient></defs>' +
+        '<ellipse cx="220" cy="262" rx="150" ry="18" fill="#2157AC" fill-opacity=".10"/>' +
+        '<g transform="translate(220,150)">' +
+          '<polygon points="0,-96 132,-34 0,28 -132,-34" fill="url(#t3a)" stroke="#2157AC" stroke-opacity=".22"/>' +
+          '<polygon points="-132,-34 0,28 0,118 -132,56" fill="url(#t3b)" stroke="#2157AC" stroke-opacity=".16"/>' +
+          '<polygon points="132,-34 0,28 0,118 132,56" fill="url(#t3c)" fill-opacity=".22" stroke="#2157AC" stroke-opacity=".18"/>' +
+          '<g stroke="#fff" stroke-opacity=".85" stroke-width="1.6" fill="none">' +
+            '<path d="M-66 0 -66 58 0 90 66 58 66 0"/><path d="M-66 0 0 32 66 0"/><path d="M0 32 0 90"/>' +
+          '</g>' +
+          '<g fill="#0FA99A"><circle cx="-38" cy="-42" r="6"/><circle cx="44" cy="-52" r="4.5"/></g>' +
+          '<g fill="#2157AC" fill-opacity=".45"><circle cx="-96" cy="12" r="4"/><circle cx="100" cy="24" r="4"/></g>' +
+        '</g>' +
+        '<g stroke="#0FA99A" stroke-opacity=".55" stroke-width="2" fill="none"><path d="M56 78c-18 6-30 22-30 40"/><path d="M40 108l-4 14 15-2"/></g>' +
+      '</svg>';
+
+    var isOffline = OFFLINE || location.protocol === 'file:';
+    var visual;
+    var copyNote;
+    var cta;
+    if(!isOffline && m.planId && m.token){
+      // 在线版：实时 3D 孪生（与交互 PPT 同一套引擎）嵌入第 3 页；
+      // iframe 延迟到翻到本页时再加载，避免首屏就下载 3D 资源与建立 WebGL 上下文。
+      visual = '<div class="three-visual is-live">' +
+        '<div class="three-fallback">' + staticSvg + '</div>' +
+        '<iframe class="three-live" title="3D 实景交互" data-src="' + esc(embedPath) + '" allow="fullscreen" loading="lazy"></iframe>' +
+        '<a class="three-open" href="' + esc(link) + '" target="_blank" rel="noopener">打开全屏 3D ↗</a>' +
+      '</div>';
+      cta = '<div class="three-actions"><a class="btn primary btn-lg" href="' + esc(link) + '" target="_blank" rel="noopener">打开完整 3D 演示 →</a></div>';
+      copyNote = '<div class="note-box">本页为实时 3D 交互预览：可直接拖拽旋转、缩放查看空间。接入 Home Assistant 时联动真实设备；未接入时以本地虚拟演示呈现同样效果；点击下方按钮进入完整 3D 演示可切换楼层与设备控制。</div>';
+    } else {
+      // 离线版 / 无 token：用下载时抓取的实时 3D 画面快照（或方案效果图）做静态展示
+      var shot = m.snapshot || imgUrl(m.planImage || '');
+      visual = '<div class="three-visual">' +
+        (shot
+          ? '<img class="three-shot" src="' + esc(shot) + '" alt="3D 视角静态快照" onerror="this.style.display=\'none\';var a=this.parentNode.querySelector(\'.three-shot-alt\');if(a)a.style.display=\'grid\'">' +
+            '<span class="three-shot-tag">3D 静态快照</span>' +
+            '<div class="three-shot-alt">' + staticSvg + '</div>'
+          : staticSvg) +
+      '</div>';
+      cta = '<div class="three-actions"><a class="btn primary btn-lg" href="' + esc(link) + '" target="_blank" rel="noopener">打开 3D 交互演示 →</a></div>';
+      copyNote = '<div class="note-box">离线版为 3D 静态快照（下载时自动抓取）；带交互的实时 3D 演示需联网后点击按钮打开。</div>';
+    }
+
+    return '<section class="slide" data-idx="2" data-deck-3d="1"><div class="card" data-page="03 / 07">' +
       folio('03', '沉浸式 3D 体验') + '<h2 class="page-title">3D 视角</h2>' +
       '<p class="page-sub">在三维场景里查看空间关系、家具摆放与灯光效果</p>' +
       '<div class="body-area"><div class="three-wrap">' +
-        '<div class="three-visual">' +
-          '<svg viewBox="0 0 440 300" aria-hidden="true">' +
-            '<defs><linearGradient id="t3a" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#ffffff"/><stop offset="1" stop-color="#dcebfd"/></linearGradient>' +
-              '<linearGradient id="t3b" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#c9dcf6"/><stop offset="1" stop-color="#aac7ec"/></linearGradient>' +
-              '<linearGradient id="t3c" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#2f74d8"/><stop offset="1" stop-color="#2157AC"/></linearGradient></defs>' +
-            '<ellipse cx="220" cy="262" rx="150" ry="18" fill="#2157AC" fill-opacity=".10"/>' +
-            '<g transform="translate(220,150)">' +
-              '<polygon points="0,-96 132,-34 0,28 -132,-34" fill="url(#t3a)" stroke="#2157AC" stroke-opacity=".22"/>' +
-              '<polygon points="-132,-34 0,28 0,118 -132,56" fill="url(#t3b)" stroke="#2157AC" stroke-opacity=".16"/>' +
-              '<polygon points="132,-34 0,28 0,118 132,56" fill="url(#t3c)" fill-opacity=".22" stroke="#2157AC" stroke-opacity=".18"/>' +
-              '<g stroke="#fff" stroke-opacity=".85" stroke-width="1.6" fill="none">' +
-                '<path d="M-66 0 -66 58 0 90 66 58 66 0"/><path d="M-66 0 0 32 66 0"/><path d="M0 32 0 90"/>' +
-              '</g>' +
-              '<g fill="#0FA99A"><circle cx="-38" cy="-42" r="6"/><circle cx="44" cy="-52" r="4.5"/></g>' +
-              '<g fill="#2157AC" fill-opacity=".45"><circle cx="-96" cy="12" r="4"/><circle cx="100" cy="24" r="4"/></g>' +
-            '</g>' +
-            '<g stroke="#0FA99A" stroke-opacity=".55" stroke-width="2" fill="none"><path d="M56 78c-18 6-30 22-30 40"/><path d="M40 108l-4 14 15-2"/></g>' +
-          '</svg>' +
-        '</div>' +
+        visual +
         '<div class="three-copy">' +
-          '<h3>点击进入 3D 交互演示</h3>' +
-          '<p>支持旋转、缩放、楼层切换与视角预设，可配合灯光与窗帘效果做现场讲解。</p>' +
-          '<div class="feature-row"><span>自由旋转</span><span>楼层切换</span><span>视角预设</span><span>设备联动</span></div>' +
-          '<div class="three-actions"><a class="btn primary btn-lg" href="' + esc(link) + '" target="_blank" rel="noopener">打开 3D 演示 →</a></div>' +
-          '<div class="note-box">离线版（下载的 HTML 文件）不含 3D 画面，3D 演示需联网后点击按钮打开。</div>' +
+          '<h3>实时 3D 实景交互</h3>' +
+          '<p>预览画面支持拖拽旋转与缩放；打开完整 3D 演示可切换楼层、控制设备，灯光亮灭调光、窗帘开合、空调气流与开关指示灯都会同步响应。</p>' +
+          '<div class="feature-row"><span>实时 3D</span><span>楼层切换</span><span>设备控制</span><span>场景预览</span></div>' +
+          cta + copyNote +
         '</div>' +
       '</div></div>' +
     '</div></section>';
@@ -1557,6 +1598,13 @@
     for(var i = 0; i < slides.length; i++){
       slides[i].classList.toggle('active', i === state.idx);
     }
+    /* 3D 页 iframe 只在首次显示该页时加载：首屏不抢带宽、不建 WebGL 上下文 */
+    if(state.idx === 2){
+      var liveFrame = document.querySelector('.three-live');
+      if(liveFrame && !liveFrame.getAttribute('src') && liveFrame.getAttribute('data-src')){
+        liveFrame.setAttribute('src', liveFrame.getAttribute('data-src'));
+      }
+    }
     var dots = document.querySelectorAll('#dots .dot');
     for(var j = 0; j < dots.length; j++){
       dots[j].classList.toggle('on', j === state.idx);
@@ -1663,14 +1711,56 @@
     document.body.removeChild(ta);
   }
 
+  /* ================= 3D 快照桥（同源 iframe） ================= */
+  function requestFrameSnapshot(timeout){
+    return new Promise(function(resolve){
+      var frame = document.querySelector('.three-live');
+      if(!frame || !frame.getAttribute('src') || !frame.contentWindow || location.protocol === 'file:'){ resolve(null); return; }
+      var id = 'snap-' + Date.now() + '-' + Math.floor(Math.random() * 1e6);
+      var done = false;
+      var timer = setTimeout(function(){ finish(null); }, timeout || 1800);
+      function onMsg(e){
+        if(e.origin !== location.origin) return;
+        var d = e.data;
+        if(!d || d.type !== 'twin-capture-result' || d.id !== id) return;
+        finish(d.snapshot || null);
+      }
+      function finish(v){
+        if(done) return;
+        done = true;
+        clearTimeout(timer);
+        window.removeEventListener('message', onMsg);
+        resolve(v && /^data:image\/(jpeg|png);base64,/.test(v) ? v : null);
+      }
+      window.addEventListener('message', onMsg);
+      try{ frame.contentWindow.postMessage({type:'twin-capture-request', id:id}, location.origin); }
+      catch(err){ finish(null); }
+    });
+  }
+
   /* ================= PPTX 下载 ================= */
   function downloadPptx(){
     var token = state.token;
     if(!token){ toast('缺少分享 token，无法导出 PPT'); return; }
     var btn = document.getElementById('btnPptx');
-    if(btn){ btn.disabled = true; var oldText = btn.textContent; btn.textContent = '生成中…'; }
+    if(btn){ btn.disabled = true; btn.textContent = '生成中…'; }
     var url = API_PREFIX + '/saas/plan/share/public/' + encodeURIComponent(token) + '/pptx';
-    fetch(url, {headers: {'tenant-id': TENANT_ID}, credentials: 'omit'})
+    /* 若 3D 页已加载：先抓取当前实时画面快照作为第 3 页静态图；失败自动回退为普通导出 */
+    requestFrameSnapshot(1600)
+      .then(function(snapshot){
+        return fetch(url, snapshot ? {
+          method: 'POST',
+          headers: {'tenant-id': TENANT_ID, 'Content-Type': 'application/json'},
+          credentials: 'omit',
+          body: JSON.stringify({snapshot: snapshot})
+        } : {headers: {'tenant-id': TENANT_ID}, credentials: 'omit'})
+          .then(function(res){
+            if(res.status === 400 && snapshot){
+              return fetch(url, {headers: {'tenant-id': TENANT_ID}, credentials: 'omit'});
+            }
+            return res;
+          });
+      })
       .then(function(res){
         if(!res.ok) throw new Error('HTTP ' + res.status);
         return res.blob();
@@ -1689,21 +1779,34 @@
   }
 
   /* ================= 离线下载 ================= */
-  function downloadOffline(){
+  async function downloadOffline(){
     if(!state.raw) return;
+    var btn = document.getElementById('btnDownload');
+    if(btn){ btn.disabled = true; }
+    /* 若 3D 页已加载，先抓取实时 3D 画面固化进离线版；未加载/失败则退回方案渲染图 */
+    var snapshot = null;
+    try { snapshot = await requestFrameSnapshot(2200); } catch(e){ snapshot = null; }
+    var rawClone = JSON.parse(JSON.stringify(state.raw || {}));
+    if(snapshot) rawClone._deck3dSnapshot = snapshot;
     var clone = document.documentElement.cloneNode(true);
-    Array.prototype.forEach.call(clone.querySelectorAll('[data-deck-download]'), function(n){ n.remove(); });
-    Array.prototype.forEach.call(clone.querySelectorAll('#deck-embed'), function(n){ n.remove(); });
+    Array.prototype.forEach.call(clone.querySelectorAll('[data-deck-download], [data-deck-pptx]'), function(n){ n.remove(); });
+    Array.prototype.forEach.call(clone.querySelectorAll('#deck-embed, .three-live'), function(n){ n.remove(); });
     clone.setAttribute('data-offline', '1');
     /* 离线版统一用默认主题（?theme= 不随下载固化），保证任何客户拿到都是同一套出厂风格 */
     clone.removeAttribute('data-theme');
     var scripts = clone.querySelectorAll('script');
     var main = scripts[scripts.length - 1];
     if(main){
+      /* 把当前真实访问域名固化进离线文件：离线版点击 3D / 加载配图需要绝对地址 */
+      var origin = (location.protocol === 'http:' || location.protocol === 'https:') ? location.origin : SITE_ORIGIN;
+      main.textContent = main.textContent.replace(
+        /var SITE_ORIGIN = '[^']*';/,
+        "var SITE_ORIGIN = '" + origin.replace(/\\/g, '\\\\').replace(/'/g, "\\'") + "';"
+      );
       var holder = document.createElement('script');
       holder.id = 'deck-embed';
       holder.type = 'application/json';
-      holder.textContent = JSON.stringify(state.raw).replace(/</g, '\\u003c');
+      holder.textContent = JSON.stringify(rawClone).replace(/</g, '\\u003c');
       main.parentNode.insertBefore(holder, main);
     }
     var html = '<!doctype html>\n' + clone.outerHTML;
@@ -1717,6 +1820,7 @@
     a.click();
     document.body.removeChild(a);
     setTimeout(function(){ URL.revokeObjectURL(url); }, 4000);
+    if(btn){ btn.disabled = false; }
   }
 
   /* ================= 启动 ================= */
@@ -1771,6 +1875,8 @@
   }
 
   function start(){
+    // 在线访问时把站点真实域名作为「离线版绝对地址」与 3D 链接基准（替换源码中的示例占位域名）
+    if(!OFFLINE && (location.protocol === 'http:' || location.protocol === 'https:')) SITE_ORIGIN = location.origin;
     var qs = new URLSearchParams(location.search);
     var planId = qs.get('planId') || qs.get('id') || '';
     var token = qs.get('token') || '';

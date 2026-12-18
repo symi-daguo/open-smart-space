@@ -7,6 +7,7 @@ import cn.iocoder.yudao.module.saas.controller.admin.plan.vo.PlanItemControlResp
 import org.springframework.web.bind.annotation.PutMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 import cn.iocoder.yudao.module.saas.controller.admin.plan.vo.PlanSharePublicRespVO;
+import cn.iocoder.yudao.module.saas.controller.admin.plan.vo.PlanShareSnapshotReqVO;
 import cn.iocoder.yudao.module.saas.service.plan.PlanSharePptxService;
 import cn.iocoder.yudao.module.saas.service.plan.PlanShareService;
 import io.swagger.v3.oas.annotations.Operation;
@@ -20,6 +21,7 @@ import org.springframework.util.StringUtils;
 import org.springframework.validation.annotation.Validated;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
+import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
 
@@ -99,10 +101,39 @@ public class PlanSharePublicController {
     @Parameter(name = "token", description = "分享令牌", required = true)
     public void exportPptx(@PathVariable("token") String token,
                            HttpServletResponse response) throws IOException {
+        doExportPptx(planShareService.getPublicData(token), null, response);
+    }
+
+    /**
+     * 导出 PPTX，并附带前端当前 3D 实时画面快照（JPEG/PNG data URL）
+     *
+     * <p>快照只用于第 3 页静态图；服务端严格校验格式/大小/像素尺寸，不合规直接 400，
+     * 不会把未知二进制写入 PPTX。其余授权、限流、价格剥离完全复用 GET 导出。
+     */
+    @PostMapping("/{token}/pptx")
+    @Operation(summary = "导出演示册 PPTX（含 3D 快照）", description = "凭 token 导出 7 页可编辑 PowerPoint，第 3 页可带实时 3D 画面快照")
+    @Parameter(name = "token", description = "分享令牌", required = true)
+    public void exportPptxWithSnapshot(@PathVariable("token") String token,
+                                       @RequestBody(required = false) PlanShareSnapshotReqVO reqVO,
+                                       HttpServletResponse response) throws IOException {
         PlanSharePublicRespVO data = planShareService.getPublicData(token);
+        byte[] snapshot = null;
+        if (reqVO != null && StringUtils.hasText(reqVO.getSnapshot())) {
+            try {
+                snapshot = PlanSharePptxService.decodeSnapshot(reqVO.getSnapshot());
+            } catch (IllegalArgumentException e) {
+                writeError(response, HttpStatus.BAD_REQUEST.value(), e.getMessage());
+                return;
+            }
+        }
+        doExportPptx(data, snapshot, response);
+    }
+
+    /** 已取到分享数据的导出路径：避免 POST 场景重复调用 getPublicData（重复限流计数与访问计数） */
+    private void doExportPptx(PlanSharePublicRespVO data, byte[] snapshot, HttpServletResponse response) throws IOException {
         byte[] pptx;
         try {
-            pptx = planSharePptxService.generate(data);
+            pptx = planSharePptxService.generate(data, snapshot);
         } catch (PlanSharePptxService.PptxBusyException busy) {
             /*
              * 并发闸门拒绝（同机已在生成 2 份）不是「系统异常」，是「稍后再来」。
@@ -110,7 +141,7 @@ public class PlanSharePublicController {
              * 所以在这里自己写 429 + 和全局一致的结构 {code,msg}。
              * 此时还没往 response 写过任何字节，改状态码是安全的。
              */
-            writeBusy(response, busy.getMessage());
+            writeError(response, TOO_MANY_REQUESTS, busy.getMessage());
             return;
         }
 
@@ -125,11 +156,11 @@ public class PlanSharePublicController {
         response.flushBuffer();
     }
 
-    /** 429 + 中文提示；结构与 {@link CommonResult} 保持一致，前端/客户都能读懂 */
-    private static void writeBusy(HttpServletResponse response, String msg) throws IOException {
-        response.setStatus(TOO_MANY_REQUESTS);
+    /** 429/400 + 中文提示；结构与 {@link CommonResult} 保持一致，前端/客户都能读懂 */
+    private static void writeError(HttpServletResponse response, int code, String msg) throws IOException {
+        response.setStatus(code);
         response.setContentType("application/json;charset=UTF-8");
-        response.getWriter().write(JsonUtils.toJsonString(CommonResult.error(TOO_MANY_REQUESTS, msg)));
+        response.getWriter().write(JsonUtils.toJsonString(CommonResult.error(code, msg)));
         response.flushBuffer();
     }
 

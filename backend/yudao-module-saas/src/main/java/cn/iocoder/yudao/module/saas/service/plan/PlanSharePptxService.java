@@ -227,12 +227,103 @@ public class PlanSharePptxService {
     @Value("${yudao.saas.pptx.image-hosts:smart-space.example.com}")
     private String imageHosts;
 
+    /** 3D 画面快照最大字节数（1.5MB） */
+    public static final int MAX_SNAPSHOT_BYTES = 1536 * 1024;
+    /** 3D 画面快照最小像素尺寸 */
+    private static final int SNAPSHOT_MIN_W = 320;
+    private static final int SNAPSHOT_MIN_H = 180;
+    /** 3D 画面快照最大像素边长 */
+    private static final int SNAPSHOT_MAX_SIDE = 4096;
+
+    /**
+     * 校验并解码前端 3D 快照 data URL
+     *
+     * <p>只认 JPEG/PNG 的 base64 data URI；严格校验 base64、字节数、真实图片可解析与像素尺寸。
+     * 任何不合规都抛 {@link IllegalArgumentException}（由控制器转 400 中文提示），
+     * 不会把未经校验的二进制写进 PPTX。
+     */
+    public static byte[] decodeSnapshot(String raw) {
+        if (raw == null || raw.isBlank()) {
+            return null;
+        }
+        String uri = raw.trim();
+        String lowerHead = uri.substring(0, Math.min(uri.length(), 40)).toLowerCase(Locale.ROOT);
+        boolean jpeg = lowerHead.startsWith("data:image/jpeg;base64,") || lowerHead.startsWith("data:image/jpg;base64,");
+        boolean png = lowerHead.startsWith("data:image/png;base64,");
+        if (!jpeg && !png) {
+            throw new IllegalArgumentException("3D 快照格式不支持，仅接受 JPEG/PNG");
+        }
+        int comma = uri.indexOf(',');
+        if (comma < 0) {
+            throw new IllegalArgumentException("3D 快照格式无效");
+        }
+        String payload = uri.substring(comma + 1);
+        if (payload.isEmpty()) {
+            throw new IllegalArgumentException("3D 快照内容为空");
+        }
+        if (payload.length() > (MAX_SNAPSHOT_BYTES / 3 + 1) * 4 + 16) {
+            throw new IllegalArgumentException("3D 快照超过 1.5MB，请缩小视图后重试");
+        }
+        byte[] bytes;
+        try {
+            bytes = Base64.getDecoder().decode(payload);
+        } catch (IllegalArgumentException e) {
+            throw new IllegalArgumentException("3D 快照编码无效");
+        }
+        if (bytes.length < 1024 || bytes.length > MAX_SNAPSHOT_BYTES) {
+            throw new IllegalArgumentException("3D 快照大小需在 1KB~1.5MB 之间");
+        }
+        if (jpeg && !(bytes[0] == (byte) 0xFF && bytes.length > 2 && bytes[1] == (byte) 0xD8)) {
+            throw new IllegalArgumentException("3D 快照不是有效的 JPEG 图片");
+        }
+        if (png && !(bytes.length > 8 && bytes[0] == (byte) 0x89 && bytes[1] == 0x50 && bytes[2] == 0x4E && bytes[3] == 0x47)) {
+            throw new IllegalArgumentException("3D 快照不是有效的 PNG 图片");
+        }
+        try (ImageInputStream iis = ImageIO.createImageInputStream(new ByteArrayInputStream(bytes))) {
+            if (iis == null) {
+                throw new IllegalArgumentException("3D 快照不是有效图片");
+            }
+            Iterator<ImageReader> readers = ImageIO.getImageReaders(iis);
+            if (!readers.hasNext()) {
+                throw new IllegalArgumentException("3D 快照不是有效图片");
+            }
+            ImageReader reader = readers.next();
+            try {
+                reader.setInput(iis, true, true);
+                int w = reader.getWidth(0);
+                int h = reader.getHeight(0);
+                if (w < SNAPSHOT_MIN_W || h < SNAPSHOT_MIN_H || w > SNAPSHOT_MAX_SIDE || h > SNAPSHOT_MAX_SIDE) {
+                    throw new IllegalArgumentException("3D 快照尺寸需在 320×180 ~ 4096×4096 之间");
+                }
+            } finally {
+                reader.dispose();
+            }
+        } catch (IOException e) {
+            throw new IllegalArgumentException("3D 快照图片无法解析");
+        }
+        return bytes;
+    }
+
     /** 生成 7 页可编辑 PPTX 的字节内容 */
     public byte[] generate(PlanSharePublicRespVO data) {
+        return generate(data, null);
+    }
+
+    /**
+     * 生成 7 页可编辑 PPTX，可选带入前端实时 3D 快照作为第 3 页画面
+     *
+     * @param data     已按 token 校验并脱敏的分享数据
+     * @param snapshot 已通过 {@link #decodeSnapshot} 校验的 JPEG/PNG 字节；null 则回退读取方案渲染图
+     */
+    public byte[] generate(PlanSharePublicRespVO data, byte[] snapshot) {
         // buildModel 只是内存遍历（微秒级），放在闸门之外：命中缓存时连阀门都不用碰
         DeckModel m = buildModel(data);
         m.viewerUrl = buildViewerUrl(m);
-        String cacheKey = cacheKey(m);
+        if (snapshot != null && snapshot.length > 0) {
+            m.renderImage = snapshot;
+            m.snapshot = true;
+        }
+        String cacheKey = cacheKey(m, snapshot);
         byte[] cached = cacheGet(cacheKey);
         if (cached != null) {
             return cached;
@@ -259,8 +350,11 @@ public class PlanSharePptxService {
 
     /** 真正干活的那一段：POI 建 7 页并写出字节 */
     private byte[] render(DeckModel m) {
-        // 图片只在缓存未命中时取：命中 Redis 的下载请求不会触发任何网络 IO
-        m.renderImage = loadRenderImage(m.renderImageUrl);
+        // 图片只在缓存未命中时取：命中 Redis 的下载请求不会触发任何网络 IO；
+        // 前端快照已预先放在 renderImage 时不再下载，避免用旧渲染图覆盖实时画面
+        if (m.renderImage == null) {
+            m.renderImage = loadRenderImage(m.renderImageUrl);
+        }
         XMLSlideShow slideShow = new XMLSlideShow();
         // POI 的 setPageSize 把 Dimension 当「磅」（内部 Units.toEMU 再乘 12700），
         // 不是 EMU。960×540 磅 = 12192000×6858000 EMU，正好 16:9；
@@ -302,9 +396,9 @@ public class PlanSharePptxService {
      * 会命中旧缓存、把上一版册子继续发出去——本轮改设备表取数顺序就踩到了。
      * 以后凡是动版式/配色，把这里 +1 即可让旧缓存自然失效。
      */
-    private static final int RENDER_VERSION = 3;
+    private static final int RENDER_VERSION = 4;
 
-    private static String cacheKey(DeckModel m) {
+    private static String cacheKey(DeckModel m, byte[] snapshot) {
         StringBuilder sb = new StringBuilder(256);
         sb.append("v:").append(RENDER_VERSION).append('|');
         sb.append(m.planId).append('|').append(m.planName).append('|').append(m.customer)
@@ -314,6 +408,8 @@ public class PlanSharePptxService {
         // 图片地址也进指纹：设计师换了渲染图，不能还发 10 分钟前那张旧图。
         // 只取 hashCode 不取原文 —— data: URI 可能有几百 KB，塞进 Redis key 不合适。
         sb.append("|img:").append(m.renderImageUrl == null ? 0 : m.renderImageUrl.hashCode());
+        // 实时 3D 快照也进指纹（哈希 + 长度），同一方案不同视角/状态的快照不会互相命中旧缓存
+        sb.append("|snap:").append(snapshot == null ? "0" : Integer.toHexString(java.util.Arrays.hashCode(snapshot)) + ":" + snapshot.length);
         for (RoomRow r : m.rooms) {
             sb.append("|r:").append(r.label).append(',').append(r.areaValue)
                     .append(',').append(r.furn).append(',').append(r.devices).append(',').append(r.floor);
@@ -501,10 +597,13 @@ public class PlanSharePptxService {
                     "查看方式：用浏览器打开上面的地址，即可查看可交互的 3D 户型。",
                     13, C_ON_DARK, false);
             addText(slide, x, 4260000, w, 500000,
-                    "本 PPT 为可编辑静态演示册，3D 画面需在浏览器中联网打开。",
+                    m.snapshot
+                            ? "本页为导出时的 3D 实时画面快照；交互控制请用浏览器打开演示地址。"
+                            : "本 PPT 为可编辑静态演示册，3D 画面需在浏览器中联网打开。",
                     11, C_ON_DARK_MUTED, false);
             addText(slide, M, 5450000, 5400000, 300000,
-                    "方案效果图 · 实际效果以现场为准", 10, C_ON_DARK_MUTED, false);
+                    m.snapshot ? "3D 实时画面快照 · 实际效果以现场为准" : "方案效果图 · 实际效果以现场为准",
+                    10, C_ON_DARK_MUTED, false);
             return;
         }
 
@@ -1683,6 +1782,8 @@ public class PlanSharePptxService {
         private String renderImageUrl;
         /** 已取到的图片字节；null = 该页退回纯文字版式 */
         private byte[] renderImage;
+        /** 第 3 页图片是否来自前端实时 3D 快照 */
+        private boolean snapshot;
         private int roomCount;
         private int furnitureTotal;
         private BigDecimal areaTotal;
