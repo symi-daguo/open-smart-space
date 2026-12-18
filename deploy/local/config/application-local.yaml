@@ -1,0 +1,71 @@
+# 本地开发 / 验证配置覆盖（不含任何明文口令，只有 ${...} 占位）。
+# 通过 --spring.config.additional-location=file:/app/config/ 加载（包外配置），
+# 优先级高于 jar 内置 BOOT-INF/classes/application-local.yaml。
+# 注意：包外配置与 jar 内置同名 profile 是「按 key 合并」而非整体替换，
+# 内置 local profile 的 mock-enable 等必须在本文件显式覆盖。
+spring:
+  servlet:
+    multipart:
+      max-file-size: 64MB
+      max-request-size: 128MB
+  datasource:
+    dynamic:
+      hikari:
+        minimum-idle: 2
+        maximum-pool-size: 20
+        connection-timeout: 30000
+        idle-timeout: 600000
+        max-lifetime: 1800000
+        connection-test-query: SELECT 1
+      datasource:
+        master:
+          type: com.zaxxer.hikari.HikariDataSource
+  redis:
+    redisson:
+      config: |
+        singleServerConfig:
+          address: "redis://${spring.data.redis.host}:${spring.data.redis.port}"
+          database: ${spring.data.redis.database}
+          connectionMinimumIdleSize: 8
+          connectionPoolSize: 32
+          timeout: 3000
+          connectTimeout: 10000
+        password: "${spring.data.redis.password}"
+        threads: 4
+        nettyThreads: 4
+  quartz:
+    auto-startup: false
+    job-store-type: memory
+    jdbc:
+      initialize-schema: NEVER
+
+yudao:
+  captcha:
+    enable: false
+  security:
+    mock-enable: false
+    # 免登录放行清单：品牌配置接口必须免登录（登录页也要显示品牌名与 Logo）。
+    permit-all-urls:
+      - /admin-api/saas/brand/get
+    token:
+      access-token-expire-time: 43200000
+      refresh-token-expire-time: 2592000000
+  access-log:
+    enable: true
+    sample-urls: "/admin-api/system/tenant/,/admin-api/system/user/,/admin-api/system/role/,/admin-api/system/permission/,/admin-api/infra/file/,/admin-api/saas/agent/,/admin-api/saas/iot/instance/,/admin-api/saas/iot/grant/,/admin-api/saas/iot/scene/"
+  pay:
+    order-notify-url: http://127.0.0.1:28080/admin-api/pay/notify/order
+    refund-notify-url: http://127.0.0.1:28080/admin-api/pay/notify/refund
+    transfer-notify-url: http://127.0.0.1:28080/admin-api/pay/notify/transfer
+  tencent-lbs-key: ""
+  tenant:
+    ignore-urls:
+      - /admin-api/saas/plan/share/public/**
+      - /admin-api/saas/screen/public/**
+
+logging:
+  config: file:/app/config/logback-local.xml
+  level:
+    root: info
+    cn.iocoder.yudao: info
+    org.springframework.context.support.PostProcessorRegistrationDelegate: error

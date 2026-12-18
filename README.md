@@ -1,0 +1,172 @@
+# Open Smart Space · 开放智能空间平台
+
+**版本 1.0.0** · 面向智能家居与门店连锁场景的开源一体化运营平台：客户、产品、方案设计与 3D 演示、电子合同、项目施工、库存、采购、财务、售后、设备 IoT、知识库、Agent 授权、教务与活动、数据看板，以及可配置的白标品牌。
+
+> 本仓库是**独立开源版本**：不以任何商业品牌作为默认值，不含第三方商业模块或个人 / 生产数据。
+> 默认品牌为中性占位「智能空间平台 / 平台」，可在后台「平台设置 → 品牌白标」中修改，产品代码不依赖任何品牌字面量。
+
+[![License: AGPL v3](https://img.shields.io/badge/License-AGPL_v3-blue.svg)](LICENSE)
+[![Version](https://img.shields.io/badge/version-1.0.0-informational.svg)](CHANGELOG.md)
+
+## 功能板块
+
+| 板块 | 路由前缀 | 说明 |
+|---|---|---|
+| 客户管理 | `/customer` | 客户池、离职转移、预约、渠道、自定义字段、组织数据权限 |
+| 产品库 | `/product` | 价格等级、客户 / 公司产品库、图片、点位图标、3D 模型资产 |
+| 方案报价 | `/plan` | 户型设计器、点位图、墙体、模板、报价、演示、交付册、导出（PPTX / PDF） |
+| 方案演示 | `/plan/viewer`、`/plan-view/`、`/plan-deck/`、`/plan-show/` | 2D / 等轴测 / 3D 演示，可接 Home Assistant 真实设备状态 |
+| 电子合同 | `/contract` | 模板、签署、印章（PDFBox 生成与签名） |
+| 项目管理 | `/project` | 项目、任务、巡检、签到、文档、验收 |
+| 库存管理 | `/stock` | 仓库、批次、出入库、盘点、序列号 |
+| 采购管理 | `/purchase` | 供应商、要货、备货、采购单、批次 |
+| 财务管理 | `/fms` | 凭证、账簿、报表、结账（上游 fms 模块）及项目收支 |
+| 数据统计 | `/stats` | 工作台、经营看板、客户 / 项目 / 采购 / 库存 / 财务 / 售后统计、大屏 |
+| 售后管理 | `/aftersale` | 工单、类型、解决方式、成本与结算 |
+| 设备管理（IoT） | `/iot` | HA 实例、设备、场景、告警、空间、frp、授权（自研，非上游 IoT 模块） |
+| 知识库 | `/kb` | 文档解析（Tika）、切片、向量化、问答 |
+| Agent 授权 | `/agent` | API Key、策略、审计、大模型配置、对话网关 |
+| 教务管理 | `/edu` | 课程、班级、学员、报名、讲师、排课、考勤、评分、核销、抽奖 |
+| 能力诊断 H5 | `/diagnosis/` | 10 题经营能力诊断与雷达图报告 |
+| 宣传落地页 | `/promo/` | 纯静态介绍页 |
+| 平台白标 | `/platform` | 品牌名、Logo、主题色、主题包、知识库配置 |
+| 组织架构 | `/org` | 部门树、用户授权、模块开关 |
+
+## 技术栈（最新稳定版）
+
+| 层 | 技术 | 版本 |
+|---|---|---|
+| 后端语言 | Java | 25 LTS |
+| 后端框架 | Spring Boot | 4.1.2 |
+| ORM | MyBatis-Plus | 3.5.18.1 |
+| 数据库 | PostgreSQL（pgvector） | 18 |
+| 缓存 | Redis | 8.2 |
+| 前端 | Vue 3 / TypeScript / Vite | 3.5.47 / 6.0.3 / 8.4.4 |
+| UI | Element Plus | 2.14.9 |
+| 3D | three.js | 0.187.0 |
+| 包管理 | Node / pnpm | >= 26（验证用 26.13.1）/ 12.18.0 |
+| 上游基线 | ruoyi-vue-pro（yudao）`v2026.11(jdk25)` + yudao-ui-admin-vue3 `v2026.11` | MIT |
+
+## 目录结构
+
+```
+open-smart-space/
+├── README.md / LICENSE / NOTICE / CHANGELOG.md / VERSION
+├── CONTRIBUTING.md / SECURITY.md
+├── .gitattributes / .gitignore
+├── .github/                             GitHub 配置
+│   ├── workflows/ci.yml                 后端 Maven 构建 + 管理端 / 诊断 H5 构建
+│   ├── ISSUE_TEMPLATE/                  bug_report.md、feature_request.md
+│   └── PULL_REQUEST_TEMPLATE.md
+├── docs/                                项目文档
+│   ├── architecture.md                  架构、模块边界、多租户与免登录边界
+│   ├── modules.md                       板块归属与许可审查矩阵
+│   ├── license-audit.md                 依赖 / 字体 / 素材许可审查记录
+│   ├── deployment.md                    生产部署检查清单
+│   └── development.md                   开发指南与数据库变更约定
+├── backend/                             后端（Maven 多模块，JDK 25，端口 48080）
+│   ├── pom.xml                          聚合根（revision = 1.0.0）
+│   ├── LICENSE                          上游 ruoyi-vue-pro 的 MIT 许可
+│   ├── config/
+│   │   └── application-local.yaml.example   本地配置模板（仅占位，无密钥）
+│   ├── sql/init/                        数据库初始化脚本（按编号顺序导入）
+│   │   ├── 01-upstream.sql              上游基线：表结构（49 张）+ 系统字典 + 基础配置
+│   │   ├── 02-quartz.sql                Quartz 表结构（11 张）
+│   │   ├── 03-schema.sql                业务表结构（155 张，含索引与注释）
+│   │   └── 04-seed.sql                  种子数据：菜单（842 条）/ 角色 / 租户 / 管理员 / 中性品牌
+│   ├── yudao-dependencies/              依赖版本 BOM（Spring Boot / MyBatis-Plus / Hutool 等）
+│   ├── yudao-framework/                 公共框架 starter 集合
+│   │   ├── yudao-common                 通用工具与基础模型
+│   │   ├── yudao-spring-boot-starter-web / security / mybatis / redis / websocket
+│   │   ├── yudao-spring-boot-starter-biz-tenant / biz-data-permission / biz-ip
+│   │   ├── yudao-spring-boot-starter-job / mq / monitor / protection / excel / elasticsearch
+│   │   └── yudao-spring-boot-starter-test
+│   ├── yudao-module-system/             用户、角色、菜单、租户、字典、日志（上游 MIT）
+│   ├── yudao-module-infra/              文件、代码生成、定时任务、配置、日志（上游 MIT）
+│   ├── yudao-module-fms/                财务管理（上游 MIT）
+│   ├── yudao-module-saas/               ★ 自研业务模块（AGPL-3.0）
+│   │   └── src/main/
+│   │       ├── java/cn/iocoder/yudao/module/saas/
+│   │       │   ├── controller/admin/    管理端 REST 接口（22 个子域：customer/product/plan/contract/project/stock/purchase/finance/aftersale/iot/kb/agent/edu/scoring/verify/mkt/stats/screen/pay/brand/system/wanshifu）
+│   │       │   ├── service/             业务服务（与 controller 子域对应）
+│   │       │   ├── dal/                 MyBatis-Plus DO / Mapper / TypeHandler
+│   │       │   ├── framework/           模块内配置（kb、wxpay、wanshifu、mybatis、web、module、scheduling）
+│   │       │   ├── finance/ iot/ purchase/ stock/ stats/ enums/ util/ tool/
+│   │       │   └── 单元测试位于 src/test（28 个测试类）
+│   │       └── resources/               fonts/（Noto Sans SC + OFL.txt）、sql/（可选运维脚本）
+│   └── yudao-server/                    启动模块（YudaoServerApplication、application.yaml、application-local.yaml、Dockerfile）
+├── frontend/                            前端
+│   ├── package.json / pnpm-workspace.yaml / pnpm-lock.yaml / .nvmrc
+│   ├── packages/
+│   │   ├── theme/                       默认品牌与设计令牌（brand.ts、tokens.ts、base.css）
+│   │   ├── shared/                      预留共享包占位
+│   │   └── ui/                          预留 UI 包占位
+│   ├── admin/                           管理后台（Vue 3 + TypeScript + Vite 8 + Element Plus 2.14）
+│   │   ├── src/views/saas/              自研业务页面（aftersale/agent/brand/contract/customer/edu/iot/kb/module/plan/product/project/purchase/screen/stats/stock/system）
+│   │   ├── src/api/saas/                自研业务 API 封装
+│   │   ├── src/views/fms/               财务页面（上游 MIT）
+│   │   ├── src/                         其余上游管理端源码（components/layout/router/store/styles/utils 等）
+│   │   ├── public/                      静态资源与独立单页
+│   │   │   ├── plan-studio/             户型设计器（house-plan-designer，MIT，含 LICENSE.txt）
+│   │   │   ├── plan-deck/ plan-show/ plan-view/ immersive/   方案 2D / 等轴测 / 3D 演示页
+│   │   │   ├── score/ game/ draw/       评分 / 活动 / 抽奖页面
+│   │   │   ├── social/                  自绘社交卡片与图标
+│   │   │   └── logo-mark*.png favicon.* 中性 Logo 与图标
+│   │   ├── immersive/                   沉浸式演示页源码（构建后输出到 public/immersive）
+│   │   └── build/                       Vite 构建配置
+│   └── apps/
+│       ├── diagnosis/                   能力诊断 H5（Vue 3 + Vite，base=/diagnosis/）
+│       ├── promo/                       宣传落地页（纯静态）
+│       └── mobile/                      小程序端占位（开源版不包含小程序）
+├── deploy/
+│   ├── .env.example                     生产环境变量模板
+│   └── local/                           本地开发 / 验证编排（4 容器）
+│       ├── compose.local.yml            PostgreSQL 18 + Redis 8.2 + 后端 + nginx（端口 25432 / 26379 / 28080 / 28081）
+│       ├── nginx.local.conf             静态资源 + /admin-api 反代 + /diagnosis/ + /promo/
+│       ├── config/                      本地包外配置（application-local.yaml、logback-local.xml）
+│       ├── up.sh                        一键初始化 + 启动（幂等，不删数据）
+│       ├── verify.sh                    只读验收断言（容器 / 资源 / 日志 / HTTP / 登录 / 品牌 / 库表）
+│       ├── README.md                    本地栈说明
+│       └── .env.local.example           本地口令模板（.env.local 由 up.sh 生成，不入库）
+└── scripts/
+    ├── verify-schema.py                 校验 DO 注解与库表 / 租户忽略表一致性
+    └── product-3d/                      产品 3D 模型批量生成
+        ├── build_product_models.py      Blender 无头参数化建模脚本
+        └── products.example.json        清单示例
+```
+
+## 快速开始（本地 Docker）
+
+前置：Docker Desktop、JDK 25、Node >= 26 与 pnpm >= 12.18。
+
+```bash
+# 1) 构建后端（约 1-2 分钟）
+cd backend
+JAVA_HOME=/path/to/jdk-25 mvn -B -DskipTests -Dmaven.test.skip=true package
+cd ..
+
+# 2) 构建前端
+cd frontend/admin && pnpm install && pnpm build:prod && cd ../..
+cd frontend/apps/diagnosis && pnpm install && pnpm build && cd ../../..
+
+# 3) 初始化数据库并启动（PostgreSQL 25432 / Redis 26379 / 后端 28080 / nginx 28081）
+cd deploy/local
+bash up.sh
+bash verify.sh
+```
+
+- 访问：<http://127.0.0.1:28081/>，默认管理员 `admin` / `admin123`（仅本地演示，生产部署请立即修改）。
+- 详细说明见 `deploy/local/README.md` 与 `docs/deployment.md`。
+
+## 板块与许可审查
+
+开源版对每个板块做了许可与归属核对，**表单中心（第三方 TDuck 表单引擎）与微信小程序模板已剥离**，商城 / 会员 / 支付 / 工作流 / 报表等未启用的上游模块已从后端构建中移除；完整矩阵与依据见 [`docs/modules.md`](docs/modules.md) 与 [`docs/license-audit.md`](docs/license-audit.md)。
+
+## 许可
+
+本项目自有代码以 **[GNU Affero General Public License v3.0（AGPL-3.0）](LICENSE)** 发布：
+
+- 任何人分发、修改、商用或**通过网络向他人提供本软件服务**时，都必须以 AGPL-3.0 开源其衍生作品（包括修改后的源代码），并保留本项目的版权与许可声明。
+- 不允许将本项目改编为闭源版本，也不允许私有化部署后不再开源其衍生作品。
+
+上游 MIT 组件（ruoyi-vue-pro、yudao-ui-admin-vue3、house-plan-designer 等）仍适用其原有 MIT 许可（与 AGPL-3.0 兼容），第三方组件、字体与素材的许可与署名见 [NOTICE](NOTICE)。

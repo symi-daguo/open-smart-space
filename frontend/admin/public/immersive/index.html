@@ -1,0 +1,2156 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+<meta name="theme-color" content="#070a0e" />
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Crect width='24' height='24' rx='6' fill='%230b1016'/%3E%3Cpath d='M5 11 12 5l7 6v8a1 1 0 0 1-1 1h-4v-5h-4v5H6a1 1 0 0 1-1-1z' fill='none' stroke='%23ffc87a' stroke-width='1.6' stroke-linejoin='round'/%3E%3C/svg%3E" />
+
+<title>智能空间平台 HomePlan · 智能家居空间控制</title>
+<style>
+:root {
+  --bg0: #06090d;
+  --bg1: #0b1016;
+  --bg2: #111820;
+  --panel: rgba(17, 23, 31, 0.78);
+  --panel-solid: #121922;
+  --line: rgba(255, 255, 255, 0.07);
+  --line-strong: rgba(255, 255, 255, 0.12);
+  --txt: #e9eef5;
+  --txt2: #9aa8b8;
+  --txt3: #5f6d7c;
+  --lamp: #ffc87a;
+  --warm: #ffb457;
+  --cyan: #5fe3d0;
+  --blue: #6ea8ff;
+  --red: #ff7a6a;
+  --green: #6ee7a8;
+  --room-fill: #18222c;
+  --ease: cubic-bezier(0.22, 1, 0.36, 1);
+  --radius: 16px;
+  --rail-w: 248px;
+}
+body.rail-collapsed { --rail-w: 0px; }
+
+* { box-sizing: border-box; }
+[hidden] { display: none !important; }
+
+html, body {
+  margin: 0;
+  height: 100%;
+  background: var(--bg0);
+  color: var(--txt);
+  font-family: -apple-system, BlinkMacSystemFont, "PingFang SC", "Hiragino Sans GB",
+    "Noto Sans SC", "Segoe UI", Roboto, sans-serif;
+  -webkit-font-smoothing: antialiased;
+  text-rendering: optimizeLegibility;
+  overflow: hidden;
+}
+
+button { font: inherit; color: inherit; background: none; border: 0; cursor: pointer; }
+ul { list-style: none; margin: 0; padding: 0; }
+h1 { margin: 0; font-size: 15px; font-weight: 600; letter-spacing: 0.01em; }
+p { margin: 0; }
+
+.app {
+  display: grid;
+  grid-template-columns: var(--rail-w) 1fr;
+  grid-template-rows: 66px 1fr;
+  height: 100vh;
+  height: 100dvh;
+  overflow: hidden;
+  transition: grid-template-columns 0.44s var(--ease);
+  background:
+    radial-gradient(1100px 620px at 18% -10%, rgba(95, 227, 208, 0.07), transparent 62%),
+    radial-gradient(900px 600px at 100% 110%, rgba(255, 180, 87, 0.06), transparent 60%),
+    var(--bg0);
+}
+
+/* ---------------- top bar ---------------- */
+.topbar {
+  grid-column: 1 / -1;
+  display: flex;
+  align-items: center;
+  gap: 26px;
+  padding: 0 20px 0 18px;
+  border-bottom: 1px solid var(--line);
+  background: linear-gradient(180deg, rgba(12, 17, 23, 0.92), rgba(9, 13, 18, 0.7));
+  backdrop-filter: blur(14px);
+  z-index: 20;
+}
+
+.brand { display: flex; align-items: center; gap: 10px; width: 212px; flex: none; }
+.brand-mark {
+  width: 34px; height: 34px; border-radius: 11px;
+  display: grid; place-items: center;
+  color: var(--lamp);
+  background: linear-gradient(160deg, rgba(255, 200, 122, 0.16), rgba(255, 200, 122, 0.02));
+  border: 1px solid rgba(255, 200, 122, 0.22);
+  box-shadow: 0 0 24px rgba(255, 180, 87, 0.12) inset;
+}
+.brand-mark svg { width: 19px; height: 19px; }
+.brand-text { display: flex; flex-direction: column; line-height: 1.15; }
+.brand-text strong { font-size: 13.5px; letter-spacing: 0.22em; }
+.brand-text span { font-size: 10.5px; color: var(--txt3); letter-spacing: 0.16em; }
+
+.plan-title { flex: 1; display: flex; align-items: baseline; gap: 10px; min-width: 0; }
+.plan-title h1 { font-size: 14px; color: var(--txt); }
+.plan-title p { font-size: 11.5px; color: var(--txt3); letter-spacing: 0.04em; white-space: nowrap; }
+
+.topbar-right { display: flex; align-items: center; gap: 18px; }
+
+.env-readout { display: flex; align-items: center; gap: 16px; }
+.env-item { display: flex; flex-direction: column; align-items: flex-end; gap: 2px; }
+.env-item b { font-size: 13px; font-weight: 600; font-variant-numeric: tabular-nums; letter-spacing: 0.01em; }
+.env-item small { font-size: 10px; color: var(--txt3); letter-spacing: 0.08em; }
+.env-item.weather { padding-left: 16px; border-left: 1px solid var(--line); }
+.env-item.weather b { color: var(--txt2); font-weight: 500; }
+
+.seg {
+  display: flex; padding: 3px; gap: 2px;
+  background: rgba(255, 255, 255, 0.04);
+  border: 1px solid var(--line);
+  border-radius: 10px;
+}
+.seg button {
+  padding: 6px 13px; border-radius: 7px; font-size: 12px; color: var(--txt2);
+  transition: background 0.25s var(--ease), color 0.25s var(--ease);
+}
+.seg button:hover { color: var(--txt); }
+.seg button.active {
+  color: #0c1117; font-weight: 600;
+  background: linear-gradient(180deg, #f3f7fb, #d9e3ee);
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.35);
+}
+
+/* ---------------- rail ---------------- */
+.rail {
+  grid-row: 2; grid-column: 1;
+  display: flex; flex-direction: column;
+  padding: 18px 14px 16px;
+  border-right: 1px solid var(--line);
+  background: linear-gradient(180deg, rgba(11, 16, 22, 0.55), rgba(8, 12, 17, 0.9));
+  overflow-y: auto;
+  min-width: 0;
+  z-index: 10;
+  transition: opacity 0.3s var(--ease), transform 0.44s var(--ease);
+}
+body.rail-collapsed .rail {
+  opacity: 0;
+  transform: translateX(-18px);
+  pointer-events: none;
+}
+.rail-block + .rail-block { margin-top: 22px; }
+.rail-head {
+  display: flex; align-items: center; justify-content: space-between;
+  padding: 0 6px 9px;
+}
+.rail-head span { font-size: 11px; color: var(--txt3); letter-spacing: 0.14em; }
+.rail-head em { font-style: normal; font-size: 11px; color: var(--txt3); font-variant-numeric: tabular-nums; }
+
+.floor-switch { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+.floor {
+  display: flex; flex-direction: column; gap: 2px; align-items: flex-start;
+  padding: 10px 12px; border-radius: 12px;
+  border: 1px solid var(--line);
+  background: rgba(255, 255, 255, 0.025);
+  font-size: 13px; font-weight: 600;
+  transition: all 0.25s var(--ease);
+}
+.floor span { font-size: 9.5px; font-weight: 400; color: var(--txt3); letter-spacing: 0.08em; }
+.floor.is-active {
+  border-color: rgba(255, 200, 122, 0.34);
+  background: linear-gradient(160deg, rgba(255, 200, 122, 0.14), rgba(255, 200, 122, 0.03));
+  color: var(--lamp);
+}
+.floor.is-active span { color: rgba(255, 200, 122, 0.6); }
+.floor.is-locked { opacity: 0.4; cursor: not-allowed; }
+
+.rail-rooms { flex: 1; min-height: 0; display: flex; flex-direction: column; }
+.room-list { display: flex; flex-direction: column; gap: 2px; overflow-y: auto; margin: 0 -4px; padding: 0 4px; }
+.room-item {
+  display: grid; grid-template-columns: 8px 1fr auto; align-items: center; gap: 10px;
+  padding: 8px 10px; border-radius: 10px; width: 100%; text-align: left;
+  transition: background 0.2s var(--ease);
+}
+.room-item:hover { background: rgba(255, 255, 255, 0.05); }
+.room-item.is-active { background: rgba(255, 200, 122, 0.08); }
+.room-dot {
+  width: 6px; height: 6px; border-radius: 50%;
+  background: var(--txt3); transition: all 0.4s var(--ease);
+  box-shadow: 0 0 0 0 rgba(255, 200, 122, 0);
+}
+.room-item.lit .room-dot {
+  background: var(--lamp);
+  box-shadow: 0 0 10px 2px rgba(255, 200, 122, 0.45);
+}
+.room-name { font-size: 12.5px; color: var(--txt2); }
+.room-item.is-active .room-name, .room-item.lit .room-name { color: var(--txt); }
+.room-meta { font-size: 10.5px; color: var(--txt3); font-variant-numeric: tabular-nums; }
+
+.rail-env { padding-top: 4px; border-top: 1px solid var(--line); }
+.time-range {
+  -webkit-appearance: none; appearance: none;
+  width: 100%; height: 22px; background: transparent; cursor: pointer;
+}
+.time-range::-webkit-slider-runnable-track {
+  height: 4px; border-radius: 4px;
+  background: linear-gradient(90deg, #1c2734, #2a3b4d 35%, #ffb457 72%, #2b3442);
+}
+.time-range::-webkit-slider-thumb {
+  -webkit-appearance: none; width: 14px; height: 14px; margin-top: -5px;
+  border-radius: 50%; background: #fff;
+  box-shadow: 0 0 0 4px rgba(255, 200, 122, 0.18), 0 2px 6px rgba(0, 0, 0, 0.6);
+}
+.time-range::-moz-range-track { height: 4px; border-radius: 4px; background: #2a3b4d; }
+.time-range::-moz-range-thumb { width: 14px; height: 14px; border: 0; border-radius: 50%; background: #fff; }
+.time-scale { display: flex; justify-content: space-between; margin-top: 3px; }
+.time-scale span { font-size: 9.5px; color: var(--txt3); font-variant-numeric: tabular-nums; }
+.env-note { margin-top: 8px; font-size: 10.5px; color: var(--txt3); line-height: 1.5; }
+
+/* ---------------- stage ---------------- */
+.stage {
+  grid-row: 2; grid-column: 2;
+  position: relative; overflow: hidden;
+  display: grid; place-items: center;
+  --sheet-offset: 0px;
+  padding-right: var(--sheet-offset);
+  transition: padding-right 0.44s var(--ease);
+  isolation: isolate;
+}
+body.has-sheet .stage { --sheet-offset: 372px; }
+.stage-glow {
+  position: absolute; inset: 0; pointer-events: none;
+  background:
+    radial-gradient(560px 380px at 50% 46%, rgba(255, 180, 87, 0.05), transparent 70%),
+    radial-gradient(1000px 700px at 50% 50%, rgba(20, 30, 42, 0.5), transparent 75%);
+  transition: opacity 0.8s var(--ease);
+}
+.stage-glow::after {
+  content: ""; position: absolute; inset: 0;
+  background-image: radial-gradient(rgba(255, 255, 255, 0.055) 1px, transparent 1px);
+  background-size: 26px 26px;
+  mask-image: radial-gradient(ellipse at center, #000 25%, transparent 76%);
+  opacity: 0.5;
+}
+.plan {
+  width: min(94%, 1240px);
+  height: min(84%, calc(100% - 188px));
+  overflow: visible;
+  touch-action: none;
+  cursor: grab;
+}
+.plan:active { cursor: grabbing; }
+
+.stage-hint {
+  position: absolute; left: calc(50% - var(--sheet-offset, 0px) / 2); transform: translateX(-50%); bottom: 12px;
+  display: flex; align-items: center; gap: 7px;
+  font-size: 10.5px; color: var(--txt3); letter-spacing: 0.04em;
+  pointer-events: none; opacity: 0.75;
+}
+.stage-hint kbd {
+  font-family: inherit; font-size: 10px; padding: 2px 6px; border-radius: 5px;
+  border: 1px solid var(--line-strong); background: rgba(255, 255, 255, 0.04); color: var(--txt2);
+}
+.stage-hint i { width: 3px; height: 3px; border-radius: 50%; background: var(--txt3); opacity: 0.5; }
+
+/* ---------------- scene bar ---------------- */
+.scene-bar {
+  position: absolute; left: calc(50% - var(--sheet-offset, 0px) / 2); bottom: 38px; transform: translateX(-50%);
+  display: flex; gap: 6px; padding: 6px;
+  border-radius: 18px;
+  border: 1px solid var(--line);
+  background: rgba(13, 18, 25, 0.82);
+  backdrop-filter: blur(16px) saturate(1.15);
+  box-shadow: 0 18px 44px rgba(0, 0, 0, 0.5), 0 0 0 1px rgba(255, 255, 255, 0.02) inset;
+  z-index: 6;
+}
+.scene-pill {
+  display: flex; align-items: center; gap: 8px;
+  padding: 9px 15px 9px 12px; border-radius: 13px;
+  font-size: 12.5px; color: var(--txt2); white-space: nowrap;
+  transition: background 0.25s var(--ease), color 0.25s var(--ease), transform 0.25s var(--ease);
+}
+.scene-pill svg { width: 16px; height: 16px; stroke-width: 1.6; opacity: 0.8; }
+.scene-pill:hover { background: rgba(255, 255, 255, 0.06); color: var(--txt); }
+.scene-pill:active { transform: scale(0.97); }
+.scene-pill.is-active {
+  color: #1a1206;
+  background: linear-gradient(180deg, #ffd79b, #f0b866);
+  box-shadow: 0 6px 20px rgba(240, 184, 102, 0.28);
+}
+.scene-pill.is-active svg { opacity: 1; }
+.scene-pill.is-running { animation: scenePulse 1.2s var(--ease); }
+@keyframes scenePulse {
+  0% { box-shadow: 0 0 0 0 rgba(255, 200, 122, 0.5); }
+  100% { box-shadow: 0 0 0 18px rgba(255, 200, 122, 0); }
+}
+
+/* ---------------- control sheet ---------------- */
+.sheet {
+  position: fixed; right: 18px; top: 84px; bottom: 100px;
+  width: 352px; z-index: 30;
+  display: flex; flex-direction: column;
+  border-radius: 20px;
+  border: 1px solid var(--line-strong);
+  background: linear-gradient(180deg, rgba(23, 30, 39, 0.97), rgba(14, 19, 26, 0.99));
+  box-shadow: 0 30px 80px rgba(0, 0, 0, 0.62), 0 0 0 1px rgba(255, 255, 255, 0.03) inset;
+  transform: translateX(calc(100% + 24px));
+  will-change: transform, opacity;
+  opacity: 0;
+  transition: transform 0.5s var(--ease), opacity 0.35s var(--ease);
+  pointer-events: none;
+  overflow: hidden;
+}
+.sheet.is-open { transform: translateX(0); opacity: 1; pointer-events: auto; }
+
+.sheet-head { padding: 20px 20px 16px; border-bottom: 1px solid var(--line); }
+.sheet-top { display: flex; align-items: flex-start; gap: 12px; }
+.sheet-avatar {
+  width: 44px; height: 44px; border-radius: 14px; flex: none;
+  display: grid; place-items: center;
+  border: 1px solid rgba(255, 200, 122, 0.25);
+  background: linear-gradient(160deg, rgba(255, 200, 122, 0.16), rgba(255, 200, 122, 0.02));
+  color: var(--lamp);
+}
+.sheet-avatar svg { width: 21px; height: 21px; }
+.sheet-title { flex: 1; min-width: 0; }
+.sheet-title h2 { margin: 0 0 4px; font-size: 15px; font-weight: 600; }
+.sheet-title p { font-size: 11px; color: var(--txt3); letter-spacing: 0.04em; }
+.sheet-close {
+  width: 30px; height: 30px; border-radius: 9px; flex: none;
+  display: grid; place-items: center; color: var(--txt3);
+  transition: all 0.2s var(--ease);
+}
+.sheet-close:hover { background: rgba(255, 255, 255, 0.07); color: var(--txt); }
+
+.sheet-body { padding: 18px 20px 22px; overflow-y: auto; flex: 1; }
+
+.power-row { display: flex; align-items: center; justify-content: space-between; margin-bottom: 20px; }
+.power-label { display: flex; flex-direction: column; gap: 3px; }
+.power-label b { font-size: 12.5px; font-weight: 500; }
+.power-label small { font-size: 10.5px; color: var(--txt3); }
+.switch {
+  width: 52px; height: 30px; border-radius: 999px; padding: 3px;
+  background: rgba(255, 255, 255, 0.09);
+  border: 1px solid var(--line);
+  transition: background 0.3s var(--ease), border-color 0.3s var(--ease);
+  flex: none;
+}
+.switch i {
+  display: block; width: 22px; height: 22px; border-radius: 50%;
+  background: #b9c5d2; transform: translateX(0);
+  transition: transform 0.35s var(--ease), background 0.3s;
+  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.45);
+}
+.switch.on { background: linear-gradient(180deg, #ffcf8d, #eaa94f); border-color: rgba(255, 200, 122, 0.5); }
+.switch.on i { transform: translateX(22px); background: #fff; }
+
+.ctl { margin-bottom: 20px; }
+.ctl:last-child { margin-bottom: 0; }
+.ctl-head { display: flex; align-items: center; justify-content: space-between; margin-bottom: 10px; }
+.ctl-head span { font-size: 11px; color: var(--txt3); letter-spacing: 0.1em; }
+.ctl-head b { font-size: 12px; font-weight: 600; font-variant-numeric: tabular-nums; color: var(--txt); }
+
+.slider { -webkit-appearance: none; appearance: none; width: 100%; height: 26px; background: transparent; cursor: pointer; }
+.slider::-webkit-slider-runnable-track {
+  height: 6px; border-radius: 6px;
+  background: linear-gradient(90deg, rgba(255, 200, 122, 0.85) var(--fill, 50%), rgba(255, 255, 255, 0.08) var(--fill, 50%));
+}
+.slider::-webkit-slider-thumb {
+  -webkit-appearance: none; width: 16px; height: 16px; margin-top: -5px; border-radius: 50%;
+  background: #fff; box-shadow: 0 2px 8px rgba(0, 0, 0, 0.6);
+}
+.slider::-moz-range-track { height: 6px; border-radius: 6px; background: rgba(255, 255, 255, 0.1); }
+.slider::-moz-range-progress { height: 6px; border-radius: 6px; background: rgba(255, 200, 122, 0.85); }
+.slider::-moz-range-thumb { width: 16px; height: 16px; border: 0; border-radius: 50%; background: #fff; }
+.slider.cool::-webkit-slider-runnable-track {
+  background: linear-gradient(90deg, rgba(110, 168, 255, 0.85) var(--fill, 50%), rgba(255, 255, 255, 0.08) var(--fill, 50%));
+}
+
+.chips { display: flex; gap: 7px; flex-wrap: wrap; }
+.chip {
+  padding: 7px 13px; border-radius: 9px; font-size: 11.5px; color: var(--txt2);
+  border: 1px solid var(--line); background: rgba(255, 255, 255, 0.03);
+  transition: all 0.2s var(--ease);
+}
+.chip:hover { border-color: var(--line-strong); color: var(--txt); }
+.chip.is-on {
+  color: #1a1206; background: linear-gradient(180deg, #ffd79b, #eeb35f);
+  border-color: transparent; font-weight: 600;
+}
+.chip.is-on.cool { color: #08131f; background: linear-gradient(180deg, #a9cdff, #6ea8ff); }
+
+.swatches { display: flex; gap: 10px; }
+.swatch {
+  width: 26px; height: 26px; border-radius: 50%;
+  border: 1px solid rgba(255, 255, 255, 0.18);
+  transition: transform 0.2s var(--ease), box-shadow 0.2s;
+}
+.swatch:hover { transform: scale(1.08); }
+.swatch.is-on { box-shadow: 0 0 0 2px var(--bg1), 0 0 0 3.5px rgba(255, 255, 255, 0.7); }
+
+.metrics { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
+.metric {
+  padding: 12px 12px 11px; border-radius: 12px;
+  border: 1px solid var(--line); background: rgba(255, 255, 255, 0.025);
+}
+.metric b { display: block; font-size: 17px; font-weight: 600; font-variant-numeric: tabular-nums; letter-spacing: -0.01em; }
+.metric small { display: block; margin-top: 4px; font-size: 10px; color: var(--txt3); letter-spacing: 0.06em; }
+
+.temp-dial { display: flex; align-items: center; justify-content: space-between; padding: 6px 0 14px; }
+.temp-btn {
+  width: 42px; height: 42px; border-radius: 13px; display: grid; place-items: center;
+  border: 1px solid var(--line-strong); background: rgba(255, 255, 255, 0.04);
+  font-size: 19px; color: var(--txt2); transition: all 0.2s var(--ease);
+}
+.temp-btn:hover { background: rgba(255, 255, 255, 0.09); color: var(--txt); }
+.temp-value { display: flex; align-items: flex-start; gap: 2px; font-variant-numeric: tabular-nums; }
+.temp-value b { font-size: 44px; font-weight: 300; line-height: 0.95; letter-spacing: -0.03em; }
+.temp-value span { font-size: 15px; color: var(--txt3); margin-top: 4px; }
+
+.cam-view {
+  position: relative; aspect-ratio: 16 / 10; border-radius: 12px; overflow: hidden;
+  border: 1px solid var(--line); margin-bottom: 14px;
+  background:
+    radial-gradient(120% 90% at 30% 20%, rgba(120, 150, 180, 0.22), transparent 60%),
+    linear-gradient(160deg, #1b2530, #0d141b 60%, #090e13);
+}
+.cam-view::before {
+  content: ""; position: absolute; inset: 0;
+  background-image: repeating-linear-gradient(0deg, rgba(255, 255, 255, 0.05) 0 1px, transparent 1px 3px);
+  opacity: 0.5; mix-blend-mode: overlay;
+}
+.cam-view::after {
+  content: "● REC"; position: absolute; left: 10px; top: 9px;
+  font-size: 9px; letter-spacing: 0.12em; color: #ff6b5e; opacity: 0.9;
+}
+.cam-scan {
+  position: absolute; left: 0; right: 0; top: 0; height: 34%;
+  will-change: transform;
+  background: linear-gradient(180deg, transparent, rgba(95, 227, 208, 0.07), transparent);
+  animation: camScan 5s linear infinite;
+}
+@keyframes camScan { 0% { transform: translateY(-120%); } 100% { transform: translateY(420%); } }
+.cam-grid {
+  position: absolute; inset: 12% 8%;
+  border: 1px solid rgba(255, 255, 255, 0.07); border-radius: 4px;
+}
+.cam-time {
+  position: absolute; right: 9px; bottom: 8px; font-size: 9px; color: rgba(255, 255, 255, 0.45);
+  font-variant-numeric: tabular-nums;
+}
+
+.entity-foot {
+  margin-top: 18px; padding-top: 14px; border-top: 1px solid var(--line);
+  display: flex; justify-content: space-between; gap: 10px;
+  font-size: 10px; color: var(--txt3); font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+}
+.entity-foot span:last-child { color: var(--green); }
+
+.lock-state {
+  display: flex; align-items: center; gap: 12px; padding: 16px; border-radius: 14px;
+  border: 1px solid var(--line); background: rgba(110, 231, 168, 0.06); margin-bottom: 16px;
+}
+.lock-state.unlocked { background: rgba(255, 122, 106, 0.08); border-color: rgba(255, 122, 106, 0.25); }
+.lock-state b { font-size: 13px; display: block; margin-bottom: 3px; }
+.lock-state small { font-size: 10.5px; color: var(--txt3); }
+.lock-state svg { width: 22px; height: 22px; color: var(--green); }
+.lock-state.unlocked svg { color: var(--red); }
+
+.btn-primary {
+  width: 100%; padding: 12px; border-radius: 12px; font-size: 12.5px; font-weight: 600;
+  color: #1a1206; background: linear-gradient(180deg, #ffd79b, #eeb35f);
+  transition: filter 0.2s, transform 0.2s var(--ease);
+}
+.btn-primary:hover { filter: brightness(1.06); }
+.btn-primary:active { transform: scale(0.985); }
+.btn-ghost {
+  width: 100%; padding: 12px; border-radius: 12px; font-size: 12.5px;
+  border: 1px solid var(--line-strong); color: var(--txt2);
+}
+.btn-ghost:hover { background: rgba(255, 255, 255, 0.05); color: var(--txt); }
+
+/* ---------------- toast ---------------- */
+.toast {
+  position: fixed; left: 50%; top: 82px; transform: translate(-50%, -14px);
+  padding: 10px 18px; border-radius: 12px; z-index: 60;
+  border: 1px solid var(--line-strong);
+  background: rgba(20, 26, 34, 0.94);
+  backdrop-filter: blur(12px);
+  box-shadow: 0 16px 40px rgba(0, 0, 0, 0.5);
+  font-size: 12px; color: var(--txt); letter-spacing: 0.03em;
+  opacity: 0; pointer-events: none;
+  transition: all 0.4s var(--ease);
+  display: flex; align-items: center; gap: 9px;
+}
+.toast.show { opacity: 1; transform: translate(-50%, 0); }
+.toast::before {
+  content: ""; width: 6px; height: 6px; border-radius: 50%;
+  background: var(--lamp); box-shadow: 0 0 10px 2px rgba(255, 200, 122, 0.6);
+}
+
+/* ---------------- svg plan ---------------- */
+.layer-furniture, .layer-walls, .layer-openings, .layer-curtains,
+.layer-labels, .layer-climate, .room-ambient { pointer-events: none; }
+.curtain, .curtain-panel { pointer-events: none; }
+.room-fill {
+  fill: var(--room-fill);
+  transition: fill 0.6s var(--ease), opacity 0.5s var(--ease);
+}
+.room-fill.is-outdoor { fill: #101820; }
+.room-hit { fill: transparent; cursor: pointer; }
+.wall { stroke: #d3e1f0; stroke-width: 7.6; stroke-linejoin: round; opacity: 0.52; }
+.wall.thin { stroke-width: 4.5; opacity: 0.45; }
+.wall-inner { stroke: #0a0f14; stroke-width: 3; opacity: 0.5; }
+
+.furniture { fill: #202b37; stroke: #3b4d5d; stroke-width: 1.1; }
+.furniture-soft { fill: #26323f; stroke: #40525f; stroke-width: 1; }
+.furniture-line { fill: none; stroke: #40525f; stroke-width: 1; }
+.furniture-detail { fill: none; stroke: #2b3945; stroke-width: 1; }
+.furniture-accent { fill: rgba(255, 200, 122, 0.06); stroke: rgba(255, 200, 122, 0.18); stroke-width: 1; }
+.plant-leaf { fill: rgba(110, 160, 130, 0.22); stroke: rgba(120, 175, 140, 0.35); stroke-width: 1; }
+
+.room-label {
+  fill: rgba(233, 238, 245, 0.4);
+  font-size: 12px; letter-spacing: 0.18em;
+  pointer-events: none; user-select: none;
+  transition: fill 0.4s var(--ease);
+}
+.room-label.lit { fill: rgba(233, 238, 245, 0.72); }
+.room-area { fill: rgba(233, 238, 245, 0.2); font-size: 9px; letter-spacing: 0.1em; pointer-events: none; }
+
+.room-ambient { opacity: 0; transition: opacity 0.55s cubic-bezier(0.22, 1, 0.36, 1); pointer-events: none; }
+.ambient-group { pointer-events: none; }
+
+.glow { pointer-events: none; will-change: transform, opacity; transition: opacity 0.35s var(--ease); }
+
+.window-pane { fill: rgba(150, 205, 240, 0.12); stroke: rgba(178, 220, 248, 0.5); stroke-width: 1.1; }
+.window-line { stroke: rgba(186, 222, 248, 0.55); stroke-width: 1.2; }
+.door-gap { stroke: #0b1016; stroke-width: 10; stroke-linecap: butt; }
+.door-leaf { stroke: rgba(232, 241, 250, 0.72); stroke-width: 2.3; stroke-linecap: round; }
+.door-arc { fill: none; stroke: rgba(219, 228, 239, 0.22); stroke-width: 1; stroke-dasharray: 3 4; }
+.door-threshold { stroke: rgba(255, 200, 122, 0.22); stroke-width: 2; }
+
+.curtain-track { stroke: rgba(255, 255, 255, 0.16); stroke-width: 2; }
+.curtain-panel {
+  fill: rgba(198, 214, 232, 0.16);
+  stroke: rgba(198, 214, 232, 0.3);
+  stroke-width: 1;
+  will-change: transform;
+}
+.curtain-fold { stroke: rgba(198, 214, 232, 0.18); stroke-width: 1; }
+/* 上下帘：单片 + 卷轴端，视觉上区别于对开帘 */
+.curtain[data-kind="roller"] .curtain-panel {
+  fill: rgba(198, 214, 232, 0.22);
+  stroke: rgba(214, 228, 244, 0.5);
+}
+.curtain[data-kind="roller"] .curtain-track { stroke: rgba(255, 255, 255, 0.26); stroke-width: 3; }
+
+.device { cursor: pointer; outline: none; }
+.device-hit { fill: transparent; }
+.device-ring {
+  fill: rgba(9, 13, 18, 0.9);
+  stroke: rgba(255, 255, 255, 0.14);
+  stroke-width: 1.2;
+  transition: all 0.35s var(--ease);
+}
+.device-ring-outer {
+  fill: none; stroke: rgba(255, 255, 255, 0.06); stroke-width: 1;
+  transition: all 0.35s var(--ease);
+}
+.device-icon {
+  fill: none; stroke: #93a3b5; stroke-width: 1.6;
+  stroke-linecap: round; stroke-linejoin: round;
+  transition: stroke 0.3s var(--ease);
+  pointer-events: none;
+}
+.device.is-on .device-ring {
+  fill: var(--tone-soft, rgba(255, 200, 122, 0.16));
+  stroke: var(--tone, rgba(255, 200, 122, 0.75));
+}
+.device.is-on .device-ring-outer { stroke: var(--tone-line, rgba(255, 200, 122, 0.28)); }
+.device.is-on .device-icon { stroke: var(--tone-ink, #ffd79b); }
+.device.is-offline .device-icon { stroke: #5b6775; }
+.device.is-offline .device-ring { stroke-dasharray: 3 3; opacity: 0.6; }
+
+.device:hover .device-ring { stroke: rgba(255, 255, 255, 0.42); }
+.device.is-on:hover .device-ring { stroke: #ffe6bb; }
+.device.is-selected .device-ring {
+  stroke: #fff; stroke-width: 1.6;
+  fill: var(--tone-soft, rgba(255, 200, 122, 0.24));
+}
+.device.is-selected .device-ring-outer { stroke: rgba(255, 255, 255, 0.4); }
+
+.device-label {
+  fill: #e9eef5; font-size: 10.5px; letter-spacing: 0.04em;
+  text-anchor: middle; pointer-events: none;
+  opacity: 0; transition: opacity 0.25s var(--ease);
+  paint-order: stroke; stroke: rgba(6, 9, 13, 0.92); stroke-width: 3.5; stroke-linejoin: round;
+}
+.device:hover .device-label, .device.is-selected .device-label { opacity: 1; }
+
+.device-badge {
+  font-size: 8.5px; fill: rgba(255, 200, 122, 0.9);
+  text-anchor: middle; pointer-events: none; font-variant-numeric: tabular-nums;
+}
+
+.focus-ring {
+  fill: none; stroke: rgba(255, 200, 122, 0.5); stroke-width: 1;
+  opacity: 0; pointer-events: none;
+}
+.device.is-selected .focus-ring { animation: focusPulse 1.5s cubic-bezier(0.22, 1, 0.36, 1) 2; }
+/* 脉冲用缩放而不是改 r：改几何属性会让整张平面图每帧重绘 */
+.focus-ring { transform-box: fill-box; transform-origin: center; will-change: transform, opacity; }
+@keyframes focusPulse {
+  0% { transform: scale(0.72); opacity: 0.55; }
+  100% { transform: scale(1.75); opacity: 0; }
+}
+
+/* airflow */
+.airflow { opacity: 0; transition: opacity 0.5s var(--ease); pointer-events: none; }
+.airflow.on { opacity: 1; }
+/* 关着的设备不要继续跑动画：opacity:0 的元素仍在逐帧重绘 */
+.airflow:not(.on) path { animation-play-state: paused; }
+.airflow path {
+  fill: none; stroke: rgba(120, 200, 235, 0.45); stroke-width: 1.4;
+  stroke-linecap: round; stroke-dasharray: 6 9;
+  animation: flow var(--flow-speed, 2.6s) linear infinite;
+}
+.airflow[data-mode="heat"] path { stroke: rgba(255, 158, 110, 0.5); }
+.airflow[data-mode="fan_only"] path { stroke: rgba(95, 227, 208, 0.42); }
+.airflow[data-mode="dry"] path { stroke: rgba(181, 140, 255, 0.42); }
+/* 新风：绿色送风，和空调的冷色区分开 */
+.airflow[data-kind="fresh"] path { stroke: rgba(120, 226, 170, 0.45); }
+/* 地暖：向上飘的热流，不用虚线气流 */
+.airflow[data-kind="heat"] path.heat-wave {
+  fill: none; stroke: rgba(255, 150, 96, 0.44); stroke-width: 1.6;
+  stroke-linecap: round; stroke-dasharray: none;
+  /* SVG 里的 transform 动画默认会逐帧重绘整张图；提升成合成层后只重绘自己 */
+  will-change: transform, opacity;
+  animation: rise 2.8s ease-in-out infinite;
+}
+@keyframes rise {
+  0% { opacity: 0; }
+  40% { opacity: 0.9; }
+  100% { opacity: 0; }
+}
+@keyframes flow { to { stroke-dashoffset: -30; } }
+
+/* view modes */
+body[data-view="light"] .room-fill { fill: #080d12; }
+body[data-view="light"] .wall { stroke: rgba(190, 210, 232, 0.36); }
+body[data-view="light"] .furniture,
+body[data-view="light"] .furniture-soft { fill: #0b1117; stroke: #1a2530; }
+body[data-view="light"] .furniture-line,
+body[data-view="light"] .furniture-detail { stroke: #16212b; }
+body[data-view="light"] .room-label { fill: rgba(233, 238, 245, 0.22); }
+body[data-view="light"] .device-ring { fill: rgba(8, 12, 17, 0.92); }
+
+body[data-view="climate"] .ambient-group { opacity: 0 !important; }
+body[data-view="climate"] .room-fill { fill: #0b1117; }
+body[data-view="climate"] .furniture { opacity: 0.85; }
+body[data-view="climate"] .climate-fill { opacity: 1; }
+body[data-view="climate"] .climate-tag { opacity: 1; }
+
+.climate-fill { opacity: 0; fill-opacity: 0.34; transition: opacity 0.6s var(--ease); pointer-events: none; }
+.climate-tag {
+  opacity: 0; transition: opacity 0.6s var(--ease); pointer-events: none;
+  font-size: 12px; font-variant-numeric: tabular-nums; font-weight: 600; text-anchor: middle;
+  paint-order: stroke; stroke: rgba(6, 9, 13, 0.7); stroke-width: 3;
+}
+
+.view-fade { transition: opacity 0.45s var(--ease); }
+
+/* ---------------- mobile room chips ---------------- */
+.mobile-rooms { display: none; }
+.m-room {
+  padding: 7px 14px; border-radius: 999px; white-space: nowrap;
+  border: 1px solid var(--line); background: rgba(255, 255, 255, 0.03);
+  font-size: 11.5px; color: var(--txt2);
+  transition: all 0.25s var(--ease);
+}
+.m-room.lit { color: var(--lamp); border-color: rgba(255, 200, 122, 0.3); background: rgba(255, 200, 122, 0.08); }
+
+/* ---------------- responsive ---------------- */
+@media (max-width: 1180px) {
+  :root { --rail-w: 212px; }
+  .brand { width: 178px; }
+  .env-readout .env-item:nth-child(2) { display: none; }
+}
+
+@media (max-width: 900px) {
+  .app { grid-template-columns: 1fr; grid-template-rows: 58px 1fr; }
+  .topbar { gap: 12px; padding: 0 12px; }
+  .brand { width: auto; }
+  .brand-text { display: none; }
+  .plan-title p { display: none; }
+  .env-readout { display: none; }
+  .seg button { padding: 6px 10px; font-size: 11.5px; }
+  .top-icon { width: 32px; height: 32px; }
+  .topbar-right { gap: 10px; }
+  .rail { display: none; }
+  .stage {
+    grid-column: 1; grid-row: 2;
+    display: flex; flex-direction: column; align-items: center; justify-content: center;
+    gap: 12px;
+    padding: 10px 0 84px;
+    --sheet-offset: 0px !important;
+  }
+  .rail-toggle, .rail-tab { display: none !important; }
+  .mobile-rooms {
+    display: flex; gap: 8px; width: 100%; padding: 0 14px;
+    overflow-x: auto; scrollbar-width: none; flex: none;
+  }
+  .mobile-rooms::-webkit-scrollbar { display: none; }
+  .plan { width: 100%; height: 100%; min-height: 0; flex: 1 1 auto; }
+  body.is-calibrating .mobile-rooms { display: none; }
+  body.is-calibrating .stage { padding: 8px 0 250px; }
+  .scene-bar {
+    bottom: 14px; max-width: calc(100% - 20px);
+    overflow-x: auto; scrollbar-width: none; justify-content: flex-start;
+    mask-image: linear-gradient(90deg, #000 90%, transparent 100%);
+  }
+  .scene-bar::-webkit-scrollbar { display: none; }
+  .scene-pill { padding: 8px 12px; font-size: 12px; }
+  .stage-hint { display: none; }
+  .sheet::before {
+    content: ""; position: absolute; top: 8px; left: 50%; transform: translateX(-50%);
+    width: 38px; height: 3px; border-radius: 3px; background: rgba(255, 255, 255, 0.16);
+  }
+  .sheet {
+    left: 10px; right: 10px; top: auto; bottom: 10px; width: auto;
+    max-height: 70vh; border-radius: 22px;
+    transform: translateY(calc(100% + 20px));
+  }
+  .sheet.is-open { transform: translateY(0); }
+  .sheet .wheel { width: 116px; height: 116px; margin: 2px auto 12px; }
+  .sheet-body { padding: 16px 18px 20px; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  * { animation-duration: 0.01ms !important; transition-duration: 0.01ms !important; }
+}
+
+/* ---------------- 状态微调 ---------------- */
+.room-fill.is-hover { fill: #1e2836; }
+body[data-view="light"] .room-fill.is-hover { fill: #0e161d; }
+
+body[data-period="day"] .stage-glow {
+  background:
+    radial-gradient(760px 480px at 50% 40%, rgba(255, 232, 196, 0.09), transparent 70%),
+    radial-gradient(1000px 700px at 50% 50%, rgba(28, 40, 54, 0.4), transparent 75%);
+}
+body[data-period="dawn"] .stage-glow {
+  background:
+    radial-gradient(720px 460px at 42% 44%, rgba(255, 178, 140, 0.09), transparent 70%),
+    radial-gradient(1000px 700px at 50% 50%, rgba(24, 30, 42, 0.45), transparent 75%);
+}
+body[data-period="dusk"] .stage-glow {
+  background:
+    radial-gradient(760px 480px at 58% 46%, rgba(255, 150, 96, 0.1), transparent 70%),
+    radial-gradient(1000px 700px at 50% 50%, rgba(26, 26, 38, 0.45), transparent 75%);
+}
+body[data-period="night"] .window-pane { fill: rgba(70, 110, 160, 0.1); }
+body[data-period="day"] .window-pane { fill: rgba(190, 226, 255, 0.3); }
+body[data-period="dawn"] .window-pane,
+body[data-period="dusk"] .window-pane { fill: rgba(255, 186, 140, 0.2); }
+
+body[data-view="climate"] .device-label { opacity: 0; }
+body[data-view="climate"] .room-label { fill: rgba(255, 255, 255, 0.55); }
+
+.layer-climate .climate-tag { paint-order: stroke; }
+
+.room-warmth { pointer-events: none; transition: opacity 0.65s var(--ease); }
+.daylight-wash { mix-blend-mode: screen; transition: opacity 1.4s var(--ease); }
+
+/* ---------------- intro ---------------- */
+@keyframes layerIn {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+@keyframes chromeIn {
+  from { opacity: 0; transform: translateY(10px); }
+  to { opacity: 1; transform: none; }
+}
+#plan .layer-floor   { animation: layerIn 0.55s cubic-bezier(0.22, 1, 0.36, 1) backwards; }
+#plan .layer-ambient { animation: layerIn 0.9s  cubic-bezier(0.22, 1, 0.36, 1) 0.12s backwards; }
+#plan .layer-furniture { animation: layerIn 0.7s cubic-bezier(0.22, 1, 0.36, 1) 0.06s backwards; }
+#plan .layer-walls,
+#plan .layer-openings { animation: layerIn 0.7s cubic-bezier(0.22, 1, 0.36, 1) 0.02s backwards; }
+#plan .layer-curtains { animation: layerIn 0.7s cubic-bezier(0.22, 1, 0.36, 1) 0.22s backwards; }
+#plan .layer-devices  { animation: layerIn 0.8s cubic-bezier(0.22, 1, 0.36, 1) 0.3s backwards; }
+#plan .layer-labels   { animation: layerIn 0.8s cubic-bezier(0.22, 1, 0.36, 1) 0.36s backwards; }
+#plan .layer-climate  { animation: layerIn 0.6s cubic-bezier(0.22, 1, 0.36, 1) 0.2s backwards; }
+
+.is-booting .topbar,
+.is-booting .rail,
+.is-booting .stage-bar,
+.is-booting .scene-bar { animation: chromeIn 0.7s cubic-bezier(0.22, 1, 0.36, 1) backwards; }
+.is-booting .rail { animation-delay: 0.08s; }
+.is-booting .stage-bar { animation-delay: 0.14s; }
+.is-booting .scene-bar { animation-delay: 0.2s; }
+
+/* ================= 顶栏图标按钮 ================= */
+.top-icon {
+  width: 34px; height: 34px; flex: none;
+  border-radius: 10px; display: grid; place-items: center;
+  color: var(--txt3); border: 1px solid var(--line);
+  background: rgba(255, 255, 255, 0.02);
+  transition: all 0.22s var(--ease);
+}
+.top-icon svg { width: 17px; height: 17px; }
+.top-icon:hover { color: var(--lamp); border-color: rgba(255, 200, 122, 0.34); background: rgba(255, 200, 122, 0.07); }
+
+/* ================= 侧栏开关 ================= */
+.rail-toggle {
+  width: 34px; height: 34px; flex: none; margin-right: -8px;
+  border-radius: 10px; display: grid; place-items: center;
+  color: var(--txt3); border: 1px solid transparent;
+  transition: all 0.22s var(--ease);
+}
+.rail-toggle svg { width: 18px; height: 18px; }
+.rail-toggle:hover { color: var(--txt); background: rgba(255, 255, 255, 0.05); border-color: var(--line); }
+body.rail-collapsed .rail-toggle { color: var(--lamp); }
+
+.rail-tab {
+  position: fixed; left: 0; top: 50%; transform: translateY(-50%);
+  width: 22px; height: 62px; z-index: 18;
+  display: grid; place-items: center;
+  border-radius: 0 10px 10px 0;
+  border: 1px solid var(--line);
+  border-left: 0;
+  background: rgba(18, 25, 34, 0.92);
+  color: var(--txt3);
+  box-shadow: 6px 0 20px rgba(0, 0, 0, 0.34);
+  animation: tabIn 0.4s var(--ease);
+  transition: color 0.2s, width 0.2s var(--ease);
+}
+.rail-tab:hover { color: var(--lamp); width: 26px; }
+.rail-tab svg { width: 13px; height: 13px; }
+@keyframes tabIn { from { opacity: 0; transform: translateY(-50%) translateX(-8px); } }
+
+/* ================= 户型底图 ================= */
+.rail-bg { padding-top: 14px; border-top: 1px solid var(--line); }
+.bg-upload {
+  width: 100%; display: flex; align-items: center; gap: 9px;
+  padding: 10px 12px; border-radius: 11px;
+  border: 1px dashed rgba(255, 255, 255, 0.14);
+  background: rgba(255, 255, 255, 0.02);
+  color: var(--txt2); font-size: 12px;
+  transition: all 0.22s var(--ease);
+}
+.bg-upload svg { width: 17px; height: 17px; flex: none; opacity: 0.8; }
+.bg-upload:hover {
+  color: var(--txt); border-color: rgba(255, 200, 122, 0.38);
+  background: rgba(255, 200, 122, 0.06);
+}
+body.has-bg .bg-upload { border-style: solid; border-color: rgba(255, 200, 122, 0.28); color: var(--lamp); }
+
+.bg-actions { display: grid; grid-template-columns: repeat(3, 1fr); gap: 5px; margin-top: 7px; }
+.bg-actions button {
+  padding: 7px 0; border-radius: 8px; font-size: 10.5px; color: var(--txt3);
+  border: 1px solid var(--line); background: rgba(255, 255, 255, 0.02);
+  transition: all 0.2s var(--ease);
+}
+.bg-actions button:hover { color: var(--txt); border-color: var(--line-strong); background: rgba(255, 255, 255, 0.05); }
+.bg-hint { margin-top: 8px; font-size: 10px; color: var(--txt3); line-height: 1.5; }
+
+/* 底图图层：矢量层可按需隐藏，避免和装修图重复 */
+.plan-bg { transition: opacity 0.4s var(--ease); }
+body.bg-screen .plan-bg { mix-blend-mode: screen; }
+body.has-bg .room-fill { fill: #0a0f14; }
+body.bg-hide-structure .layer-walls,
+body.bg-hide-structure .layer-openings,
+body.bg-hide-furniture .layer-furniture,
+body.bg-hide-labels .layer-labels { opacity: 0; }
+
+body.is-calibrating .scene-bar,
+body.is-calibrating .stage-hint { opacity: 0; pointer-events: none; }
+body.is-calibrating .device { opacity: 0.55; }
+body.is-calibrating .plan { cursor: move; }
+body.is-calibrating .stage { padding-bottom: 152px; }
+@media (max-width: 700px) {
+  .calib-bar { bottom: 8px; padding: 10px 12px; gap: 8px; border-radius: 14px; }
+  .calib-title span { display: none; }
+  .calib-tools button { padding: 5px 8px; font-size: 10.5px; }
+  .calib-body { gap: 10px; }
+  .calib-field input[type="range"] { width: 82px; }
+}
+body.is-calibrating .layer-ambient { opacity: 0.5; }
+
+body.is-dropping .stage::after {
+  content: "松开以导入平面图";
+  position: absolute; inset: 18px; z-index: 8;
+  display: grid; place-items: center;
+  border: 2px dashed rgba(255, 200, 122, 0.5); border-radius: 20px;
+  background: rgba(255, 200, 122, 0.06);
+  color: var(--lamp); font-size: 13px; letter-spacing: 0.08em;
+  pointer-events: none;
+}
+
+/* ================= 标定条 ================= */
+.calib-bar {
+  position: fixed; left: 50%; bottom: 18px; transform: translateX(-50%);
+  z-index: 45; width: min(780px, calc(100% - 24px));
+  padding: 13px 16px 14px;
+  display: flex; flex-direction: column; gap: 11px;
+  border-radius: 18px;
+  border: 1px solid var(--line-strong);
+  background: rgba(15, 21, 28, 0.97);
+  box-shadow: 0 24px 60px rgba(0, 0, 0, 0.6);
+  animation: calibIn 0.35s var(--ease);
+}
+@keyframes calibIn { from { opacity: 0; transform: translate(-50%, 12px); } }
+
+.calib-top { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+.calib-title { display: flex; align-items: baseline; gap: 10px; min-width: 0; }
+.calib-title b { font-size: 13px; }
+.calib-title span { font-size: 11px; color: var(--txt3); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.calib-tools { display: flex; gap: 6px; flex: none; }
+.calib-tools button {
+  padding: 6px 11px; border-radius: 8px; font-size: 11.5px; color: var(--txt2);
+  border: 1px solid var(--line); background: rgba(255, 255, 255, 0.03);
+  transition: all 0.2s var(--ease);
+}
+.calib-tools button:hover { color: var(--txt); border-color: var(--line-strong); background: rgba(255, 255, 255, 0.07); }
+
+.calib-body { display: flex; align-items: center; gap: 20px; flex-wrap: wrap; }
+.calib-field { display: flex; align-items: center; gap: 8px; font-size: 11px; color: var(--txt3); }
+.calib-field > span { white-space: nowrap; }
+.calib-field input[type="range"] { width: 108px; accent-color: #eeb35f; }
+.calib-seg { display: flex; gap: 2px; padding: 2px; border-radius: 8px; background: rgba(255, 255, 255, 0.04); }
+.calib-seg button { padding: 4px 10px; border-radius: 6px; font-size: 11px; color: var(--txt3); }
+.calib-seg button.active { background: rgba(255, 255, 255, 0.12); color: var(--txt); }
+.calib-vec { gap: 10px; }
+.calib-check { display: flex; align-items: center; gap: 4px; font-size: 11px; color: var(--txt2); cursor: pointer; }
+.calib-check input { accent-color: #eeb35f; }
+.calib-foot { display: flex; justify-content: flex-end; gap: 8px; }
+.calib-foot .btn-ghost, .calib-foot .btn-primary { width: auto; padding: 9px 20px; }
+
+/* ================= 灯光：模式 / 色温 / 色盘 ================= */
+.mode-tabs {
+  display: flex; gap: 3px; padding: 3px; margin-bottom: 18px;
+  border-radius: 10px; border: 1px solid var(--line);
+  background: rgba(255, 255, 255, 0.035);
+}
+.mode-tabs button {
+  flex: 1; padding: 7px 0; border-radius: 7px; font-size: 12px; color: var(--txt3);
+  transition: all 0.22s var(--ease);
+}
+.mode-tabs button.is-on {
+  color: var(--txt); font-weight: 600;
+  background: rgba(255, 255, 255, 0.09);
+  box-shadow: 0 1px 6px rgba(0, 0, 0, 0.28);
+}
+
+.temp-slider { height: 30px; }
+.temp-slider::-webkit-slider-runnable-track {
+  height: 8px; border-radius: 6px;
+  background: linear-gradient(90deg, #ff9a4a 0%, #ffc98d 26%, #fff1dd 52%, #d6e9ff 78%, #a5c8ff 100%);
+  box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.08);
+}
+.temp-slider::-webkit-slider-thumb {
+  width: 18px; height: 18px; margin-top: -5px;
+  background: var(--thumb, #fff);
+  border: 2px solid #fff;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.55);
+}
+.temp-slider::-moz-range-track {
+  height: 8px; border-radius: 6px;
+  background: linear-gradient(90deg, #ff9a4a, #ffc98d 26%, #fff1dd 52%, #d6e9ff 78%, #a5c8ff);
+}
+.temp-slider::-moz-range-thumb { width: 16px; height: 16px; border: 2px solid #fff; background: var(--thumb, #fff); }
+.temp-scale { display: flex; justify-content: space-between; margin: 1px 2px 10px; }
+.temp-scale span { font-size: 9.5px; color: var(--txt3); font-variant-numeric: tabular-nums; }
+
+.chip i { font-style: normal; font-size: 9px; opacity: 0.5; margin-left: 5px; }
+
+.wheel {
+  position: relative; width: 132px; height: 132px; margin: 6px auto 16px;
+  border-radius: 50%; cursor: crosshair; touch-action: none;
+  background:
+    radial-gradient(circle closest-side, #fff 0%, rgba(255, 255, 255, 0.86) 12%, rgba(255, 255, 255, 0) 74%),
+    conic-gradient(from 0deg, #ff0000, #ffff00, #00ff00, #00ffff, #0000ff, #ff00ff, #ff0000);
+  box-shadow: 0 0 0 1px rgba(255, 255, 255, 0.12), 0 14px 34px rgba(0, 0, 0, 0.42);
+}
+.wheel::after {
+  content: ""; position: absolute; inset: 0; border-radius: 50%;
+  box-shadow: inset 0 0 0 1px rgba(0, 0, 0, 0.35);
+  pointer-events: none;
+}
+.wheel-cursor {
+  position: absolute; width: 16px; height: 16px; margin: -8px 0 0 -8px;
+  border-radius: 50%; border: 2px solid #fff;
+  box-shadow: 0 0 0 1px rgba(0, 0, 0, 0.35), 0 3px 9px rgba(0, 0, 0, 0.55);
+  pointer-events: none;
+  transition: transform 0.15s var(--ease);
+}
+.wheel.is-dragging .wheel-cursor { transform: scale(1.18); }
+.wheel:focus-visible { outline: 2px solid rgba(255, 200, 122, 0.7); outline-offset: 4px; }
+
+.sheet .swatches { display: flex; flex-wrap: wrap; gap: 9px; }
+.sheet[data-type="light"] .sheet-avatar {
+  color: var(--dev-tone, var(--lamp));
+  border-color: var(--dev-tone, rgba(255, 200, 122, 0.25));
+  background: var(--dev-tone-soft, linear-gradient(160deg, rgba(255, 200, 122, 0.16), rgba(255, 200, 122, 0.02)));
+}
+.sheet[data-type="light"] .switch.on {
+  background: var(--dev-tone, linear-gradient(180deg, #ffcf8d, #eaa94f));
+  border-color: var(--dev-tone, rgba(255, 200, 122, 0.5));
+  box-shadow: inset 0 0 0 1px rgba(0, 0, 0, 0.14);
+}
+.sheet[data-type="light"] .slider::-webkit-slider-runnable-track {
+  background: linear-gradient(90deg, var(--dev-tone, rgba(255, 200, 122, 0.85)) var(--fill, 50%), rgba(255, 255, 255, 0.08) var(--fill, 50%));
+}
+
+/* ================= 窗帘动作 ================= */
+.cover-actions { display: grid; grid-template-columns: repeat(3, 1fr); gap: 7px; margin-bottom: 18px; }
+.cover-btn {
+  display: flex; flex-direction: column; align-items: center; gap: 6px;
+  padding: 11px 4px; border-radius: 12px; font-size: 11px; color: var(--txt3);
+  border: 1px solid var(--line); background: rgba(255, 255, 255, 0.025);
+  transition: all 0.22s var(--ease);
+}
+.cover-btn svg { width: 18px; height: 18px; }
+.cover-btn:hover { color: var(--txt2); border-color: var(--line-strong); background: rgba(255, 255, 255, 0.05); }
+.cover-btn.is-on {
+  color: var(--lamp); border-color: rgba(255, 200, 122, 0.34);
+  background: rgba(255, 200, 122, 0.08);
+}
+.cover-btn:active { transform: scale(0.97); }
+
+/* 空调模式色 */
+.chips .chip[data-mode].is-on {
+  color: #08111c;
+  background: var(--mode, #a9cdff);
+  border-color: transparent;
+}
+
+/* ---------- 多键开关：1/2/3/4/6/8 键共用一套网格 ---------- */
+.gang-grid {
+  display: grid; grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 8px; margin-top: 2px;
+}
+.gang-grid:has(.gang:nth-child(3):last-child) { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+.gang {
+  display: flex; align-items: center; gap: 9px;
+  padding: 11px 12px; border-radius: 11px; text-align: left;
+  border: 1px solid var(--line); background: rgba(255, 255, 255, 0.025);
+  color: var(--txt2); font-size: 12px;
+  transition: all 0.18s var(--ease);
+}
+.gang:hover { border-color: var(--line-strong); color: var(--txt); }
+.gang i {
+  width: 9px; height: 9px; border-radius: 50%; flex: none;
+  background: rgba(255, 255, 255, 0.14);
+  box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.08);
+  transition: all 0.2s var(--ease);
+}
+.gang.on {
+  color: var(--txt); border-color: rgba(255, 205, 138, 0.34);
+  background: linear-gradient(180deg, rgba(255, 196, 120, 0.14), rgba(255, 176, 90, 0.05));
+}
+.gang.on i {
+  background: #ffc478;
+  box-shadow: 0 0 0 3px rgba(255, 196, 120, 0.16), 0 0 12px rgba(255, 180, 100, 0.55);
+}
+.gang span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.gang-grid[data-count="1"] { grid-template-columns: 1fr; }
+
+/* ---------- 语音助手 ---------- */
+.voice-input { display: flex; gap: 8px; margin: 4px 0 10px; }
+.voice-input input {
+  flex: 1 1 auto; min-width: 0;
+  padding: 10px 12px; border-radius: 10px; font-size: 12.5px;
+  border: 1px solid var(--line); background: rgba(255, 255, 255, 0.04);
+  color: var(--txt); outline: none;
+  transition: border-color 0.2s var(--ease), background 0.2s;
+}
+.voice-input input::placeholder { color: var(--txt3); }
+.voice-input input:focus { border-color: rgba(255, 205, 138, 0.45); background: rgba(255, 255, 255, 0.06); }
+.voice-input .btn-primary { width: auto; flex: 0 0 auto; padding: 0 16px; height: auto; white-space: nowrap; }
+.voice-log {
+  margin-top: 12px; padding: 11px 13px; border-radius: 11px;
+  border: 1px solid var(--line); background: rgba(255, 255, 255, 0.02);
+  display: grid; gap: 7px;
+}
+.voice-log p { font-size: 12px; color: var(--txt2); line-height: 1.5; margin: 0; }
+.voice-log p span {
+  display: inline-block; min-width: 34px; margin-right: 8px;
+  font-size: 10px; color: var(--txt3); letter-spacing: 0.08em;
+}
+.voice-log.empty p { color: var(--txt3); }
+
+@media (max-width: 760px) {
+  .gang-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .voice-input .btn-primary { padding: 0 13px; }
+}
+
+/* ---------- 数据通道徽标 ---------- */
+.link-badge {
+  display: inline-flex; align-items: center; gap: 6px;
+  padding: 5px 10px; border-radius: 8px; margin-right: 10px;
+  font-size: 10.5px; letter-spacing: 0.04em; white-space: nowrap;
+  border: 1px solid var(--line); color: var(--txt3);
+  transition: color 0.3s, border-color 0.3s, background 0.3s;
+}
+.link-badge::before {
+  content: ''; width: 6px; height: 6px; border-radius: 50%;
+  background: currentColor; opacity: 0.6;
+}
+.link-badge[data-state="live"] {
+  color: #7fe0b0; border-color: rgba(127, 224, 176, 0.3);
+  background: rgba(127, 224, 176, 0.08);
+}
+.link-badge[data-state="live"]::before { box-shadow: 0 0 8px rgba(127, 224, 176, 0.8); }
+.link-badge[data-state="local"] { color: #ffd79b; border-color: rgba(255, 215, 155, 0.26); }
+.link-badge[data-state="offline"] { color: #ff9d8a; border-color: rgba(255, 157, 138, 0.28); }
+
+@media (max-width: 900px) { .link-badge { display: none; } }
+
+/* ---------------- HA 接入面板 ---------------- */
+.ha-modal { position: fixed; inset: 0; z-index: 70; }
+.ha-scrim {
+  position: absolute; inset: 0;
+  background: rgba(3, 6, 10, 0.62);
+  backdrop-filter: blur(3px);
+  opacity: 0; transition: opacity 0.3s var(--ease);
+}
+.ha-modal.open .ha-scrim { opacity: 1; }
+.ha-sheet {
+  position: absolute; right: 0; top: 0; bottom: 0;
+  width: min(520px, 100vw);
+  display: flex; flex-direction: column;
+  border-left: 1px solid var(--line-strong);
+  background: linear-gradient(180deg, #131a23, #0b1016);
+  box-shadow: -30px 0 80px rgba(0, 0, 0, 0.55);
+  transform: translateX(100%);
+  transition: transform 0.42s var(--ease);
+}
+.ha-modal.open .ha-sheet { transform: translateX(0); }
+
+.ha-head {
+  display: flex; align-items: flex-start; gap: 12px;
+  padding: 20px 20px 14px; border-bottom: 1px solid var(--line);
+}
+.ha-head h2 { margin: 0 0 4px; font-size: 15px; font-weight: 600; }
+.ha-sub { margin: 0; font-size: 11px; color: var(--txt3); }
+.ha-close {
+  margin-left: auto; width: 30px; height: 30px; border-radius: 9px;
+  display: grid; place-items: center; color: var(--txt3);
+  border: 1px solid var(--line); flex: none;
+}
+.ha-close:hover { color: var(--txt); border-color: var(--line-strong); }
+
+.ha-tabs { display: flex; gap: 6px; padding: 12px 20px 0; }
+.ha-tabs button {
+  padding: 7px 14px; border-radius: 9px; font-size: 12px; color: var(--txt3);
+  border: 1px solid transparent;
+}
+.ha-tabs button.on {
+  color: var(--txt); border-color: var(--line-strong);
+  background: rgba(255, 255, 255, 0.05);
+}
+
+.ha-body { flex: 1; overflow-y: auto; padding: 16px 20px 28px; }
+.ha-body::-webkit-scrollbar { width: 6px; }
+.ha-body::-webkit-scrollbar-thumb { background: rgba(255, 255, 255, 0.1); border-radius: 3px; }
+
+.ha-statusbar {
+  display: flex; align-items: center; justify-content: space-between; gap: 10px;
+  padding: 11px 13px; border-radius: 11px; margin-bottom: 12px;
+  border: 1px solid var(--line); background: rgba(255, 255, 255, 0.025);
+  font-size: 12px;
+}
+.ha-statusbar > div { display: flex; align-items: center; gap: 7px; min-width: 0; }
+.ha-dot { width: 7px; height: 7px; border-radius: 50%; background: var(--txt3); flex: none; }
+.ha-dot[data-s="ok"] { background: var(--green); box-shadow: 0 0 8px rgba(110, 231, 168, 0.7); }
+.ha-dot[data-s="wait"] { background: var(--lamp); animation: haPulse 1.2s infinite; }
+.ha-dot[data-s="bad"] { background: var(--red); }
+@keyframes haPulse { 50% { opacity: 0.35; } }
+.ha-url { color: var(--txt3); font-size: 11px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.ha-count { color: var(--txt3); font-size: 11px; white-space: nowrap; }
+.ha-count b { color: var(--lamp); font-size: 13px; }
+
+.ha-lock, .ha-notice, .ha-err {
+  padding: 11px 13px; border-radius: 10px; font-size: 11.5px; margin-bottom: 12px;
+}
+.ha-lock { border: 1px solid rgba(255, 200, 122, 0.28); background: rgba(255, 200, 122, 0.07); }
+.ha-lock b { display: block; margin-bottom: 5px; color: var(--lamp); font-size: 12px; }
+.ha-lock p { margin: 0 0 9px; color: var(--txt2); line-height: 1.6; }
+.ha-lock code, .ha-code code { font-family: ui-monospace, Menlo, monospace; font-size: 10.5px; }
+.ha-notice { border: 1px solid rgba(110, 231, 168, 0.24); background: rgba(110, 231, 168, 0.07); color: #abf0c9; }
+.ha-err { border: 1px solid rgba(255, 122, 106, 0.26); background: rgba(255, 122, 106, 0.07); color: #ffb3a8; }
+
+.ha-form { display: grid; gap: 10px; margin-bottom: 14px; }
+.ha-form label { display: grid; gap: 5px; font-size: 11px; color: var(--txt3); }
+.ha-form input, .ha-inline input, .ha-select, .ha-gang select, .ha-agent input {
+  width: 100%; padding: 9px 11px; border-radius: 9px;
+  border: 1px solid var(--line); background: rgba(255, 255, 255, 0.04);
+  color: var(--txt); font-size: 12px; outline: none; font-family: inherit;
+}
+.ha-form input:focus, .ha-inline input:focus, .ha-select:focus, .ha-gang select:focus {
+  border-color: rgba(255, 205, 138, 0.42);
+}
+.ha-inline { display: flex; gap: 8px; align-items: center; }
+.ha-inline .btn-primary, .ha-inline .btn-ghost { width: auto; flex: 0 0 auto; padding: 9px 15px; }
+.ha-inline input { flex: 1 1 auto; min-width: 0; }
+
+.ha-toolbar {
+  display: flex; align-items: center; gap: 8px; flex-wrap: wrap;
+  padding: 10px 0 12px; border-top: 1px solid var(--line);
+}
+.ha-toolbar .btn-ghost { width: auto; padding: 7px 12px; font-size: 11.5px; }
+.ha-toolbar button:disabled { opacity: 0.4; cursor: not-allowed; }
+.ha-hint { font-size: 10.5px; color: var(--txt3); flex: 1 1 100%; }
+
+.ha-list { display: grid; gap: 4px; }
+.ha-row {
+  display: flex; align-items: center; gap: 10px;
+  padding: 9px 11px; border-radius: 10px;
+  border: 1px solid transparent;
+}
+.ha-row:hover { background: rgba(255, 255, 255, 0.025); }
+.ha-row.is-bound { border-color: rgba(110, 231, 168, 0.16); background: rgba(110, 231, 168, 0.035); }
+.ha-info { flex: 1; min-width: 0; display: grid; gap: 2px; }
+.ha-dev { font-size: 12.5px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.ha-info em { font-size: 10px; color: var(--txt3); font-style: normal; letter-spacing: 0.03em; }
+.ha-select { flex: 0 0 232px; padding: 7px 9px; font-size: 11px; }
+.ha-mini {
+  padding: 5px 9px; border-radius: 7px; font-size: 10.5px;
+  border: 1px solid var(--line); color: var(--txt2); white-space: nowrap;
+}
+.ha-mini:hover { color: var(--txt); border-color: var(--line-strong); }
+
+.ha-gangs {
+  display: grid; gap: 7px; margin: 2px 0 8px; padding: 10px 12px;
+  border-radius: 10px; border: 1px dashed var(--line-strong);
+  background: rgba(255, 255, 255, 0.015);
+}
+.ha-gang { display: grid; grid-template-columns: 46px 1fr; align-items: center; gap: 8px; font-size: 11px; color: var(--txt2); }
+.ha-gang select { padding: 6px 8px; font-size: 10.5px; }
+.ha-tip { margin: 2px 0 0; font-size: 10px; color: var(--txt3); }
+
+.ha-agent { display: grid; gap: 12px; }
+.ha-lede { margin: 0; font-size: 11.5px; color: var(--txt2); line-height: 1.7; }
+.ha-lede code { color: var(--lamp); font-family: ui-monospace, monospace; font-size: 10.5px; }
+.ha-token {
+  display: grid; gap: 6px; padding: 11px 13px; border-radius: 10px;
+  border: 1px solid rgba(255, 200, 122, 0.3); background: rgba(255, 200, 122, 0.06);
+}
+.ha-token span { font-size: 10px; color: var(--txt3); letter-spacing: 0.05em; }
+.ha-token code { font-family: ui-monospace, monospace; font-size: 11px; color: #ffd79b; word-break: break-all; }
+.ha-token button { justify-self: start; }
+.ha-table { width: 100%; border-collapse: collapse; font-size: 11px; }
+.ha-table th {
+  text-align: left; font-weight: 400; color: var(--txt3);
+  padding: 6px 6px; border-bottom: 1px solid var(--line); font-size: 10px;
+}
+.ha-table td { padding: 7px 6px; border-bottom: 1px solid rgba(255, 255, 255, 0.04); color: var(--txt2); }
+.ha-table code { font-family: ui-monospace, monospace; color: var(--txt); font-size: 10.5px; }
+.ha-empty { text-align: center; color: var(--txt3); }
+.tag { padding: 2px 7px; border-radius: 5px; font-size: 9.5px; }
+.tag.ok { color: #8ef0bb; background: rgba(110, 231, 168, 0.12); }
+.tag.bad { color: #ffa99d; background: rgba(255, 122, 106, 0.12); }
+.tag.warn { color: #ffd79b; background: rgba(255, 200, 122, 0.12); }
+.ha-code { border: 1px solid var(--line); border-radius: 10px; overflow: hidden; }
+.ha-code-h {
+  padding: 7px 12px; font-size: 10px; color: var(--txt3);
+  border-bottom: 1px solid var(--line); letter-spacing: 0.06em;
+}
+.ha-code pre {
+  margin: 0; padding: 11px 12px; overflow-x: auto;
+  font-family: ui-monospace, Menlo, monospace; font-size: 10.5px;
+  line-height: 1.7; color: var(--txt2);
+}
+.btn-ghost.danger { color: #ffa99d; border-color: rgba(255, 122, 106, 0.26); }
+.btn-ghost.danger:hover { background: rgba(255, 122, 106, 0.1); color: #ffb3a8; }
+
+@media (max-width: 760px) {
+  .ha-sheet { width: 100vw; }
+  .ha-select { flex: 1 1 0; min-width: 0; }
+  .ha-row { flex-wrap: wrap; }
+}
+
+
+/* ==========================================================================
+ * smart-space 远端方案：只保留客户上传的底图 + 我们布的点位 + 灯光效果
+ * 参考页自带的矢量墙/家具/门窗/标签是演示户型，叠在真实图纸上会打架。
+ * 房间框与环境光仍在 DOM 里（roomEls），聚焦/热区/状态计算照常工作，只是不画。
+ * ========================================================================== */
+#plan.is-remote .layer-floor,
+#plan.is-remote .layer-furniture,
+#plan.is-remote .layer-walls,
+#plan.is-remote .layer-openings,
+#plan.is-remote .layer-labels,
+#plan.is-remote .layer-ambient {
+  opacity: 0 !important;
+  pointer-events: none !important;
+}
+#plan.is-remote .plan-bg { opacity: 1 !important; }
+.is-hidden { display: none !important; }
+
+/* ==========================================================================
+ * 画面调节（底图暗度 dim / 图标亮度 glow）——与主站客户分享页同口径
+ * dim 由 render/plan.js 的 <rect class="plan-dim"> 的 fill-opacity 落实（只压底图）；
+ * glow 由 main.js setDemoVisual() 写到根节点 --demo-glow，下面用 calc() 连续联动，不硬切。
+ * 亮度映射只用 calc 加减（不做数字乘法，兼容老 Safari）：glow 0~1 -> 亮度 0.5~1.5。
+ * ========================================================================== */
+:root { --demo-glow: 0.90; }
+
+/* 遮罩几何与底图 image 完全一致；pointer-events 不挡点位点击 */
+.plan-dim { pointer-events: none; }
+
+/* 产品图标：深浅底图上都靠双描边勾边，再随 glow 连续微调亮度 */
+.device-product-icon {
+  pointer-events: none;
+  filter:
+    drop-shadow(0 0 2px rgba(0, 0, 0, 0.55))
+    drop-shadow(0 0 1px rgba(255, 255, 255, 0.6))
+    brightness(calc(0.5 + var(--demo-glow, 0.9)));
+}
+/* 内置兜底图标 / 设备环：亮度与描边强度随 glow 联动 */
+.device-icon { filter: brightness(calc(0.5 + var(--demo-glow, 0.9))); }
+.device-ring { filter: brightness(calc(0.5 + var(--demo-glow, 0.9))); }
+
+/* 「画面」调节面板（顶栏 top-icon 按钮点开的小型浮层） */
+.visual-pop {
+  position: fixed; top: 72px; right: 16px; z-index: 40;
+  width: 236px; padding: 16px 16px 14px;
+  border-radius: 16px;
+  border: 1px solid var(--line-strong);
+  background: linear-gradient(180deg, rgba(23, 30, 39, 0.97), rgba(14, 19, 26, 0.99));
+  box-shadow: 0 24px 60px rgba(0, 0, 0, 0.6);
+}
+.visual-pop h2 { margin: 0 0 3px; font-size: 13px; font-weight: 600; }
+.visual-pop .visual-sub { font-size: 10px; color: var(--txt3); margin-bottom: 15px; }
+.visual-row { margin-bottom: 15px; }
+.visual-row .ctl-head { margin-bottom: 8px; }
+.visual-reset { width: 100%; padding: 9px; border-radius: 10px; font-size: 11.5px; }
+@media (max-width: 900px) { .visual-pop { top: 62px; right: 10px; } }
+
+</style>
+</head>
+<body>
+<div class="app" id="app">
+  <header class="topbar">
+    <button class="rail-toggle" id="railToggle" aria-label="收起侧栏" aria-expanded="true" title="收起/展开侧栏（[）">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">
+        <rect x="3.5" y="4.5" width="17" height="15" rx="2.6"/>
+        <path d="M9.5 4.5v15"/>
+      </svg>
+    </button>
+
+    <div class="brand">
+      <span class="brand-mark" aria-hidden="true">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6">
+          <path d="M4 10.5 12 4l8 6.5V20a1 1 0 0 1-1 1h-4v-6H9v6H5a1 1 0 0 1-1-1z" stroke-linejoin="round"/>
+        </svg>
+      </span>
+      <div class="brand-text"><strong>智能空间平台</strong><span>HomePlan</span></div>
+    </div>
+
+    <div class="plan-title">
+      <h1 id="planName">云栖公寓</h1>
+      <p id="planMeta">三室两厅 · 138㎡ · 1F</p>
+    </div>
+
+    <div class="topbar-right">
+      <button class="top-icon" id="bgTop" title="上传装修平面图" aria-label="上传装修平面图">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">
+          <rect x="3.4" y="4.6" width="17.2" height="14.8" rx="2.4"/>
+          <path d="M3.4 15.2l4.6-4.2 3.6 3.2 3.2-2.8 4.8 4.4"/>
+          <circle cx="8.4" cy="9.2" r="1.3"/>
+        </svg>
+      </button>
+      <button class="top-icon" id="haTop" title="接入 Home Assistant" aria-label="接入 Home Assistant">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M4 12.4 12 5l8 7.4"/>
+          <path d="M6.4 11v8.2h11.2V11"/>
+          <circle cx="12" cy="15" r="1.5"/>
+        </svg>
+      </button>
+      <button class="top-icon" id="visualTop" title="画面 · 底图暗度 / 图标亮度" aria-label="画面设置" aria-expanded="false" aria-controls="visualPop">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M4 7h9M17 7h3M4 17h3M11 17h9"/>
+          <circle cx="15" cy="7" r="2.2"/>
+          <circle cx="9" cy="17" r="2.2"/>
+        </svg>
+      </button>
+      <span class="link-badge" id="linkBadge" data-state="connecting" title="数据通道">连接中</span>
+      <div class="env-readout">
+        <div class="env-item"><b id="outdoorTemp">21.4°</b><small>室外</small></div>
+        <div class="env-item"><b id="indoorTemp">23.8°</b><small>室内</small></div>
+        <div class="env-item"><b id="humidityVal">48%</b><small>湿度</small></div>
+        <div class="env-item weather"><b id="weatherText">多云</b><small id="clockText">19:08</small></div>
+      </div>
+      <div class="seg" id="viewSeg" role="tablist" aria-label="视图模式">
+        <button data-view="plan" class="active" role="tab">平面</button>
+        <button data-view="light" role="tab">灯光</button>
+        <button data-view="climate" role="tab">温感</button>
+      </div>
+    </div>
+  </header>
+
+  <aside class="rail" id="rail">
+    <div class="rail-block">
+      <div class="rail-head"><span>楼层</span><em>FLOOR</em></div>
+      <div class="floor-switch">
+        <button class="floor is-active" data-floor="1">1F<span>起居层</span></button>
+        <button class="floor is-locked" data-floor="2" title="P1 阶段支持多楼层">2F<span>锁定</span></button>
+      </div>
+    </div>
+
+    <div class="rail-block rail-rooms">
+      <div class="rail-head"><span>房间</span><em id="roomCount">9</em></div>
+      <ul class="room-list" id="roomList"></ul>
+    </div>
+
+    <div class="rail-block rail-env">
+      <div class="rail-head"><span>环境时间</span><em id="clockBig">19:08</em></div>
+      <input type="range" id="clockRange" class="time-range" min="0" max="24" step="0.05" value="19.13" aria-label="环境时间" />
+      <div class="time-scale"><span>06:00</span><span>12:00</span><span>18:00</span><span>24:00</span></div>
+      <p class="env-note" id="envNote">日落后 · 室内灯光自动接管</p>
+    </div>
+
+    <div class="rail-block rail-bg">
+      <div class="rail-head"><span>户型底图</span><em id="bgState">未上传</em></div>
+      <button class="bg-upload" id="bgUpload">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">
+          <rect x="3.4" y="4.6" width="17.2" height="14.8" rx="2.4"/>
+          <path d="M3.4 15.2l4.6-4.2 3.6 3.2 3.2-2.8 4.8 4.4"/>
+          <circle cx="8.4" cy="9.2" r="1.3"/>
+        </svg>
+        <span>上传装修平面图</span>
+      </button>
+      <div class="bg-actions" id="bgActions" hidden>
+        <button data-bg="calibrate">重新对齐</button>
+        <button data-bg="toggle" id="bgToggle">隐藏</button>
+        <button data-bg="remove">移除</button>
+      </div>
+      <p class="bg-hint" id="bgHint">JPG / PNG，也可直接拖到画布</p>
+    </div>
+  </aside>
+
+  <button class="rail-tab" id="railTab" aria-label="展开侧栏" hidden>
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M9 5.5 15.5 12 9 18.5"/></svg>
+  </button>
+
+  <main class="stage" id="stage">
+    <div class="stage-glow" aria-hidden="true"></div>
+    <svg id="plan" class="plan" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="智能家居平面图"></svg>
+    <div class="mobile-rooms" id="mobileRooms"></div>
+    <div class="stage-hint"><kbd>拖动</kbd> 平移 <i></i><kbd>滚轮</kbd> 缩放 <i></i><kbd>点击</kbd> 设备控制</div>
+    <div class="scene-bar" id="sceneBar"></div>
+  </main>
+
+  <aside class="sheet" id="sheet" aria-live="polite"></aside>
+
+  <div class="ha-modal" id="haModal" hidden></div>
+  <div class="toast" id="toast"></div>
+</div>
+
+<div class="calib-bar" id="calibBar" hidden>
+  <div class="calib-top">
+    <div class="calib-title"><b>对齐底图</b><span>拖动图片，让房间与户型框重合</span></div>
+    <div class="calib-tools">
+      <button data-cal="fit">自动贴合</button>
+      <button data-cal="rotate">旋转 90°</button>
+      <button data-cal="zoomout" aria-label="缩小">−</button>
+      <button data-cal="zoomin" aria-label="放大">+</button>
+    </div>
+  </div>
+  <div class="calib-body">
+    <label class="calib-field"><span>亮度</span><input type="range" id="calDim" min="30" max="110" value="82" /></label>
+    <div class="calib-field"><span>风格</span>
+      <div class="calib-seg" id="calMode">
+        <button data-mode="auto" class="active">自动</button>
+        <button data-mode="dark">深色</button>
+        <button data-mode="none">原图</button>
+      </div>
+    </div>
+    <div class="calib-field calib-vec" id="calVector"><span>矢量层</span>
+      <label class="calib-check"><input type="checkbox" data-vec="structure" />结构</label>
+      <label class="calib-check"><input type="checkbox" data-vec="furniture" />家具</label>
+      <label class="calib-check"><input type="checkbox" data-vec="labels" checked />标签</label>
+    </div>
+  </div>
+  <div class="calib-foot">
+    <button class="btn-ghost" data-cal="cancel">取消</button>
+    <button class="btn-primary" data-cal="done">完成</button>
+  </div>
+</div>
+<div class="visual-pop" id="visualPop" hidden>
+  <h2>画面</h2>
+  <p class="visual-sub">仅作用于户型底图与设备图标，不影响界面</p>
+  <div class="visual-row">
+    <div class="ctl-head"><span>底图暗度</span><b id="visualDimVal">38%</b></div>
+    <input type="range" id="visualDim" class="slider" min="0" max="0.75" step="0.01" value="0.38" aria-label="底图暗度" />
+  </div>
+  <div class="visual-row">
+    <div class="ctl-head"><span>图标亮度</span><b id="visualGlowVal">90%</b></div>
+    <input type="range" id="visualGlow" class="slider" min="0" max="1" step="0.01" value="0.9" aria-label="图标亮度" />
+  </div>
+  <button class="btn-ghost visual-reset" id="visualReset">恢复最佳</button>
+</div>
+<input type="file" id="bgFile" accept="image/*" hidden />
+
+<script>
+(async function () {
+/**
+ * smart-space 沉浸式演示页 —— 运行时引导（纯 JS，会被内联到打包 HTML 的最前面）
+ *
+ * 作用：凭 URL 里的分享 token 拉 smart-space 的公开方案数据，翻译成参考控制台的
+ * PLAN / ROOMS / DEVICES / SCENES，写到 window.__homeplanBoot，供打包后的主程序读取。
+ *
+ * 没有 token 时返回 null，页面自动回落到内置演示数据（离线也能看）。
+ * 这段不 import 任何模块，因为要作为独立脚本内联在 esbuild 的 IIFE 之前执行。
+ */
+async function loadRemoteBoot() {
+  const q = new URLSearchParams(location.search);
+  const token = q.get('token');
+  if (!token) return null;
+
+  // 固定同源 /admin-api：允许 ?api= 任意覆盖会把分享 token 发到外部域名，
+  // 等于把客户方案的访问凭证交给第三方。
+  const apiBase = '/admin-api';
+  let payload;
+  try {
+    const res = await fetch(
+      `${apiBase}/saas/plan/share/public/${encodeURIComponent(token)}`,
+      { cache: 'no-store' }
+    );
+    const json = await res.json();
+    if (json.code !== 0 || !json.data) return null;
+    payload = json.data;
+  } catch (e) {
+    return null;
+  }
+
+  const plan = payload.plan || {};
+  const floors = plan.floorplans || [];
+  // 优先取有点位/房间的楼层；都没有就取第一层
+  const fp =
+    floors.find((f) => (f.items || []).length || (f.rooms || []).length) ||
+    floors[0] ||
+    {};
+  const W = Number(fp.imageWidth) || 1440;
+  const H = Number(fp.imageHeight) || 1000;
+
+  /* ---------- 房间：smart-space 的 rect_* 就是原图像素，直接用作坐标系 ---------- */
+  const ROOMS = (fp.rooms || []).map((r) => ({
+    id: String(r.id),
+    name: r.name || '房间',
+    x: Number(r.rectX) || 0,
+    y: Number(r.rectY) || 0,
+    w: Number(r.rectW) || 0,
+    h: Number(r.rectH) || 0,
+    area: Number(r.areaSqm) || 0,
+    temp: 23.5,
+    humidity: 48
+  }));
+
+  /* ---------- 设备：把 deviceVisual 翻成参考控制台的能力模型 ---------- */
+  const TYPE_BY_DOMAIN = {
+    light: 'light',
+    cover: 'cover',
+    climate: 'climate',
+    switch: 'switch',
+    media_player: 'media',
+    sensor: 'sensor',
+    binary_sensor: 'sensor',
+    camera: 'camera',
+    lock: 'lock',
+    fan: 'climate'
+  };
+  const TYPE_BY_POINT = {
+    1: 'light', 2: 'switch', 3: 'switch', 4: 'sensor',
+    5: 'cover', 6: 'climate', 7: 'media', 8: 'sensor'
+  };
+  const inferType = (name, domain, pointType, byDomain, byPoint) => {
+    const n = String(name || '');
+    if (/窗帘|窗纱|帘布|电动帘/.test(n)) return 'cover';
+    if (/空调|温控|中央空调|地暖|新风/.test(n)) return 'climate';
+    if (/音箱|小爱|语音|音响/.test(n)) return 'media';
+    if (/摄像头|摄像机/.test(n)) return 'camera';
+    if (/门锁|智能锁|指纹锁/.test(n)) return 'lock';
+    if (/传感器|人体|存在|温湿度|毫米波/.test(n)) return 'sensor';
+    if (/开关|面板|键/.test(n)) return 'switch';
+    if (/灯|照明|射灯|筒灯|吸顶|浴霸|调光|灯带|轨道灯/.test(n)) return 'light';
+    return byDomain[domain] || byPoint[pointType] || 'sensor';
+  };
+  // entityItemMap 是「HA 实体 → 点位 id」，这里反查成「点位 id → HA 实体」
+  const entityByItem = {};
+  Object.entries(payload.entityItemMap || {}).forEach(([entity, itemId]) => {
+    entityByItem[String(itemId)] = entity;
+  });
+
+  const DEVICES = (fp.items || [])
+    .filter((it) => it.posX != null && it.posY != null)
+    .map((it) => {
+      const v = it.deviceVisual || {};
+      const domain = v.domain || it.deviceDomain || 'sensor';
+      const id = String(it.id);
+      const name = it.productName || it.name || '设备';
+      // ★ 产品名优先：演示点位有些是「窗帘轨道」却标了 pointType=1（灯），
+      //   直接按 pointType 会显示成「窗帘轨道 · 灯光 · 单色」，客户一眼看出不对。
+      //   用产品名纠正显示类型，不动数据库；HA 的 domain 仍以后端为准做下发。
+      //   name 必须先定义（之前放在下面触发了 TDZ，整个引导被 catch 吞掉回落到演示数据）。
+      const type = inferType(name, domain, it.pointType, TYPE_BY_DOMAIN, TYPE_BY_POINT);
+      const d = {
+        id,
+        entityId: entityByItem[id] || `${domain}.${id}`,
+        name,
+        room: String(it.roomId || ''),
+        type,
+        x: Number(it.posX),
+        y: Number(it.posY),
+        model: it.productModel || '',
+        // 公开分享数据新增的产品图标：iconUrl 可直接给 <image href> 用，
+        // iconKey（可能是 mdi:xxx 或图标库自定义键）原样带给渲染层按约定处理。
+        iconUrl: it.iconUrl || '',
+        iconKey: it.iconKey || '',
+        initial: { online: v.available !== false }
+      };
+
+      if (type === 'light') {
+        const hasColor = !!v.rgbHex || /灯带|彩|RGB|氛围/i.test(name);
+        const hasCct = !!v.colorTempK || /三色|调光|吸顶|射灯|吊灯/i.test(name);
+        if (hasColor && hasCct) d.light = { mode: 'rgbcw', cct: [2200, 6500] };
+        else if (hasColor) d.light = { mode: 'rgb' };
+        else if (hasCct) d.light = { mode: 'cct', cct: [2700, 6500] };
+        else d.light = { mode: 'single', tone: '#ffe3bd' };
+        d.initial = {
+          ...d.initial,
+          on: !!v.on,
+          brightness: v.brightnessPct != null ? Number(v.brightnessPct) : (v.on ? 60 : 0),
+          temp: Number(v.colorTempK) || 3000,
+          color: v.rgbHex || '#ff9a4d',
+          colorMode: v.rgbHex ? 'color' : 'white'
+        };
+      } else if (type === 'cover') {
+        d.cover = { kind: 'open', axis: 'v', at: d.x, from: d.y - 110, to: d.y + 110 };
+        d.initial = { ...d.initial, position: v.positionPct != null ? Number(v.positionPct) : (v.on ? 100 : 0) };
+      } else if (type === 'climate') {
+        d.climate = { kind: /新风|fresh/i.test(name) ? 'fresh' : /地暖|heat/i.test(name) ? 'heat' : 'ac' };
+        d.initial = {
+          ...d.initial,
+          on: !!v.on,
+          target: Number(v.targetTemp) || 25,
+          mode: v.hvacMode || 'cool',
+          fan: v.fanSpeed || 'auto',
+          current: Number(v.currentTemp) || 23.5,
+          co2: 612, pm25: 18, filter: 82
+        };
+      } else if (type === 'switch') {
+        d.switch = { gangs: [name] };
+        d.initial = { ...d.initial, on: !!v.on, gangs: [!!v.on] };
+      } else if (type === 'media') {
+        d.media = { kind: 'voice' };
+        d.initial = { ...d.initial, on: !!v.on, volume: 35, listening: false, lastCmd: '', lastReply: '' };
+      } else if (type === 'camera') {
+        d.initial = { ...d.initial, on: !!v.on, recording: false };
+      } else if (type === 'lock') {
+        d.initial = { ...d.initial, locked: !v.on };
+      } else {
+        d.initial = { ...d.initial, temperature: Number(v.numericValue) || 23.8, humidity: 48, battery: 86 };
+      }
+      return d;
+    });
+
+  /* ---------- 场景：HA service/data → 参考控制台的 state patch ---------- */
+  const DEFAULT_ICON =
+    '<path d="M3.5 11 12 4.2 20.5 11v9.3H3.5z"/><path d="M9.6 20.3v-5.4h4.8v5.4"/>';
+  const patchOf = (a) => {
+    const data = a.data || {};
+    const svc = a.service || '';
+    if (svc === 'turn_off') return { on: false, brightness: 0 };
+    if (svc === 'turn_on') {
+      const pct =
+        data.brightness_pct != null
+          ? Number(data.brightness_pct)
+          : data.brightness != null
+            ? Math.round((Number(data.brightness) / 255) * 100)
+            : 70;
+      return {
+        on: true,
+        brightness: Math.max(1, Math.min(100, pct)),
+        temp: Number(data.color_temp_kelvin) || 3000
+      };
+    }
+    if (svc === 'open_cover') return { position: 100 };
+    if (svc === 'close_cover') return { position: 0 };
+    if (svc === 'set_cover_position') return { position: Number(data.position) || 0 };
+    if (svc === 'set_temperature') return { on: true, target: Number(data.temperature) || 25 };
+    if (svc === 'set_hvac_mode') return { on: true, mode: data.hvac_mode || 'cool' };
+    if (svc === 'turn_on' && a.domain === 'cover') return { position: 100 };
+    return {};
+  };
+
+  const SCENES = (payload.scenes || []).map((s) => ({
+    id: String(s.id),
+    name: s.name || '场景',
+    desc: s.description || s.name || '',
+    icon: DEFAULT_ICON,
+    steps: (s.actions || [])
+      .map((a) => {
+        const itemId = String((payload.entityItemMap || {})[a.entityId] ?? a.itemId ?? '');
+        const patch = patchOf(a);
+        if (!itemId || !Object.keys(patch).length) return null;
+        return { id: itemId, s: patch, t: Number(a.delayMs) || 0 };
+      })
+      .filter(Boolean)
+  }));
+
+  const roomCount = ROOMS.length;
+  const area = ROOMS.reduce((n, r) => n + (r.area || 0), 0);
+
+  /* ---------- 自动裁白边 ----------
+   * 客户上传的户型 PNG 往往四周一圈白底，铺满画布时就是用户说的「宽屏背景框」。
+   * 用房间矩形 + 点位的包围盒算出内容区，把可见 viewBox 收到内容区，
+   * 所有坐标统一减去原点；底图用负偏移贴回去，视觉上图纸正好占满舞台。 */
+  let x0 = Infinity, y0 = Infinity, x1 = -Infinity, y1 = -Infinity;
+  const grow = (x, y) => { x0 = Math.min(x0, x); y0 = Math.min(y0, y); x1 = Math.max(x1, x); y1 = Math.max(y1, y); };
+  ROOMS.forEach((r) => { grow(r.x, r.y); grow(r.x + r.w, r.y + r.h); });
+  DEVICES.forEach((d) => grow(d.x, d.y));
+  if (!Number.isFinite(x0)) { x0 = 0; y0 = 0; x1 = W; y1 = H; }
+  const pad = 48;
+  const cx0 = Math.max(0, Math.floor(x0 - pad));
+  const cy0 = Math.max(0, Math.floor(y0 - pad));
+  const cx1 = Math.min(W, Math.ceil(x1 + pad));
+  const cy1 = Math.min(H, Math.ceil(y1 + pad));
+  const cw = Math.max(1, cx1 - cx0);
+  const ch = Math.max(1, cy1 - cy0);
+  ROOMS.forEach((r) => { r.x -= cx0; r.y -= cy0; });
+  DEVICES.forEach((d) => {
+    d.x -= cx0; d.y -= cy0;
+    if (d.cover) {
+      d.cover.at -= cx0;
+      d.cover.from -= cy0;
+      d.cover.to -= cy0;
+    }
+  });
+  // 场景 steps 用 id 定位，不依赖坐标，无需改写
+
+  return {
+    PLAN: {
+      id: String(plan.planId || 'smart-space'),
+      name: plan.planName || '全屋智能方案',
+      meta: `${roomCount} 个空间 · ${Math.round(area)}㎡ · ${fp.name || '1F'}`,
+      width: cw,
+      height: ch
+    },
+    ROOMS,
+    OPENINGS: [],
+    FURNITURE: [],
+    DEVICES,
+    SCENES,
+    baseMap: fp.imageUrl
+      ? { src: fp.imageUrl, x: -cx0, y: -cy0, w: W, h: H, rot: 0, opacity: 1 }
+      : null,
+    planName: plan.planName || '全屋智能方案',
+    planMeta: plan.customerName ? `客户 ${plan.customerName} · ${roomCount} 个空间` : `${roomCount} 个空间`,
+    allowDevice: !!payload.allowDevice,
+    token,
+    apiBase,
+    remote: true
+  };
+}
+
+try { window.__homeplanBoot = await loadRemoteBoot(); } catch (e) { console.error('[homeplan boot]', e); window.__homeplanBoot = null; }
+"use strict";(()=>{var jt=typeof window<"u"?window.__homeplanBoot:null,R=jt?.PLAN||{id:"homeplan-demo-138",name:"云栖公寓",meta:"三室两厅 · 138㎡ · 1F",width:1440,height:1e3},U=jt?.ROOMS||[{id:"balcony",name:"阳台",x:60,y:60,w:580,h:110,kind:"outdoor",temp:19.2,humidity:54},{id:"kitchen",name:"厨房",x:60,y:170,w:280,h:300,temp:22.6,humidity:52},{id:"dining",name:"餐厅",x:340,y:170,w:300,h:300,temp:23.4,humidity:48},{id:"master",name:"主卧",x:640,y:170,w:360,h:300,temp:24.1,humidity:46},{id:"masterBath",name:"主卫",x:1e3,y:170,w:380,h:300,temp:24.8,humidity:62},{id:"living",name:"客厅",x:60,y:470,w:580,h:470,temp:23.8,humidity:48},{id:"corridor",name:"走廊",x:640,y:470,w:740,h:100,temp:23.2,humidity:47},{id:"bed2",name:"次卧",x:640,y:570,w:360,h:370,temp:23.6,humidity:49},{id:"study",name:"书房",x:1e3,y:570,w:380,h:370,temp:23.9,humidity:45}],Kt=jt?.OPENINGS||[{type:"sliding",axis:"h",at:170,from:380,to:520,panels:3},{type:"door",axis:"v",at:340,from:280,to:380,hinge:"start",swing:1},{type:"open",axis:"h",at:470,from:380,to:560},{type:"open",axis:"v",at:640,from:480,to:560},{type:"door",axis:"h",at:470,from:760,to:840,hinge:"start",swing:-1},{type:"door",axis:"h",at:470,from:1120,to:1200,hinge:"start",swing:-1},{type:"door",axis:"h",at:570,from:760,to:840,hinge:"start",swing:1},{type:"door",axis:"h",at:570,from:1100,to:1180,hinge:"start",swing:1},{type:"entry",axis:"v",at:1380,from:480,to:560,hinge:"start",swing:-1},{type:"window",axis:"h",at:60,from:100,to:600},{type:"window",axis:"v",at:60,from:250,to:350},{type:"window",axis:"v",at:60,from:620,to:880},{type:"window",axis:"h",at:170,from:700,to:940},{type:"window",axis:"h",at:170,from:1060,to:1300},{type:"window",axis:"h",at:940,from:720,to:920},{type:"window",axis:"v",at:1380,from:620,to:880}],he=jt?.FURNITURE||[{t:"rug",x:140,y:600,w:330,h:300},{t:"sofa",x:165,y:620,w:280,h:94},{t:"coffee",x:215,y:762,w:175,h:88},{t:"tv",x:185,y:890,w:250,h:36},{t:"armchair",x:486,y:700,w:86,h:86,rot:-12},{t:"plant",x:596,y:892,r:26},{t:"plant",x:96,y:500,r:18},{t:"sideboard",x:78,y:480,w:40,h:120},{t:"table",x:420,y:272,w:150,h:108},{t:"chair",x:452,y:232,w:44,h:44},{t:"chair",x:508,y:232,w:44,h:44},{t:"chair",x:452,y:382,w:44,h:44},{t:"chair",x:508,y:382,w:44,h:44},{t:"sideboard",x:592,y:320,w:38,h:110},{t:"plant",x:362,y:196,r:17},{t:"counter",x:68,y:180,w:62,h:280},{t:"counter",x:68,y:180,w:250,h:60,sink:!1},{t:"sink",x:99,y:300,r:19},{t:"stove",x:99,y:396,r:21},{t:"fridge",x:262,y:180,w:66,h:74},{t:"bed",x:722,y:232,w:190,h:206},{t:"nightstand",x:686,y:236,w:30,h:42},{t:"nightstand",x:918,y:236,w:30,h:42},{t:"wardrobe",x:650,y:190,w:46,h:268},{t:"bench",x:762,y:452,w:110,h:22},{t:"tub",x:1024,y:190,w:148,h:82},{t:"doubleSink",x:1206,y:182,w:150,h:56},{t:"toilet",x:1032,y:378,w:56,h:72},{t:"shower",x:1248,y:306,w:112,h:132},{t:"bed",x:700,y:636,w:172,h:202},{t:"nightstand",x:664,y:640,w:28,h:40},{t:"wardrobe",x:930,y:592,w:52,h:232},{t:"desk",x:676,y:876,w:168,h:50},{t:"rug",x:660,y:610,w:250,h:250},{t:"desk",x:1112,y:754,w:224,h:70},{t:"chair",x:1196,y:832,w:58,h:58},{t:"shelf",x:1332,y:596,w:44,h:262},{t:"daybed",x:1024,y:596,w:124,h:68},{t:"plant",x:1030,y:900,r:22},{t:"runner",x:700,y:502,w:560,h:38},{t:"console",x:880,y:476,w:130,h:24},{t:"shoeCabinet",x:1294,y:476,w:74,h:28},{t:"shoeCabinet",x:1294,y:536,w:74,h:28},{t:"washer",x:92,y:78,w:62,h:66},{t:"washer",x:162,y:78,w:62,h:66},{t:"plant",x:540,y:112,r:22},{t:"plant",x:590,y:112,r:16},{t:"dryer",x:300,y:74,w:170,h:20}];var me=typeof window<"u"?window.__homeplanBoot:null,vt={light:'<path d="M12 3.2a5.9 5.9 0 0 0-3.4 10.7c.5.4.8 1 .8 1.6v.9h5.2v-.9c0-.6.3-1.2.8-1.6A5.9 5.9 0 0 0 12 3.2Z"/><path d="M9.8 19.4h4.4M10.6 21.4h2.8"/>',cover:'<path d="M3.5 4.5h17M6.5 4.5v15M17.5 4.5v15"/><path d="M6.5 4.5c3.2 2.2 3.2 12.6 0 15M17.5 4.5c-3.2 2.2-3.2 12.6 0 15"/>',climate:'<rect x="3.5" y="4.5" width="17" height="8.5" rx="2"/><path d="M7.5 9h9M7.2 16.6c.9-1.4 2.4-1.4 3.3 0M13.5 16.6c.9-1.4 2.4-1.4 3.3 0"/>',camera:'<path d="M3.6 8.4 15.8 5.6l1.5 5.5L5.1 13.9z"/><path d="M6.2 14h12.2v5.6H6.2z"/><circle cx="17.4" cy="9.4" r="1.1"/>',sensor:'<circle cx="12" cy="12" r="1.1" fill="currentColor" stroke="none"/><path d="M8.6 8.6a4.8 4.8 0 0 0 0 6.8M15.4 8.6a4.8 4.8 0 0 1 0 6.8"/><path d="M5.9 5.9a8.6 8.6 0 0 0 0 12.2M18.1 5.9a8.6 8.6 0 0 1 0 12.2"/>',lock:'<path d="M7.2 10.6V8.2a4.8 4.8 0 0 1 9.6 0v2.4"/><rect x="4.8" y="10.6" width="14.4" height="10" rx="2.2"/><circle cx="12" cy="15.4" r="1.2" fill="currentColor" stroke="none"/>',motion:'<circle cx="13.4" cy="4.6" r="1.7"/><path d="M11.6 8.4 9.4 13.6l3.2 1.7V21M11.6 8.4l4 2 1.8 4.4M9.4 21l1.9-5.4"/>',media:'<rect x="3.6" y="4.6" width="16.8" height="14.8" rx="2.4"/><path d="M10.4 9.4 14.8 12l-4.4 2.6z"/>',fan:'<circle cx="12" cy="12" r="1.6"/><path d="M12 10.4c0-3 .6-5.4 2.6-5.4 1.6 0 2.2 2.6-.4 4.6M13.6 12c3 0 5.4.6 5.4 2.6 0 1.6-2.6 2.2-4.6-.4M10.4 12c-3 0-5.4-.6-5.4-2.6 0-1.6 2.6-2.2 4.6.4M12 13.6c0 3-.6 5.4-2.6 5.4-1.6 0-2.2-2.6.4-4.6"/>',switch:'<rect x="3.6" y="3.6" width="7.4" height="16.8" rx="2.4"/><rect x="13" y="3.6" width="7.4" height="16.8" rx="2.4"/><path d="M6.2 8.4h2.2M6.2 12h2.2M15.6 8.4h2.2M15.6 12h2.2"/>',heat:'<path d="M12 20.4c3.4 0 6-2.5 6-5.7 0-4.2-4.2-6.4-6-10.7-1.8 4.3-6 6.5-6 10.7 0 3.2 2.6 5.7 6 5.7Z"/><path d="M12 16.8c1.3 0 2.3-1 2.3-2.2 0-1.6-1.6-2.5-2.3-4.2-.7 1.7-2.3 2.6-2.3 4.2 0 1.2 1 2.2 2.3 2.2Z"/>',fresh:'<circle cx="12" cy="12" r="8.4"/><path d="M8.2 12c1.3-1.2 2.8-1.2 4.1 0s2.8 1.2 4.1 0"/><path d="M8.2 9.2c1.3-1.2 2.8-1.2 4.1 0s2.8 1.2 4.1 0M8.2 14.8c1.3-1.2 2.8-1.2 4.1 0s2.8 1.2 4.1 0"/>'},et=me?.DEVICES||[{id:"living.main",entityId:"light.living_ceiling",name:"客厅主灯",room:"living",type:"light",x:352,y:612,light:{mode:"cct",cct:[2700,6500]},initial:{on:!0,brightness:72,temp:3e3,colorMode:"white"}},{id:"living.floor",entityId:"light.living_floor_lamp",name:"落地灯",room:"living",type:"light",x:486,y:748,light:{mode:"rgbcw",cct:[2200,6500]},initial:{on:!0,brightness:38,temp:2600,color:"#ff9a4d",colorMode:"color"}},{id:"living.strip",entityId:"light.tv_wall_strip",name:"电视墙灯带",room:"living",type:"light",x:330,y:864,light:{mode:"rgb"},initial:{on:!0,brightness:26,color:"#ff6b4a",colorMode:"color"}},{id:"living.ac",entityId:"climate.living_ac",name:"客厅空调",room:"living",type:"climate",x:604,y:508,climate:{kind:"ac"},initial:{on:!0,target:25,mode:"cool",fan:"auto",current:23.8}},{id:"living.fresh",entityId:"fan.living_fresh_air",name:"客厅新风",room:"living",type:"climate",x:470,y:900,climate:{kind:"fresh"},initial:{on:!0,fan:"medium",co2:612,pm25:18,filter:82}},{id:"living.curtain",entityId:"cover.living_curtain",name:"客厅窗帘",room:"living",type:"cover",x:96,y:752,cover:{kind:"open",axis:"v",at:60,from:620,to:880},initial:{position:100}},{id:"living.camera",entityId:"camera.living_entry",name:"客厅摄像头",room:"living",type:"camera",x:600,y:892,initial:{on:!0,recording:!1}},{id:"living.sensor",entityId:"sensor.living_th",name:"温湿度",room:"living",type:"sensor",x:92,y:556,initial:{temperature:23.8,humidity:48,battery:86}},{id:"living.switch4",entityId:"switch.living_4gang",name:"客厅四键",room:"living",type:"switch",x:116,y:900,switch:{gangs:["主灯","灯带","氛围","换气"]},initial:{on:!0,gangs:[!0,!0,!1,!1]}},{id:"living.speaker",entityId:"media_player.xiaoai_living",name:"小爱音箱",room:"living",type:"media",x:250,y:530,media:{kind:"voice"},initial:{on:!0,volume:35,listening:!1,lastCmd:"",lastReply:""}},{id:"dining.pendant",entityId:"light.dining_pendant",name:"餐厅吊灯",room:"dining",type:"light",x:495,y:326,light:{mode:"cct",cct:[2200,4e3]},initial:{on:!0,brightness:62,temp:3e3,colorMode:"white"}},{id:"dining.switch2",entityId:"switch.dining_2gang",name:"餐厅双键",room:"dining",type:"switch",x:606,y:440,switch:{gangs:["吊灯","酒柜"]},initial:{on:!0,gangs:[!0,!1]}},{id:"kitchen.light",entityId:"light.kitchen_counter",name:"橱柜灯",room:"kitchen",type:"light",x:196,y:214,light:{mode:"single",tone:"#ffe3bd"},initial:{on:!0,brightness:55,temp:4e3,colorMode:"white"}},{id:"kitchen.switch1",entityId:"switch.kitchen_1gang",name:"厨房单键",room:"kitchen",type:"switch",x:308,y:440,switch:{gangs:["厨房灯"]},initial:{on:!0,gangs:[!0]}},{id:"master.main",entityId:"light.master_ceiling",name:"主卧吸顶灯",room:"master",type:"light",x:818,y:306,light:{mode:"cct",cct:[2700,6500]},initial:{on:!1,brightness:0,temp:3e3,colorMode:"white"}},{id:"master.bedside",entityId:"light.master_bedside",name:"床头灯",room:"master",type:"light",x:700,y:256,light:{mode:"rgbcw",cct:[2200,6500]},initial:{on:!1,brightness:0,temp:2400,color:"#ffb066",colorMode:"color"}},{id:"master.ac",entityId:"climate.master_ac",name:"主卧空调",room:"master",type:"climate",x:960,y:204,climate:{kind:"ac"},initial:{on:!1,target:26,mode:"cool",fan:"low",current:24.1}},{id:"master.heat",entityId:"climate.master_floor_heat",name:"主卧地暖",room:"master",type:"climate",x:930,y:440,climate:{kind:"heat"},initial:{on:!1,target:28,current:21.4,mode:"heat"}},{id:"master.curtain",entityId:"cover.master_curtain",name:"主卧窗帘",room:"master",type:"cover",x:818,y:182,cover:{kind:"open",axis:"h",at:170,from:700,to:940},initial:{position:20}},{id:"master.switch3",entityId:"switch.master_3gang",name:"主卧三键",room:"master",type:"switch",x:666,y:440,switch:{gangs:["主灯","床头","窗帘"]},initial:{on:!1,gangs:[!1,!1,!0]}},{id:"bath.light",entityId:"light.master_bath_mirror",name:"镜前灯",room:"masterBath",type:"light",x:1278,y:244,light:{mode:"single",tone:"#fff2dc"},initial:{on:!1,brightness:0,temp:4e3,colorMode:"white"}},{id:"bath.heat",entityId:"switch.master_bath_heat",name:"浴霸",room:"masterBath",type:"switch",x:1088,y:422,switch:{gangs:["取暖","换气","照明","吹风"]},initial:{on:!1,gangs:[!1,!1,!1,!1]}},{id:"bed2.main",entityId:"light.bed2_ceiling",name:"次卧吸顶灯",room:"bed2",type:"light",x:772,y:726,light:{mode:"cct",cct:[2700,6500]},initial:{on:!1,brightness:0,temp:3500,colorMode:"white"}},{id:"bed2.desk",entityId:"light.bed2_desk",name:"书桌灯",room:"bed2",type:"light",x:762,y:900,light:{mode:"cct",cct:[2700,6500]},initial:{on:!0,brightness:45,temp:4500,colorMode:"white"}},{id:"bed2.curtain",entityId:"cover.bed2_roller",name:"次卧卷帘",room:"bed2",type:"cover",x:700,y:916,cover:{kind:"roller",axis:"h",at:940,from:720,to:920},initial:{position:100}},{id:"study.lamp",entityId:"light.study_desk",name:"书房台灯",room:"study",type:"light",x:1228,y:792,light:{mode:"cct",cct:[2700,5500]},initial:{on:!0,brightness:48,temp:3600,colorMode:"white"}},{id:"study.curtain",entityId:"cover.study_roller",name:"书房卷帘",room:"study",type:"cover",x:1340,y:640,cover:{kind:"roller",axis:"v",at:1380,from:620,to:880},initial:{position:60}},{id:"hall.downlight",entityId:"light.corridor_spot",name:"走廊筒灯",room:"corridor",type:"light",x:900,y:520,light:{mode:"cct",cct:[2700,5e3]},initial:{on:!0,brightness:58,temp:3e3,colorMode:"white"}},{id:"hall.switch6",entityId:"switch.corridor_6gang",name:"走廊六键",room:"corridor",type:"switch",x:1200,y:520,switch:{gangs:["筒灯","玄关","阳台","过道","夜灯","总控"]},initial:{on:!0,gangs:[!0,!1,!1,!1,!1,!1]}},{id:"hall.scene8",entityId:"switch.scene_8gang",name:"八键场景面板",room:"corridor",type:"switch",x:1040,y:520,switch:{gangs:["回家","离家","观影","就餐","就寝","全关","会客","阅读"]},initial:{on:!1,gangs:[!1,!1,!1,!1,!1,!1,!1,!1]}},{id:"hall.lock",entityId:"lock.entry_door",name:"入户门锁",room:"corridor",type:"lock",x:1362,y:520,initial:{locked:!0}},{id:"hall.motion",entityId:"binary_sensor.corridor_motion",name:"人体感应",room:"corridor",type:"motion",x:704,y:520,initial:{detected:!1,battery:74}}],xt=me?.SCENES||[{id:"home",name:"回家",icon:'<path d="M3.5 11 12 4.2 20.5 11v9.3H3.5z"/><path d="M9.6 20.3v-5.4h4.8v5.4"/>',desc:"门锁开启 · 玄关与客厅渐次亮起 · 空调预冷 · 新风开启",steps:[{id:"hall.lock",s:{locked:!1},t:0},{id:"hall.downlight",s:{on:!0,brightness:90},t:260},{id:"living.main",s:{on:!0,brightness:78,temp:3e3},t:520},{id:"dining.pendant",s:{on:!0,brightness:66},t:700},{id:"living.curtain",s:{position:100},t:620},{id:"living.ac",s:{on:!0,target:25,mode:"cool"},t:900},{id:"living.fresh",s:{on:!0,fan:"medium"},t:960},{id:"living.strip",s:{on:!0,brightness:22,colorMode:"color",color:"#ff6b4a"},t:760}]},{id:"away",name:"离家",icon:'<path d="M14 4.2H5.5v15.6H14"/><path d="M11 12h9M17 8.6 20.4 12 17 15.4"/>',desc:"全屋电器关闭 · 窗帘闭合 · 门锁上锁 · 摄像头布防",steps:[{id:"living.main",s:{on:!1},t:0},{id:"living.floor",s:{on:!1},t:70},{id:"living.strip",s:{on:!1},t:90},{id:"dining.pendant",s:{on:!1},t:140},{id:"kitchen.light",s:{on:!1},t:190},{id:"study.lamp",s:{on:!1},t:240},{id:"hall.downlight",s:{on:!1},t:300},{id:"master.main",s:{on:!1},t:330},{id:"bed2.desk",s:{on:!1},t:360},{id:"living.ac",s:{on:!1},t:400},{id:"master.ac",s:{on:!1},t:430},{id:"master.heat",s:{on:!1},t:440},{id:"living.fresh",s:{on:!1},t:450},{id:"living.curtain",s:{position:0},t:480},{id:"master.curtain",s:{position:0},t:520},{id:"bed2.curtain",s:{position:0},t:540},{id:"study.curtain",s:{position:0},t:560},{id:"living.camera",s:{recording:!0},t:640},{id:"hall.lock",s:{locked:!0},t:760}]},{id:"movie",name:"观影",icon:'<rect x="3.5" y="5.5" width="17" height="13" rx="2"/><path d="M10.4 9.6 14.6 12l-4.2 2.4z"/>',desc:"主灯压暗至 10% · 灯带转氛围红 · 窗帘全闭合",steps:[{id:"living.main",s:{on:!0,brightness:10,temp:2700,colorMode:"white"},t:0},{id:"living.floor",s:{on:!0,brightness:34,color:"#ff8a3d",colorMode:"color"},t:180},{id:"living.strip",s:{on:!0,brightness:20,color:"#ff4130",colorMode:"color"},t:220},{id:"study.lamp",s:{on:!1},t:240},{id:"bed2.desk",s:{on:!1},t:260},{id:"bath.light",s:{on:!1},t:280},{id:"dining.pendant",s:{on:!1},t:300},{id:"kitchen.light",s:{on:!1},t:320},{id:"hall.downlight",s:{on:!0,brightness:12},t:340},{id:"living.curtain",s:{position:0},t:380},{id:"living.ac",s:{on:!0,target:24,fan:"low"},t:520},{id:"living.camera",s:{recording:!1},t:560}]},{id:"dinner",name:"就餐",icon:'<path d="M7 3.5v7.2M9.6 3.5v7.2M7 10.7c0 1.4.6 2.4 1.3 2.4s1.3-1 1.3-2.4M8.3 13.1v7.4"/><path d="M16.4 3.5c1.7 0 2.6 1.8 2.6 4s-.9 3.6-2.6 3.6v9.4"/>',desc:"餐厅吊灯 85% · 厨房补光 · 客厅保留过渡光",steps:[{id:"dining.pendant",s:{on:!0,brightness:85,temp:3e3},t:0},{id:"kitchen.light",s:{on:!0,brightness:62},t:120},{id:"living.main",s:{on:!0,brightness:42},t:260},{id:"living.floor",s:{on:!0,brightness:30},t:320},{id:"hall.downlight",s:{on:!0,brightness:45},t:400},{id:"living.curtain",s:{position:100},t:440}]},{id:"sleep",name:"就寝",icon:'<path d="M20 14.4A8.4 8.4 0 0 1 9.6 4 8.6 8.6 0 1 0 20 14.4Z"/>',desc:"客厅全关 · 主卧夜灯 5% · 门锁上锁 · 空调 26℃ · 地暖待机",steps:[{id:"living.main",s:{on:!1},t:0},{id:"living.floor",s:{on:!1},t:80},{id:"living.strip",s:{on:!1},t:100},{id:"dining.pendant",s:{on:!1},t:150},{id:"kitchen.light",s:{on:!1},t:200},{id:"study.lamp",s:{on:!1},t:240},{id:"bed2.desk",s:{on:!1},t:280},{id:"master.main",s:{on:!0,brightness:5,temp:2400},t:340},{id:"master.bedside",s:{on:!0,brightness:16,color:"#ff9a5c",colorMode:"color"},t:420},{id:"hall.downlight",s:{on:!0,brightness:8},t:480},{id:"master.curtain",s:{position:0},t:520},{id:"bed2.curtain",s:{position:0},t:560},{id:"living.ac",s:{on:!1},t:600},{id:"living.fresh",s:{on:!1},t:620},{id:"master.ac",s:{on:!0,target:26,fan:"low"},t:660},{id:"master.heat",s:{on:!0,target:28},t:700},{id:"hall.lock",s:{locked:!0},t:780}]},{id:"alloff",name:"全关",icon:'<path d="M12 3.6v8.2"/><path d="M17.6 6.4a7.8 7.8 0 1 1-11.2 0"/>',desc:"一键关闭全部灯光与电器",steps:[...["living.main","living.floor","living.strip","dining.pendant","kitchen.light","master.main","master.bedside","bath.light","bath.heat","bed2.main","bed2.desk","study.lamp","hall.downlight"].map((t,e)=>({id:t,s:{on:!1},t:e*45})),{id:"living.ac",s:{on:!1},t:560},{id:"master.ac",s:{on:!1},t:600},{id:"master.heat",s:{on:!1},t:620},{id:"living.fresh",s:{on:!1},t:640}]}],fe={text:"多云",outdoor:21.4};var Rt=class{constructor(e){this.devices=e,this.states=new Map,this.stateHandlers=new Set,this.statusHandlers=new Set,this.timer=null;for(let i of e)this.states.set(i.entityId,{...i.initial,online:!0})}onState(e){return this.stateHandlers.add(e),()=>this.stateHandlers.delete(e)}onStatus(e){return this.statusHandlers.add(e),()=>this.statusHandlers.delete(e)}async connect(){this.statusHandlers.forEach(e=>e("online")),this.startDrift()}startDrift(){clearInterval(this.timer),this.timer=setInterval(()=>{for(let e of this.devices){if(e.type!=="sensor")continue;let i=this.states.get(e.entityId),n=+(i.temperature+(Math.random()-.5)*.12).toFixed(1),o=Math.round(i.humidity+(Math.random()-.5)*.8);this.emit(e.entityId,{...i,temperature:n,humidity:Math.max(30,Math.min(75,o))})}},9e3)}emit(e,i){this.states.set(e,i),this.stateHandlers.forEach(n=>n({entityId:e,state:i}))}apply(e,i){let n=90+Math.random()*160;return new Promise(o=>{setTimeout(()=>{let h={...this.states.get(e)||{},...i};i.on===!1&&(h.brightness=0),i.on===!0&&!i.brightness&&!h.brightness&&(h.brightness=60),this.emit(e,h),o()},n)})}},Wt=class{constructor(e,i=""){this.devices=e,this.base=i,this.handlers=new Set,this.statusHandlers=new Set,this.fallback=new Rt(e),this.live=!1,this.pollTimer=0,this.health=null,this.lastWrite=new Map,this.seen=new Map,this.es=null}onState(e){return this.handlers.add(e),this.fallback.onState(e),()=>this.handlers.delete(e)}onStatus(e){return this.statusHandlers.add(e),()=>this.statusHandlers.delete(e)}emitStatus(e){this.statusHandlers.forEach(i=>i(e))}emit({entityId:e,state:i}){let n=JSON.stringify(i);this.seen.get(e)!==n&&(this.seen.set(e,n),this.handlers.forEach(o=>o({entityId:e,state:i})))}async connect(){try{let e=new AbortController,i=setTimeout(()=>e.abort(),1500),n=await fetch(`${this.base}/api/health`,{signal:e.signal,cache:"no-store"});if(clearTimeout(i),!n.ok)throw new Error(`health ${n.status}`);this.health=await n.json();let o=await(await fetch(`${this.base}/api/state`,{cache:"no-store"})).json();for(let[u,h]of Object.entries(o.states||{}))this.emit({entityId:u,state:h});this.live=!0,this.emitStatus("online"),this.connectSse(),this.pollTimer=setInterval(()=>this.poll(),2e4)}catch{this.live=!1,this.emitStatus("offline"),await this.fallback.connect()}}connectSse(){if(!(this.es||typeof EventSource>"u"))try{let e=new EventSource(`${this.base}/api/events/stream`);this.es=e,e.onmessage=i=>{let n=null;try{n=JSON.parse(i.data)}catch{return}n.type==="state"&&n.entity_id&&this.emit({entityId:n.entity_id,state:n.state})}}catch{}}async poll(){if(this.live)try{let e=await(await fetch(`${this.base}/api/state`,{cache:"no-store"})).json(),i=Date.now();for(let[n,o]of Object.entries(e.states||{}))i-(this.lastWrite.get(n)||0)<4e3||this.emit({entityId:n,state:o})}catch{this.live=!1,this.emitStatus("offline")}}apply(e,i){return this.live?(this.lastWrite.set(e,Date.now()),fetch(`${this.base}/api/state/${encodeURIComponent(e)}`,{method:"PUT",headers:{"Content-Type":"application/json"},body:JSON.stringify(i)}).then(n=>n.ok?n.json():Promise.reject(new Error(`http ${n.status}`))).then(n=>{n?.state&&this.emit({entityId:e,state:n.state})}).catch(()=>this.fallback.apply(e,i))):this.fallback.apply(e,i)}runScene(e){this.live&&fetch(`${this.base}/api/scenes/${encodeURIComponent(e)}/run`,{method:"POST"}).catch(()=>{})}},Xt=class t{constructor(e,i){this.devices=e,this.boot=i,this.states=new Map(e.map(n=>[n.entityId,{...n.initial,online:!0}])),this.stateHandlers=new Set,this.statusHandlers=new Set}onState(e){return this.stateHandlers.add(e),()=>this.stateHandlers.delete(e)}onStatus(e){return this.statusHandlers.add(e),()=>this.statusHandlers.delete(e)}emit(e,i){this.states.set(e,i),this.stateHandlers.forEach(n=>n({entityId:e,state:i}))}async connect(){this.statusHandlers.forEach(e=>e("online"))}static toControl(e,i){let n=i?.type,o={};if(n==="cover")return e.position!=null?{service:"set_cover_position",data:{position:Math.round(e.position)}}:{service:e.on===!1?"close_cover":"open_cover",data:o};if(n==="climate")return e.target!=null?{service:"set_temperature",data:{temperature:Number(e.target)}}:e.mode!=null?{service:"set_hvac_mode",data:{hvac_mode:e.mode}}:e.fan!=null?{service:"set_fan_mode",data:{fan_mode:e.fan}}:e.on===!1?{service:"turn_off",data:o}:{service:"turn_on",data:{}};if(n==="light"){if(e.on===!1)return{service:"turn_off",data:o};let u=e.brightness!=null?Number(e.brightness):null;if(u!=null&&(o.brightness=Math.round(u/100*255)),e.temp!=null&&(o.color_temp_kelvin=Math.round(e.temp)),e.color){let h=String(e.color).replace("#","");o.rgb_color=[0,2,4].map(M=>parseInt(h.slice(M,M+2),16))}return{service:e.on===!0||u!=null||e.temp!=null?"turn_on":"toggle",data:o}}return n==="switch"||n==="media"||n==="camera"||n==="lock"||n==="fan"?{service:e.on===!1?"turn_off":"turn_on",data:o}:{service:"",data:o}}static visualToState(e,i={}){if(!e)return i;let n={...i,online:e.available!==!1,on:!!e.on};return e.brightnessPct!=null&&(n.brightness=Number(e.brightnessPct)),e.colorTempK!=null&&(n.temp=Number(e.colorTempK)),e.rgbHex&&(n.color=e.rgbHex),e.positionPct!=null&&(n.position=Number(e.positionPct)),e.targetTemp!=null&&(n.target=Number(e.targetTemp)),e.currentTemp!=null&&(n.current=Number(e.currentTemp)),e.hvacMode&&(n.mode=e.hvacMode),e.fanSpeed&&(n.fan=e.fanSpeed),n}async apply(e,i,n){let{service:o,data:u}=t.toControl(i,n);if(o)try{let M=await(await fetch(`${this.boot.apiBase}/saas/plan/share/public/${encodeURIComponent(this.boot.token)}/control`,{method:"PUT",headers:{"Content-Type":"application/json",Accept:"application/json"},cache:"no-store",body:JSON.stringify({itemId:n?.id||e,service:o,data:u})})).json();M.code===0&&M.data?.visual&&this.emit(e,t.visualToState(M.data.visual,this.states.get(e)||{}))}catch{}}};function pe(t){let e=new URLSearchParams(location.search),i=typeof window<"u"?window.__homeplanBoot:null;if(e.get("token")&&i?.remote)return{adapter:new Xt(t,i),mode:"remote"};if(location.protocol==="http:"||location.protocol==="https:"){let n=e.get("api"),o=n&&n.startsWith("/")&&!n.startsWith("//")?n:"";return{adapter:new Wt(t,o),mode:"http"}}return{adapter:new Rt(t),mode:"mock"}}function ge(t,e){let i=new Map(e.map(f=>[f.id,f])),n=new Map(e.map(f=>[f.entityId,f.id])),o=new Map(e.map(f=>[f.id,{...f.initial,online:!0}])),u=new Set,h="connecting",M=(f,x,v={})=>{for(let p of u)p(f,x,v)},w=new Set;return t.onState(({entityId:f,state:x})=>{let v=n.get(f);v&&(o.set(v,{...o.get(v),...x}),M(v,o.get(v),{source:"adapter"}))}),t.onStatus?.(f=>{if(f!==h){h=f;for(let x of w)x(f)}}),{get(f){return o.get(f)},all(){return o},device(f){return i.get(f)},devices:e,get status(){return h},subscribe(f){return u.add(f),()=>u.delete(f)},onStatus(f){return w.add(f),f(h),()=>w.delete(f)},patch(f,x){let v={...o.get(f),...x};o.set(f,v),M(f,v,{source:"local"})},send(f,x){this.patch(f,x);let v=i.get(f);return v?t.apply(v.entityId,x,v).catch(()=>{}):Promise.resolve()},connect(){return t.connect?.()}}}var H=(t,e,i,n,o=2,u="furniture")=>`<rect x="${t}" y="${e}" width="${i}" height="${n}" rx="${o}" class="${u}"/>`,rt=(t,e,i,n,o="furniture-line")=>`<path d="M${t} ${e}L${i} ${n}" class="${o}"/>`,Je={sofa(t,e){let i=e*.3,n=i,o=e-i-4;return[H(0,0,t,e,6),`<path d="M0 ${i}H${t}" class="furniture-line"/>`,H(6,n+2,t*.31,o-2,4,"furniture-soft"),H(t*.345,n+2,t*.31,o-2,4,"furniture-soft"),H(t*.68,n+2,t*.31-6,o-2,4,"furniture-soft"),H(0,0,12,e,4,"furniture-soft"),H(t-12,0,12,e,4,"furniture-soft")].join("")},armchair(t,e){return[H(0,0,t,e,8),H(8,e*.34,t-16,e*.56,6,"furniture-soft"),rt(t*.5,4,t*.5,e*.3)].join("")},bed(t,e){return[H(0,0,t,e,5),H(6,20,t-12,e-16-10,4,"furniture-soft"),`<path d="M6 ${e*.58}H${t-6}" class="furniture-line"/>`,H(14,26,t*.32,30,5,"furniture-soft"),H(t*.5,26,t*.32,30,5,"furniture-soft"),H(4,0,t-8,16,4)].join("")},table(t,e){return[H(0,0,t,e,6),`<rect x="10" y="10" width="${t-20}" height="${e-20}" rx="4" class="furniture-detail"/>`].join("")},coffee(t,e){return[H(0,0,t,e,8,"furniture-soft"),`<rect x="14" y="12" width="${t*.4}" height="${e-24}" rx="3" class="furniture-detail"/>`,`<circle cx="${t*.74}" cy="${e*.5}" r="8" class="furniture-detail"/>`].join("")},chair(t,e){return[H(0,e*.24,t,e*.76,5,"furniture-soft"),H(3,0,t-6,e*.28,4)].join("")},rug(t,e){return`<rect x="0" y="0" width="${t}" height="${e}" rx="10" fill="rgba(255,255,255,.022)" stroke="rgba(255,255,255,.07)" stroke-width="1"/>
+      <rect x="9" y="9" width="${t-18}" height="${e-18}" rx="7" fill="none" stroke="rgba(255,255,255,.045)" stroke-width="1" stroke-dasharray="6 7"/>`},runner(t,e){return`<rect x="0" y="0" width="${t}" height="${e}" rx="6" fill="rgba(255,255,255,.03)" stroke="rgba(255,255,255,.06)"/>`},tv(t,e){return[H(0,0,t,e,3,"furniture-soft"),`<rect x="${t*.14}" y="5" width="${t*.72}" height="${e-12}" rx="2" fill="rgba(120,160,190,.09)" stroke="rgba(150,190,220,.2)"/>`].join("")},sideboard(t,e){return[H(0,0,t,e,3),rt(t/2,4,t/2,e-4,"furniture-detail"),rt(4,e/2,t-4,e/2,"furniture-detail")].join("")},counter(t,e){return[H(0,0,t,e,3,"furniture-soft"),`<rect x="3" y="3" width="${t-6}" height="${e-6}" rx="2" class="furniture-detail"/>`].join("")},sink(t,e,i={}){let n=t/2,o=e/2,u=i.r||Math.min(t,e)/2;return`<circle cx="${n}" cy="${o}" r="${u}" class="furniture-soft"/><circle cx="${n}" cy="${o}" r="${u*.55}" class="furniture-detail"/><path d="M${n} ${o-u}V${o-u-8}" class="furniture-line"/>`},stove(t,e,i={}){let n=t/2,o=e/2,u=i.r||Math.min(t,e)/2,h=[[-.42,-.42],[.42,-.42],[-.42,.42],[.42,.42]].map(([M,w])=>`<circle cx="${n+M*u}" cy="${o+w*u}" r="${u*.27}" class="furniture-detail"/>`).join("");return`<circle cx="${n}" cy="${o}" r="${u}" class="furniture-soft"/>${h}`},fridge(t,e){return[H(0,0,t,e,3,"furniture-soft"),rt(0,e*.42,t,e*.42,"furniture-detail"),rt(t*.78,e*.12,t*.78,e*.34)].join("")},wardrobe(t,e){return[H(0,0,t,e,3),rt(t/2,5,t/2,e-5,"furniture-detail"),`<circle cx="${t*.44}" cy="${e*.5}" r="1.6" fill="rgba(255,255,255,.22)"/><circle cx="${t*.56}" cy="${e*.5}" r="1.6" fill="rgba(255,255,255,.22)"/>`].join("")},nightstand(t,e){return[H(0,0,t,e,3,"furniture-soft"),rt(4,e*.5,t-4,e*.5,"furniture-detail")].join("")},bench(t,e){return H(0,0,t,e,5,"furniture-soft")},desk(t,e){return[H(0,0,t,e,4),`<rect x="${t*.62}" y="8" width="${t*.3}" height="${e-16}" rx="2" class="furniture-detail"/>`].join("")},shelf(t,e){let i="";for(let n=1;n<5;n++)i+=rt(3,e/5*n,t-3,e/5*n,"furniture-detail");return H(0,0,t,e,3,"furniture-soft")+i},daybed(t,e){return[H(0,0,t,e,6),H(6,6,t*.3,e-12,4,"furniture-soft"),H(t*.38,6,t*.56,e-12,4,"furniture-detail")].join("")},console(t,e){return[H(0,0,t,e,3,"furniture-soft"),rt(6,e/2,t-6,e/2,"furniture-detail")].join("")},shoeCabinet(t,e){return[H(0,0,t,e,3,"furniture-soft"),rt(t*.5,3,t*.5,e-3,"furniture-detail")].join("")},washer(t,e){let i=Math.min(t,e)*.32;return[H(0,0,t,e,5,"furniture-soft"),`<circle cx="${t/2}" cy="${e*.56}" r="${i}" class="furniture-detail"/><circle cx="${t/2}" cy="${e*.56}" r="${i*.55}" class="furniture-detail"/>`].join("")},dryer(t,e){return[H(0,0,t,e,2,"furniture-soft"),rt(t*.2,e/2,t*.8,e/2,"furniture-detail")].join("")},tub(t,e){return[H(0,0,t,e,12),`<rect x="8" y="8" width="${t-16}" height="${e-16}" rx="9" class="furniture-detail"/><circle cx="${t-22}" cy="${e/2}" r="3" fill="rgba(150,200,230,.25)"/>`].join("")},doubleSink(t,e){return[H(0,0,t,e,4,"furniture-soft"),`<ellipse cx="${t*.3}" cy="${e*.52}" rx="${t*.14}" ry="${e*.24}" class="furniture-detail"/>`,`<ellipse cx="${t*.7}" cy="${e*.52}" rx="${t*.14}" ry="${e*.24}" class="furniture-detail"/>`].join("")},toilet(t,e){return[H(0,0,t,e*.28,3,"furniture-soft"),`<ellipse cx="${t/2}" cy="${e*.62}" rx="${t*.4}" ry="${e*.32}" class="furniture-soft"/>`,`<ellipse cx="${t/2}" cy="${e*.62}" rx="${t*.27}" ry="${e*.21}" class="furniture-detail"/>`].join("")},shower(t,e){return`<rect x="0" y="0" width="${t}" height="${e}" rx="3" fill="rgba(120,190,225,.06)" stroke="rgba(150,205,235,.28)" stroke-width="1.2"/>
+      <path d="M0 ${e}L${t} 0" stroke="rgba(150,205,235,.15)" stroke-width="1"/>
+      <circle cx="${t*.22}" cy="${e*.22}" r="4" fill="none" stroke="rgba(150,205,235,.35)"/>`},plant(t,e,i={}){let n=i.r||Math.min(t,e)/2;return`<g class="plant">
+      <circle cx="${n}" cy="${n}" r="${n*.92}" fill="rgba(110,160,130,.10)"/>
+      <ellipse cx="${n*.8}" cy="${n*.82}" rx="${n*.5}" ry="${n*.72}" class="plant-leaf" transform="rotate(-18 ${n} ${n})"/>
+      <ellipse cx="${n*1.3}" cy="${n*1.05}" rx="${n*.44}" ry="${n*.66}" class="plant-leaf" transform="rotate(26 ${n} ${n})"/>
+      <circle cx="${n*.95}" cy="${n*1.15}" r="${n*.2}" fill="rgba(90,120,110,.35)"/>
+    </g>`}};function ye(t){let{t:e,x:i,y:n,w:o,h:u,rot:h=0,r:M}=t,w=Je[e];if(!w)return"";let f=w(o||M*2,u||M*2,{r:M});return`<g transform="${h?`translate(${i} ${n}) rotate(${h} ${o/2} ${u/2})`:`translate(${i} ${n})`}" class="furniture-item">${f}</g>`}function $t(t=3e3){let e=Math.max(1800,Math.min(8e3,t))/100,i,n,o;e<=66?(i=255,n=99.47*Math.log(e)-161.12,o=e<=19?0:138.52*Math.log(e-10)-305.04):(i=329.7*Math.pow(e-60,-.1332),n=288.12*Math.pow(e-60,-.0755),o=255);let u=h=>Math.round(Math.max(0,Math.min(255,h)));return`#${[i,n,o].map(h=>u(h).toString(16).padStart(2,"0")).join("")}`}function be(t,e,i=1){let n=(t%360+360)%360/60,o=Math.floor(n),u=n-o,h=i*(1-e),M=i*(1-u*e),w=i*(1-(1-u)*e);return`#${[[i,w,h],[M,i,h],[h,i,w],[h,M,i],[w,h,i],[i,h,M]][o].map(x=>Math.round(x*255).toString(16).padStart(2,"0")).join("")}`}function ve(t){let e=String(t||"#ffc87a").replace("#",""),i=parseInt(e.slice(0,2),16)/255,n=parseInt(e.slice(2,4),16)/255,o=parseInt(e.slice(4,6),16)/255,u=Math.max(i,n,o),h=Math.min(i,n,o),M=u-h,w=0;return M&&(u===i?w=(n-o)/M%6:u===n?w=(o-i)/M+2:w=(i-n)/M+4,w*=60,w<0&&(w+=360)),{h:w,s:u===0?0:M/u,v:u}}var It=(t,e=1)=>{let i=String(t||"#ffc87a").replace("#",""),n=parseInt(i.slice(0,2),16),o=parseInt(i.slice(2,4),16),u=parseInt(i.slice(4,6),16);return`rgba(${n}, ${o}, ${u}, ${e})`},xe=(t,e,i=.5)=>{let n=String(t).replace("#",""),o=String(e).replace("#","");return`#${[0,2,4].map(h=>{let M=parseInt(n.slice(h,h+2),16),w=parseInt(o.slice(h,h+2),16);return Math.round(M+(w-M)*i).toString(16).padStart(2,"0")}).join("")}`};function $e(t){if(!t.length)return"#ffc87a";let e=0,i=0,n=0,o=0;for(let{hex:h,weight:M}of t){let w=Math.max(.001,M),f=String(h).replace("#","");e+=parseInt(f.slice(0,2),16)*w,i+=parseInt(f.slice(2,4),16)*w,n+=parseInt(f.slice(4,6),16)*w,o+=w}let u=h=>Math.round(h/o).toString(16).padStart(2,"0");return`#${u(e)}${u(i)}${u(n)}`}var St=t=>{let e=t.light||{},i=e.mode||(Array.isArray(e.cct)&&e.rgb?"rgbcw":e.rgb?"rgb":Array.isArray(e.cct)?"cct":"single");return{mode:i,single:i==="single",tone:e.tone||"#ffd9a8",cct:i==="single"||i==="rgb"?null:Array.isArray(e.cct)?e.cct:[2700,6500],rgb:i==="rgb"||i==="rgbcw"}};function Et(t,e){let i=St(t);if(i.single)return i.tone;let n=Array.isArray(i.cct),o=!!i.rgb;return o&&n?e.colorMode==="color"?e.color||"#ffc87a":$t(e.temp??3e3):o?e.color||"#ffc87a":$t(e.temp??3e3)}var Ze="http://www.w3.org/2000/svg",Qe=t=>String(t).replace(/[&<>"']/g,e=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"})[e]),O=(t,e={},i="")=>{let n=document.createElementNS(Ze,t);for(let[o,u]of Object.entries(e))u!=null&&n.setAttribute(o,u);return i&&(n.innerHTML=i),n},we={balcony:[200,128],kitchen:[200,442],dining:[396,442],master:[900,442],masterBath:[1178,442],living:[348,508],corridor:[1180,522],bed2:[764,608],study:[1080,604]};function tn(){return Kt.map(t=>{let e=Math.min(t.from,t.to),i=Math.max(t.from,t.to),n=7;return t.axis==="h"?`<rect x="${e-.5}" y="${t.at-n}" width="${i-e+1}" height="${n*2}" fill="#000"/>`:`<rect x="${t.at-n}" y="${e-.5}" width="${n*2}" height="${i-e+1}" fill="#000"/>`}).join("")}function en(t){let e=t.axis==="h",i=Math.abs(t.to-t.from),n=Math.min(t.from,t.to),o=Math.max(t.from,t.to),u=[];if(t.type==="window"){if(e){u.push(`<rect x="${n}" y="${t.at-6}" width="${i}" height="12" rx="1" class="window-pane"/>`),u.push(`<path d="M${n} ${t.at}H${o}" class="window-line"/>`),u.push(`<path d="M${n} ${t.at-6}H${o}M${n} ${t.at+6}H${o}" class="window-line" opacity=".7"/>`);for(let L=1;L<=3;L++){let T=n+i/4*L;u.push(`<path d="M${T} ${t.at-6}V${t.at+6}" class="window-line" opacity=".55"/>`)}u.push(`<path d="M${n} ${t.at-6-4}v20M${o} ${t.at-6-4}v20" class="window-line"/>`)}else{u.push(`<rect x="${t.at-6}" y="${n}" width="12" height="${i}" rx="1" class="window-pane"/>`),u.push(`<path d="M${t.at} ${n}V${o}" class="window-line"/>`),u.push(`<path d="M${t.at-6} ${n}V${o}M${t.at+6} ${n}V${o}" class="window-line" opacity=".7"/>`);for(let L=1;L<=3;L++){let T=n+i/4*L;u.push(`<path d="M${t.at-6} ${T}H${t.at+6}" class="window-line" opacity=".55"/>`)}u.push(`<path d="M${t.at-6-4} ${n}h20M${t.at-6-4} ${o}h20" class="window-line"/>`)}return u.join("")}if(t.type==="open")return e?u.push(`<path d="M${n} ${t.at}H${o}" class="door-threshold"/>`):u.push(`<path d="M${t.at} ${n}V${o}" class="door-threshold"/>`),u.join("");if(t.type==="sliding"){let A=t.panels||2,$=i/A;for(let L=0;L<A;L++){let T=L%2*2.4;e?u.push(`<rect x="${n+L*$+1}" y="${t.at-2-T}" width="${$-2}" height="4" fill="rgba(190,210,230,.18)" stroke="rgba(190,210,230,.34)" stroke-width=".8"/>`):u.push(`<rect x="${t.at-2-T}" y="${n+L*$+1}" width="4" height="${$-2}" fill="rgba(190,210,230,.18)" stroke="rgba(190,210,230,.34)" stroke-width=".8"/>`)}return e?u.push(`<path d="M${n} ${t.at}H${o}" class="door-threshold"/>`):u.push(`<path d="M${t.at} ${n}V${o}" class="door-threshold"/>`),u.join("")}let h=t.swing||1,M=t.hinge!=="end",w=i,f=62*Math.PI/180,x,v,p,B;if(e){x={x:M?n:o,y:t.at};let A=M?1:-1;v={x:x.x+A*w,y:t.at},p={x:x.x+A*w*Math.cos(f),y:t.at+h*w*Math.sin(f)},B=(A>0?h>0:h<0)?1:0}else{x={x:t.at,y:M?n:o};let A=M?1:-1;v={x:t.at,y:x.y+A*w},p={x:t.at+h*w*Math.sin(f),y:x.y+A*w*Math.cos(f)},B=(A>0?h<0:h>0)?1:0}let E=e?`M${n} ${t.at-8}v16M${o} ${t.at-8}v16`:`M${t.at-8} ${n}h16M${t.at-8} ${o}h16`;return u.push(`<path d="${E}" class="window-line" opacity=".5"/>`),u.push(`<path d="M${x.x} ${x.y}L${p.x.toFixed(2)} ${p.y.toFixed(2)}" class="door-leaf"/>`),u.push(`<path d="M${p.x.toFixed(2)} ${p.y.toFixed(2)}A${w} ${w} 0 0 ${B} ${v.x.toFixed(2)} ${v.y.toFixed(2)}" class="door-arc"/>`),u.push(`<circle cx="${x.x}" cy="${x.y}" r="2" fill="rgba(220,230,240,.45)"/>`),t.type==="entry"&&u.push(`<circle cx="${x.x+(e?0:h*10)}" cy="${x.y+(e?h*10:0)}" r="3.2" fill="none" stroke="rgba(255,200,122,.5)" stroke-width="1.2"/>`),u.join("")}function ke(t){t.setAttribute("viewBox",`0 0 ${R.width} ${R.height}`),t.innerHTML="";let e=O("defs");e.innerHTML=`
+    <radialGradient id="glowBase">
+      <stop offset="0%" stop-color="#ffffff" stop-opacity="0.85"/>
+      <stop offset="45%" stop-color="#ffffff" stop-opacity="0.28"/>
+      <stop offset="100%" stop-color="#ffffff" stop-opacity="0"/>
+    </radialGradient>
+  `,t.appendChild(e),U.forEach(a=>{let d=O("clipPath",{id:`clip-${a.id}`});d.appendChild(O("rect",{x:a.x,y:a.y,width:a.w,height:a.h})),e.appendChild(d)});let i=O("clipPath",{id:"planClip"});i.appendChild(O("rect",{x:0,y:0,width:R.width,height:R.height})),e.appendChild(i);let n=new Map;function o(a){let d=`glow-${a.replace("#","")}`;if(!n.has(d)){let g=O("radialGradient",{id:d});g.innerHTML=`
+        <stop offset="0%" stop-color="${a}" stop-opacity="0.92"/>
+        <stop offset="38%" stop-color="${a}" stop-opacity="0.38"/>
+        <stop offset="72%" stop-color="${a}" stop-opacity="0.1"/>
+        <stop offset="100%" stop-color="${a}" stop-opacity="0"/>`,e.appendChild(g),n.set(d,d)}return`url(#${n.get(d)})`}let u=O("g",{class:"layer-floor"}),h=O("g",{class:"layer-bg","clip-path":"url(#planClip)"}),M=O("g",{class:"layer-ambient"}),w=O("g",{class:"layer-furniture view-fade"}),f=O("g",{class:"layer-walls view-fade"}),x=O("g",{class:"layer-openings view-fade"}),v=O("g",{class:"layer-curtains"}),p=O("g",{class:"layer-climate"}),B=O("g",{class:"layer-devices"}),E=O("g",{class:"layer-labels view-fade"});t.append(u,h,M,w,f,x,v,p,B,E);let A={};for(let a of U){let d=O("g",{"data-room":a.id});d.appendChild(O("rect",{x:a.x,y:a.y,width:a.w,height:a.h,class:`room-fill${a.kind==="outdoor"?" is-outdoor":""}`,rx:1}));let g=O("rect",{x:a.x,y:a.y,width:a.w,height:a.h,class:"room-warmth",fill:"#ffb457",opacity:0});d.appendChild(g);let C=O("rect",{x:a.x,y:a.y,width:a.w,height:a.h,class:"room-hit","data-room-hit":a.id});d.appendChild(C),u.appendChild(d),A[a.id]={g:d,hit:C,warmth:g}}let $={};for(let a of U){let d=O("g",{class:"ambient-group","clip-path":`url(#clip-${a.id})`}),g=O("ellipse",{cx:a.x+a.w/2,cy:a.y+a.h/2,rx:a.w*.7,ry:a.h*.72,class:"room-ambient",fill:"url(#glowBase)"});d.appendChild(g),M.appendChild(d),$[a.id]={group:d,ellipse:g}}let L=O("rect",{x:60,y:60,width:R.width-120,height:R.height-140,class:"daylight-wash",fill:"#cfe4ff",opacity:0,"pointer-events":"none"});w.before(L);for(let a of he)w.insertAdjacentHTML("beforeend",ye(a));let T=O("mask",{id:"wallMask",maskUnits:"userSpaceOnUse",x:0,y:0,width:R.width,height:R.height});T.innerHTML=`<rect x="0" y="0" width="${R.width}" height="${R.height}" fill="#fff"/>${tn()}`,e.appendChild(T),f.setAttribute("mask","url(#wallMask)");for(let a of U)f.appendChild(O("rect",{x:a.x,y:a.y,width:a.w,height:a.h,class:"wall",fill:"none"}));for(let a of Kt)x.insertAdjacentHTML("beforeend",en(a));let P={};for(let a of U){if(a.kind==="outdoor")continue;let d=O("rect",{x:a.x+2,y:a.y+2,width:a.w-4,height:a.h-4,rx:4,class:"climate-fill",fill:"#ff8a4c"}),[g,C]=we[a.id]||[a.x+a.w/2,a.y+a.h/2],y=O("text",{x:g,y:C+20,class:"climate-tag",fill:"#ffffff"});y.textContent=`${a.temp.toFixed(1)}°`,p.append(d,y),P[a.id]={rect:d,tag:y}}for(let a of U){let[d,g]=we[a.id]||[a.x+a.w/2,a.y+a.h/2],C=O("text",{x:d,y:g,class:"room-label","text-anchor":"middle"});C.textContent=a.name,E.appendChild(C),A[a.id].label=C}let q={};for(let a of et){let d=O("g",{class:"device","data-id":a.id,"data-type":a.type,transform:`translate(${a.x} ${a.y})`,tabindex:"0",role:"button","aria-label":a.name}),g=a.iconUrl?`<image class="device-product-icon" href="${Qe(a.iconUrl)}" x="-9" y="-9" width="18" height="18" preserveAspectRatio="xMidYMid meet"/>`:`<g class="device-icon" transform="translate(-8.6 -8.6) scale(0.717)">${vt[a.type]||vt.light}</g>`;d.innerHTML=`
+      <circle class="device-hit" r="27"/>
+      <circle class="focus-ring" r="20"/>
+      <circle class="device-ring-outer" r="19"/>
+      <circle class="device-ring" r="14.5"/>
+      ${g}
+      <text class="device-label" y="-26">${a.name}</text>
+      <text class="device-badge" y="31"></text>`,B.appendChild(d),q[a.id]=d}let N={},F=et.filter(a=>a.type==="cover"&&a.cover).map(a=>({id:a.id,...a.cover}));for(let a of F){let d=a.to-a.from,g=16,C=a.kind||"open",y=O("g",{class:"curtain","data-curtain":a.id,"data-axis":a.axis,"data-kind":C});if(C==="roller"){let c=a.axis==="v"?`<rect class="curtain-panel" data-p="a" x="${a.at+5}" y="${a.from}" width="${g}" height="${d}" rx="2"/>`:`<rect class="curtain-panel" data-p="a" x="${a.from}" y="${a.at+5}" width="${d}" height="${g}" rx="2"/>`;y.innerHTML=`
+        <path class="curtain-track" d="${a.axis==="v"?`M${a.at+13} ${a.from-6}V${a.to+6}`:`M${a.from-6} ${a.at+13}H${a.to+6}`}"/>
+        ${c}`}else{let c=d*.53;a.axis==="v"?y.innerHTML=`
+          <path d="M${a.at+4} ${a.from-6}V${a.to+6}" class="curtain-track"/>
+          <rect class="curtain-panel" data-p="a" x="${a.at+6}" y="${a.from}" width="${g}" height="${c.toFixed(1)}" rx="2"/>
+          <rect class="curtain-panel" data-p="b" x="${a.at+6}" y="${(a.to-c).toFixed(1)}" width="${g}" height="${c.toFixed(1)}" rx="2"/>`:y.innerHTML=`
+          <path d="M${a.from-6} ${a.at+4}H${a.to+6}" class="curtain-track"/>
+          <rect class="curtain-panel" data-p="a" x="${a.from}" y="${a.at+6}" width="${c.toFixed(1)}" height="${g}" rx="2"/>
+          <rect class="curtain-panel" data-p="b" x="${(a.to-c).toFixed(1)}" y="${a.at+6}" width="${c.toFixed(1)}" height="${g}" rx="2"/>`}v.appendChild(y);let b=[...y.querySelectorAll(".curtain-panel")],m=C==="roller"?[a.axis==="v"?"50% 0%":"0% 50%"]:a.axis==="v"?["50% 0%","50% 100%"]:["0% 50%","100% 50%"];b.forEach((c,k)=>{c.style.transformBox="fill-box",c.style.transformOrigin=m[k]}),N[a.id]={g:y,...a,kind:C,len:d,pa:b[0],pb:b[1],axis:a.axis}}let tt={};for(let a of et.filter(d=>d.type==="climate")){let d=a.climate?.kind||"ac",g=O("g",{class:"airflow","data-kind":d,"data-device":a.id,"data-mode":a.initial.mode||"cool",transform:`translate(${a.x} ${a.y})`});g.innerHTML=d==="heat"?`<path class="heat-wave" d="M-18 8q9 -12 18 0t18 0"/>
+         <path class="heat-wave" d="M-18 20q9 -12 18 0t18 0" style="animation-delay:.9s"/>
+         <path class="heat-wave" d="M-18 32q9 -12 18 0t18 0" style="animation-delay:1.8s"/>`:`<path d="M-26 10q13 12 26 0t26 0"/>
+         <path d="M-26 22q13 12 26 0t26 0" style="animation-delay:.5s"/>
+         <path d="M-26 34q13 12 26 0t26 0" style="animation-delay:1s"/>`,B.appendChild(g),tt[a.id]=g}let S=null,l=null,s=null,r=.38;return{svg:t,roomEls:A,ambientEls:$,climateEls:P,deviceEls:q,curtainEls:N,airflowEls:tt,ensureGlow:o,setBackground(a){if(l=a,!a||!a.src){S&&(S.remove(),S=null),s&&(s.remove(),s=null);return}S||(S=O("image",{class:"plan-bg",preserveAspectRatio:"none","pointer-events":"none"}),h.appendChild(S)),s||(s=O("rect",{class:"plan-dim",fill:"#0d1018","pointer-events":"none"}),h.appendChild(s)),s.setAttribute("fill-opacity",String(r)),a.src&&S.getAttribute("href")!==a.src&&(S.setAttribute("href",a.src),S.setAttributeNS("http://www.w3.org/1999/xlink","xlink:href",a.src)),S.setAttribute("x",a.x.toFixed(2)),S.setAttribute("y",a.y.toFixed(2)),S.setAttribute("width",Math.max(1,a.w).toFixed(2)),S.setAttribute("height",Math.max(1,a.h).toFixed(2)),s.setAttribute("x",a.x.toFixed(2)),s.setAttribute("y",a.y.toFixed(2)),s.setAttribute("width",Math.max(1,a.w).toFixed(2)),s.setAttribute("height",Math.max(1,a.h).toFixed(2));let d=a.x+a.w/2,g=a.y+a.h/2;S.__rot!==a.rot?(S.__rot=a.rot,S.setAttribute("transform",a.rot?`rotate(${a.rot} ${d.toFixed(2)} ${g.toFixed(2)})`:"")):a.rot&&S.setAttribute("transform",`rotate(${a.rot} ${d.toFixed(2)} ${g.toFixed(2)})`),s.setAttribute("transform",S.getAttribute("transform")||""),S.style.filter=a.filter||"none",S.style.opacity=String(a.opacity??1)},setDemoDim(a){let d=Number(a);return r=Number.isFinite(d)?Math.max(0,Math.min(.75,d)):.38,s&&s.setAttribute("fill-opacity",String(r)),r},getDemoDim:()=>r,getBackground:()=>l,setRoomLight(a,{level:d,color:g}){let C=$[a];if(!C)return;let y=Math.min(1,d);C.ellipse.setAttribute("opacity",y.toFixed(3)),g&&C.ellipse.setAttribute("fill",o(g));let b=A[a]?.warmth;b&&(b.setAttribute("opacity",Math.min(.17,d*.2).toFixed(3)),g&&b.__tone!==g&&(b.__tone=g,b.setAttribute("fill",g)));let m=A[a]?.label;m&&m.classList.toggle("lit",d>.12)},addLightGlow(a){let d=$[a.room];if(!d)return null;let g=O("circle",{cx:a.x,cy:a.y,r:100,class:"glow",fill:"url(#glowBase)",opacity:0});return g.style.transformBox="fill-box",g.style.transformOrigin="center",d.group.appendChild(g),g},setCurtain(a,d){let g=N[a];if(!g)return;let C=1-Math.max(0,Math.min(100,d))/100;if(g.kind==="roller"){let m=(.06+.94*C).toFixed(4),c=g.axis==="v"?`scaleY(${m})`:`scaleX(${m})`;g.pa.style.transform!==c&&(g.pa.style.transform=c);return}let y=(.19+.81*C).toFixed(4),b=g.axis==="v"?`scaleY(${y})`:`scaleX(${y})`;g.pa.style.transform!==b&&(g.pa.style.transform=b,g.pb.style.transform=b),g.g.classList.toggle("is-open",d>97),g.g.classList.toggle("is-closed",d<3)},setDaylight(a){L.setAttribute("opacity",Math.max(0,Math.min(.1,a)).toFixed(3))},setClimate(a,d){let g=tt[a];if(!g)return;let C=!!d.on;g.classList.contains("on")!==C&&g.classList.toggle("on",C),d.mode&&g.dataset.mode!==d.mode&&(g.dataset.mode=d.mode);let y={low:"3.8s",medium:"2.5s",high:"1.7s",auto:"2.6s"}[d.fan]||"2.6s";g.style.setProperty("--flow-speed",y)}}}var nn=t=>1-Math.pow(1-t,5);function Me(t,e){let i={...e},n={...i},o={...i},u=!1,h=!0,M=0,w=()=>{t.setAttribute("viewBox",`${n.x} ${n.y} ${n.w} ${n.h}`)},f=()=>{u=!1},x=(E=760,A)=>{let $={...n},L=performance.now();u=!0;let T=P=>{if(!u)return;let q=Math.min(1,(P-L)/E),N=nn(q);n={x:$.x+(o.x-$.x)*N,y:$.y+(o.y-$.y)*N,w:$.w+(o.w-$.w)*N,h:$.h+(o.h-$.h)*N},w(),q<1?requestAnimationFrame(T):(u=!1,A&&A())};requestAnimationFrame(T)},v=E=>{let $=i.w*1.12;return Math.min($,Math.max(260,E))},p=E=>{let A=Math.max(0,i.w-E.w),$=E.w*.15,L=i.x-$,T=i.x+A+$,P=Math.max(0,i.h-E.h),q=E.h*.15,N=i.y-q,F=i.y+P+q;return{...E,x:Math.min(T,Math.max(L,E.x)),y:Math.min(F,Math.max(N,E.y))}},B={get view(){return n},setEnabled(E){h=!!E,E||(u=!1)},dragged(){return performance.now()-M<150},jump(E){u=!1,n={...E},o={...E},w()},reset(E=620){o={...i},x(E)},focus(E,{padding:A=150,duration:$=680,maxZoom:L=2.4}={}){let T=E.x+E.w/2,P=E.y+E.h/2,q=Math.max(E.w+A*2,i.w/L),N=q*(i.h/i.w),F=Math.max(E.h+A*1.6,i.h/L);N<F&&(N=F,q=N*(i.w/i.h)),o={x:T-q/2,y:P-N/2,w:q,h:N},x($)},zoomBy(E,A,$){f();let L=t.getBoundingClientRect(),T=(A-L.left)/L.width,P=($-L.top)/L.height,q=n.x+n.w*T,N=n.y+n.h*P,F=v(n.w*E),tt=F*(i.h/i.w);return n=p({x:q-F*T,y:N-tt*P,w:F,h:tt}),o={...n},w(),n.w<i.w*.98},panBy(E,A){f(),n=p({...n,x:n.x+E,y:n.y+A}),o={...n},w()},bind(){let E=!1,A=!1,$=null;t.addEventListener("pointerdown",T=>{h&&(T.target.closest(".device")||(E=!0,A=!1,$={x:T.clientX,y:T.clientY},t.setPointerCapture(T.pointerId)))}),t.addEventListener("pointermove",T=>{if(!h||!E||!$)return;let P=t.getBoundingClientRect(),q=(T.clientX-$.x)/P.width*n.w,N=(T.clientY-$.y)/P.height*n.h;Math.abs(T.clientX-$.x)+Math.abs(T.clientY-$.y)>3&&(A=!0),B.panBy(-q,-N),$={x:T.clientX,y:T.clientY}});let L=()=>{E&&A&&(M=performance.now()),E=!1,$=null};t.addEventListener("pointerup",L),t.addEventListener("pointercancel",L),t.addEventListener("wheel",T=>{if(!h)return;T.preventDefault(),B.zoomBy(T.deltaY>0?1.12:.89,T.clientX,T.clientY)||(o={...i},x(360))},{passive:!1})}};return w(),B}function Se(t,{onChange:e,onCommit:i}={}){if(!t)return{set(){},destroy(){}};let n=t.querySelector(".wheel-cursor"),o={h:24,s:.72,v:1},u=!1,h="#ff9a4d",M=B=>{let E=be(o.h,o.s,1);h=E;let A=(o.h-90)*Math.PI/180,$=o.s*50;n.style.left=`${50+Math.cos(A)*$}%`,n.style.top=`${50+Math.sin(A)*$}%`,n.style.background=E,e?.(E,{commit:!!B})},w=B=>{let E=t.getBoundingClientRect(),A=E.left+E.width/2,$=E.top+E.height/2,L=B.clientX-A,T=B.clientY-$,P=Math.max(1,Math.min(E.width,E.height)/2),q=Math.atan2(T,L)*180/Math.PI+90;q=(q+360)%360,o={h:q,s:Math.min(1,Math.hypot(L,T)/P),v:1},M(!1)},f=B=>{u=!0,t.setPointerCapture?.(B.pointerId),t.classList.add("is-dragging"),w(B),B.preventDefault()},x=B=>{u&&w(B)},v=()=>{u&&(u=!1,t.classList.remove("is-dragging"),e?.(h,{commit:!0}),i?.(h))},p=B=>{let E=B.shiftKey?15:5;if(B.key==="ArrowLeft")o.h=(o.h-E+360)%360;else if(B.key==="ArrowRight")o.h=(o.h+E)%360;else if(B.key==="ArrowUp")o.s=Math.min(1,o.s+.08);else if(B.key==="ArrowDown")o.s=Math.max(0,o.s-.08);else return;B.preventDefault(),M(!0)};return t.addEventListener("pointerdown",f),t.addEventListener("pointermove",x),t.addEventListener("pointerup",v),t.addEventListener("pointercancel",v),t.addEventListener("keydown",p),{set(B){if(!B||u)return;let E=ve(B);if(E.v===0)return;o={h:E.h,s:E.s,v:1},h=B;let A=(o.h-90)*Math.PI/180,$=o.s*50;n.style.left=`${50+Math.cos(A)*$}%`,n.style.top=`${50+Math.sin(A)*$}%`,n.style.background=B},destroy(){t.removeEventListener("pointerdown",f),t.removeEventListener("pointermove",x),t.removeEventListener("pointerup",v),t.removeEventListener("pointercancel",v),t.removeEventListener("keydown",p)}}}var an=t=>U.find(e=>e.id===t)?.name||"",Tt=t=>String(t).replace(/[&<>"]/g,e=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"})[e]),sn=["#ff7a3d","#ffb457","#ffe6c2","#9fd8ff","#7b8cff","#c07bff","#ff6f9c","#5fe3b0"],Bt=[{label:"制冷",value:"cool"},{label:"制热",value:"heat"},{label:"送风",value:"fan_only"},{label:"除湿",value:"dry"}],Dt={cool:"#6ea8ff",heat:"#ff9a5c",fan_only:"#5fe3d0",dry:"#b58cff"},zt=[{label:"自动",value:"auto"},{label:"低",value:"low"},{label:"中",value:"medium"},{label:"高",value:"high"}],on={light:"灯光",switch:"开关",cover:"窗帘",climate:"温控",camera:"摄像头",sensor:"传感器",lock:"门锁",motion:"人体感应",media:"语音助手",fan:"风扇"},rn={single:"单色",cct:"双色温",rgb:"彩色",rgbcw:"RGBCW"},ln={open:"开合帘",roller:"上下帘"},cn={ac:"空调",fresh:"新风",heat:"地暖"},Vt=[{label:"低",value:"low"},{label:"中",value:"medium"},{label:"高",value:"high"}],dn=[{label:"舒适",value:"comfort",temp:28},{label:"节能",value:"eco",temp:24},{label:"防冻",value:"antifreeze",temp:16}],un=t=>{let e=St(t);return Array.isArray(e.cct)?e.cct:[2700,6500]};function hn(t,e){let i=[{label:"暖光",value:2700},{label:"自然",value:3500},{label:"中性",value:4e3},{label:"冷白",value:5200}].map(o=>({...o,value:Math.min(e,Math.max(t,o.value))})),n=new Set;return i.filter(o=>n.has(o.value)?!1:(n.add(o.value),!0))}function Ee(t,e,{onClose:i,onCoverStop:n,onVoice:o}={}){let u=null,h=null,M=null;function w(l){let s=St(l),r=[an(l.room),on[l.type]||"设备",l.type==="light"?rn[s.mode]:"",l.type==="cover"?ln[l.cover?.kind||"open"]:"",l.type==="climate"?cn[l.climate?.kind||"ac"]:"",l.type==="switch"?`${l.switch?.gangs.length||1} 键`:""].filter(Boolean).join(" · ");return`
+      <div class="sheet-head">
+        <div class="sheet-top">
+          <div class="sheet-avatar">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">${vt[l.type]||vt.light}</svg>
+          </div>
+          <div class="sheet-title">
+            <h2>${Tt(l.name)}</h2>
+            <p>${r}</p>
+          </div>
+          <button class="sheet-close" aria-label="关闭">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg>
+          </button>
+        </div>
+      </div>`}function f(l,s){let r=12+Math.round(Math.random()*26);return`<div class="entity-foot"><span>${Tt(l.entityId)}</span><span>${s.online===!1?"离线":`在线 · ${r}ms`}</span></div>`}let x=(l,s,r)=>`
+    <div class="power-row">
+      <div class="power-label"><b>${l}</b><small>${s}</small></div>
+      <button class="switch ${r?"on":""}" data-act="power" role="switch" aria-checked="${r}"><i></i></button>
+    </div>`,v=(l,s,r,a=0,d=100)=>`
+    <div class="ctl">
+      <div class="ctl-head"><span>${l}</span><b data-role="val">${s}</b></div>
+      <input class="slider" type="range" min="${a}" max="${d}" value="${r}"
+        style="--fill:${(r-a)/(d-a)*100}%" data-role="slider" aria-label="${l}" />
+    </div>`;function p(l,s){let r=St(l),a=Array.isArray(r.cct),d=!!r.rgb,g=a&&d,C=d&&(!a||s.colorMode==="color"),[y,b]=un(l),m=Math.min(b,Math.max(y,s.temp??3e3)),c=Et(l,s),k=hn(y,b),I=r.single?"单色":C?"彩光":"白光";return`
+      ${x("电源",s.on?`${I} · ${s.brightness||0}%`:"已关闭",s.on)}
+      ${v("亮度",`${s.brightness||0}%`,s.brightness||0,1,100)}
+      ${g?`
+      <div class="mode-tabs" data-role="modetabs" role="tablist" aria-label="光色模式">
+        <button data-colormode="white" class="${C?"":"is-on"}" role="tab">白光</button>
+        <button data-colormode="color" class="${C?"is-on":""}" role="tab">彩光</button>
+      </div>`:""}
+      ${a?`
+      <div class="ctl" data-role="whitesec" ${C?"hidden":""}>
+        <div class="ctl-head"><span>色温</span><b data-role="tempval">${m}K</b></div>
+        <input class="slider temp-slider" type="range" min="${y}" max="${b}" step="50" value="${m}"
+          style="--fill:${(m-y)/(b-y)*100}%;--thumb:${$t(m)}"
+          data-role="tempslider" aria-label="色温" />
+        <div class="temp-scale"><span>${y}K 暖</span><span>${b}K 冷</span></div>
+        <div class="chips" data-role="temps">
+          ${k.map(_=>`<button class="chip ${Math.abs(m-_.value)<90?"is-on":""}" data-temp="${_.value}">${_.label}<i>${_.value}K</i></button>`).join("")}
+        </div>
+      </div>`:""}
+      ${d?`
+      <div class="ctl" data-role="colorsec" ${C?"":"hidden"}>
+        <div class="ctl-head"><span>光色</span><b data-role="hexval">${(s.color||c).toUpperCase()}</b></div>
+        <div class="wheel" data-role="wheel" tabindex="0" role="slider" aria-label="光色，方向键可微调">
+          <div class="wheel-cursor"></div>
+        </div>
+        <div class="swatches" data-role="colors">
+          ${sn.map(_=>`<button class="swatch ${s.color===_?"is-on":""}" data-color="${_}" style="background:${_}" aria-label="颜色 ${_}"></button>`).join("")}
+        </div>
+      </div>`:""}
+      ${f(l,s)}`}function B(l,s){let r=l.switch?.gangs||["开关"],a=Array.isArray(s.gangs)?s.gangs:r.map(()=>!!s.on),d=a.filter(Boolean).length;return`
+      ${x("总控",d?`${d} / ${r.length} 路开启`:"全部关闭",d>0)}
+      <div class="ctl">
+        <div class="ctl-head"><span>键位</span><b data-role="gangcount">${d} / ${r.length}</b></div>
+        <div class="gang-grid" data-role="gangs">
+          ${r.map((g,C)=>`
+            <button class="gang ${a[C]?"on":""}" data-gang="${C}" role="switch" aria-checked="${!!a[C]}">
+              <i></i><span>${Tt(g)}</span>
+            </button>`).join("")}
+        </div>
+      </div>
+      <div class="ctl">
+        <div class="metrics">
+          <div class="metric"><b>${r.length}</b><small>键位</small></div>
+          <div class="metric"><b>${d}</b><small>已开启</small></div>
+          <div class="metric"><b>Zigbee</b><small>通信协议</small></div>
+        </div>
+      </div>
+      ${f(l,s)}`}function E(l,s){return`
+      ${x("电源",s.on?`新风 · ${Vt.find(r=>r.value===s.fan)?.label||"中"}档`:"已关闭",s.on)}
+      <div class="ctl">
+        <div class="ctl-head"><span>风量</span><b>${Vt.find(r=>r.value===s.fan)?.label||"中"}档</b></div>
+        <div class="chips" data-role="fans">
+          ${Vt.map(r=>`<button class="chip ${s.fan===r.value?"is-on":""}" data-fan="${r.value}">${r.label}</button>`).join("")}
+        </div>
+      </div>
+      <div class="ctl">
+        <div class="metrics">
+          <div class="metric"><b data-role="co2">${s.co2??0}</b><small>CO₂ ppm</small></div>
+          <div class="metric"><b data-role="pm25">${s.pm25??0}</b><small>PM2.5</small></div>
+          <div class="metric"><b>${s.filter??0}%</b><small>滤网寿命</small></div>
+        </div>
+      </div>
+      ${f(l,s)}`}function A(l,s){return`
+      ${x("电源",s.on?`地暖 · 设定 ${s.target}℃`:"已关闭",s.on)}
+      <div class="ctl" style="--accent:#ff9a5c">
+        <div class="ctl-head"><span>设定温度</span><b>${s.target}℃</b></div>
+        <div class="temp-dial">
+          <button class="temp-btn" data-act="minus" aria-label="降低温度">−</button>
+          <div class="temp-value"><b>${s.target}</b><span>℃</span></div>
+          <button class="temp-btn" data-act="plus" aria-label="升高温度">+</button>
+        </div>
+        <div class="metrics">
+          <div class="metric"><b data-role="heatcur">${(s.current??0).toFixed(1)}°</b><small>地面温度</small></div>
+          <div class="metric"><b data-role="heatstate">${s.on?"加热中":"待机"}</b><small>运行状态</small></div>
+          <div class="metric"><b data-role="heatdiff">${s.target-(s.current??0)>0?"+":""}${(s.target-(s.current??0)).toFixed(1)}°</b><small>温差</small></div>
+        </div>
+      </div>
+      <div class="ctl">
+        <div class="ctl-head"><span>场景</span><b></b></div>
+        <div class="chips" data-role="hpresets">
+          ${dn.map(r=>`<button class="chip ${s.preset===r.value?"is-on":""}" data-hpreset="${r.value}" data-htemp="${r.temp}">${r.label}<i>${r.temp}℃</i></button>`).join("")}
+        </div>
+      </div>
+      ${f(l,s)}`}function $(l,s){let r=s.lastCmd||s.lastReply?`<div class="voice-log"><p><span>你说</span>${Tt(s.lastCmd||"")}</p><p><span>小爱</span>${Tt(s.lastReply||"")}</p></div>`:'<div class="voice-log empty"><p><span>提示</span>输入一句指令，或点下面的例子，会真的去控制设备</p></div>';return`
+      ${x("语音助手",s.on?s.listening?"正在聆听…":"在线待命":"已关闭",s.on)}
+      <div class="ctl">
+        <div class="ctl-head"><span>语音指令</span><b data-role="vstate">${s.listening?"聆听中":"待命"}</b></div>
+        <div class="voice-input">
+          <input type="text" data-role="vtext" placeholder="例如：打开客厅主灯" aria-label="语音指令"/>
+          <button class="btn-primary" data-act="vsend">发送</button>
+        </div>
+        <div class="chips" data-role="vquicks">
+          <button class="chip" data-voice="打开客厅主灯">打开客厅主灯</button>
+          <button class="chip" data-voice="亮度调到 40">亮度 40%</button>
+          <button class="chip" data-voice="观影模式">观影模式</button>
+          <button class="chip" data-voice="空调 26 度">空调 26 度</button>
+          <button class="chip" data-voice="关闭全部窗帘">关闭窗帘</button>
+        </div>
+        ${r}
+      </div>
+      <div class="ctl">
+        <div class="ctl-head"><span>音量</span><b data-role="volval">${s.volume??0}%</b></div>
+        <input class="slider" type="range" min="0" max="100" value="${s.volume??0}"
+          style="--fill:${s.volume??0}%" data-role="vol" aria-label="音量" />
+      </div>
+      ${f(l,s)}`}function L(l,s){switch(l.type){case"light":return p(l,s);case"cover":{let r=s.position??0,a=(l.cover?.kind||"open")==="roller";return`
+          ${v(a?"升降高度":"开合度",`${r}%`,r)}
+          <div class="cover-actions">
+            <button class="cover-btn ${r>=99?"is-on":""}" data-cover="open">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M4 6h16M12 6v12"/><path d="M8.5 13.5 12 17l3.5-3.5"/></svg>
+              <span>打开</span>
+            </button>
+            <button class="cover-btn" data-cover="stop">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"><path d="M8 6v12M16 6v12"/></svg>
+              <span>暂停</span>
+            </button>
+            <button class="cover-btn ${r<=1?"is-on":""}" data-cover="close">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M4 6h16M12 18V6"/><path d="M8.5 10.5 12 7l3.5 3.5"/></svg>
+              <span>关闭</span>
+            </button>
+          </div>
+          <div class="ctl">
+            <div class="ctl-head"><span>快捷位置</span><b data-role="poshint">${r>=99?"全开":r<=1?"全闭":"停留"}</b></div>
+            <div class="chips" data-role="positions">
+              ${[[0,"关闭"],[25,"留缝"],[50,"半开"],[100,"全开"]].map(([d,g])=>`<button class="chip ${Math.abs(r-d)<3?"is-on":""}" data-pos="${d}">${g}</button>`).join("")}
+            </div>
+          </div>
+          ${f(l,s)}`}case"climate":{let r=l.climate?.kind||"ac";if(r==="fresh")return E(l,s);if(r==="heat")return A(l,s);let a=Dt[s.mode]||Dt.cool;return`
+          ${x("电源",s.on?`${Bt.find(d=>d.value===s.mode)?.label||"运行中"} · ${s.target}℃`:"已关闭",s.on)}
+          <div class="ctl" style="--accent:${a}">
+            <div class="ctl-head"><span>设定温度</span><b>${s.target}℃</b></div>
+            <div class="temp-dial">
+              <button class="temp-btn" data-act="minus" aria-label="降低温度">−</button>
+              <div class="temp-value"><b>${s.target}</b><span>℃</span></div>
+              <button class="temp-btn" data-act="plus" aria-label="升高温度">+</button>
+            </div>
+            <div class="metrics">
+              <div class="metric"><b>${(s.current??0).toFixed(1)}°</b><small>室内温度</small></div>
+              <div class="metric"><b>${Bt.find(d=>d.value===s.mode)?.label||"—"}</b><small>运行模式</small></div>
+              <div class="metric"><b>${zt.find(d=>d.value===s.fan)?.label||"—"}</b><small>风速</small></div>
+            </div>
+          </div>
+          <div class="ctl">
+            <div class="ctl-head"><span>模式</span><b></b></div>
+            <div class="chips" data-role="modes">
+              ${Bt.map(d=>`<button class="chip ${s.mode===d.value?"is-on":""}" data-mode="${d.value}" style="--mode:${Dt[d.value]}">${d.label}</button>`).join("")}
+            </div>
+          </div>
+          <div class="ctl">
+            <div class="ctl-head"><span>风速</span><b></b></div>
+            <div class="chips" data-role="fans">
+              ${zt.map(d=>`<button class="chip ${s.fan===d.value?"is-on":""}" data-fan="${d.value}">${d.label}</button>`).join("")}
+            </div>
+          </div>
+          ${f(l,s)}`}case"camera":return`
+          ${x("布防",s.on?"移动侦测已开启":"已关闭",s.on)}
+          <div class="cam-view">
+            <div class="cam-grid"></div>
+            <div class="cam-scan"></div>
+            <div class="cam-time">${new Date().toLocaleString("zh-CN",{hour12:!1})}</div>
+          </div>
+          <div class="ctl">
+            <div class="chips" data-role="rec">
+              <button class="chip ${s.recording?"is-on":""}" data-rec="1">开始录制</button>
+              <button class="chip ${s.recording?"":"is-on"}" data-rec="0">停止录制</button>
+            </div>
+          </div>
+          <div class="metrics">
+            <div class="metric"><b>2K</b><small>分辨率</small></div>
+            <div class="metric"><b>${s.recording?"录制中":"待机"}</b><small>存储状态</small></div>
+            <div class="metric"><b>夜视</b><small>红外模式</small></div>
+          </div>
+          ${f(l,s)}`;case"lock":return`
+          <div class="lock-state ${s.locked?"":"unlocked"}">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">
+              ${s.locked?vt.lock:'<path d="M7.2 10.6V8.2a4.8 4.8 0 0 1 9.2-2"/><rect x="4.8" y="10.6" width="14.4" height="10" rx="2.2"/>'}
+            </svg>
+            <div><b>${s.locked?"门锁已上锁":"门锁已开启"}</b><small>${s.locked?"所有人禁止通行":"门已解锁，请确认安全"}</small></div>
+          </div>
+          <button class="btn-primary" data-act="toggle-lock">${s.locked?"远程开锁":"立即上锁"}</button>
+          <div class="ctl" style="margin-top:18px">
+            <div class="metrics">
+              <div class="metric"><b>${s.locked?"锁定":"开启"}</b><small>当前状态</small></div>
+              <div class="metric"><b>92%</b><small>电池电量</small></div>
+              <div class="metric"><b>Zigbee</b><small>通信协议</small></div>
+            </div>
+          </div>
+          ${f(l,s)}`;case"sensor":return`
+          <div class="metrics" style="margin-bottom:18px">
+            <div class="metric"><b>${(s.temperature??0).toFixed(1)}°</b><small>温度</small></div>
+            <div class="metric"><b>${s.humidity??0}%</b><small>湿度</small></div>
+            <div class="metric"><b>${s.battery??0}%</b><small>电量</small></div>
+          </div>
+          <div class="ctl">
+            <div class="ctl-head"><span>采集策略</span><b>9s</b></div>
+            <div class="chips">
+              <button class="chip is-on">每 9 秒上报</button>
+              <button class="chip">变化超 0.5° 触发</button>
+            </div>
+          </div>
+          ${f(l,s)}`;case"motion":return`
+          <div class="metrics" style="margin-bottom:18px">
+            <div class="metric"><b>${s.detected?"有人":"无人"}</b><small>移动状态</small></div>
+            <div class="metric"><b>${s.battery??0}%</b><small>电量</small></div>
+            <div class="metric"><b>中</b><small>灵敏度</small></div>
+          </div>
+          <div class="ctl">
+            <div class="ctl-head"><span>联动</span><b></b></div>
+            <div class="chips">
+              <button class="chip is-on">有人开走廊灯</button>
+              <button class="chip">无人 3 分钟关灯</button>
+            </div>
+          </div>
+          ${f(l,s)}`;case"switch":return B(l,s);case"media":return $(l,s);default:return`
+          ${x("电源",s.on?"已开启":"已关闭",s.on)}
+          ${f(l,s)}`}}function T(l){let s=Number(l.min),r=Number(l.max),a=Number(l.value);l.style.setProperty("--fill",`${(a-s)/(r-s)*100}%`)}function P(l){let s=()=>e.get(l.id),r=m=>t.querySelector(m);t.querySelector(".sheet-close")?.addEventListener("click",()=>S()),r('[data-act="power"]')?.addEventListener("click",()=>{let m=s(),c=!m.on;if(l.type==="switch"){let k=(l.switch?.gangs||["开关"]).map(()=>c);e.send(l.id,{on:c,gangs:k});return}e.send(l.id,{on:c,...l.type==="light"&&c?{brightness:m.brightness||60}:{}})}),t.querySelectorAll("[data-gang]").forEach(m=>{m.addEventListener("click",()=>{let c=Number(m.dataset.gang),I=[...s().gangs||(l.switch?.gangs||[]).map(()=>!1)];I[c]=!I[c],e.send(l.id,{gangs:I,on:I.some(Boolean)})})}),t.querySelectorAll("[data-hpreset]").forEach(m=>{m.addEventListener("click",()=>e.send(l.id,{preset:m.dataset.hpreset,target:Number(m.dataset.htemp),on:!0}))});let a=r('[data-role="vtext"]'),d=m=>{let c=String(m||"").trim();if(!c)return;let k=o?.(c)||{reply:"暂不支持这句指令"};e.send(l.id,{lastCmd:c,lastReply:k.reply||""}),a&&(a.value="")};r('[data-act="vsend"]')?.addEventListener("click",()=>d(a?.value)),a?.addEventListener("keydown",m=>{m.key==="Enter"&&(m.preventDefault(),d(a.value))}),t.querySelectorAll("[data-voice]").forEach(m=>{m.addEventListener("click",()=>d(m.dataset.voice))});let g=r('[data-role="vol"]');g?.addEventListener("input",()=>{T(g),q?.volVal&&(q.volVal.textContent=`${g.value}%`),e.patch(l.id,{volume:Number(g.value)})}),g?.addEventListener("change",()=>e.send(l.id,{volume:Number(g.value)})),r('[data-act="toggle-lock"]')?.addEventListener("click",()=>e.send(l.id,{locked:!s().locked})),r('[data-act="plus"]')?.addEventListener("click",()=>{let m=s();e.send(l.id,{target:Math.min(30,m.target+1),on:!0})}),r('[data-act="minus"]')?.addEventListener("click",()=>{let m=s();e.send(l.id,{target:Math.max(16,m.target-1),on:!0})});let C=r('[data-role="slider"]');if(C){let m=null,c=0,k=()=>{if(c=0,m===null)return;let I=m;m=null,l.type==="cover"?e.patch(l.id,{position:I}):e.patch(l.id,{brightness:I,on:I>0})};C.addEventListener("input",()=>{let I=Number(C.value);m=I,q?.sliderVal&&q.sliderVal.textContent!==`${I}%`&&(q.sliderVal.textContent=`${I}%`),c||(c=requestAnimationFrame(k))}),C.addEventListener("change",()=>{c&&(cancelAnimationFrame(c),k());let I=Number(C.value);l.type==="cover"?e.send(l.id,{position:I}):e.send(l.id,{brightness:I,on:I>0})})}let y=r('[data-role="tempslider"]');y&&(y.addEventListener("input",()=>{let m=Number(y.value);T(y),y.style.setProperty("--thumb",$t(m)),q?.tempVal&&(q.tempVal.textContent=`${m}K`),e.patch(l.id,{temp:m,colorMode:"white",on:!0})}),y.addEventListener("change",()=>{e.send(l.id,{temp:Number(y.value),colorMode:"white",on:!0})})),t.querySelectorAll("[data-colormode]").forEach(m=>{m.addEventListener("click",()=>{let c=m.dataset.colormode;e.send(l.id,{colorMode:c,on:!0})})}),t.querySelectorAll("[data-temp]").forEach(m=>{m.addEventListener("click",()=>e.send(l.id,{temp:Number(m.dataset.temp),colorMode:"white",on:!0}))}),t.querySelectorAll("[data-color]").forEach(m=>{m.addEventListener("click",()=>e.send(l.id,{color:m.dataset.color,colorMode:"color",on:!0}))}),t.querySelectorAll("[data-pos]").forEach(m=>{m.addEventListener("click",()=>e.send(l.id,{position:Number(m.dataset.pos)}))}),t.querySelectorAll("[data-cover]").forEach(m=>{m.addEventListener("click",()=>{let c=m.dataset.cover;c==="stop"?n?.(l.id):e.send(l.id,{position:c==="open"?100:0})})}),t.querySelectorAll("[data-mode]").forEach(m=>{m.addEventListener("click",()=>e.send(l.id,{mode:m.dataset.mode,on:!0}))}),t.querySelectorAll("[data-fan]").forEach(m=>{m.addEventListener("click",()=>e.send(l.id,{fan:m.dataset.fan,on:!0}))}),t.querySelectorAll("[data-rec]").forEach(m=>{m.addEventListener("click",()=>e.send(l.id,{recording:m.dataset.rec==="1"}))});let b=r('[data-role="wheel"]');b&&(M?.destroy(),M=Se(b,{onChange:(m,{commit:c})=>{c?e.send(l.id,{color:m,colorMode:"color",on:!0}):e.patch(l.id,{color:m,colorMode:"color",on:!0})}}),M.set(s().color||"#ff9a4d"))}let q=null;function N(){return{power:t.querySelector('[data-act="power"]'),powerHint:t.querySelector(".power-label small"),slider:t.querySelector('[data-role="slider"]'),sliderVal:t.querySelector('[data-role="val"]'),tempVal:t.querySelector('[data-role="tempval"]'),tempSlider:t.querySelector('[data-role="tempslider"]'),whitesec:t.querySelector('[data-role="whitesec"]'),colorsec:t.querySelector('[data-role="colorsec"]'),modetabs:t.querySelector('[data-role="modetabs"]'),hexVal:t.querySelector('[data-role="hexval"]'),tempBtns:[...t.querySelectorAll("[data-temp]")],colorBtns:[...t.querySelectorAll("[data-color]")],posBtns:[...t.querySelectorAll("[data-pos]")],posHint:t.querySelector('[data-role="poshint"]'),coverBtns:[...t.querySelectorAll("[data-cover]")],modeBtns:[...t.querySelectorAll("[data-mode]")],fanBtns:[...t.querySelectorAll("[data-fan]")],metrics:[...t.querySelectorAll(".metrics .metric")],lockBox:t.querySelector(".lock-state"),lockBtn:t.querySelector('[data-act="toggle-lock"]'),recBtns:[...t.querySelectorAll("[data-rec]")],climateTemp:t.querySelector(".temp-value b"),tempDial:t.querySelector(".temp-value"),gangBtns:[...t.querySelectorAll("[data-gang]")],gangCount:t.querySelector('[data-role="gangcount"]'),gangMaster:t.querySelector('[data-act="power"]'),hpresetBtns:[...t.querySelectorAll("[data-hpreset]")],co2:t.querySelector('[data-role="co2"]'),heatCur:t.querySelector('[data-role="heatcur"]'),heatState:t.querySelector('[data-role="heatstate"]'),heatDiff:t.querySelector('[data-role="heatdiff"]'),pm25:t.querySelector('[data-role="pm25"]'),vol:t.querySelector('[data-role="vol"]'),volVal:t.querySelector('[data-role="volval"]'),vState:t.querySelector('[data-role="vstate"]')}}function F(l){let s=e.device(u);if(!s||!q)return;let r=q,a=St(s),d=Array.isArray(a.cct),C=!!a.rgb&&(!d||l.colorMode==="color");if(r.power){let y=!!l.on;if(r.power.classList.contains("on")!==y&&(r.power.classList.toggle("on",y),r.power.setAttribute("aria-checked",String(y))),r.powerHint){let b;if(s.type==="switch"){let m=l.gangs||[];b=`${m.filter(Boolean).length} / ${m.length} 路开启`}else if(s.type==="climate"){let m=s.climate?.kind||"ac";y?m==="fresh"?b=`新风 · ${Vt.find(c=>c.value===l.fan)?.label||"中"}档`:m==="heat"?b=`地暖 · 设定 ${l.target}℃`:b=`${Bt.find(c=>c.value===l.mode)?.label||"运行中"} · ${l.target}℃`:b="已关闭"}else if(s.type==="light"){let m=a.single?"单色":C?"彩光":"白光";b=y?`${m} · ${l.brightness||0}%`:"已关闭"}else s.type==="media"?b=y?l.listening?"正在聆听…":"在线待命":"已关闭":b=y?"已开启":"已关闭";r.powerHint.textContent!==b&&(r.powerHint.textContent=b)}}if(r.slider){let y=s.type==="cover"?l.position??0:l.brightness??0;document.activeElement!==r.slider&&Number(r.slider.value)!==y&&(r.slider.value=y,T(r.slider),r.sliderVal&&(r.sliderVal.textContent=`${y}%`))}if(s.type==="light"){let y=Et(s,l);if(t.style.setProperty("--dev-tone",y),t.style.setProperty("--dev-tone-soft",It(y,.18)),r.modetabs&&r.modetabs.querySelectorAll("[data-colormode]").forEach(b=>{b.classList.toggle("is-on",b.dataset.colormode==="color"===C)}),r.whitesec&&(r.whitesec.hidden=C),r.colorsec&&(r.colorsec.hidden=!C),r.tempVal){let b=`${l.temp||3e3}K`;r.tempVal.textContent!==b&&(r.tempVal.textContent=b)}if(r.tempSlider){let b=l.temp||3e3;document.activeElement!==r.tempSlider&&Number(r.tempSlider.value)!==b&&(r.tempSlider.value=b,T(r.tempSlider),r.tempSlider.style.setProperty("--thumb",$t(b)))}for(let b of r.tempBtns)b.classList.toggle("is-on",Math.abs((l.temp||3e3)-Number(b.dataset.temp))<90);for(let b of r.colorBtns)b.classList.toggle("is-on",(l.color||"").toLowerCase()===b.dataset.color);if(r.hexVal){let b=(l.color||y).toUpperCase();r.hexVal.textContent!==b&&(r.hexVal.textContent=b)}M?.set(l.color||y)}if(s.type==="cover"){let y=l.position??0;for(let b of r.posBtns)b.classList.toggle("is-on",Math.abs(y-Number(b.dataset.pos))<3);if(r.posHint){let b=y>=99?"全开":y<=1?"全闭":"停留";r.posHint.textContent!==b&&(r.posHint.textContent=b)}for(let b of r.coverBtns)b.dataset.cover==="open"?b.classList.toggle("is-on",y>=99):b.dataset.cover==="close"&&b.classList.toggle("is-on",y<=1)}if(s.type==="switch"){let y=Array.isArray(l.gangs)?l.gangs:(s.switch?.gangs||[]).map(()=>!!l.on);r.gangBtns.forEach((m,c)=>{let k=!!y[c];m.classList.contains("on")!==k&&(m.classList.toggle("on",k),m.setAttribute("aria-checked",String(k)))});let b=y.filter(Boolean).length;if(r.gangCount){let m=`${b} / ${y.length}`;r.gangCount.textContent!==m&&(r.gangCount.textContent=m)}}if(s.type==="climate"){let y=s.climate?.kind||"ac";if(y==="fresh"){for(let b of r.fanBtns)b.classList.toggle("is-on",l.fan===b.dataset.fan);r.co2&&String(l.co2)!==r.co2.textContent&&(r.co2.textContent=String(l.co2)),r.pm25&&String(l.pm25)!==r.pm25.textContent&&(r.pm25.textContent=String(l.pm25))}if(y==="heat"){for(let c of r.hpresetBtns)c.classList.toggle("is-on",l.preset===c.dataset.hpreset);let b=l.current??0,m=l.target-b;r.heatCur&&(r.heatCur.textContent=`${b.toFixed(1)}°`),r.heatState&&(r.heatState.textContent=l.on?"加热中":"待机"),r.heatDiff&&(r.heatDiff.textContent=`${m>0?"+":""}${m.toFixed(1)}°`),r.climateTemp&&Number(r.climateTemp.textContent)!==l.target&&(r.climateTemp.textContent=l.target)}}if(s.type==="media"){if(r.vState){let y=l.listening?"聆听中":"待命";r.vState.textContent!==y&&(r.vState.textContent=y)}r.vol&&document.activeElement!==r.vol&&Number(r.vol.value)!==(l.volume??0)&&(r.vol.value=l.volume??0,T(r.vol),r.volVal&&(r.volVal.textContent=`${l.volume??0}%`))}if(s.type==="climate"){let y=s.climate?.kind||"ac";r.climateTemp&&Number(r.climateTemp.textContent)!==l.target&&(r.climateTemp.textContent=l.target),r.tempDial&&(r.tempDial.style.color=Dt[l.mode]||"");for(let b of r.modeBtns)b.classList.toggle("is-on",l.mode===b.dataset.mode);for(let b of r.fanBtns)b.classList.toggle("is-on",l.fan===b.dataset.fan);if(y==="ac"&&r.metrics.length>=3){let b=[`${(l.current??0).toFixed(1)}°`,Bt.find(m=>m.value===l.mode)?.label||"—",zt.find(m=>m.value===l.fan)?.label||"—"];r.metrics.slice(0,3).forEach((m,c)=>{let k=m.querySelector("b");k&&k.textContent!==b[c]&&(k.textContent=b[c])})}}if(s.type==="lock"&&r.lockBox){r.lockBox.classList.toggle("unlocked",!l.locked);let y=r.lockBox.querySelector("b"),b=r.lockBox.querySelector("small");y&&(y.textContent=l.locked?"门锁已上锁":"门锁已开启"),b&&(b.textContent=l.locked?"所有人禁止通行":"门已解锁，请确认安全"),r.lockBtn&&(r.lockBtn.textContent=l.locked?"远程开锁":"立即上锁")}if(s.type==="camera")for(let y of r.recBtns)y.classList.toggle("is-on",y.dataset.rec==="1"==!!l.recording)}function tt(l){u=l.id;let s=e.get(l.id);t.dataset.type=l.type,t.innerHTML=w(l)+`<div class="sheet-body">${L(l,s)}</div>`,P(l),q=N(),h=F,requestAnimationFrame(()=>{t.classList.add("is-open"),t.classList.add("is-glassing")}),F(s)}function S(){u=null,h=null,q=null,M?.destroy(),M=null,t.classList.remove("is-open","is-glassing"),i?.()}return{open:tt,close:S,get currentId(){return u},update(l,s){l===u&&h&&h(s)}}}var Jt="homeplan.adminkey",Ut={get(){try{return sessionStorage.getItem(Jt)||""}catch{return""}},set(t){try{t?sessionStorage.setItem(Jt,t):sessionStorage.removeItem(Jt)}catch{}}};async function at(t,e={}){let i={...e.headers||{}};e.body&&(i["Content-Type"]="application/json");let n=Ut.get();n&&(i["X-Admin-Key"]=n);let o=await fetch(t,{...e,headers:i,cache:"no-store"}),u=await o.text(),h=null;try{h=u?JSON.parse(u):null}catch{h={raw:u}}if(!o.ok){let M=new Error(h&&(h.error||h.hint)||`HTTP ${o.status}`);throw M.status=o.status,M.data=h,M}return h}var W={haStatus:()=>at("/api/ha/status"),links:()=>at("/api/links"),saveHa:(t,e)=>at("/api/ha/config",{method:"PUT",body:JSON.stringify({url:t,token:e})}),testHa:(t,e)=>at("/api/ha/test",{method:"POST",body:JSON.stringify({url:t,token:e})}),entities:()=>at("/api/ha/entities"),autoMatch:()=>at("/api/links/auto",{method:"POST"}),bind:(t,e)=>at(`/api/links/${encodeURIComponent(t)}`,{method:"PUT",body:JSON.stringify({ha_entity:e})}),bindGangs:(t,e)=>at("/api/links/gang",{method:"POST",body:JSON.stringify({app_entity:t,members:e})}),unbind:t=>at(`/api/links/${encodeURIComponent(t)}`,{method:"PUT",body:JSON.stringify({})}),tokens:()=>at("/api/admin/tokens"),newToken:t=>at("/api/admin/token",{method:"POST",body:JSON.stringify({name:t})}),rotate:t=>at("/api/admin/token/rotate",{method:"POST",body:JSON.stringify({name:t})}),health:()=>at("/api/health")};var Y=t=>String(t??"").replace(/[&<>"']/g,e=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"})[e]),Le={unconfigured:["未接入","idle"],connecting:["连接中","wait"],online:["已连接","ok"],error:["连接异常","bad"]};function Ce(t,{devices:e,onBound:i,toast:n}){let o=!1,u="bind",h=null,M={},w=null,f=null,x=!1,v="",p="",B=new Set,E=new Map(e.map(s=>[s.entityId,s]));t.innerHTML=`
+    <div class="ha-scrim" data-ha="close"></div>
+    <section class="ha-sheet" role="dialog" aria-label="Home Assistant 接入">
+      <header class="ha-head">
+        <div>
+          <h2>Home Assistant 接入</h2>
+          <p class="ha-sub">把平面图上的实体绑到真实设备，操作即刻下发</p>
+        </div>
+        <button class="ha-close" data-ha="close" aria-label="关闭">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg>
+        </button>
+      </header>
+      <div class="ha-tabs" role="tablist">
+        <button data-ha="tab" data-tab="bind" class="on" role="tab">设备绑定</button>
+        <button data-ha="tab" data-tab="agent" role="tab">Agent 接口</button>
+      </div>
+      <div class="ha-body" id="haBody"></div>
+    </section>`;let A=t.querySelector("#haBody");function $(){let[s,r]=Le[h?.status||"unconfigured"]||Le.unconfigured;return`<span class="ha-dot" data-s="${r}"></span><b>${s}</b>`}function L(){let s=h||{},r=Object.values(M).filter(y=>y.enabled).length,a=e.length,d=s.status==="online",g=f===!1,C=e.map(y=>{let b=M[y.entityId],m=!!(b&&b.enabled),c=(y.switch?.gangs||[]).length>1,k=y.entityId.split(".")[0],I=(w||[]).filter(_=>_.domain===k);if(c){let _=(y.switch?.gangs||[]).length,j=B.has(y.entityId),K=b?.members||[],it=Array.from({length:_},(ot,V)=>{let st=K[V]||"",ht=(w||[]).filter(z=>z.domain==="switch");return`<label class="ha-gang">
+            <span>${Y((y.switch.gangs||[])[V])}</span>
+            <select data-gang-of="${Y(y.entityId)}" data-idx="${V}">
+              <option value="">未绑定</option>
+              ${ht.map(z=>`<option value="${Y(z.entity_id)}"${z.entity_id===st?" selected":""}>${Y(z.name)} · ${Y(z.entity_id)}</option>`).join("")}
+            </select>
+          </label>`}).join("");return`<div class="ha-row${m?" is-bound":""}">
+          <div class="ha-info">
+            <span class="ha-dev">${Y(y.name)}</span>
+            <em>${Y(y.type)}${m?` · ${K.length} 路已绑`:` · ${_} 键`}</em>
+          </div>
+          <div class="ha-act">
+            <button class="ha-mini" data-ha="expand" data-id="${Y(y.entityId)}">${j?"收起":"逐路绑定"}</button>
+          </div>
+        </div>${j?`<div class="ha-gangs">${it}<p class="ha-tip">改动即时保存；留空表示这一路不接真实设备。</p></div>`:""}`}return`<div class="ha-row${m?" is-bound":""}">
+        <div class="ha-info">
+          <span class="ha-dev">${Y(y.name)}</span>
+          <em>${Y(y.type)}</em>
+        </div>
+        <select class="ha-select" data-bind="${Y(y.entityId)}"${g?" disabled":""}>
+          <option value="">未绑定</option>
+          ${I.map(_=>`<option value="${Y(_.entity_id)}"${_.entity_id===b?.ha_entity?" selected":""}>${Y(_.name)} · ${Y(_.entity_id)}</option>`).join("")}
+        </select>
+      </div>`}).join("");return`
+      <div class="ha-statusbar">
+        <div>${$()}<span class="ha-url">${Y(s.url||"尚未填写地址")}</span>${s.demo?'<span class="tag warn">演示</span>':""}</div>
+        <div class="ha-count">已绑定 <b>${r}</b> / ${a}</div>
+      </div>
+      ${g?`<div class="ha-lock">
+        <b>需要管理员密钥</b>
+        <p>密钥在服务端 <code>server/data/admin.key</code>，或用环境变量 <code>HOMEPLAN_ADMIN_KEY</code> 指定。</p>
+        <div class="ha-inline">
+          <input type="password" id="haAdmin" placeholder="管理员密钥" autocomplete="off">
+          <button class="btn-primary" data-ha="unlock">解锁</button>
+        </div>
+      </div>`:""}
+      ${v?`<div class="ha-notice">${Y(v)}</div>`:""}
+
+      <div class="ha-form">
+        <label><span>HA 地址</span><input id="haUrl" placeholder="http://192.168.1.10:8123" value="${Y(s.url||"")}" autocomplete="off"></label>
+        <label><span>长期令牌</span><input id="haToken" type="password" placeholder="${s.configured?"已保存，留空则不修改":"HA 用户资料页 → 长期访问令牌"}" autocomplete="off"></label>
+        <div class="ha-inline">
+          <button class="btn-primary" data-ha="save"${x?" disabled":""}>保存并连接</button>
+          <button class="btn-ghost" data-ha="test"${x?" disabled":""}>测试连接</button>
+        </div>
+        ${s.last_error&&s.status==="error"?`<p class="ha-err">${Y(s.last_error)}</p>`:""}
+      </div>
+
+      <div class="ha-toolbar">
+        <button class="btn-ghost" data-ha="auto"${x||!d?" disabled":""}>自动匹配</button>
+        <button class="btn-ghost" data-ha="refresh"${x||!d?" disabled":""}>刷新实体（${w?w.length:"—"}）</button>
+        <span class="ha-hint">自动匹配只按同名同域配对，宁可留空也不乱绑</span>
+      </div>
+
+      <div class="ha-list">${C}</div>`}function T(){let s=(h?.tokensList||[]).map(r=>`
+      <tr>
+        <td><code>${Y(r.prefix)}…</code></td>
+        <td>${Y(r.name)}</td>
+        <td>${r.revoked_at?'<span class="tag bad">已吊销</span>':'<span class="tag ok">有效</span>'}</td>
+        <td>${Y((r.created_at||"").replace("T"," ").slice(0,16))}</td>
+        <td>${r.calls}</td>
+      </tr>`).join("");return`
+      <div class="ha-agent">
+        <p class="ha-lede">Agent 走 <code>Authorization: Bearer hp_…</code>，不经过页面登录。轮换会让所有旧令牌立即失效。</p>
+        ${p?`<div class="ha-token">
+          <span>新令牌（只显示这一次）</span>
+          <code>${Y(p)}</code>
+          <button class="ha-mini" data-ha="copy">复制</button>
+        </div>`:""}
+        <div class="ha-inline">
+          <input id="haTokName" placeholder="令牌名称，如 claude" value="agent" autocomplete="off">
+          <button class="btn-primary" data-ha="mktoken"${x?" disabled":""}>签发</button>
+          <button class="btn-ghost danger" data-ha="rotate"${x?" disabled":""}>全部轮换</button>
+        </div>
+        <table class="ha-table">
+          <thead><tr><th>前缀</th><th>名称</th><th>状态</th><th>创建</th><th>调用</th></tr></thead>
+          <tbody>${s||'<tr><td colspan="5" class="ha-empty">还没有令牌</td></tr>'}</tbody>
+        </table>
+        <div class="ha-code">
+          <div class="ha-code-h">接口速查</div>
+<pre>GET  /api/agent/manifest            ← 先读能力清单
+GET  /api/agent/state?entity=…
+POST /api/agent/act                 {"entity":"light.living_ceiling","action":"on"}
+POST /api/agent/act                 {"entity":"light.living_ceiling","action":"set","patch":{"brightness":40}}
+POST /api/agent/act                 {"entity":"switch.living_4gang","action":"gang","index":1,"on":true}
+POST /api/agent/scene               {"scene":"movie"}</pre>
+        </div>
+      </div>`}function P(){o&&(A.innerHTML=u==="bind"?L():T())}async function q(){try{h=await W.haStatus()}catch{h={status:"unconfigured"}}try{M=Object.fromEntries(((await W.links()).links||[]).map(s=>[s.app_entity,s]))}catch{M={}}try{let s=await W.health();h.tokensList=null,h.devices=s.devices}catch{}if(Ut.get())try{w=(await W.entities()).entities,f=!0}catch(s){f=s.status===403?!1:f}else f=!1}async function N(){try{let s=await W.tokens();h.tokensList=s.tokens,f=!0}catch(s){s.status===403&&(f=!1)}}async function F(s,r){if(!x){x=!0,v="",P();try{await s()}catch(a){v=`${r}失败：${a.message}`}finally{x=!1,P()}}}t.addEventListener("click",async s=>{let r=s.target.closest("[data-ha]");if(!r)return;let a=r.dataset.ha;if(a==="close"){l();return}if(a==="tab"){u=r.dataset.tab,t.querySelectorAll('[data-ha="tab"]').forEach(d=>d.classList.toggle("on",d===r)),u==="agent"&&await N(),P();return}if(a==="unlock"){let d=t.querySelector("#haAdmin")?.value.trim();if(!d)return;Ut.set(d),f=null,await F(async()=>{if(await q(),f===!1)throw new Error("密钥不正确");v="已解锁"},"解锁");return}if(a==="expand"){let d=r.dataset.id;B.has(d)?B.delete(d):B.add(d),P();return}if(a==="save"){let d=t.querySelector("#haUrl")?.value.trim(),g=t.querySelector("#haToken")?.value.trim();if(!d){v="请填写 HA 地址",P();return}await F(async()=>{let C=await W.saveHa(d,g);if(C&&C.ping&&C.ping.ok===!1)throw new Error(C.ping.error||"连接失败");await new Promise(y=>setTimeout(y,600)),await q(),v=`已连接 · HA ${C?.ping?.version||""}，可以自动匹配了`},"保存");return}if(a==="test"){let d=t.querySelector("#haUrl")?.value.trim(),g=t.querySelector("#haToken")?.value.trim();await F(async()=>{let C=await W.testHa(d,g);v=`连接正常 · HA ${C.version||""} ${C.location||""}`},"测试");return}if(a==="auto"){await F(async()=>{let d=await W.autoMatch();await q(),await tt(),v=`自动匹配 ${d.count} 台，剩余未匹配的可以手动选`,i?.()},"自动匹配");return}if(a==="refresh"){await F(async()=>{let d=await W.entities();w=d.entities,f=!0,v=`HA 共有 ${d.count} 个实体`},"刷新");return}if(a==="mktoken"){let d=t.querySelector("#haTokName")?.value.trim()||"agent";await F(async()=>{p=(await W.newToken(d)).token,await N(),v="令牌已生成，复制保存后不会再次显示"},"签发");return}if(a==="rotate"){await F(async()=>{p=(await W.rotate(t.querySelector("#haTokName")?.value.trim()||"agent")).token,await N(),v="已全部轮换，旧令牌立即失效"},"轮换");return}if(a==="copy"){try{await navigator.clipboard.writeText(p),n("已复制到剪贴板")}catch{n("复制失败，请手动选中")}return}});let tt=async()=>{u==="agent"&&await N()};t.addEventListener("change",async s=>{let r=s.target.closest("select[data-bind]");if(r){let d=r.dataset.bind,g=r.value;await F(async()=>{g?await W.bind(d,g):await W.unbind(d),await q(),v=g?"已绑定":"已解绑",i?.()},"绑定");return}let a=s.target.closest("select[data-gang-of]");if(a){let d=a.dataset.gangOf,g=Array.from(t.querySelectorAll(`select[data-gang-of="${CSS.escape(d)}"]`)).map(C=>C.value);await F(async()=>{await W.bindGangs(d,g),await q(),v=`已保存 ${g.filter(Boolean).length} 路`,i?.()},"保存键位")}});async function S(){o=!0,t.hidden=!1,document.body.classList.add("has-ha"),requestAnimationFrame(()=>t.classList.add("open")),await q(),u==="agent"&&await N(),P()}function l(){o=!1,t.classList.remove("open"),document.body.classList.remove("has-ha"),setTimeout(()=>{o||(t.hidden=!0)},260)}return{open:S,close:l,toggle(){return o?l():S()},get isOpen(){return o},async reload(){o&&(await q(),P())}}}var Ae=t=>String(Math.floor(t)).padStart(2,"0"),mn=t=>`${Ae(t%24)}:${Ae(t%1*60)}`,fn=t=>t<5||t>=21?"night":t<7?"dawn":t<17?"day":t<19.5?"dusk":"night";function Ie({store:t,onRoom:e,onScene:i}){let n=document.getElementById("sceneBar"),o=document.getElementById("roomList"),u=document.getElementById("clockRange"),h=document.getElementById("clockText"),M=document.getElementById("clockBig"),w=document.getElementById("envNote"),f=document.getElementById("outdoorTemp"),x=document.getElementById("toast"),v=19.13,p=null,B=null;n.innerHTML=xt.map(S=>`
+    <button class="scene-pill" data-scene="${S.id}" title="${S.desc}">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round">${S.icon}</svg>
+      <span>${S.name}</span>
+    </button>`).join(""),n.addEventListener("click",S=>{let l=S.target.closest("[data-scene]");if(!l)return;let s=xt.find(r=>r.id===l.dataset.scene);s&&E(s,l)});function E(S,l){p=S.id,n.querySelectorAll(".scene-pill").forEach(s=>s.classList.remove("is-active")),l.classList.add("is-active","is-running"),setTimeout(()=>l.classList.remove("is-running"),1200),i(S)}o.innerHTML=U.filter(S=>S.kind!=="outdoor").map(S=>`
+    <li><button class="room-item" data-room="${S.id}">
+      <span class="room-dot"></span>
+      <span class="room-name">${S.name}</span>
+      <span class="room-meta" data-meta="${S.id}">${S.temp.toFixed(1)}°</span>
+    </button></li>`).join(""),o.addEventListener("click",S=>{let l=S.target.closest("[data-room]");l&&e(l.dataset.room)});let A=document.getElementById("mobileRooms");A&&(A.innerHTML=U.filter(S=>S.kind!=="outdoor").map(S=>`
+      <button class="m-room" data-mroom="${S.id}">${S.name}</button>`).join(""),A.addEventListener("click",S=>{let l=S.target.closest("[data-mroom]");l&&e(l.dataset.mroom)})),document.getElementById("roomCount").textContent=String(U.filter(S=>S.kind!=="outdoor").length);function $(S){v=S;let l=fn(S);document.body.dataset.period=l;let s=mn(S);h.textContent=s,M.textContent=s;let r=(22+5.2*Math.cos((S-14)/24*Math.PI*2)).toFixed(1);f.textContent=`${r}°`;let a={dawn:"日出前后 · 窗光渐强，窗帘建议开启",day:"日间 · 自然采光充足，灯光可降至 20% 以下",dusk:"日落 · 室内灯光逐步接管",night:"夜间 · 建议开启夜间场景，降低蓝光比例"};w.textContent=a[l];let d=l==="night"?.02:l==="day"?.06:.04;document.documentElement.style.setProperty("--sky-warmth",String(d))}u.addEventListener("input",()=>{$(Number(u.value)),L?.(v)});let L=null;function T(S){p=S,n.querySelectorAll(".scene-pill").forEach(l=>l.classList.toggle("is-active",l.dataset.scene===S))}function P(S){x.textContent=S,x.classList.add("show"),clearTimeout(B),B=setTimeout(()=>x.classList.remove("show"),2400)}let q=U.map(S=>{let l=o.querySelector(`[data-room="${S.id}"]`);return{room:S,lights:t.devices.filter(s=>s.room===S.id&&s.type==="light"),sensor:t.devices.find(s=>s.room===S.id&&s.type==="sensor"),meta:o.querySelector(`[data-meta="${S.id}"]`),item:l,chip:A?.querySelector(`[data-mroom="${S.id}"]`)||null,dot:l?.querySelector(".room-dot")||null,lastTemp:null,lastLit:null}}),N=document.getElementById("indoorTemp"),F=null;function tt(){let S=0,l=0;for(let r of q){let a=!1;for(let g of r.lights){let C=t.get(g.id);if(C.on&&C.brightness>0){a=!0;break}}let d=r.sensor?t.get(r.sensor.id).temperature:r.room.temp;r.room.kind!=="outdoor"&&(S+=d,l+=1),r.lastLit!==a&&(r.lastLit=a,r.item?.classList.toggle("lit",a),r.chip?.classList.toggle("lit",a)),(r.lastTemp===null||Math.abs(r.lastTemp-d)>.049)&&(r.lastTemp=d,r.meta&&(r.meta.textContent=`${d.toFixed(1)}°`))}let s=S/(l||1);(F===null||Math.abs(F-s)>.049)&&(F=s,N.textContent=`${s.toFixed(1)}°`)}return document.getElementById("weatherText").textContent=fe.text,$(v),{refreshRooms:tt,setSceneActive:T,showToast:P,get time(){return v},onTime(S){L=S},get activeScene(){return p}}}var Zt="homeplan.bg.v1",pn=2400,gn=(t,e,i)=>Math.max(e,Math.min(i,t)),ft=(()=>{let t=1/0,e=1/0,i=-1/0,n=-1/0;for(let o of U)t=Math.min(t,o.x),e=Math.min(e,o.y),i=Math.max(i,o.x+o.w),n=Math.max(n,o.y+o.h);return{x:t,y:e,w:i-t,h:n-e}})();function Te({svg:t,view:e,camera:i,onChange:n,toast:o}){let u=document.getElementById("stage"),h=document.getElementById("bgFile"),M=document.getElementById("calibBar"),w=document.getElementById("calDim"),f=document.getElementById("calMode"),x=document.getElementById("calVector"),v=null,p=null,B=!1,E=null,A=!1,$=()=>document.body.classList.contains("is-calibrating");function L(c){return c.mode!=="auto"?c.mode:c.lum>150?"dark":"none"}function T(c){let k=`brightness(${(c.dim/100).toFixed(2)})`,I=L(c);return I==="dark"?`invert(1) hue-rotate(180deg) saturate(.92) contrast(1.32) ${k}`:I==="mono"?`grayscale(1) invert(1) contrast(1.2) ${k}`:k}function P(c={}){document.body.classList.toggle("bg-hide-structure",c.structure===!1),document.body.classList.toggle("bg-hide-furniture",c.furniture===!1),document.body.classList.toggle("bg-hide-labels",c.labels===!1)}function q(){if(!v||v.hidden){e.setBackground(null),document.body.classList.remove("has-bg");return}document.body.classList.add("has-bg"),e.setBackground({src:v.src,x:v.x,y:v.y,w:v.w,h:v.h,rot:v.rot,filter:T(v),opacity:1}),P(v.vector),document.body.classList.toggle("bg-screen",L(v)!=="none")}function N(){if(!v)return localStorage.removeItem(Zt),!0;try{return localStorage.setItem(Zt,JSON.stringify(v)),!0}catch{return o?.("底图已应用，但超出本地存储配额，刷新后会丢失"),!1}}function F(){try{let c=localStorage.getItem(Zt);if(!c)return null;let k=JSON.parse(c);return k?.src?{...k,hidden:!!k.hidden}:null}catch{return null}}function tt(c,k,I){let _={x:0,y:0,w:1,h:1},j;try{j=c.getImageData(0,0,k,I).data}catch{return _}let K=Math.max(1,Math.floor(Math.min(k,I)/420)),it=new Map,ot=(D,J)=>{let Z=(J*k+D)*4;if(j[Z+3]<24)return;let yt=j[Z]>>4<<8|j[Z+1]>>4<<4|j[Z+2]>>4,bt=it.get(yt)||[0,0,0,0];bt[0]+=j[Z],bt[1]+=j[Z+1],bt[2]+=j[Z+2],bt[3]+=1,it.set(yt,bt)};for(let D=0;D<k;D+=K)ot(D,0),ot(D,I-1);for(let D=0;D<I;D+=K)ot(0,D),ot(k-1,D);let V=null;for(let D of it.values())(!V||D[3]>V[3])&&(V=D);if(!V)return _;let st=[V[0]/V[3],V[1]/V[3],V[2]/V[3]],ht=42,z=k,dt=I,mt=-1,gt=-1;for(let D=0;D<I;D+=K)for(let J=0;J<k;J+=K){let Z=(D*k+J)*4;j[Z+3]<24||Math.max(Math.abs(j[Z]-st[0]),Math.abs(j[Z+1]-st[1]),Math.abs(j[Z+2]-st[2]))<=ht||(J<z&&(z=J),J>mt&&(mt=J),D<dt&&(dt=D),D>gt&&(gt=D))}return mt<0||mt-z<k*.2||gt-dt<I*.2||mt-z>k*.99&&gt-dt>I*.99?_:{x:z/k,y:dt/I,w:(mt-z+K)/k,h:(gt-dt+K)/I}}function S(c){return new Promise((k,I)=>{if(!c||!c.type.startsWith("image/")){I(new Error("不是图片文件"));return}let _=new Image,j=URL.createObjectURL(c);_.onload=()=>{try{let K=_.naturalWidth,it=_.naturalHeight;if(!K||!it)throw new Error("图片尺寸异常");let ot=Math.min(1,pn/Math.max(K,it)),V=Math.max(1,Math.round(K*ot)),st=Math.max(1,Math.round(it*ot)),ht=document.createElement("canvas");ht.width=V,ht.height=st;let z=ht.getContext("2d");z.drawImage(_,0,0,V,st);let dt=255;try{let J=z.getImageData(0,0,V,st).data,Z=0,yt=0,bt=Math.max(4,Math.floor(V*st/2e4))*4;for(let At=0;At<J.length;At+=bt)Z+=.2126*J[At]+.7152*J[At+1]+.0722*J[At+2],yt+=1;dt=yt?Z/yt:255}catch{dt=255}let mt=tt(z,V,st),gt=c.type==="image/png"&&c.size<900*1024,D=ht.toDataURL(gt?"image/png":"image/jpeg",.86);k({src:D,nw:K,nh:it,w:V,h:st,lum:dt,box:mt})}catch(K){I(K)}finally{URL.revokeObjectURL(j)}},_.onerror=()=>{URL.revokeObjectURL(j),I(new Error("图片解码失败"))},_.src=j})}function l(c){let k=c.box||{x:0,y:0,w:1,h:1},I=k.x,_=k.y,j=k.w,K=k.h;c.rot===180?(I=1-k.x-k.w,_=1-k.y-k.h):c.rot!==0&&(I=0,_=0,j=1,K=1);let it=Math.min(ft.w/(j*c.w),ft.h/(K*c.h)),ot=c.w*it,V=c.h*it;return{...c,w:ot,h:V,x:ft.x-I*ot,y:ft.y-_*V}}function s(c){let k=Math.min(ft.w/(c.box.w*c.w),ft.h/(c.box.h*c.h)),I=c.w*k,_=c.h*k;return{src:c.src,nw:c.nw,nh:c.nh,lum:c.lum,box:c.box,x:ft.x-c.box.x*I,y:ft.y-c.box.y*_,w:I,h:_,rot:0,mode:"auto",dim:96,hidden:!1,vector:{structure:!1,furniture:!1,labels:!1}}}function r(){p&&(w.value=String(p.dim),f.querySelectorAll("button").forEach(c=>c.classList.toggle("active",c.dataset.mode===p.mode)),x.querySelectorAll("input").forEach(c=>{c.checked=p.vector[c.dataset.vec]!==!1}))}function a(c){p={...c},document.body.classList.add("is-calibrating"),M.hidden=!1,i.setEnabled(!1),i.jump({x:0,y:0,w:R.width,h:R.height}),A=!1,r(),d()}function d(){document.body.classList.add("has-bg"),e.setBackground({src:p.src,x:p.x,y:p.y,w:p.w,h:p.h,rot:p.rot,filter:T(p),opacity:1}),P(p.vector),document.body.classList.toggle("bg-screen",L(p)!=="none")}function g(c){if(document.body.classList.remove("is-calibrating"),M.hidden=!0,i.setEnabled(!0),c){v={...p},v.hidden=!1;let k=N();q(),n?.(v,{stored:k})}else p=null,q(),n?.(v,{});p=null}async function C(c){if(c)try{let k=await S(c);if(v&&!$()){let I={mode:v.mode,dim:v.dim,vector:{...v.vector}},_={...s(k),...I};a(_)}else a(s(k))}catch(k){o?.(k.message||"图片处理失败")}}function y(c){let k=t.getBoundingClientRect();return{x:(c.clientX-k.left)/k.width*R.width,y:(c.clientY-k.top)/k.height*R.height}}t.addEventListener("pointerdown",c=>{$()&&(c.stopPropagation(),B=!0,E={clientX:c.clientX,clientY:c.clientY,x:p.x,y:p.y},t.setPointerCapture(c.pointerId))},!0),t.addEventListener("pointermove",c=>{if(!B||!p)return;c.stopPropagation();let k=t.getBoundingClientRect(),I=(c.clientX-E.clientX)/k.width*R.width,_=(c.clientY-E.clientY)/k.height*R.height;p.x=E.x+I,p.y=E.y+_,A=!0,d()},!0);let b=()=>{B=!1,E=null};return t.addEventListener("pointerup",b,!0),t.addEventListener("pointercancel",b,!0),t.addEventListener("wheel",c=>{if(!$()||!p)return;c.preventDefault(),c.stopPropagation();let k=y(c),I=c.deltaY>0?.935:1.07,_=gn(p.w*I,80,R.width*4),j=_/p.w;p.x=k.x-(k.x-p.x)*j,p.y=k.y-(k.y-p.y)*j,p.w=_,p.h*=j,A=!0,d()},{passive:!1,capture:!0}),M.addEventListener("click",c=>{let k=c.target.closest("[data-cal]");if(!k||!p)return;let I=k.dataset.cal;if(I==="fit")p=l(p),d();else if(I==="rotate"){p.rot=(p.rot+90)%360;let _=p.w;p.w=p.h,p.h=_,p=l(p),d()}else if(I==="zoomin"||I==="zoomout"){let _=I==="zoomin"?1.12:.893,j=p.x+p.w/2,K=p.y+p.h/2;p.w*=_,p.h*=_,p.x=j-p.w/2,p.y=K-p.h/2,d()}else I==="reset"?(p=l(p),d()):I==="cancel"?g(!1):I==="done"&&g(!0)}),w?.addEventListener("input",()=>{p&&(p.dim=Number(w.value),d())}),f?.addEventListener("click",c=>{let k=c.target.closest("[data-mode]");!k||!p||(p.mode=k.dataset.mode,r(),d())}),x?.addEventListener("change",()=>{p&&(p.vector={},x.querySelectorAll("input").forEach(c=>{p.vector[c.dataset.vec]=c.checked}),d())}),h?.addEventListener("change",()=>{let c=h.files?.[0];h.value="",c&&C(c)}),u?.addEventListener("dragover",c=>{[...c.dataTransfer?.types||[]].includes("Files")&&(c.preventDefault(),document.body.classList.add("is-dropping"))}),u?.addEventListener("dragleave",c=>{c.target===u&&document.body.classList.remove("is-dropping")}),u?.addEventListener("drop",c=>{c.preventDefault(),document.body.classList.remove("is-dropping");let k=c.dataTransfer?.files?.[0];k&&C(k)}),{init(){let c=F();return c&&(v=c,q(),n?.(v,{restored:!0})),!!c},pick(){h?.click()},calibrate(){v&&a(v)},toggle(){v&&(v.hidden=!v.hidden,N(),q(),n?.(v,{}))},remove(){v=null,p=null,N(),e.setBackground(null),document.body.classList.remove("has-bg","bg-screen","bg-hide-structure","bg-hide-furniture","bg-hide-labels"),n?.(null,{})},get state(){return v},get hidden(){return!!v?.hidden}}}var yn=t=>String(t||"").replace(/[\s，。！？、,.!?]/g,""),bn=U.map(t=>({id:t.id,word:t.name}));function vn(t){for(let e of bn)if(t.includes(e.word))return e.id;return null}function xn(t,e,i){let n=0;if(e.includes(t.name))n+=100+t.name.length;else for(let o=0;o+2<=t.name.length;o+=1)e.includes(t.name.slice(o,o+2))&&(n+=4);return i&&t.room===i&&(n+=8),n}function wt(t,e,i={}){let n=vn(e),o=null,u=0;for(let h of t){if(i.type&&h.type!==i.type)continue;let M=xn(h,e,n);M>u&&(o=h,u=M)}return u>=8?o:null}var Be=t=>/(关闭|关掉|关上|关|停止)/.test(t)?!1:/(打开|开启|开一下|开)/.test(t)?!0:null;function _e({store:t,devices:e,scenes:i,runScene:n,toast:o}){let u=e.filter(f=>f.type==="light"),h=e.filter(f=>f.type==="cover"),M=e.filter(f=>f.type==="climate");function w(f){let x=yn(f);if(!x)return{ok:!1,reply:"我没听清，再说一次？"};let v=i.find($=>x.includes($.name));if(v)return n(v),{ok:!0,reply:`已执行「${v.name}」场景`};if(/(全关|全部关闭|都关|关灯)/.test(x)&&!wt(e,x)&&(/(灯)/.test(x)||/全关/.test(x))){for(let $ of u)t.send($.id,{on:!1});return{ok:!0,reply:"已关闭全部灯光"}}if(/窗帘|帘子|卷帘/.test(x)&&/(全部|所有|都)/.test(x)){let $=Be(x);for(let L of h)t.send(L.id,{position:$===!1?0:100});return{ok:!0,reply:$===!1?"已关闭全部窗帘":"已打开全部窗帘"}}let p=x.match(/(?:亮度|调光|调到|设为)(\d{1,3})/);if(p){let $=Math.max(1,Math.min(100,Number(p[1]))),L=wt(e,x,{type:"light"})||u[0];return t.send(L.id,{brightness:$,on:!0}),{ok:!0,reply:`已把${L.name}亮度调到 ${$}%`}}let B=x.match(/(\d{4})\s*[kK]|色温(\d{4})/);if(B){let $=Number(B[1]||B[2]),L=wt(e,x,{type:"light"})||u.find(T=>T.light?.mode!=="rgb")||u[0];return t.send(L.id,{temp:$,colorMode:"white",on:!0}),{ok:!0,reply:`已把${L.name}色温设为 ${$}K`}}let E=x.match(/(\d{2})\s*度/);if(E){let $=Math.max(16,Math.min(30,Number(E[1]))),L=wt(e,x,{type:"climate"})||M[0];return t.send(L.id,{target:$,on:!0}),{ok:!0,reply:`已把${L.name}设为 ${$}℃`}}if(/制热/.test(x)||/制热/.test(x)){let $=wt(e,x,{type:"climate"})||M.find(L=>L.climate?.kind==="ac");if($)return t.send($.id,{mode:"heat",on:!0}),{ok:!0,reply:`已把${$.name}切到制热`}}if(/制冷/.test(x)){let $=wt(e,x,{type:"climate"})||M.find(L=>L.climate?.kind==="ac");if($)return t.send($.id,{mode:"cool",on:!0}),{ok:!0,reply:`已把${$.name}切到制冷`}}let A=Be(x);if(A!==null){let $=wt(e,x);if($){let L={on:A};return $.type==="switch"&&(L.gangs=($.switch?.gangs||["开关"]).map(()=>A)),$.type==="light"&&A&&(L.brightness=t.get($.id)?.brightness||60),t.send($.id,L),{ok:!0,reply:`已${A?"打开":"关闭"}${$.name}`}}}return{ok:!1,reply:"我暂时只会控制灯、窗帘、空调、地暖和场景，换个说法试试？"}}return{handle:w}}var Ht=document.getElementById("plan"),Oe=document.getElementById("sheet"),{adapter:ce,mode:$n}=pe(et),X=ge(ce,et),G=ke(Ht),Q=Me(Ht,{x:0,y:0,w:R.width,h:R.height});Q.bind();var Pe=new Map;for(let t of et.filter(e=>e.type==="light"))Pe.set(t.id,G.addLightGlow(t));var Fe=new Map;for(let t of U)Fe.set(t.id,et.filter(e=>e.room===t.id&&e.type==="light"));var ut=null,wn=null,Qt=[];function je(t,e){switch(t.type){case"light":return e.on?`${e.brightness}%`:"";case"cover":return`${Math.round(e.position??0)}%`;case"climate":return e.on?`${e.target}°`:"";case"sensor":return`${(e.temperature??0).toFixed(0)}°`;case"camera":return e.recording?"REC":"";case"motion":return e.detected?"有人":"";case"lock":return e.locked?"已锁":"开启";case"switch":{let i=e.gangs||[],n=i.filter(Boolean).length;return n?`${n}/${i.length}`:""}case"media":return e.listening?"聆听":e.on?"语音":"";default:return""}}function kn(t,e){return t.type==="light"?!!e.on&&e.brightness>0:t.type==="switch"?!!e.on||(e.gangs||[]).some(Boolean):t.type==="climate"&&t.climate?.kind==="heat"?!!e.on:t.type==="cover"?(e.position??0)<99:t.type==="lock"?!e.locked:t.type==="sensor"||t.type==="motion"?!1:!!e.on}var Mn=0,qe=0,ie=new Set;function Sn(t){let e=Fe.get(t)||[],i=0,n=[];for(let u of e){let h=X.get(u.id),M=Et(u,h);h.on&&h.brightness>0&&(i+=h.brightness/100,n.push({hex:M,weight:h.brightness/100}));let w=Pe.get(u.id);if(w){let f=h.on&&h.brightness>0;f&&w.__tone!==M&&(w.__tone=M,w.setAttribute("fill",G.ensureGlow(M))),w.style.transform=`scale(${((44+(h.brightness||0)*1.45)/100).toFixed(3)})`,w.style.opacity=f?Math.max(.3,.25+h.brightness/100*.7).toFixed(2):"0"}}let o=i>0?Math.min(.95,.06+i*.55):0;G.setRoomLight(t,{level:o,color:n.length?$e(n):void 0})}function He(){for(let t of ie)Sn(t);ie.clear()}function En(t){ie.add(t),Mn++%8===0&&He(),clearTimeout(qe),qe=setTimeout(He,140)}var Nt=new Map;for(let t of et.filter(e=>e.type==="cover"))Nt.set(t.id,{value:t.initial.position??0});var ae=0,_t=0;function Re(t){let e=_t?Math.min(.05,(t-_t)/1e3):.016;_t=t;let i=!1;for(let[n,o]of Nt){let u=X.get(n).position??0,h=u-o.value;if(Math.abs(h)<.2){o.value!==u&&(o.value=u,G.setCurtain(n,u));continue}o.value+=h*(1-Math.exp(-e/.13)),G.setCurtain(n,o.value),i=!0}ae=i?requestAnimationFrame(Re):0,i||(_t=0)}function Ln(){ae||(_t=0,ae=requestAnimationFrame(Re))}function Cn(t){let e=Nt.get(t);if(!e)return;let i=Math.round(e.value);X.send(t,{position:i}),e.value=i,G.setCurtain(t,i)}function De(t){let e=X.device(t),i=X.get(t);if(!e||!i)return;let n=G.deviceEls[t];if(!n)return;let o=kn(e,i);n.classList.contains("is-on")!==o&&n.classList.toggle("is-on",o);let u=i.online===!1;n.classList.contains("is-offline")!==u&&n.classList.toggle("is-offline",u);let h=n.__badge||(n.__badge=n.querySelector(".device-badge")),M=je(e,i);if(h&&h.textContent!==M&&(h.textContent=M),e.type==="light"){let w=Et(e,i);n.__tone!==w&&(n.__tone=w,n.style.setProperty("--tone",w),n.style.setProperty("--tone-soft",It(w,.2)),n.style.setProperty("--tone-line",It(w,.5)),n.style.setProperty("--tone-ink",xe(w,"#ffffff",.32))),En(e.room)}if(e.type==="cover"){let w=Nt.get(t);w&&Math.abs(w.value-(i.position??0))>.2&&Ln()}e.type==="climate"&&G.setClimate(t,i),Ot.update(t,i),An()}var te=0;function An(){te||(te=requestAnimationFrame(()=>{te=0,ct.refreshRooms(),de()}))}var Lt=[[19.5,[59,130,246]],[21.5,[34,211,238]],[23.5,[251,191,36]],[25.5,[251,146,60]],[27.5,[239,68,68]]];function In(t){let e=Math.max(Lt[0][0],Math.min(Lt[Lt.length-1][0],t));for(let i=0;i<Lt.length-1;i++){let[n,o]=Lt[i],[u,h]=Lt[i+1];if(e>=n&&e<=u){let M=(e-n)/(u-n),w=o.map((f,x)=>Math.round(f+(h[x]-f)*M));return`rgb(${w[0]} ${w[1]} ${w[2]})`}}return"rgb(251 191 36)"}function Tn(t){let e=et.find(i=>i.room===t.id&&i.type==="sensor");return e?X.get(e.id).temperature:t.temp}function de(){if(document.body.dataset.view==="climate")for(let t of U){let e=G.climateEls[t.id];if(!e)continue;let i=Tn(t);e.tag.textContent=`${i.toFixed(1)}°`,e.rect.setAttribute("fill",In(i))}}var ct=Ie({store:X,onRoom:t=>ue(t),onScene:t=>Ve(t)}),Bn=_e({store:X,devices:et,scenes:xt,runScene:Ve}),Ot=Ee(Oe,X,{onClose:()=>{ut&&G.deviceEls[ut]?.classList.remove("is-selected"),ut=null,document.body.classList.remove("has-sheet"),Q.reset(),Gt(null)},onCoverStop:t=>Cn(t),onVoice:t=>Bn.handle(t)}),Mt=Te({svg:Ht,view:G,camera:Q,toast:t=>ct.showToast(t),onChange:t=>{let e=document.getElementById("bgActions"),i=document.getElementById("bgState"),n=document.getElementById("bgToggle"),o=document.getElementById("bgHint");e.hidden=!t,t?(i.textContent=t.hidden?"已隐藏":"已应用",n.textContent=t.hidden?"显示":"隐藏",o.textContent=`${t.nw}×${t.nh} · 标定完成`):(i.textContent="未上传",o.textContent="JPG / PNG，也可直接拖到画布")}});function Gt(t){wn=t,document.querySelectorAll(".room-item").forEach(e=>{e.classList.toggle("is-active",e.dataset.room===t)})}var se=()=>window.innerWidth<760;function ue(t){let e=U.find(i=>i.id===t);e&&(Gt(t),Q.focus({x:e.x,y:e.y,w:e.w,h:e.h},{padding:se()?70:100,maxZoom:se()?1.18:1.9}),document.querySelectorAll(".room-fill.is-hover").forEach(i=>i.classList.remove("is-hover")))}function oe(t,{focus:e=!0}={}){let i=X.device(t);if(i&&(ut&&G.deviceEls[ut]?.classList.remove("is-selected"),ut=t,G.deviceEls[t]?.classList.add("is-selected"),Gt(i.room),Ot.open(i),document.body.classList.add("has-sheet"),e))if(se()){let n=U.find(o=>o.id===i.room);n&&Q.focus({x:n.x,y:n.y+n.h*.3,w:n.w,h:n.h},{padding:70,maxZoom:1.18,duration:620})}else Q.focus({x:i.x-50,y:i.y-50,w:100,h:100},{padding:180,maxZoom:1.9})}Object.entries(G.deviceEls).forEach(([t,e])=>{e.addEventListener("click",i=>{i.stopPropagation(),!(Q.dragged()||document.body.classList.contains("is-calibrating"))&&oe(t)}),e.addEventListener("keydown",i=>{(i.key==="Enter"||i.key===" ")&&(i.preventDefault(),oe(t))}),e.addEventListener("mouseenter",()=>{let i=X.device(t);i&&e.setAttribute("aria-label",`${i.name} · ${je(i,X.get(t))||"待机"}`)})});for(let[t,e]of Object.entries(G.roomEls)){let i=e.g.querySelector(".room-fill");e.hit.addEventListener("mouseenter",()=>i.classList.add("is-hover")),e.hit.addEventListener("mouseleave",()=>i.classList.remove("is-hover")),e.hit.addEventListener("click",()=>{Q.dragged()||document.body.classList.contains("is-calibrating")||ue(t)})}Ht.addEventListener("click",t=>{Q.dragged()||document.body.classList.contains("is-calibrating")||t.target.closest(".device")||t.target.closest("[data-room-hit]")||ut&&(G.deviceEls[ut]?.classList.remove("is-selected"),ut=null,Ot.close(),Q.reset(),Gt(null))});document.addEventListener("keydown",t=>{let e=/^(INPUT|TEXTAREA|SELECT)$/.test(t.target?.tagName);if(t.key==="Escape"&&ut&&Ot.close(),t.key==="["&&!e&&(t.preventDefault(),Ct(!document.body.classList.contains("rail-collapsed"))),e)return;let i=Number(t.key);if(i>=1&&i<=xt.length){let n=xt[i-1],o=document.querySelector(`[data-scene="${n.id}"]`);o&&o.click()}});Oe.addEventListener("pointerdown",t=>{t.target.closest("button, input")&&ct.setSceneActive(null)},!0);function Ve(t){Qt.forEach(clearTimeout),Qt=[],ct.setSceneActive(t.id),ct.showToast(`${t.name} · ${t.desc}`),ce.runScene?.(t.id);for(let e of t.steps)Qt.push(setTimeout(()=>X.send(e.id,e.s),e.t));(t.id==="home"||t.id==="dinner")&&Q.reset(700)}var re=document.getElementById("railToggle"),Ue=document.getElementById("railTab");function Ct(t,{persist:e=!0}={}){if(document.body.classList.toggle("rail-collapsed",t),re.setAttribute("aria-expanded",String(!t)),re.setAttribute("aria-label",t?"展开侧栏":"收起侧栏"),Ue.hidden=!t,e)try{localStorage.setItem("homeplan.rail",t?"1":"0")}catch{}}re.addEventListener("click",()=>Ct(!document.body.classList.contains("rail-collapsed")));Ue.addEventListener("click",()=>Ct(!1));try{Ct(localStorage.getItem("homeplan.rail")==="1",{persist:!1})}catch{Ct(!1,{persist:!1})}document.getElementById("bgUpload").addEventListener("click",()=>Mt.pick());document.getElementById("bgTop").addEventListener("click",()=>Mt.pick());document.getElementById("bgActions").addEventListener("click",t=>{let e=t.target.closest("[data-bg]");e&&(e.dataset.bg==="calibrate"?Mt.calibrate():e.dataset.bg==="toggle"?Mt.toggle():e.dataset.bg==="remove"&&Mt.remove())});document.getElementById("viewSeg").addEventListener("click",t=>{let e=t.target.closest("button[data-view]");e&&(document.querySelectorAll("#viewSeg button").forEach(i=>i.classList.toggle("active",i===e)),document.body.dataset.view=e.dataset.view,Q.reset(600),e.dataset.view==="climate"&&de())});document.body.dataset.view="plan";document.body.dataset.period="night";X.subscribe(t=>De(t));for(let t of et)De(t.id);for(let[t,e]of Nt)G.setCurtain(t,e.value);ct.refreshRooms();de();Mt.init();var Ye=t=>t<5.5||t>20?0:t<7.5?(t-5.5)/2*.1:t<17?.1:t<20?(20-t)/3*.1:0;G.setDaylight(Ye(ct.time));ct.onTime(t=>G.setDaylight(Ye(t)));document.body.classList.add("is-booting");var Ne=R.height/R.width,Yt=R.width*1.16;Q.jump({x:R.width/2-Yt/2,y:R.height/2-Yt*Ne/2,w:Yt,h:Yt*Ne});requestAnimationFrame(()=>requestAnimationFrame(()=>Q.reset(1250)));var lt=document.getElementById("linkBadge"),ee=!1,ne=!1;async function Pt(){if(lt&&!window.__homeplanBoot?.remote){if(ee){ne=!0;return}ee=!0;try{if(!($n==="http"&&X.status==="online")){lt.dataset.state=X.status==="online"?"local":"offline",lt.textContent=X.status==="online"?"本地演示":"离线演示",lt.title=X.status==="online"?"未连上后端，状态只存在于本页内存":"后端不可用，已降级为本地演示";return}let[e,i,n]=await Promise.all([W.health(),W.links(),W.haStatus()]),o=(i.links||[]).filter(u=>u.enabled).length;lt.dataset.state="live",n.status==="online"?(lt.textContent=o?`HA · ${o} 台${n.demo?"（演示）":""}`:"HA 已连接",lt.title=`Home Assistant ${n.demo?"演示环境":"在线"} · 已绑定 ${o} 个实体 · 服务端 ${e.version} · 内存 ${e.mem_mb}MB`):(lt.textContent="云端 · SQLite",lt.title=`服务端 ${e.version} · 库 ${e.db.db_kb}KB · 内存 ${e.mem_mb}MB · HA 未接入`)}catch{lt.dataset.state="live",lt.textContent="云端 · SQLite"}finally{ee=!1,ne&&(ne=!1,setTimeout(Pt,300))}}}var Ge=Ce(document.getElementById("haModal"),{devices:et,toast:t=>ct.showToast(t),onBound:()=>Pt()});document.getElementById("haTop")?.addEventListener("click",()=>Ge.toggle());X.onStatus(()=>Pt());setInterval(Pt,8e3);ce.connect?.().catch?.(()=>{});var pt=window.__homeplanBoot;if(pt?.remote){pt.baseMap&&G.setBackground(pt.baseMap),Ht.classList.add("is-remote"),document.getElementById("planName").textContent=pt.planName,document.getElementById("planMeta").textContent=pt.planMeta,document.getElementById("roomCount").textContent=String(pt.ROOMS.length),document.getElementById("haTop")?.classList.add("is-hidden"),document.querySelector(".link-badge")?.setAttribute("data-state","online");let t=document.getElementById("linkBadge");t&&(t.textContent=`已连接 · ${pt.DEVICES.length} 台`),ct.showToast(`${pt.planName} · 点击任意设备开始控制`)}else setTimeout(()=>ct.showToast("演示数据 · 点击任意设备开始控制"),700);var Ke="oss-demo-visual",qt={dim:.38,glow:.9},We=(t,e,i,n)=>{let o=Number(t);return Number.isFinite(o)&&o>=e&&o<=i?o:n},Xe=t=>We(t,0,.75,qt.dim),ze=t=>We(t,0,1,qt.glow);function _n(){try{let t=localStorage.getItem(Ke);if(!t)return{...qt};let e=JSON.parse(t);return{dim:Xe(e?.dim),glow:ze(e?.glow)}}catch{return{...qt}}}var nt=_n();function Ft(t){let e=t||{};nt={dim:e.dim!==void 0?Xe(e.dim):nt.dim,glow:e.glow!==void 0?ze(e.glow):nt.glow},G.setDemoDim(nt.dim),document.documentElement.style.setProperty("--demo-glow",String(nt.glow));try{localStorage.setItem(Ke,JSON.stringify(nt))}catch{}let i=document.getElementById("visualDim"),n=document.getElementById("visualGlow"),o=document.getElementById("visualDimVal"),u=document.getElementById("visualGlowVal");return i&&(i.value=String(nt.dim),i.style.setProperty("--fill",`${nt.dim/.75*100}%`)),n&&(n.value=String(nt.glow),n.style.setProperty("--fill",`${nt.glow*100}%`)),o&&(o.textContent=`${Math.round(nt.dim*100)}%`),u&&(u.textContent=`${Math.round(nt.glow*100)}%`),{...nt}}Ft(nt);var le=document.getElementById("visualTop"),kt=document.getElementById("visualPop");le?.addEventListener("click",()=>{kt&&(kt.hidden=!kt.hidden,le.setAttribute("aria-expanded",String(!kt.hidden)))});document.addEventListener("pointerdown",t=>{!kt||kt.hidden||t.target.closest("#visualPop")||t.target.closest("#visualTop")||(kt.hidden=!0,le?.setAttribute("aria-expanded","false"))});document.getElementById("visualDim")?.addEventListener("input",t=>Ft({dim:t.target.value}));document.getElementById("visualGlow")?.addEventListener("input",t=>Ft({glow:t.target.value}));document.getElementById("visualReset")?.addEventListener("click",()=>Ft({...qt}));window.__homeplan={store:X,camera:Q,panel:Ot,selectDevice:oe,focusRoom:ue,background:Mt,setRail:Ct,haPanel:Ge,api:W,refreshBadge:Pt,view:G,setDemoVisual:Ft};})();
+
+})();
+</script>
+</body>
+</html>

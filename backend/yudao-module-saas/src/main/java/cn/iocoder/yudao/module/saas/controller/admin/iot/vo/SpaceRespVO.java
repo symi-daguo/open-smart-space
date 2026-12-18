@@ -1,0 +1,57 @@
+package cn.iocoder.yudao.module.saas.controller.admin.iot.vo;
+
+import io.swagger.v3.oas.annotations.media.Schema;
+import lombok.Data;
+
+import java.time.LocalDateTime;
+
+/**
+ * 空间 Response VO（扁平列表 / 单条详情）
+ *
+ * instanceCount / deviceCount 不是 iot_space 的列，是查询时现算的：
+ * 树页面要在节点后面显示「3 台实例 / 28 台设备」，没有这两个数字用户点进去才知道是空的。
+ */
+@Schema(description = "管理后台 - 空间 Response VO")
+@Data
+public class SpaceRespVO {
+
+    @Schema(description = "编号", example = "1024")
+    private Long id;
+
+    @Schema(description = "所属项目编号", example = "2048")
+    private Long projectId;
+
+    @Schema(description = "上级空间编号，0 表示根节点", example = "0")
+    private Long parentId;
+
+    @Schema(description = "空间名称", example = "客厅")
+    private String name;
+
+    @Schema(description = "空间类型：1 城市 2 楼栋 3 楼层 4 房间 9 其他", example = "4")
+    private Integer spaceType;
+
+    @Schema(description = "空间类型名称", example = "房间")
+    private String spaceTypeName;
+
+    @Schema(description = "物化路径", example = "/100/205/301/")
+    private String path;
+
+    @Schema(description = "层级，从 1 开始", example = "3")
+    private Integer level;
+
+    @Schema(description = "同级排序", example = "0")
+    private Integer sort;
+
+    @Schema(description = "挂在该空间上的 HA 实例数", example = "1")
+    private Integer instanceCount;
+
+    @Schema(description = "挂在该空间实例下的设备数", example = "28")
+    private Integer deviceCount;
+
+    @Schema(description = "备注")
+    private String remark;
+
+    @Schema(description = "创建时间")
+    private LocalDateTime createTime;
+
+}

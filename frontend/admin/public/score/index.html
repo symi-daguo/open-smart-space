@@ -1,0 +1,302 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<title>导师评分</title>
+<style>
+  :root{--bg:#f2f4f8;--gold:#d98200;--gold2:#f0a41c;--ink:#1b1d23;
+        --dim:#6b7280;--card:#ffffff;--line:#e5e8ef}
+  *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+  /* 亮色底 + 垂直居中：flex 列 + margin:auto，内容超过一屏时不会被裁掉顶部 */
+  body{margin:0;min-height:100vh;background:var(--bg);color:var(--ink);
+       font-family:-apple-system,BlinkMacSystemFont,"PingFang SC","Microsoft YaHei",sans-serif;
+       display:flex;flex-direction:column;align-items:center}
+  .app{width:100%;max-width:460px;padding:22px 18px 26px;margin:auto}
+  .hero{text-align:center;margin-bottom:18px}
+  .hero .k{font-size:12px;color:var(--dim);letter-spacing:2px}
+  .hero h1{margin:6px 0 4px;font-size:26px;letter-spacing:1px}
+  .hero .sub{font-size:12.5px;color:var(--dim)}
+  .timer{display:inline-flex;align-items:center;gap:6px;margin-top:10px;padding:6px 14px;border-radius:999px;
+         background:#fff5e0;border:1px solid #f6dcae;font-size:13px;color:var(--gold)}
+  .timer.urgent{background:#ffecea;border-color:#ffc9c2;color:#d93b2b}
+  /* 底部栏是 sticky 的，这里要留够它的高度，否则最后一个维度会被压住 */
+  .dims{display:flex;flex-direction:column;gap:10px;margin-bottom:168px}
+  .dim{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:12px 14px;
+       box-shadow:0 1px 3px rgba(16,24,40,.05)}
+  .dim .top{display:flex;justify-content:space-between;align-items:baseline;margin-bottom:8px}
+  .dim .nm{font-size:14px;font-weight:600}
+  .dim .val{font-size:19px;font-weight:700;color:var(--gold);min-width:32px;text-align:right}
+  input[type=range]{-webkit-appearance:none;width:100%;height:26px;background:transparent;margin:0}
+  input[type=range]::-webkit-slider-runnable-track{height:6px;border-radius:3px;
+    background:linear-gradient(90deg,var(--gold2) var(--pct,50%),#dfe3ec var(--pct,50%))}
+  input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:22px;height:22px;border-radius:50%;
+    background:#fff;border:3px solid var(--gold2);margin-top:-8px;box-shadow:0 2px 5px rgba(16,24,40,.2)}
+  .scale{display:flex;justify-content:space-between;font-size:10.5px;color:var(--dim);margin-top:2px}
+  /* 底部栏必须实色：之前顶部 30% 是透明的，滚动时「我的总分」会被最后一个维度卡片压住 */
+  .foot{position:sticky;bottom:0;background:#ffffff;padding:14px 0 6px;margin-top:10px;
+        border-top:1px solid var(--line);box-shadow:0 -6px 16px rgba(16,24,40,.07)}
+  .total{display:flex;justify-content:space-between;align-items:baseline;margin-bottom:10px;padding:0 2px}
+  .total span{font-size:12.5px;color:var(--dim)}
+  .total b{font-size:24px;color:var(--gold)}
+  .btn{width:100%;border:none;border-radius:14px;padding:15px;font-size:16px;font-weight:700;
+       background:linear-gradient(135deg,#f6b93b,#eda016);color:#3d2600;
+       box-shadow:0 6px 16px rgba(237,160,22,.32);cursor:pointer}
+  .btn:disabled{opacity:.55;box-shadow:none;cursor:not-allowed}
+  .hint{text-align:center;font-size:11.5px;color:var(--dim);margin-top:10px;line-height:1.5}
+  .done{text-align:center;padding:60px 20px}
+  .done .ico{width:72px;height:72px;margin:0 auto 18px;border-radius:50%;
+             background:#e6f7ee;display:flex;align-items:center;justify-content:center}
+  .done h2{margin:0 0 8px;font-size:22px}
+  .done p{margin:0;color:var(--dim);font-size:13.5px;line-height:1.6}
+  .done .big{font-size:34px;color:var(--gold);font-weight:700;margin:14px 0}
+  .loading{text-align:center;padding:70px 0;color:var(--dim);font-size:13px}
+  .err{color:#d93b2b}
+</style>
+</head>
+<body>
+<div class="app" id="app"><div class="loading">加载中…</div></div>
+<script>
+const API = '/admin-api/saas/scoring';
+const Q = new URLSearchParams(location.search);
+/* 雪花 ID 必须当字符串：转 Number 会丢精度（2118623746763485186 → ...200），后端查不到 */
+const SESSION_ID = Q.get('sessionId') || '';
+const TENANT = Q.get('tenantId') || '1';
+let NICK = Q.get('nickname') || '';
+
+/* ---- 身份与姓名：为什么用 Cookie 而不是 localStorage ----
+ * 原来 openid 存在 localStorage，学员在微信里「清除缓存 / 开无痕」就能拿到新身份，
+ * 同一场可以反复打分，票数不可信。Cookie 带 1 年有效期，清缓存不会丢；
+ * 真正的一人一票仍需微信网页授权（拿真实 openid），此处在没有公众号授权时
+ * 先把绕过门槛从「清缓存」提高到「手动清 Cookie」，并且服务端唯一索引仍然兜底。
+ * 姓名同理存 Cookie：现场开奖大屏要喊名字，不能显示「学员+随机串」。 */
+function getCookie(k){
+  const m = document.cookie.match(new RegExp('(?:^|; )' + k + '=([^;]*)'));
+  return m ? decodeURIComponent(m[1]) : '';
+}
+function setCookie(k, v, days){
+  const exp = new Date(Date.now() + days * 864e5).toUTCString();
+  document.cookie = k + '=' + encodeURIComponent(v) + '; expires=' + exp + '; path=/; SameSite=Lax';
+}
+function resolveOpenid(){
+  const fromUrl = Q.get('openid');
+  if (fromUrl) { setCookie('score_openid', fromUrl, 365); return fromUrl }
+  let v = getCookie('score_openid');
+  if (!v) {
+    const ls = localStorage.getItem('score_openid');
+    v = ls || ('demo_' + Math.random().toString(36).slice(2,10));
+    setCookie('score_openid', v, 365);
+  }
+  localStorage.setItem('score_openid', v);
+  return v;
+}
+const OPENID = resolveOpenid();
+if (!NICK) { NICK = (getCookie('score_nick') || '').trim(); }
+
+const DIMS = [
+  { key: 'd1Major',      name: '课程专业度', desc: '内容是否专业、准确' },
+  { key: 'd2Practical',  name: '内容实用性', desc: '能不能用到实际工作里' },
+  { key: 'd3Expression', name: '现场表达力', desc: '讲得清不清楚、有没有感染力' },
+  { key: 'd4Courseware', name: '课件精致度', desc: '课件是否清晰、美观' },
+  { key: 'd5Inspiring',  name: '价值启发性', desc: '有没有带来新的思路' }
+];
+
+/* 默认 5 分：中间值，逼着人往上或往下拨一下；
+   默认给 8 会让不认真的人全打 8，数据没有区分度 */
+const state = { session: null, scores: {}, submitting: false, done: false, left: 0, deadline: 0, reopenTimer: 0 };
+
+const $ = (s) => document.querySelector(s);
+const esc = (s) => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+
+async function api(path, body){
+  const opt = body ? { method:'POST', headers:{'Content-Type':'application/json'}, body: JSON.stringify(body) }
+                   : { method:'GET' };
+  const res = await fetch(API + path, opt);
+  const json = await res.json();
+  if (json.code !== 0) throw new Error(json.msg || '请求失败');
+  return json.data;
+}
+
+function total(){ return DIMS.reduce((s,d) => s + (state.scores[d.key] || 0), 0) }
+
+function render(){
+  if (state.done) return renderDone();
+
+  const s = state.session || {};
+  const canSubmit = !state.submitting && state.left > 0;
+  const urgent = state.left > 0 && state.left <= 20;
+
+  $('#app').innerHTML =
+    '<div class="hero">' +
+      '<div class="k">本场导师</div>' +
+      '<h1>' + esc(s.teacherName || '待确认') + '</h1>' +
+      '<div class="sub">第 ' + (s.sessionNo || 1) + ' 场 · 5 个维度各 1-10 分，共 50 分</div>' +
+      (state.left > 0
+        ? '<div class="timer' + (urgent ? ' urgent' : '') + '">剩余 <b id="left">' + state.left + '</b> 秒</div>'
+        : '<div class="timer urgent">本场打分未开始或已结束，页面会自动刷新</div>') +
+    '</div>' +
+    '<div class="dims">' +
+      DIMS.map(d => {
+        const v = state.scores[d.key];
+        const pct = ((v - 1) / 9 * 100).toFixed(1);
+        return '<div class="dim">' +
+          '<div class="top"><div><div class="nm">' + d.name + '</div>' +
+            '<div style="font-size:11px;color:var(--dim);margin-top:2px">' + d.desc + '</div></div>' +
+            '<div class="val">' + v + '</div></div>' +
+          '<input type="range" min="1" max="10" step="1" value="' + v + '" data-k="' + d.key + '" ' +
+            'style="--pct:' + pct + '%"' + (canSubmit ? '' : ' disabled') + '>' +
+          '<div class="scale"><span>1 分</span><span>10 分</span></div>' +
+        '</div>';
+      }).join('') +
+    '</div>' +
+    '<div class="foot">' +
+      (NICK ? '' :
+        '<div style="display:flex;gap:8px;align-items:center;margin-bottom:10px">' +
+          '<input id="nick" type="text" maxlength="20" value="' + esc(getCookie('score_nick')) + '" ' +
+            'placeholder="填写姓名，现场开奖用" ' +
+            'style="flex:1;min-width:0;padding:11px 12px;border-radius:10px;border:1px solid rgba(255,255,255,.18);background:rgba(255,255,255,.06);color:#fff;font-size:15px">' +
+        '</div>') +
+      '<div class="total"><span>我的总分</span><b>' + total() + ' <small style="font-size:13px">/ 50</small></b></div>' +
+      '<button class="btn" id="submit"' + (canSubmit ? '' : ' disabled') + '>' +
+        (state.submitting ? '提交中…' : (state.left > 0 ? '提交打分' : '已结束，不能提交')) + '</button>' +
+      '<div class="hint">' +
+        '<b style="color:#ffb44d">提交后才有本场抽奖资格</b>；一人一场只能提交一次，提交后不可修改' +
+      '</div>' +
+    '</div>';
+
+  document.querySelectorAll('input[type=range]').forEach(el => {
+    el.oninput = (e) => {
+      const k = e.target.dataset.k;
+      const v = Number(e.target.value);
+      state.scores[k] = v;
+      e.target.style.setProperty('--pct', ((v - 1) / 9 * 100).toFixed(1) + '%');
+      // 只更新数字，不整体重绘（重绘会打断滑块拖动手感）
+      e.target.closest('.dim').querySelector('.val').textContent = v;
+      $('.total b').innerHTML = total() + ' <small style="font-size:13px">/ 50</small>';
+    };
+  });
+  const btn = $('#submit');
+  if (btn) btn.onclick = doSubmit;
+}
+
+function renderDone(){
+  $('#app').innerHTML =
+    '<div class="done">' +
+      '<div class="ico">' +
+        '<svg width="40" height="40" viewBox="0 0 24 24"><path fill="#5adc96" d="M21 7L9 19l-5.5-5.5 1.4-1.4L9 16.2 19.6 5.6z"/></svg>' +
+      '</div>' +
+      '<h2>提交成功</h2>' +
+      '<div class="big">' + state.finalScore + ' 分</div>' +
+      '<p>你已自动进入本场抽奖候选名单<br>请留意现场开奖</p>' +
+      '<div class="hint">同一场只能打一次分，如需更正请联系工作人员</div>' +
+    '</div>';
+}
+
+async function doSubmit(){
+  if (!NICK) {
+    const el = $('#nick');
+    const v = (el && el.value || '').trim();
+    if (!v) { alert('请先填写姓名，现场开奖要用'); if (el) el.focus(); return; }
+    NICK = v;
+    setCookie('score_nick', v, 365);
+  }
+  if (state.submitting) return;
+  state.submitting = true;
+  render();
+  try {
+    const body = { tenantId: Number(TENANT), sessionId: SESSION_ID, openid: OPENID, nickname: NICK };
+    DIMS.forEach(d => body[d.key] = state.scores[d.key]);
+    await api('/score/submit', body);
+    state.finalScore = total();
+    state.done = true;
+    render();
+  } catch (e) {
+    state.submitting = false;
+    render();
+    alert(e.message);
+  }
+}
+
+/* 倒计时本地每秒递减；到 0 就禁用提交，不靠轮询后端 */
+function tick(){
+  if (state.done) return;
+  // 按截止时刻重算，不依赖「每秒 -1」的累计误差
+  const left = state.deadline ? Math.max(0, Math.round((state.deadline - Date.now()) / 1000)) : state.left;
+  if (left !== state.left) {
+    state.left = left;
+    // 归零必须重绘一次：否则按钮与滑块的 disabled 还是归零前的 DOM，
+    // 学员在窗口结束后仍能点「提交打分」，后端会拒，但 5 个维度白填。
+    // 原写法把 render() 放在 if (left > 0) 里面，永远执行不到。
+    if (left <= 0) render();
+  }
+  if (state.left > 0) {
+    const el = document.getElementById('left');
+    if (el) { el.textContent = state.left; }
+    if (state.left <= 20) {
+      const t = document.querySelector('.timer');
+      if (t) t.classList.add('urgent');
+    }
+  } else {
+    // 学员可能在导师开讲前就扫了码：每 5 秒问一次，窗口一开自动放行，不用重扫
+    clearTimeout(state.reopenTimer);
+    state.reopenTimer = setTimeout(refreshIfOpened, 5000);
+  }
+}
+
+/* 窗口还没开时轮询：remainSeconds 变正数就重绘成打分表单 */
+async function refreshIfOpened(){
+  if (state.done) return;
+  try {
+    const s = await api('/session/public?sessionId=' + encodeURIComponent(SESSION_ID)
+      + '&tenantId=' + TENANT + '&openid=' + encodeURIComponent(OPENID));
+    if (s && s.scored) { location.reload(); return; }
+    if (s && s.remainSeconds > 0) {
+      state.session = s;
+      state.left = s.remainSeconds;
+      state.deadline = Date.now() + s.remainSeconds * 1000;
+      render();
+      return;
+    }
+  } catch (e) { /* 轮询失败不打扰学员，下个周期再试 */ }
+  state.reopenTimer = setTimeout(refreshIfOpened, 5000);
+}
+
+async function boot(){
+  if (!SESSION_ID) {
+    $('#app').innerHTML = '<div class="loading err">链接缺少场次编号，请重新扫码</div>';
+    return;
+  }
+  try {
+    const s = await api('/session/public?sessionId=' + encodeURIComponent(SESSION_ID)
+      + '&tenantId=' + TENANT + '&openid=' + encodeURIComponent(OPENID));
+    // 已经打过就不要再展示表单：否则学员认真填完 5 个维度，点提交才被后端拒
+    if (s.scored) {
+      $('#app').innerHTML =
+        '<div class="done">' +
+          '<div class="ico">' +
+            '<svg width="40" height="40" viewBox="0 0 24 24"><path fill="#5adc96" d="M21 7L9 19l-5.5-5.5 1.4-1.4L9 16.2 19.6 5.6z"/></svg>' +
+          '</div>' +
+          '<h2>你已经打过本场</h2>' +
+          '<div class="big">' + esc(s.teacherName || '') + '</div>' +
+          '<p>同一人每场只能打一次，这一票已经计入<br>请留意现场开奖</p>' +
+          '<div class="hint">如需更正，请联系现场工作人员</div>' +
+        '</div>';
+      return;
+    }
+    state.session = s;
+    state.left = s.remainSeconds || 0;
+    // 用绝对时刻兜底：切后台/锁屏时 setInterval 会被节流，纯递减会显示得比真实慢，
+    // 学员看到「还剩 40 秒」其实服务端已超时，提交被拒等于白打一次分。
+    state.deadline = Date.now() + state.left * 1000;
+    DIMS.forEach(d => state.scores[d.key] = 5);
+    render();
+    setInterval(tick, 1000);
+  } catch (e) {
+    $('#app').innerHTML = '<div class="loading err">加载失败：' + esc(e.message) + '</div>';
+  }
+}
+
+boot();
+</script>
+</body>
+</html>

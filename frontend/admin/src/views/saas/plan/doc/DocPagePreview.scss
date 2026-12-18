@@ -1,0 +1,240 @@
+/*
+ * 交付册内页版式（PagePreview 专用）
+ *
+ * 只做「版式系统」这一件事，三层结构对标参考项目 aisaas 的 PlanSlide
+ * （apps/web/src/components/PlanSlide.tsx:26-30 注释：tokens / primitives / compositions）：
+ *
+ *   tokens       本文件的 .dp 变量块（8pt 网格 + 5 档字号 + 四层配色）
+ *   primitives   DocPageHeader / DocPageFooter / DocMetricBand / DocGoldBar / DocBulletCards
+ *   compositions DocPagePreview 按「有图 / 有指标 / 有要点 / 有金句 / 纯文字」组合轮廓
+ *
+ * 为什么要先立规则：上一版之所以「简陋」，不是颜色不好看，是每处间距都是 11/13/14 这种
+ * 随手值，字号也是 12.5/22/32 混着来 —— 整页没有节奏，看起来就像没设计过。
+ *
+ * 色值全部来自 --dp-*（由 DocPagePreview 按 themeDetail 注入），这里不写死任何主题色。
+ */
+
+/* ============ tokens ============ */
+.dp {
+  /* 间距：8pt 网格，只允许 8 / 16 / 24 / 32 */
+  --dp-pad: 32px;
+  --dp-gap-sm: 8px;
+  --dp-gap: 16px;
+  --dp-gap-lg: 24px;
+
+  /* 圆角：三档，别在组件里现编 */
+  --dp-radius-lg: 16px;
+  --dp-radius: 12px;
+  --dp-radius-sm: 8px;
+
+  /* 字号阶梯：只有 5 档，行高与之一一对应 */
+  --dp-fs-display: 40px; /* 封面主标 */
+  --dp-fs-title: 28px; /* 内页标题 */
+  --dp-fs-sub: 16px; /* 小标题 / 卡片标题 / 金句 */
+  --dp-fs-body: 13px; /* 正文 */
+  --dp-fs-note: 11px; /* 注释 / 页眉页脚 */
+
+  --dp-lh-display: 1.15;
+  --dp-lh-title: 1.25;
+  --dp-lh-sub: 1.4;
+  --dp-lh-body: 1.7;
+  --dp-lh-note: 1.5;
+
+  /* 视觉锚点的固定尺寸：序号块 32、强调竖线 4 */
+  --dp-ord: 32px;
+  --dp-bar: 4px;
+
+  /* --dp-surface 是历史别名（DocDataBlocks / DocQuoteBlock 在读），一并指到卡片层 */
+  --dp-surface: var(--dp-card);
+}
+
+/* ============ 纸面 ============ */
+.dp {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  height: 100%;
+  overflow: hidden;
+  color: var(--dp-text);
+  background: var(--dp-paper);
+}
+
+/* 有配图：右侧 40% 整幅图列（参考 PlanSlide CoverSlide 的 44% / SceneSlide 的 36%，
+   取中值 40%）。27% 那版图太窄，客户在分享页上根本看不清，等于没有锚点。 */
+.dp.has-media {
+  grid-template-columns: minmax(0, 1fr) 40%;
+}
+
+.dp__main {
+  display: flex;
+  flex-direction: column;
+  gap: var(--dp-gap);
+  min-width: 0;
+  min-height: 0;
+  padding: var(--dp-pad);
+}
+
+/* ============ 标题层级 ============ */
+/*
+ * 标题 + 正文是一组：组内 8px（标题贴着它的正文），组间 16px（与上下区块分开）。
+ * 全靠统一 gap 的话，标题和正文之间也会是 16px，读起来像两段不相干的内容。
+ */
+.dp__head {
+  display: flex;
+  flex-direction: column;
+  flex-shrink: 0;
+  gap: var(--dp-gap-sm);
+}
+
+/* 纯文字页：标题组吃掉剩余高度并垂直居中 —— 只有几行字的页面靠位置立住重心 */
+.dp__head.is-lead {
+  flex: 1 1 auto;
+  justify-content: center;
+  min-height: 0;
+}
+
+/* 28px / 700：原来 22px + 600，在 1152 宽的一页上只比正文大一点，撑不起「这一页讲什么」 */
+.dp__title {
+  flex-shrink: 0;
+  margin: 0;
+  overflow-wrap: anywhere;
+  font-size: var(--dp-fs-title);
+  font-weight: 700;
+  line-height: var(--dp-lh-title);
+  letter-spacing: -0.01em;
+  color: var(--dp-text);
+}
+
+/* 标题里的「｜」用强调色断开（PlanSlide.tsx:244-252 Claim 的做法）：
+   一个字符的强调色，比整行变色克制，又让标题有断句节奏 */
+.dp__title-sep {
+  padding: 0 0.08em;
+  color: var(--dp-accent);
+}
+
+/* 正文 13px、限宽 52ch：铺满整行时一行六十多个字，眼睛会串行 */
+.dp__body {
+  flex-shrink: 0;
+  max-width: 52ch;
+  margin: 0;
+  overflow-wrap: anywhere;
+  font-size: var(--dp-fs-body);
+  line-height: var(--dp-lh-body);
+  color: var(--dp-sub);
+}
+
+/*
+ * 纯文字页（没有指标 / 要点 / 配图 / 金句）：整页只有几行字，必须给一个重心。
+ * 左侧 4px 强调竖线 + 首行加粗（::first-line 不改文案，只是首行提亮）；
+ * 字号提到阶梯的 16px（与「小标题」同档）并垂直居中 —— 13px 的四行字贴在页顶，
+ * 下面三分之二全是白纸，客户翻到这一页会以为内容没加载完。
+ */
+.dp__body.is-lead {
+  max-width: 40ch;
+  padding-left: var(--dp-gap);
+  font-size: var(--dp-fs-sub);
+  border-left: var(--dp-bar) solid var(--dp-accent);
+
+  &::first-line {
+    font-weight: 600;
+    color: var(--dp-text);
+  }
+}
+
+/* 有配图时内容区只剩 6 成宽：5 个指标挤在 630px 里，40px 的数字会撑破格子，
+   降到阶梯下一档（28px），单位与标签保持原样 */
+.dp.has-media :deep(.dmb__value) {
+  font-size: var(--dp-fs-title);
+}
+
+/* ============ 配图列 ============ */
+/* 图从页顶贯到页底，说明条压在列底 —— 整列就是这一页的视觉锚点 */
+.dp__media {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  min-height: 0;
+  margin: 0;
+  overflow: hidden;
+  background: var(--dp-weak);
+}
+
+.dp__media img {
+  display: block;
+  flex: 1;
+  width: 100%;
+  min-height: 0;
+  object-fit: cover;
+}
+
+/*
+ * 说明条做成「压在图上的渐隐条」（PlanSlide.tsx:270-288 ImagePanel 的 label 做法）：
+ * 实心色条会把图切掉一条，渐隐条只是压暗图的下缘。
+ */
+.dp__media figcaption {
+  position: absolute;
+  right: 0;
+  bottom: 0;
+  left: 0;
+  padding: var(--dp-pad) var(--dp-gap-lg) var(--dp-gap);
+  font-size: var(--dp-fs-note);
+  line-height: var(--dp-lh-note);
+  letter-spacing: 0.02em;
+  color: #fff;
+  background: linear-gradient(transparent, rgb(15 10 5 / 62%));
+}
+
+/* ============ 打印兜底 ============ */
+/* 浏览器默认不打印背景：卡片靠 1px 发丝线保边界，强调色块单独开 exact */
+@media print {
+  .dp__media figcaption {
+    padding: var(--dp-gap-sm) var(--dp-gap-lg);
+    color: var(--dp-sub);
+    background: none;
+    border-top: 1px solid var(--dp-rule);
+  }
+
+  /* 封面色块 / 序号块 / 金句条的强调底色在纸上必须留下，否则只剩一片白 */
+  .dp__media figcaption,
+  .dp__body.is-lead {
+    -webkit-print-color-adjust: exact;
+    print-color-adjust: exact;
+  }
+}
+
+/* ============ 窄屏 ============ */
+/*
+ * 只对 screen 生效：打印时 Chrome 会用比纸面更窄的视口去算媒体查询，
+ * 不加 screen 限制，手机版式（单列、无配图列）会跑到 PDF 上 —— 实测过。
+ * 四个文件的窄屏块都是 screen-only，别改回去。
+ */
+@media screen and (width <= 860px) {
+  .dp.has-media {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .dp__main {
+    gap: var(--dp-gap-sm);
+    padding: var(--dp-gap-lg) var(--dp-gap);
+  }
+
+  /* 手机上「左文右图」收成单列，图压成一条横幅读在文字后面 */
+  .dp__media {
+    height: 176px;
+  }
+
+  .dp__media figcaption {
+    position: static;
+    padding: var(--dp-gap-sm) var(--dp-gap);
+    color: var(--dp-sub);
+    background: none;
+  }
+
+  .dp__title {
+    font-size: var(--dp-fs-sub);
+  }
+
+  .dp__body {
+    max-width: none;
+  }
+}

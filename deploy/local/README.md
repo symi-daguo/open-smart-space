@@ -1,0 +1,50 @@
+# 本地开发栈（Docker Compose）
+
+用 4 个容器在本地跑通 Open Smart Space：PostgreSQL 18（pgvector）、Redis 8.2、后端（JDK 25）、nginx。
+适合开发、联调与验收，**不要直接用于生产**（本地配置为低内存做了关 fsync / 关持久化等取舍）。
+
+## 端口
+
+| 服务 | 容器名 | 宿主地址 | 说明 |
+|---|---|---|---|
+| nginx | `oss-local-nginx` | `127.0.0.1:28081` | 管理端静态资源 + `/admin-api` 反向代理 + `/diagnosis/`、`/promo/` |
+| 后端 | `oss-local-server` | `127.0.0.1:28080` | Spring Boot，健康检查走 TCP |
+| PostgreSQL | `oss-local-postgres` | `127.0.0.1:25432` | 库 `saas` / 用户 `saas` |
+| Redis | `oss-local-redis` | `127.0.0.1:26379` | 口令由 `up.sh` 随机生成 |
+
+## 使用
+
+```bash
+# 构建产物（up.sh 启动前必须有）
+cd backend && mvn -B -DskipTests -Dmaven.test.skip=true package && cd ..
+cd frontend/admin && pnpm install && pnpm build:prod && cd ../..
+cd frontend/apps/diagnosis && pnpm install && pnpm build && cd ../../..
+
+cd deploy/local
+bash up.sh        # 生成 .env.local、初始化数据库、启动四服务
+bash verify.sh    # 只读验收：容器 / 资源 / 日志 / HTTP / 登录 / 品牌 / 库表一致
+```
+
+停止（保留数据卷）：
+
+```bash
+docker compose -f deploy/local/compose.local.yml --env-file deploy/local/.env.local stop
+```
+
+再次启动直接 `bash up.sh`，卷与口令复用，不会重复初始化数据库。
+
+## 数据库初始化
+
+`backend/sql/init/` 四个文件按顺序导入：
+
+1. `01-upstream.sql`：上游 ruoyi-vue-pro 基线表与系统数据
+2. `02-quartz.sql`：Quartz 表
+3. `03-schema.sql`：业务表结构（215 张表）
+4. `04-seed.sql`：本项目的菜单、角色、租户与中性默认品牌种子（含演示管理员 `admin / admin123`）
+
+`up.sh` 结束前会执行 `python3 scripts/verify-schema.py` 校验 DO 与库表一致。
+
+## 禁止复制到生产
+
+- `fsync=off`、`synchronous_commit=off`、`archive_mode=off`、Redis 不持久化：仅本地。
+- 生产请参考 `docs/deployment.md`，使用独立密钥、HTTPS、定期备份，并修改默认管理员口令。

@@ -1,0 +1,26 @@
+{
+  "name": "open-smart-space-frontend",
+  "version": "1.0.0",
+  "private": true,
+  "packageManager": "pnpm@12.18.0",
+  "engines": {
+    "node": ">=26.0.0",
+    "pnpm": ">=12.18.0"
+  },
+  "scripts": {
+    "dev:admin": "pnpm --dir admin dev",
+    "build:admin": "pnpm --dir admin build:prod",
+    "build:diagnosis": "pnpm --dir apps/diagnosis build",
+    "build": "pnpm run build:admin && pnpm run build:diagnosis"
+  },
+  "devDependencies": {
+    "@playwright/test": "1.64.1",
+    "eslint": "10.13.0",
+    "prettier": "3.6.2",
+    "typescript": "6.0.3",
+    "vite": "^8.3.5",
+    "vitest": "5.0.4",
+    "vue-tsc": "3.3.14",
+    "sass": "1.94.0"
+  }
+}

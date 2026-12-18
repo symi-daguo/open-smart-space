@@ -1,0 +1,11 @@
+{
+  "name": "homeplan-viewer",
+  "version": "0.4.0",
+  "private": true,
+  "description": "SVG 智能家居平面图控制台，作为主管理端的 public/immersive 静态子应用构建",
+  "type": "module",
+  "scripts": {
+    "build": "node build.mjs"
+  },
+  "license": "MIT"
+}

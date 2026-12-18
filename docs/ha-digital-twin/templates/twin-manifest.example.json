@@ -1,0 +1,124 @@
+{
+  "schema_version": "0.2.0",
+  "id": "home-001",
+  "name": "示例之家",
+  "description": "最小示例场景：两层（1F 客厅/玄关，2F 主卧/书房），19 个节点、16 条实体绑定，覆盖照明、暖通、窗帘、摄像头、水阀、门锁、传感器与场景。",
+  "units": "metric",
+  "scene": {
+    "glb": "scene.glb",
+    "up_axis": "Y",
+    "unit": "m",
+    "scale": 1.0,
+    "background": "#e7edf4"
+  },
+  "cameras": [
+    {
+      "id": "overview",
+      "name": "全屋总览",
+      "position": [8.5, 9.0, 9.5],
+      "target": [0.0, 0.6, 0.0],
+      "zoom": 1.0,
+      "room_id": null
+    },
+    {
+      "id": "living-view",
+      "name": "客厅视角",
+      "position": [3.2, 4.4, 5.0],
+      "target": [-0.8, 0.7, 0.4],
+      "zoom": 1.4,
+      "room_id": "living"
+    },
+    {
+      "id": "bedroom-view",
+      "name": "主卧视角",
+      "position": [5.6, 4.2, -2.0],
+      "target": [2.4, 0.7, -1.5],
+      "zoom": 1.5,
+      "room_id": "bedroom"
+    }
+  ],
+  "floors": [
+    { "id": "f1", "name": "一层", "level": 1, "visible_by_default": true },
+    { "id": "f2", "name": "二层", "level": 2, "visible_by_default": false }
+  ],
+  "ui": {
+    "default_floor_id": "f1",
+    "default_camera_id": "overview",
+    "theme": "auto",
+    "show_room_labels": true,
+    "room_tint": true,
+    "modules": ["devices", "environment", "energy", "security", "settings"],
+    "subsystems": ["floor", "camera", "control_panel", "lighting", "hvac", "curtain", "door_window", "access", "smoke", "water_leak", "water_valve", "network"]
+  },
+  "rooms": [
+    { "id": "living", "name": "客厅", "floor_id": "f1", "area_m2": 24.5, "camera_id": "living-view", "color": "#6fa8ff" },
+    { "id": "entry", "name": "玄关", "floor_id": "f1", "area_m2": 5.2, "color": "#b9c5d6" },
+    { "id": "bedroom", "name": "主卧", "floor_id": "f2", "area_m2": 16.0, "camera_id": "bedroom-view", "color": "#b28cff" },
+    { "id": "study", "name": "书房", "floor_id": "f2", "area_m2": 10.4, "color": "#ffd36e" }
+  ],
+  "nodes": [
+    { "id": "room_living", "name": "客厅", "mesh_node": "Room_living", "room_id": "living", "kind": "room", "tags": ["room"] },
+    { "id": "room_bedroom", "name": "主卧", "mesh_node": "Room_bedroom", "room_id": "bedroom", "kind": "room", "tags": ["room"] },
+    { "id": "room_study", "name": "书房", "mesh_node": "Room_study", "room_id": "study", "kind": "room", "tags": ["room"] },
+    { "id": "living_main_light", "name": "客厅主灯", "mesh_node": "Device_living_main_light", "room_id": "living", "kind": "device", "tags": ["light"], "pick_radius": 0.25 },
+    { "id": "living_floor_lamp", "name": "客厅落地灯", "mesh_node": "Device_living_floor_lamp", "room_id": "living", "kind": "device", "tags": ["light"], "pick_radius": 0.22 },
+    { "id": "living_curtain", "name": "客厅窗帘", "mesh_node": "Device_living_curtain", "room_id": "living", "kind": "device", "tags": ["cover"], "pick_radius": 0.30 },
+    { "id": "living_climate", "name": "客厅空调", "mesh_node": "Device_living_climate", "room_id": "living", "kind": "device", "tags": ["climate"], "pick_radius": 0.25 },
+    { "id": "living_temp", "name": "客厅温度", "mesh_node": "Device_living_temp", "room_id": "living", "kind": "marker", "tags": ["sensor"], "pick_radius": 0.18 },
+    { "id": "living_media", "name": "客厅电视", "mesh_node": "Device_living_media", "room_id": "living", "kind": "device", "tags": ["media_player"], "pick_radius": 0.32 },
+    { "id": "living_scene_button", "name": "客厅场景面板", "mesh_node": "Device_living_scene_panel", "room_id": "living", "kind": "device", "tags": ["scene"], "pick_radius": 0.24 },
+    { "id": "bedroom_light", "name": "主卧灯", "mesh_node": "Device_bedroom_light", "room_id": "bedroom", "kind": "device", "tags": ["light"], "pick_radius": 0.22 },
+    { "id": "bedroom_fan", "name": "主卧风扇", "mesh_node": "Device_bedroom_fan", "room_id": "bedroom", "kind": "device", "tags": ["fan"], "pick_radius": 0.22 },
+    { "id": "bedroom_temp", "name": "主卧温度", "mesh_node": "Device_bedroom_temp", "room_id": "bedroom", "kind": "marker", "tags": ["sensor"], "pick_radius": 0.18 },
+    { "id": "entry_door_sensor", "name": "入户门磁", "mesh_node": "Device_entry_door_sensor", "room_id": "entry", "kind": "marker", "tags": ["binary_sensor"], "pick_radius": 0.20 },
+    { "id": "entry_lock", "name": "智能门锁", "mesh_node": "Device_entry_lock", "room_id": "entry", "kind": "device", "tags": ["lock"], "pick_radius": 0.24 },
+    { "id": "entry_light", "name": "玄关灯", "mesh_node": "Device_entry_light", "room_id": "entry", "kind": "device", "tags": ["light"], "pick_radius": 0.20 },
+    { "id": "entry_camera", "name": "玄关摄像头", "mesh_node": "Device_entry_camera", "room_id": "entry", "kind": "device", "tags": ["camera"], "pick_radius": 0.22 },
+    { "id": "entry_water_valve", "name": "入户总水阀", "mesh_node": "Device_entry_water_valve", "room_id": "entry", "kind": "device", "tags": ["valve"], "pick_radius": 0.20 },
+    { "id": "study_switch", "name": "书房插座", "mesh_node": "Device_study_switch", "room_id": "study", "kind": "device", "tags": ["switch"], "pick_radius": 0.20 }
+  ],
+  "bindings": [
+    { "id": "bind_living_main_light", "node_id": "living_main_light", "entity_id": "light.living_main", "adapter": "light", "options": { "color_mode": "auto", "effect": "glow" } },
+    { "id": "bind_living_floor_lamp", "node_id": "living_floor_lamp", "entity_id": "light.living_floor_lamp", "adapter": "light", "options": { "color_mode": "auto" } },
+    { "id": "bind_living_curtain", "node_id": "living_curtain", "entity_id": "cover.living_curtain", "adapter": "cover", "options": { "animate": true } },
+    { "id": "bind_living_climate", "node_id": "living_climate", "entity_id": "climate.living_ac", "adapter": "climate", "options": { "outlet_label": "侧送 1750×150 mm", "airflow_preview": true } },
+    { "id": "bind_living_temp", "node_id": "living_temp", "entity_id": "sensor.living_temperature", "adapter": "sensor", "options": { "precision": 1 } },
+    { "id": "bind_living_media", "node_id": "living_media", "entity_id": "media_player.living_tv", "adapter": "media_player", "options": { "read_only": true } },
+    { "id": "bind_living_scene", "node_id": "living_scene_button", "entity_id": "scene.movie_time", "adapter": "scene", "options": {} },
+    { "id": "bind_bedroom_light", "node_id": "bedroom_light", "entity_id": "light.bedroom_main", "adapter": "light", "options": { "color_mode": "auto" } },
+    { "id": "bind_bedroom_fan", "node_id": "bedroom_fan", "entity_id": "fan.bedroom", "adapter": "fan", "options": {} },
+    { "id": "bind_bedroom_temp", "node_id": "bedroom_temp", "entity_id": "sensor.bedroom_temperature", "adapter": "sensor", "options": { "precision": 1 } },
+    { "id": "bind_entry_door_sensor", "node_id": "entry_door_sensor", "entity_id": "binary_sensor.entry_door", "adapter": "binary_sensor", "options": {} },
+    { "id": "bind_entry_lock", "node_id": "entry_lock", "entity_id": "lock.entry", "adapter": "lock", "options": { "require_confirm_unlock": true } },
+    { "id": "bind_entry_light", "node_id": "entry_light", "entity_id": "light.entry", "adapter": "light", "options": { "color_mode": "auto" } },
+    { "id": "bind_entry_camera", "node_id": "entry_camera", "entity_id": "camera.front_door", "adapter": "camera", "options": { "fov_deg": 60, "cone_length": 3.5, "preview": "auto", "playback": false, "recording": false, "ptz_zoom": false } },
+    { "id": "bind_entry_water_valve", "node_id": "entry_water_valve", "entity_id": "valve.main_water", "adapter": "valve", "options": { "show_position": true } },
+    { "id": "bind_study_switch", "node_id": "study_switch", "entity_id": "switch.study_desk", "adapter": "switch", "options": {} }
+  ],
+  "actions": [
+    { "id": "act_movie_scene", "label": "观影模式", "icon": "clapperboard", "node_id": "living_scene_button", "trigger": "tap", "service": "scene.turn_on", "target": { "entity_id": "scene.movie_time" }, "data": {} },
+    { "id": "act_all_off", "label": "一键关灯", "icon": "power", "trigger": "button", "service": "scene.turn_on", "target": { "entity_id": "scene.all_lights_off" }, "data": {}, "confirm": true },
+    { "id": "act_night", "label": "夜间模式", "icon": "moon", "trigger": "button", "service": "script.turn_on", "target": { "entity_id": "script.night_mode" }, "data": {} }
+  ],
+  "paths": [
+    {
+      "id": "path_living_light",
+      "name": "客厅主灯链路",
+      "points": [[-2.2, 0.02, 1.3], [-0.4, 0.02, 0.6], [1.8, 0.02, -0.7]],
+      "source_entity": "light.living_main",
+      "color": "#66d9ff",
+      "style": "flow",
+      "visible": true
+    },
+    {
+      "id": "path_entry_lock",
+      "name": "玄关门锁链路",
+      "points": [[-2.8, 0.02, -1.4], [-1.9, 0.02, -1.0], [-1.2, 0.02, -0.4]],
+      "source_entity": "lock.entry",
+      "color": "#ffd9a0",
+      "style": "pulse",
+      "visible": true
+    }
+  ],
+  "theme": { "accent": "#2f7cf6", "warm": "#ffb454" }
+}

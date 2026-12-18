@@ -1,0 +1,353 @@
+# 说明：本模板只保留结构，所有密钥 / appid 均为占位。
+# 部署时由 deploy/local/config/application-local.yaml 或环境变量注入真实值，
+# 严禁把真实凭据写回仓库。
+server:
+  port: 48080
+
+--- #################### 数据库相关配置 ####################
+spring:
+  autoconfigure:
+    # noinspection SpringBootApplicationYaml
+    exclude:
+      - org.springframework.boot.quartz.autoconfigure.QuartzAutoConfiguration # 默认 local 环境，不开启 Quartz 的自动配置
+      - org.springframework.ai.vectorstore.qdrant.autoconfigure.QdrantVectorStoreAutoConfiguration # 禁用 AI 模块的 Qdrant，手动创建
+      - org.springframework.ai.vectorstore.redis.autoconfigure.RedisVectorStoreAutoConfiguration # 禁用 AI 模块的 Redis，手动创建
+      - org.springframework.ai.vectorstore.milvus.autoconfigure.MilvusVectorStoreAutoConfiguration # 禁用 AI 模块的 Milvus，手动创建
+      # TODO 芋艿：spring-ai-alibaba 2.0.0-M1.1 的 DashScope 自动配置暂不兼容 Spring AI 2.0.0
+      - com.alibaba.cloud.ai.autoconfigure.dashscope.DashScopeChatAutoConfiguration
+      - com.alibaba.cloud.ai.autoconfigure.dashscope.DashScopeAgentAutoConfiguration
+      - com.alibaba.cloud.ai.autoconfigure.dashscope.DashScopeImageAutoConfiguration
+      - com.alibaba.cloud.ai.autoconfigure.dashscope.DashScopeVideoAutoConfiguration
+      - com.alibaba.cloud.ai.autoconfigure.dashscope.DashScopeAudioSpeechAutoConfiguration
+      - com.alibaba.cloud.ai.autoconfigure.dashscope.DashScopeAudioTranscriptionAutoConfiguration
+      - com.alibaba.cloud.ai.autoconfigure.dashscope.DashScopeRerankAutoConfiguration
+      - com.alibaba.cloud.ai.autoconfigure.dashscope.DashScopeEmbeddingAutoConfiguration
+      - com.alibaba.cloud.ai.autoconfigure.dashscope.DashScopeMultimodalEmbeddingAutoConfiguration
+      - com.alibaba.cloud.ai.autoconfigure.dashscope.DashScopeAsyncToolCallingManagerAutoConfiguration
+  # 数据源配置项
+  datasource:
+    druid: # Druid 【监控】已关闭：改用 HikariCP，Druid 不再参与连接池
+      web-stat-filter:
+        enabled: false
+      stat-view-servlet:
+        enabled: false
+      filter:
+        stat:
+          enabled: false
+        wall:
+          config:
+            multi-statement-allow: false
+    dynamic: # 多数据源配置
+      # 连接池改用 HikariCP，不用 Druid。
+      # 原因（实测）：MyBatis-Plus 的 selectOne 内部走 selectCursor，
+      # 而 Druid 的 DruidPooledPreparedStatement 构造时会调用 getMaxRows()/getQueryTimeout()，
+      # 此时 PG 驱动的 statement 已因游标机制关闭，抛 "这个 statement 已经被关闭"，
+      # 表现为登录、按条码查产品等 selectOne 场景随机 500。
+      # Hikari 不包装 statement，直接使用 PG 原生 statement，从根上规避。
+      # HikariCP 是 Spring Boot 官方默认连接池，性能与可观测性都更好。
+      #
+      # ⚠ type 不能写在这一层！DynamicDataSourceProperties（4.6.0 javap 实测）的字段只有
+      # primary/strict/p6spy/seata/lazy/graceDestroy/seataMode/publicKey/datasource/strategy/
+      # druid/hikari/beecp/dbcp2/atomikos/c3p0/oracleUcp/aop —— 没有 type。
+      # 写在这里 Spring 会静默丢弃（不报错、不告警），结果一直用 classpath 上的 druid：
+      # 实测线程 dump 里 Druid-ConnectionPool=2、HikariPool=0，堆里 DruidDataSource×2、
+      # HikariDataSource×0 —— 也就是「假切换」。type 只有 DataSourceProperty 才有，要写在每个数据源下面。
+      hikari:
+        minimum-idle: 2
+        maximum-pool-size: 20
+        connection-timeout: 30000
+        idle-timeout: 600000
+        max-lifetime: 1800000
+        connection-test-query: SELECT 1
+      primary: master
+      datasource:
+        master:
+          url: jdbc:postgresql://127.0.0.1:15432/saas # PostgreSQL（本项目主库）
+          # type 放在数据源里：DefaultDataSourceCreator 会按 support(type) 挑 Creator，
+          # 写成 HikariDataSource 后 DruidDataSourceCreator.support() 返回 false、Hikari 返回 true，
+          # 才能真正换池子。不写这个键 = 沿用 classpath 顺序，Druid 优先。
+          type: com.zaxxer.hikari.HikariDataSource
+          #          url: jdbc:mysql://127.0.0.1:3306/ruoyi-vue-pro?useSSL=true&allowPublicKeyRetrieval=true&useUnicode=true&characterEncoding=UTF-8&serverTimezone=Asia/Shanghai&rewriteBatchedStatements=true # MySQL Connector/J 5.X 连接的示例
+          #          url: jdbc:postgresql://127.0.0.1:5432/ruoyi-vue-pro # PostgreSQL 连接的示例
+          #          url: jdbc:oracle:thin:@127.0.0.1:1521:xe # Oracle 连接的示例
+          #          url: jdbc:sqlserver://127.0.0.1:1433;DatabaseName=ruoyi-vue-pro;SelectMethod=cursor;encrypt=false;rewriteBatchedStatements=true;useUnicode=true;characterEncoding=utf-8 # SQLServer 连接的示例
+          #          url: jdbc:dm://127.0.0.1:5236?schema=RUOYI_VUE_PRO # DM 连接的示例
+          #          url: jdbc:kingbase8://127.0.0.1:54321/test  # 人大金仓 KingbaseES 连接的示例
+          #          url: jdbc:postgresql://127.0.0.1:5432/postgres # OpenGauss 连接的示例
+          #          url: jdbc:postgresql://127.0.0.1:5866/ruoyi-vue-pro # 瀚高 HighGo 连接的示例
+          username: saas
+          password: CHANGE_ME  # 实际口令填在 application-local.yaml（不入库）
+          #          username: sa # SQL Server 连接的示例
+          #          password: Yudao@2024 # SQL Server 连接的示例
+          #          username: SYSDBA # DM 连接的示例
+          #          password: SYSDBA001 # DM 连接的示例
+          #          username: saas # OpenGauss 连接的示例
+          #          password: Yudao@2024 # OpenGauss 连接的示例
+          #          username: saas # 瀚高 HighGo 连接的示例
+          #          password: 123456 # 瀚高 HighGo 连接的示例
+        # slave（MySQL 127.0.0.1:3306）已整段删除，原因：
+        #   1) 全项目 @DS("slave") 命中 0 处（只有 iot 的 @DS("tdengine")/@DS("iotdb") 和脚本里的 seata/sharding demo）；
+        #   2) 本机 3306 没有监听（lsof -nP -iTCP:3306 -sTCP:LISTEN 为空），lazy: true 只是让它「连不上也不报错」；
+        #   3) 半死配置的代价是排查时误判「有两个库」。真要加从库，按 master 的结构补一份并带上 type。
+#        tdengine: # IoT 数据库（需要 IoT 物联网，且 yudao.iot.storage.type 为 tdengine 再开启噢！）
+#          lazy: true # 开启懒加载，保证启动速度
+#          url: jdbc:TAOS-WS://127.0.0.1:6041/ruoyi_vue_pro?varcharAsString=true&enableAutoReconnect=true # 参见：https://t.zsxq.com/qaX9c，开启 TDengine WebSocket 自动重连
+#          driver-class-name: com.taosdata.jdbc.ws.WebSocketDriver
+#          username: saas
+#          password: taosdata
+#          druid:
+#            validation-query: SELECT SERVER_STATUS() # TDengine 数据源的有效性检查 SQL
+#        iotdb: # IoT 数据库（需要 IoT 物联网，且 yudao.iot.storage.type 为 iotdb 再开启噢！）
+#          lazy: true # 开启懒加载，保证启动速度
+#          type: com.zaxxer.hikari.HikariDataSource # IoTDB 不使用 Druid 连接池
+#          url: jdbc:iotdb://127.0.0.1:6667/ruoyi_vue_pro?sql_dialect=table # 表模型；数据库需要预先创建，且时间精度为 ms
+#          driver-class-name: org.apache.iotdb.jdbc.IoTDBDriver
+#          username: saas
+#          password: root
+#          hikari:
+#            maximum-pool-size: 8
+#            connection-test-query: SELECT 1 # IoTDB 数据源的有效性检查 SQL
+
+  # Redis 配置。
+  data:
+    redis:
+      host: 127.0.0.1 # 地址
+      port: 16379 # 端口（容器映射）
+      database: 0 # 数据库索引
+      password: CHANGE_ME # 口令
+  # Redisson 调优。注意前缀是 spring.redis.redisson（不是 spring.data.redis.redisson）：
+  # redisson-spring-boot-starter 4.8.0 的 RedissonProperties 只有 config / file 两个字段
+  # （javap 实测，@ConfigurationProperties("spring.redis.redisson")），
+  # 写 threads / netty-threads 这类键会被静默忽略 —— 和上面 datasource.dynamic.type 是同一个坑。
+  # 所以只能给一整段 Redisson YAML：它一旦存在就整段接管，不再读 spring.data.redis.*，
+  # 因此地址/口令用占位符引回来，不产生第二份真值。
+  #
+  # 为什么要调：Redisson 默认 nettyThreads=32、threads=16、connectionMinimumIdleSize=24，
+  # 对单实例 Redis 是 3 倍过量 —— 实测 110 个线程里 49 个是 redisson（32 netty + 16 worker + 1 timer），
+  # 只服务 26 条连接，而 Redis used_memory 才 1.53MB。1-2 核云主机上这些线程抢 CPU 是纯开销；
+  # 100 QPS 以下 4/4/8 完全够，真上高并发再调回 8/16。
+  redis:
+    redisson:
+      config: |
+        singleServerConfig:
+          address: "redis://${spring.data.redis.host}:${spring.data.redis.port}"
+          database: ${spring.data.redis.database}
+          password: "${spring.data.redis.password}"
+          connectionMinimumIdleSize: 8
+          connectionPoolSize: 32
+          timeout: 3000
+          connectTimeout: 10000
+        threads: 4
+        nettyThreads: 4
+
+--- #################### 定时任务相关配置 ####################
+
+# Quartz 配置项，对应 QuartzProperties 配置类。
+#
+# 本地不启用 Quartz：上面 spring.autoconfigure.exclude 已排除 QuartzAutoConfiguration，
+# 启动日志实测打印「[定时任务 - 已禁用]」（YudaoQuartzAutoConfiguration:23），线程 dump 里 Quartz 线程为 0。
+# 所以本段目前是 inert 的（没有 Scheduler Bean，谁来读这些属性）。保留它是为了把意图写死：
+# auto-startup=false + memory 意味着「即使以后有人把 exclude 去掉，本地也不落 QRTZ_* 表、不起集群线程池」。
+# 原先写的是 auto-startup=true + job-store-type=jdbc + isClustered=true，
+# 如果哪天真生效，启动会去初始化 QRTZ_* 表并起 25 个调度线程 —— 本地开发完全不需要。
+# 云上多实例才需要 jdbc，但那种场景应该单独一个 worker 实例跑任务，不和 API 实例混。
+#
+# ⚠ SceneTriggerTask（30 秒）/ AlertScanTask（60 秒）是 @Scheduled，走 Spring 的 TaskScheduler，
+# 不在 Quartz 管辖内（@EnableScheduling 在 YudaoQuartzAutoConfiguration 上，无条件生效），
+# 关 Quartz 停不掉它们。
+spring:
+  quartz:
+    auto-startup: false
+    scheduler-name: schedulerName
+    job-store-type: memory # 内存 JobStore，不碰 QRTZ_* 表
+    wait-for-jobs-to-complete-on-shutdown: true
+    jdbc:
+      initialize-schema: NEVER
+
+--- #################### 消息队列相关 ####################
+
+# rocketmq 配置项，对应 RocketMQProperties 配置类
+rocketmq:
+  name-server: 127.0.0.1:9876 # RocketMQ Namesrv
+
+spring:
+  # RabbitMQ 配置项，对应 RabbitProperties 配置类
+  rabbitmq:
+    host: 127.0.0.1 # RabbitMQ 服务的地址
+    port: 5672 # RabbitMQ 服务的端口
+    username: rabbit # RabbitMQ 服务的账号
+    password: rabbit # RabbitMQ 服务的密码
+  # Kafka 配置项，对应 KafkaProperties 配置类
+  kafka:
+    bootstrap-servers: 127.0.0.1:9092 # 指定 Kafka Broker 地址，可以设置多个，以逗号分隔
+
+--- #################### 服务保障相关配置 ####################
+
+# Lock4j 配置项
+lock4j:
+  acquire-timeout: 3000 # 获取分布式锁超时时间，默认为 3000 毫秒
+  expire: 30000 # 分布式锁的超时时间，默认为 30000 毫秒
+
+--- #################### 监控相关配置 ####################
+
+# Actuator 监控端点的配置项
+management:
+  endpoints:
+    web:
+      base-path: /actuator # Actuator 提供的 API 接口的根目录。默认为 /actuator
+      exposure:
+        include: '*' # 需要开放的端点。默认值只打开 health 和 info 两个端点。通过设置 * ，可以开放所有端点。
+
+# Spring Boot Admin 配置项
+spring:
+  boot:
+    admin:
+      # Spring Boot Admin Client 客户端的相关配置
+      client:
+        url: http://127.0.0.1:${server.port}/${spring.boot.admin.context-path} # 设置 Spring Boot Admin Server 地址
+        instance:
+          service-host-type: IP # 注册实例时，优先使用 IP [IP, HOST_NAME, CANONICAL_HOST_NAME]
+        username: admin
+        password: CHANGE_ME  # 实际口令填在 application-local.yaml（不入库）
+      # Spring Boot Admin Server 服务端的相关配置
+      context-path: /admin # 配置 Spring
+      # 允许嵌入 iframe 的域名（支持通配符），实际部署时，可以改为 "'self' [你的公网域名]"
+      frame-ancestors: "'self' localhost localhost:48080 127.0.0.1 127.0.0.1:48080"
+
+# 日志文件配置
+logging:
+  file:
+    name: ${user.home}/logs/${spring.application.name}.log # 日志文件名，全路径
+  level:
+    # 配置自己写的 MyBatis Mapper 打印日志
+    #
+    # ⚠ 下面 infra / system 这两行原先是 debug：实测 19,001 行日志里 13,179 行（69.4%）是
+    # MyBatis 的 Preparing/Parameters/Total 三件套，单请求平均 10.4 行，一天写 185MB。
+    # Top 来源：TenantMapper.selectList 3,072 次、NotifyMessageMapper.selectCount 1,785 次、
+    # TenantMapper.selectById 1,224 次 —— 全是框架自身的查询，不是业务在调试。
+    # 开发期真要追某条 SQL 时临时改回 debug，不要常开（改完记得改回来）。
+    cn.iocoder.yudao.module.bpm.dal.mysql: debug
+    cn.iocoder.yudao.module.infra.dal.mysql: info
+    cn.iocoder.yudao.module.infra.dal.mysql.logger.ApiErrorLogMapper: INFO # 配置 ApiErrorLogMapper 的日志级别为 info，避免和 GlobalExceptionHandler 重复打印
+    cn.iocoder.yudao.module.infra.dal.mysql.job.JobLogMapper: INFO # 配置 JobLogMapper 的日志级别为 info
+    cn.iocoder.yudao.module.infra.dal.mysql.file.FileConfigMapper: INFO # 配置 FileConfigMapper 的日志级别为 info
+    cn.iocoder.yudao.module.pay.dal.mysql: debug
+    cn.iocoder.yudao.module.pay.dal.mysql.notify.PayNotifyTaskMapper: INFO # 配置 PayNotifyTaskMapper 的日志级别为 info
+    cn.iocoder.yudao.module.system.dal.mysql: info
+    cn.iocoder.yudao.module.system.dal.mysql.sms.SmsChannelMapper: INFO # 配置 SmsChannelMapper 的日志级别为 info
+    cn.iocoder.yudao.module.tool.dal.mysql: debug
+    cn.iocoder.yudao.module.member.dal.mysql: debug
+    cn.iocoder.yudao.module.trade.dal.mysql: debug
+    cn.iocoder.yudao.module.promotion.dal.mysql: debug
+    cn.iocoder.yudao.module.statistics.dal.mysql: debug
+    cn.iocoder.yudao.module.crm.dal.mysql: debug
+    cn.iocoder.yudao.module.erp.dal.mysql: debug
+    cn.iocoder.yudao.module.mes.dal.mysql: debug
+    cn.iocoder.yudao.module.wms.dal.mysql: debug
+    cn.iocoder.yudao.module.iot.dal.mysql: debug
+    cn.iocoder.yudao.module.iot.dal.tdengine: DEBUG
+    cn.iocoder.yudao.module.iot.service.rule: debug
+    cn.iocoder.yudao.module.ai.dal.mysql: debug
+    cn.iocoder.yudao.module.im.dal.mysql: debug
+    # 这个 interceptor 每个请求打两行 INFO（preHandle + afterCompletion），
+    # yudao.access-log.enable: false 只关写库的 ApiAccessLogFilter，管不到它
+    # （注册在 YudaoApiLogAutoConfiguration#addInterceptors，无条件 add）。
+    # 实测 1,819 个请求 = 3,638 行日志。本地联调看接口用不上这两行。
+    cn.iocoder.yudao.framework.apilog.core.interceptor.ApiAccessLogInterceptor: warn
+    org.springframework.context.support.PostProcessorRegistrationDelegate: ERROR # TODO 芋艿：先禁用，Spring Boot 3.X 存在部分错误的 WARN 提示
+
+debug: false
+
+--- #################### 微信公众号、小程序相关配置 ####################
+wx:
+  mp: # 公众号配置（必填），参见 https://github.com/Wechat-Group/WxJava/blob/develop/spring-boot-starters/wx-java-mp-spring-boot-starter/README.md 文档
+#    app-id: CHANGE_ME # 测试号（牛希尧提供的）
+#    secret: CHANGE_ME
+#    app-id: CHANGE_ME # 测试号（自己的）
+#    secret: CHANGE_ME
+    app-id: CHANGE_ME # 测试号（Kongdy 提供的）
+    secret: CHANGE_ME
+    # 存储配置，解决 AccessToken 的跨节点的共享
+    config-storage:
+      type: RedisTemplate # 采用 RedisTemplate 操作 Redis，会自动从 Spring 中获取
+      key-prefix: wx # Redis Key 的前缀
+      http-client-type: HttpComponents # 采用 HttpComponents（HttpClient 5）请求微信公众号平台
+  miniapp: # 小程序配置（必填），参见 https://github.com/Wechat-Group/WxJava/blob/develop/spring-boot-starters/wx-java-miniapp-spring-boot-starter/README.md 文档
+    #    appid: CHANGE_ME # 测试号（牛希尧提供的）
+    #    secret: CHANGE_ME
+#    appid: CHANGE_ME # wenhualian的接口测试号
+#    secret: CHANGE_ME
+    appid: CHANGE_ME # 测试号（Kongdy 提供的）
+    secret: CHANGE_ME
+#    appid: CHANGE_ME # 测试号（puhui 提供的）
+#    secret: CHANGE_ME
+    config-storage:
+      type: RedisTemplate # 采用 RedisTemplate 操作 Redis，会自动从 Spring 中获取
+      key-prefix: wa # Redis Key 的前缀
+      http-client-type: HttpComponents # 采用 HttpComponents（HttpClient 5）请求微信小程序平台
+
+--- #################### 芋道相关配置 ####################
+
+# 芋道配置项，设置当前项目所有自定义的配置
+yudao:
+  captcha:
+    enable: false # 本地环境，暂时关闭图片验证码，方便登录等接口的测试；
+  security:
+    mock-enable: false
+    # 免登录白名单。注意 Spring Boot 的 List 属性是「覆盖」不是「合并」，
+    # 所以这里要连同 jar 内 application.yaml 里的项一起写全。
+    permit-all_urls:
+      - /admin-api/mp/open/**       # 微信公众号开放平台回调
+      - /admin-api/saas/brand/get   # 品牌配置：登录页也要显示品牌名与 Logo，必须免登录
+
+  pay:
+    order-notify-url: https://your-domain.example.com/admin-api/pay/notify/order # 支付渠道的【支付】回调地址
+    refund-notify-url: https://your-domain.example.com/admin-api/pay/notify/refund # 支付渠道的【退款】回调地址
+    transfer-notify-url: https://your-domain.example.com/admin-api/pay/notify/transfer # 支付渠道的【转账】回调地址
+  access-log: # 访问日志的配置项
+    enable: false
+  demo: false # 关闭演示模式
+  wxa-code:
+    env-version: develop # 小程序版本: 正式版为 "release"；体验版为 "trial"；开发版为 "develop"
+  wxa-subscribe-message:
+    miniprogram-state: developer # 跳转小程序类型：开发版为 “developer”；体验版为 “trial”为；正式版为 “formal”
+  tencent-lbs-key: ${TENCENT_LBS_KEY:} # QQ 地图的密钥 https://lbs.qq.com/service/staticV2/staticGuide/staticDoc
+
+justauth:
+  enabled: true
+  type:
+    DINGTALK_V2: # 钉钉（新版登录）
+      client-id: CHANGE_ME
+      client-secret: CHANGE_ME
+      ignore-check-redirect-uri: true
+    WECHAT_ENTERPRISE: # 企业微信
+      client-id: CHANGE_ME
+      client-secret: CHANGE_ME
+      agent-id: 1000004
+      ignore-check-redirect-uri: true
+    # noinspection SpringBootApplicationYaml
+    WECHAT_MINI_PROGRAM: # 微信小程序
+      client-id: ${wx.miniapp.appid}
+      client-secret: ${wx.miniapp.secret}
+      ignore-check-redirect-uri: true
+      ignore-check-state: true # 微信小程序，不会使用到 state，所以不进行校验
+    WECHAT_MP: # 微信公众号
+      client-id: ${wx.mp.app-id}
+      client-secret: ${wx.mp.secret}
+      ignore-check-redirect-uri: true
+    ALIPAY: # 支付宝小程序
+      client-id: xx
+      client-secret: xx
+      alipay-public-key: xx
+      ignore-check-redirect-uri: true
+      ignore-check-state: true
+  cache:
+    type: REDIS
+    prefix: 'social_auth_state:' # 缓存前缀，目前只对 Redis 缓存生效，默认 JUSTAUTH::STATE::
+    timeout: 24h # 超时时长，目前只对 Redis 缓存生效，默认 3 分钟
+
+--- #################### 本项目开发配置 ####################
+# 开发环境关闭验证码，便于自动化与接口联调（生产必须开启）
+yudao:
+  captcha:
+    enable: false

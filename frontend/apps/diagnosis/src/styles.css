@@ -1,0 +1,415 @@
+:root {
+  --brand: #409eff;
+  --brand-dark: #337ecc;
+  --bg: #f5f7fa;
+  --card: #ffffff;
+  --text: #303133;
+  --text-2: #606266;
+  --text-3: #909399;
+  --line: #e4e7ed;
+  --radius: 14px;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+html,
+body {
+  margin: 0;
+  padding: 0;
+  background: var(--bg);
+  color: var(--text);
+  font-family: -apple-system, BlinkMacSystemFont, 'PingFang SC', 'Hiragino Sans GB',
+    'Microsoft YaHei', 'Helvetica Neue', Arial, sans-serif;
+  -webkit-font-smoothing: antialiased;
+  font-size: 15px;
+  line-height: 1.6;
+}
+
+body {
+  min-height: 100vh;
+  min-height: 100dvh;
+}
+
+.page {
+  max-width: 640px;
+  margin: 0 auto;
+  padding: 20px 16px calc(28px + env(safe-area-inset-bottom));
+}
+
+.card {
+  background: var(--card);
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  padding: 24px 20px;
+  box-shadow: 0 1px 2px rgba(0, 0, 0, 0.02);
+}
+
+.eyebrow {
+  margin: 0 0 10px;
+  font-size: 12px;
+  letter-spacing: 0.08em;
+  color: var(--brand);
+  font-weight: 600;
+}
+
+h1 {
+  margin: 0 0 12px;
+  font-size: 26px;
+  line-height: 1.35;
+  font-weight: 700;
+}
+
+h2 {
+  margin: 0 0 18px;
+  font-size: 18px;
+  line-height: 1.5;
+  font-weight: 600;
+}
+
+h3 {
+  margin: 0 0 10px;
+  font-size: 15px;
+  font-weight: 600;
+}
+
+.lede {
+  margin: 0 0 18px;
+  color: var(--text-2);
+  font-size: 14px;
+}
+
+/* ---------- 封面 ---------- */
+.bullets {
+  list-style: none;
+  margin: 0 0 22px;
+  padding: 0;
+}
+
+.bullets li {
+  display: flex;
+  align-items: baseline;
+  gap: 10px;
+  padding: 8px 0;
+  border-bottom: 1px dashed var(--line);
+  color: var(--text-2);
+  font-size: 14px;
+}
+
+.bullets li:last-child {
+  border-bottom: none;
+}
+
+.bullets span {
+  flex: none;
+  min-width: 26px;
+  color: var(--brand);
+  font-weight: 700;
+  font-size: 17px;
+  text-align: center;
+}
+
+.foot {
+  margin: 14px 0 0;
+  color: var(--text-3);
+  font-size: 12px;
+  text-align: center;
+}
+
+/* ---------- 按钮 ---------- */
+.btn {
+  display: block;
+  width: 100%;
+  padding: 13px 16px;
+  border-radius: 10px;
+  border: 1px solid transparent;
+  font-size: 15px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: background-color 0.15s ease, border-color 0.15s ease, color 0.15s ease;
+  font-family: inherit;
+}
+
+.btn.primary {
+  background: var(--brand);
+  color: #fff;
+}
+
+.btn.primary:hover {
+  background: var(--brand-dark);
+}
+
+.btn.ghost {
+  background: transparent;
+  border-color: var(--line);
+  color: var(--text-2);
+}
+
+.btn.ghost:hover:not(:disabled) {
+  border-color: var(--brand);
+  color: var(--brand);
+}
+
+.btn:disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
+}
+
+.btn.wide {
+  margin-top: 10px;
+}
+
+/* ---------- 答题 ---------- */
+.quiz-head {
+  margin-bottom: 18px;
+}
+
+.progress {
+  height: 6px;
+  background: #ebeef5;
+  border-radius: 3px;
+  overflow: hidden;
+}
+
+.progress i {
+  display: block;
+  height: 100%;
+  background: var(--brand);
+  border-radius: 3px;
+  transition: width 0.25s ease;
+}
+
+.counter {
+  margin: 8px 0 0;
+  font-size: 12px;
+  color: var(--text-3);
+}
+
+.q-title {
+  font-size: 18px;
+  line-height: 1.55;
+}
+
+.options {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  margin-bottom: 18px;
+}
+
+.option {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  width: 100%;
+  padding: 13px 14px;
+  text-align: left;
+  background: #fff;
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  cursor: pointer;
+  font-size: 14px;
+  line-height: 1.55;
+  color: var(--text);
+  font-family: inherit;
+  transition: border-color 0.15s ease, background-color 0.15s ease;
+}
+
+.option:hover {
+  border-color: #b3d8ff;
+  background: #f4f9ff;
+}
+
+.option.picked {
+  border-color: var(--brand);
+  background: #ecf5ff;
+}
+
+.tag {
+  flex: none;
+  width: 22px;
+  height: 22px;
+  line-height: 22px;
+  text-align: center;
+  border-radius: 50%;
+  background: #f0f2f5;
+  color: var(--text-2);
+  font-size: 12px;
+  font-weight: 600;
+}
+
+.option.picked .tag {
+  background: var(--brand);
+  color: #fff;
+}
+
+.text {
+  flex: 1;
+}
+
+.quiz-foot {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.quiz-foot .btn {
+  width: auto;
+  padding: 9px 18px;
+  font-size: 13px;
+}
+
+.hint {
+  font-size: 12px;
+  color: var(--text-3);
+}
+
+/* ---------- 结果 ---------- */
+.score-row {
+  display: flex;
+  align-items: center;
+  gap: 18px;
+  padding: 4px 0 18px;
+  border-bottom: 1px solid var(--line);
+  margin-bottom: 8px;
+}
+
+.score {
+  flex: none;
+  text-align: center;
+  min-width: 84px;
+}
+
+.score strong {
+  display: block;
+  font-size: 40px;
+  line-height: 1.1;
+  color: var(--brand);
+  font-weight: 700;
+}
+
+.score span {
+  font-size: 12px;
+  color: var(--text-3);
+}
+
+.level b {
+  display: inline-block;
+  margin-bottom: 4px;
+  font-size: 16px;
+}
+
+.level p {
+  margin: 0;
+  font-size: 13px;
+  color: var(--text-2);
+}
+
+.dims {
+  list-style: none;
+  margin: 0 0 22px;
+  padding: 0;
+}
+
+.dims li {
+  display: grid;
+  grid-template-columns: 76px 1fr 34px;
+  align-items: center;
+  gap: 10px;
+  padding: 6px 0;
+}
+
+.dim-name {
+  font-size: 13px;
+  color: var(--text-2);
+}
+
+.dim-bar {
+  height: 8px;
+  background: #ebeef5;
+  border-radius: 4px;
+  overflow: hidden;
+}
+
+.dim-bar i {
+  display: block;
+  height: 100%;
+  background: var(--brand);
+  border-radius: 4px;
+}
+
+.dim-val {
+  font-size: 13px;
+  color: var(--text-2);
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+}
+
+.block {
+  padding: 16px 0;
+  border-top: 1px solid var(--line);
+}
+
+.block:first-of-type {
+  border-top: none;
+}
+
+.weak {
+  margin: 0 0 10px;
+  font-size: 13px;
+  color: var(--text-2);
+}
+
+.advice {
+  margin: 0;
+  padding-left: 20px;
+  color: var(--text-2);
+  font-size: 14px;
+}
+
+.advice li {
+  margin-bottom: 8px;
+}
+
+.mentor-name {
+  margin: 0 0 6px;
+  font-size: 15px;
+  font-weight: 600;
+}
+
+.mentor-name span {
+  margin-left: 8px;
+  font-size: 12px;
+  font-weight: 400;
+  color: var(--brand);
+  background: #ecf5ff;
+  padding: 2px 8px;
+  border-radius: 999px;
+}
+
+.mentor-intro {
+  margin: 0;
+  font-size: 13px;
+  color: var(--text-2);
+}
+
+.result .btn.primary {
+  margin-top: 18px;
+}
+
+/* ---------- PC 横屏：略放宽留白，不改结构 ---------- */
+@media (min-width: 768px) {
+  .page {
+    padding-top: 40px;
+  }
+
+  .card {
+    padding: 32px 28px;
+  }
+
+  h1 {
+    font-size: 30px;
+  }
+}

@@ -1,0 +1,254 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://example.invalid/ha-digital-twin/twin-manifest-0.2.0.schema.json",
+  "title": "HA Digital Twin TwinManifest",
+  "description": "Declarative scene manifest for HA Digital Twin Home (schema 0.2.0). Geometry lives in GLB; this file binds scene nodes to Home Assistant entities and describes UI/effect metadata.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["schema_version", "id", "name", "units", "scene", "cameras", "nodes"],
+  "properties": {
+    "schema_version": { "const": "0.2.0" },
+    "id": { "$ref": "#/$defs/slug" },
+    "name": { "type": "string", "minLength": 1, "maxLength": 120 },
+    "description": { "type": "string", "maxLength": 1000 },
+    "units": { "enum": ["metric", "imperial"] },
+    "scene": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["glb", "up_axis", "unit", "scale"],
+      "properties": {
+        "glb": { "$ref": "#/$defs/relativeAssetPath" },
+        "up_axis": { "const": "Y" },
+        "unit": { "const": "m" },
+        "scale": { "type": "number", "exclusiveMinimum": 0, "maximum": 1000 },
+        "background": { "$ref": "#/$defs/hexColor" }
+      }
+    },
+    "cameras": {
+      "type": "array",
+      "minItems": 1,
+      "items": { "$ref": "#/$defs/camera" },
+      "allOf": [
+        { "contains": { "properties": { "id": { "const": "overview" } }, "required": ["id"] } }
+      ]
+    },
+    "floors": {
+      "type": "array",
+      "items": { "$ref": "#/$defs/floor" }
+    },
+    "ui": { "$ref": "#/$defs/ui" },
+    "rooms": {
+      "type": "array",
+      "items": { "$ref": "#/$defs/room" }
+    },
+    "nodes": {
+      "type": "array",
+      "minItems": 1,
+      "items": { "$ref": "#/$defs/node" }
+    },
+    "bindings": {
+      "type": "array",
+      "items": { "$ref": "#/$defs/binding" }
+    },
+    "actions": {
+      "type": "array",
+      "items": { "$ref": "#/$defs/action" }
+    },
+    "paths": {
+      "type": "array",
+      "items": { "$ref": "#/$defs/path" }
+    },
+    "theme": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "accent": { "$ref": "#/$defs/hexColor" },
+        "warm": { "$ref": "#/$defs/hexColor" }
+      }
+    }
+  },
+  "$defs": {
+    "slug": {
+      "type": "string",
+      "pattern": "^[a-z0-9][a-z0-9_-]{0,63}$"
+    },
+    "hexColor": {
+      "type": "string",
+      "pattern": "^#[0-9a-fA-F]{6}$"
+    },
+    "relativeAssetPath": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 200,
+      "pattern": "^(?!/)(?!.*\\.\\.)(?!https?://)[A-Za-z0-9._/-]+$"
+    },
+    "vec3": {
+      "type": "array",
+      "minItems": 3,
+      "maxItems": 3,
+      "items": { "type": "number" }
+    },
+    "camera": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["id", "name", "position", "target", "zoom"],
+      "properties": {
+        "id": { "$ref": "#/$defs/slug" },
+        "name": { "type": "string", "minLength": 1, "maxLength": 80 },
+        "position": { "$ref": "#/$defs/vec3" },
+        "target": { "$ref": "#/$defs/vec3" },
+        "zoom": { "type": "number", "minimum": 0.2, "maximum": 10 },
+        "room_id": { "oneOf": [{ "type": "null" }, { "type": "string" }] }
+      }
+    },
+    "floor": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["id", "name", "level"],
+      "properties": {
+        "id": { "$ref": "#/$defs/slug" },
+        "name": { "type": "string", "minLength": 1, "maxLength": 80 },
+        "level": { "type": "integer", "minimum": 1, "maximum": 99 },
+        "visible_by_default": { "type": "boolean", "default": true }
+      }
+    },
+    "ui": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "default_floor_id": { "type": "string" },
+        "default_camera_id": { "type": "string" },
+        "theme": { "enum": ["auto", "light", "dark"], "default": "auto" },
+        "show_room_labels": { "type": "boolean", "default": true },
+        "room_tint": { "type": "boolean", "default": true },
+        "modules": {
+          "type": "array",
+          "uniqueItems": true,
+          "items": {
+            "enum": ["home", "devices", "environment", "energy", "security", "scenes", "facility_parking", "facility_personnel", "settings"]
+          }
+        },
+        "subsystems": {
+          "type": "array",
+          "uniqueItems": true,
+          "items": {
+            "enum": ["floor", "camera", "control_panel", "lighting", "hvac", "curtain", "door_window", "access", "smoke", "water_leak", "water_valve", "network"]
+          }
+        }
+      }
+    },
+    "room": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["id", "name"],
+      "properties": {
+        "id": { "$ref": "#/$defs/slug" },
+        "name": { "type": "string", "minLength": 1, "maxLength": 80 },
+        "floor_id": { "type": "string" },
+        "area_m2": { "type": "number", "exclusiveMinimum": 0, "maximum": 10000 },
+        "camera_id": { "type": "string" },
+        "color": { "$ref": "#/$defs/hexColor" }
+      }
+    },
+    "node": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["id", "name", "mesh_node", "kind"],
+      "properties": {
+        "id": { "$ref": "#/$defs/slug" },
+        "name": { "type": "string", "minLength": 1, "maxLength": 120 },
+        "mesh_node": { "type": "string", "minLength": 1, "maxLength": 200 },
+        "room_id": { "type": "string" },
+        "kind": { "enum": ["device", "room", "marker"] },
+        "tags": {
+          "type": "array",
+          "uniqueItems": true,
+          "items": { "type": "string", "pattern": "^[a-z0-9][a-z0-9_-]{0,31}$" }
+        },
+        "pick_radius": { "type": "number", "exclusiveMinimum": 0, "maximum": 50 }
+      }
+    },
+    "binding": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["id", "node_id", "entity_id", "adapter"],
+      "properties": {
+        "id": { "$ref": "#/$defs/slug" },
+        "node_id": { "type": "string" },
+        "entity_id": {
+          "type": "string",
+          "pattern": "^[a-z_]+\\.[a-z0-9_]+$"
+        },
+        "adapter": {
+          "enum": ["light", "switch", "cover", "climate", "sensor", "binary_sensor", "lock", "fan", "camera", "valve", "media_player", "scene", "script", "button"]
+        },
+        "options": { "type": "object", "additionalProperties": true }
+      }
+    },
+    "action": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["id", "label", "trigger", "service"],
+      "properties": {
+        "id": { "$ref": "#/$defs/slug" },
+        "label": { "type": "string", "minLength": 1, "maxLength": 80 },
+        "icon": { "type": "string", "maxLength": 64 },
+        "node_id": { "type": "string" },
+        "trigger": { "enum": ["tap", "long_press", "double_tap", "button"] },
+        "service": { "type": "string", "pattern": "^[a-z_]+\\.[a-z_]+$" },
+        "target": { "$ref": "#/$defs/serviceTarget" },
+        "data": { "type": "object", "additionalProperties": true },
+        "confirm": { "type": "boolean", "default": false }
+      },
+      "allOf": [
+        {
+          "if": { "properties": { "trigger": { "const": "button" } }, "required": ["trigger"] },
+          "then": {},
+          "else": { "required": ["node_id"] }
+        }
+      ]
+    },
+    "serviceTarget": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "entity_id": {
+          "oneOf": [
+            { "type": "string", "pattern": "^[a-z_]+\\.[a-z0-9_]+$" },
+            { "type": "array", "minItems": 1, "items": { "type": "string", "pattern": "^[a-z_]+\\.[a-z0-9_]+$" } }
+          ]
+        },
+        "area_id": {
+          "oneOf": [
+            { "type": "string" },
+            { "type": "array", "minItems": 1, "items": { "type": "string" } }
+          ]
+        },
+        "device_id": {
+          "oneOf": [
+            { "type": "string" },
+            { "type": "array", "minItems": 1, "items": { "type": "string" } }
+          ]
+        }
+      }
+    },
+    "path": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["id", "points"],
+      "properties": {
+        "id": { "$ref": "#/$defs/slug" },
+        "name": { "type": "string", "maxLength": 80 },
+        "points": {
+          "type": "array",
+          "minItems": 2,
+          "items": { "$ref": "#/$defs/vec3" }
+        },
+        "source_entity": { "type": "string", "pattern": "^[a-z_]+\\.[a-z0-9_]+$" },
+        "color": { "$ref": "#/$defs/hexColor" },
+        "style": { "enum": ["static", "flow", "pulse"], "default": "static" },
+        "visible": { "type": "boolean", "default": true }
+      }
+    }
+  }
+}

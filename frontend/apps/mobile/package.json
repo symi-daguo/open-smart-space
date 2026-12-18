@@ -1,0 +1,10 @@
+{
+  "name": "@saas/mobile",
+  "version": "1.0.0",
+  "private": true,
+  "description": "小程序端占位：本开源版不包含小程序端，不提供构建",
+  "scripts": {
+    "build:mp-weixin": "node -e \"console.error('[apps/mobile] 本开源版不包含小程序端'); process.exit(1)\""
+  },
+  "license": "AGPL-3.0-only"
+}

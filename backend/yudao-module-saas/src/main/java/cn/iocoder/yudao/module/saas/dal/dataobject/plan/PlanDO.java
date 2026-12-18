@@ -1,0 +1,58 @@
+package cn.iocoder.yudao.module.saas.dal.dataobject.plan;
+
+import cn.iocoder.yudao.framework.tenant.core.db.TenantBaseDO;
+import com.baomidou.mybatisplus.annotation.IdType;
+import com.baomidou.mybatisplus.annotation.TableId;
+import com.baomidou.mybatisplus.annotation.TableName;
+import lombok.Data;
+import lombok.EqualsAndHashCode;
+
+import java.math.BigDecimal;
+
+/**
+ * 方案 DO
+ *
+ * 设计要点：
+ *  - total_amount 是折前总额，final_amount 是折后总额，两个都存
+ *  - discount 存折扣率（0.85 表示 8.5 折），不存折扣金额 —— 逐行重算不会累积误差
+ */
+@TableName("plan_main")
+@Data
+@EqualsAndHashCode(callSuper = true)
+public class PlanDO extends TenantBaseDO {
+
+    @TableId(type = IdType.ASSIGN_ID)
+    private Long id;
+
+    private Long deptId;
+    private Long customerId;
+    private String projectName;
+    private String planNo;
+    private String name;
+    private String description;
+
+    /** 1 草稿 2 待签单 3 已签约 4 施工中 5 已完工 */
+    private Integer status;
+
+    /** 折前总额 */
+    private BigDecimal totalAmount;
+    /** 折扣率，0.85 表示 8.5 折 */
+    private BigDecimal discount;
+    /** 折后总额 */
+    private BigDecimal finalAmount;
+
+    private Boolean isTemplate;
+
+    /**
+     * 一键下单生成的销售单（为空表示还没下过）
+     *
+     * 这四列同时承担两件事：反查（单据侧能找回方案）+ 幂等锚点
+     * （= null 才允许下单，CAS 条件更新就打在 sale_order_id 上，见 PlanConvertMapper）。
+     * 加列后必须在这里补字段，否则 MP 落库时这几列永远是 null。
+     */
+    private Long saleOrderId;
+    /** 销售单号快照：报错时直接说「已生成过 XSxxx」，不用再查一次单据 */
+    private String saleOrderNo;
+    private Long projectOutId;
+    private String projectOutNo;
+}

@@ -1,0 +1,1609 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="robots" content="noindex,nofollow,noarchive">
+<meta name="color-scheme" content="light dark">
+<link rel="icon" href="data:,">
+<title>客户方案演示 · 智能空间平台</title>
+<style>
+  /* ============================================================
+     设计 token：对齐 aisaas 的克制卡片语言
+     主色 #1677ff / 深色 #15141a / 正文 #3b4151 / 表面 #fbfbfe
+     Nord 点缀 #88c0d0 / #8fbcbb 只用于数据高亮与分割
+     ============================================================ */
+  :root{
+    --brand:#1677ff;
+    --brand-deep:#0f66e0;
+    --ink:#15141a;
+    --text:#3b4151;
+    --surface:#fbfbfe;
+    --line:#e4e6e6;
+    --line-soft:#eceef0;
+    --muted:#6b7280;
+    --muted-soft:#8b919c;
+    --nord:#88c0d0;
+    --nord-2:#8fbcbb;
+    --dark-text:#eef1f6;
+    --dark-sub:#a5acb9;
+    --dark-muted:#7b8290;
+    --dark-line:rgba(255,255,255,.09);
+    --dark-card:rgba(255,255,255,.038);
+    --radius:16px;
+    --radius-sm:12px;
+    --shadow:0 8px 32px rgb(21 20 26 / 8%);
+    --shadow-soft:0 2px 10px rgb(21 20 26 / 5%);
+    --wrap:1440px;
+    --pad:clamp(20px,5vw,72px);
+    --nav-h:64px;
+    --ease:cubic-bezier(.22,.61,.36,1);
+  }
+  *{box-sizing:border-box}
+  html{scroll-behavior:smooth;-webkit-text-size-adjust:100%}
+  body{
+    margin:0;background:var(--surface);color:var(--text);
+    font-family:-apple-system,BlinkMacSystemFont,"PingFang SC","Hiragino Sans GB","Microsoft YaHei",system-ui,sans-serif;
+    font-size:16px;line-height:1.7;font-weight:400;
+    -webkit-font-smoothing:antialiased;text-rendering:optimizeLegibility;
+    overflow-x:clip;
+  }
+  h1,h2,h3,h4,p,ul,ol,figure{margin:0}
+  ul,ol{padding:0;list-style:none}
+  img{display:block;max-width:100%}
+  a{color:inherit}
+  button{font:inherit;color:inherit}
+  [hidden]{display:none!important}
+  ::selection{background:rgba(22,119,255,.18)}
+  :focus-visible{outline:2px solid var(--brand);outline-offset:3px}
+
+  .wrap{width:100%;max-width:var(--wrap);margin:0 auto;padding-left:var(--pad);padding-right:var(--pad)}
+  .num{font-variant-numeric:tabular-nums;font-feature-settings:"tnum" 1}
+
+  /* ---------------- 顶部导航 ---------------- */
+  .nav{
+    position:sticky;top:0;z-index:60;
+    background:rgba(21,20,26,.8);
+    -webkit-backdrop-filter:blur(18px) saturate(150%);
+    backdrop-filter:blur(18px) saturate(150%);
+    border-bottom:1px solid rgba(255,255,255,.08);
+  }
+  .nav-inner{height:var(--nav-h);display:flex;align-items:center;justify-content:space-between;gap:20px}
+  .brand{display:flex;align-items:center;gap:11px;text-decoration:none;min-width:0}
+  .brand-mark{
+    width:32px;height:32px;flex:none;border-radius:9px;background:var(--brand);
+    display:grid;place-items:center;color:#fff;font-size:14px;font-weight:600;
+    box-shadow:0 4px 14px rgba(22,119,255,.32);
+  }
+  .brand-name{color:#fff;font-size:15px;font-weight:600;letter-spacing:.01em;white-space:nowrap}
+  .brand-sub{
+    color:rgba(255,255,255,.46);font-size:12px;font-weight:400;
+    padding-left:10px;margin-left:2px;border-left:1px solid rgba(255,255,255,.16);white-space:nowrap;
+  }
+  .nav-links{display:flex;align-items:center;gap:2px}
+  .nav-links a{
+    position:relative;display:inline-flex;align-items:center;gap:7px;
+    padding:7px 12px;border-radius:999px;text-decoration:none;
+    color:rgba(255,255,255,.66);font-size:14px;line-height:1.4;
+    transition:color .18s var(--ease),background .18s var(--ease);
+  }
+  .nav-links a:hover{color:#fff;background:rgba(255,255,255,.07)}
+  .nav-links a.is-active{color:#fff;background:rgba(255,255,255,.1)}
+  .nav-links a.is-active::before{
+    content:"";width:5px;height:5px;border-radius:50%;background:var(--nord);
+    box-shadow:0 0 0 3px rgba(136,192,208,.15);
+  }
+  .nav-toggle{
+    display:none;width:40px;height:40px;flex:none;border-radius:10px;
+    border:1px solid rgba(255,255,255,.16);background:transparent;color:#fff;
+    align-items:center;justify-content:center;cursor:pointer;
+  }
+  .nav-toggle span{position:relative;display:block;width:16px;height:1.5px;background:currentColor;border-radius:2px}
+  .nav-toggle span::before,.nav-toggle span::after{content:"";position:absolute;left:0;width:16px;height:1.5px;background:currentColor;border-radius:2px}
+  .nav-toggle span::before{top:-5px}
+  .nav-toggle span::after{top:5px}
+  .nav-mobile{
+    display:none;position:fixed;top:var(--nav-h);left:0;right:0;height:calc(100dvh - var(--nav-h));z-index:59;
+    background:#15141a;
+    border-bottom:1px solid rgba(255,255,255,.09);
+    box-shadow:0 24px 48px rgba(0,0,0,.38);
+    padding:14px var(--pad) 28px;
+    grid-template-columns:1fr 1fr;gap:6px;align-content:start;overflow-y:auto;
+  }
+  .nav-mobile a{
+    display:flex;align-items:center;min-height:46px;padding:0 14px;border-radius:10px;
+    text-decoration:none;color:rgba(255,255,255,.82);font-size:15px;
+    background:rgba(255,255,255,.04);border:1px solid rgba(255,255,255,.06);
+  }
+  .nav-mobile a.is-active{color:#fff;border-color:rgba(136,192,208,.4);background:rgba(136,192,208,.1)}
+  .nav.is-open .nav-mobile{display:grid}
+  @media (max-width:1020px){
+    .nav-links{display:none}
+    .nav-toggle{display:flex}
+  }
+  @media (min-width:1021px){
+    .nav.is-open .nav-mobile{display:none}
+  }
+  @media (max-width:620px){
+    .brand-sub{display:none}
+    .nav-mobile{grid-template-columns:1fr}
+  }
+
+  /* ---------------- 通用按钮 ---------------- */
+  .btn{
+    display:inline-flex;align-items:center;justify-content:center;gap:9px;
+    height:46px;padding:0 22px;border-radius:var(--radius-sm);
+    font-size:15px;font-weight:500;line-height:1;text-decoration:none;
+    border:1px solid transparent;cursor:pointer;white-space:nowrap;
+    transition:transform .2s var(--ease),background .2s var(--ease),border-color .2s var(--ease),box-shadow .2s var(--ease);
+  }
+  .btn:hover{transform:translateY(-1px)}
+  .btn:active{transform:translateY(0)}
+  .btn-primary{background:var(--brand);color:#fff;box-shadow:0 8px 24px rgba(22,119,255,.26)}
+  .btn-primary:hover{background:var(--brand-deep);box-shadow:0 10px 28px rgba(22,119,255,.32)}
+  .btn-ghost{color:#fff;border-color:rgba(255,255,255,.2);background:rgba(255,255,255,.04)}
+  .btn-ghost:hover{background:rgba(255,255,255,.1);border-color:rgba(255,255,255,.32)}
+  .btn svg{width:16px;height:16px;flex:none}
+  .btn-sm{height:38px;padding:0 16px;font-size:13.5px;border-radius:10px}
+
+  /* ---------------- 区块骨架 ---------------- */
+  main{display:block}
+  .sec{position:relative;padding-top:clamp(64px,8vw,112px);padding-bottom:clamp(64px,8vw,112px);scroll-margin-top:calc(var(--nav-h) + 12px)}
+  .sec-light{background:var(--surface);color:var(--text);border-top:1px solid var(--line)}
+  .sec-dark{background:var(--ink);color:var(--dark-text);overflow:hidden}
+  .sec-dark::before{
+    content:"";position:absolute;inset:0;pointer-events:none;
+    background:
+      radial-gradient(760px 420px at 88% 0%,rgba(22,119,255,.10),transparent 62%),
+      radial-gradient(600px 380px at 4% 100%,rgba(136,192,208,.07),transparent 66%);
+  }
+  .sec-dark > .wrap{position:relative;z-index:1}
+  .sec-head{margin-bottom:clamp(30px,4vw,48px);max-width:820px}
+  .eyebrow{
+    display:flex;align-items:center;gap:10px;
+    font-size:12px;font-weight:500;letter-spacing:.16em;text-transform:uppercase;
+    color:var(--brand);
+  }
+  .sec-dark .eyebrow{color:var(--nord)}
+  .eyebrow::after{content:"";height:1px;width:46px;background:currentColor;opacity:.35}
+  .sec-title{
+    margin-top:14px;color:var(--ink);
+    font-size:clamp(30px,3.4vw,44px);font-weight:600;line-height:1.18;letter-spacing:-.02em;
+  }
+  .sec-dark .sec-title{color:#fff}
+  .sec-sub{
+    margin-top:14px;max-width:720px;
+    font-size:clamp(15px,1.15vw,16.5px);line-height:1.75;color:var(--muted);
+  }
+  .sec-dark .sec-sub{color:var(--dark-sub)}
+
+  /* ---------------- Hero ---------------- */
+  .hero{
+    position:relative;overflow:hidden;background:var(--ink);color:#fff;
+    display:flex;align-items:center;
+    min-height:calc(100svh - var(--nav-h));
+    padding-top:clamp(36px,6vw,72px);padding-bottom:clamp(44px,6vw,84px);
+  }
+  .hero::before{
+    content:"";position:absolute;inset:0;pointer-events:none;
+    background:
+      radial-gradient(900px 520px at 78% 16%,rgba(22,119,255,.18),transparent 62%),
+      radial-gradient(680px 460px at 2% 96%,rgba(136,192,208,.11),transparent 66%);
+  }
+  .hero::after{
+    content:"";position:absolute;inset:0;pointer-events:none;
+    background-image:
+      linear-gradient(rgba(255,255,255,.032) 1px,transparent 1px),
+      linear-gradient(90deg,rgba(255,255,255,.032) 1px,transparent 1px);
+    background-size:64px 64px;
+    -webkit-mask-image:radial-gradient(ellipse 82% 72% at 62% 42%,#000 18%,transparent 76%);
+    mask-image:radial-gradient(ellipse 82% 72% at 62% 42%,#000 18%,transparent 76%);
+  }
+  .hero-inner{
+    position:relative;z-index:1;
+    display:grid;grid-template-columns:minmax(0,1.03fr) minmax(0,.97fr);
+    gap:clamp(32px,5vw,76px);align-items:center;
+  }
+  .hero-copy{min-width:0}
+  .hero-kicker{
+    display:inline-flex;align-items:center;gap:9px;
+    font-size:12.5px;letter-spacing:.12em;color:rgba(255,255,255,.62);
+  }
+  .hero-kicker::before{content:"";width:6px;height:6px;border-radius:50%;background:var(--nord);box-shadow:0 0 0 4px rgba(136,192,208,.14)}
+  .hero h1{
+    margin-top:20px;max-width:15em;
+    font-size:clamp(38px,4.6vw,64px);font-weight:600;line-height:1.1;letter-spacing:-.03em;color:#fff;
+  }
+  .hero-lede{
+    margin-top:22px;max-width:560px;
+    font-size:clamp(15.5px,1.25vw,17.5px);line-height:1.8;color:rgba(255,255,255,.72);
+  }
+  .hero-lede b{color:#fff;font-weight:500}
+  .hero-metrics{
+    display:grid;grid-template-columns:repeat(4,minmax(0,1fr));
+    gap:clamp(14px,2vw,28px);margin-top:clamp(30px,4vw,44px);
+    padding-top:clamp(24px,3vw,32px);border-top:1px solid rgba(255,255,255,.12);
+  }
+  .metric{min-width:0}
+  .metric-val{
+    display:flex;align-items:baseline;gap:4px;
+    font-size:clamp(26px,2.7vw,34px);font-weight:600;line-height:1.1;color:#fff;letter-spacing:-.02em;
+  }
+  .metric-unit{font-size:12.5px;font-weight:400;color:rgba(255,255,255,.5);letter-spacing:0}
+  .metric-label{margin-top:8px;font-size:12.5px;color:rgba(255,255,255,.5);white-space:nowrap}
+  .hero-cta{display:flex;flex-wrap:wrap;gap:12px;margin-top:clamp(28px,3.6vw,40px)}
+
+  .hero-visual{position:relative;min-width:0}
+  .visual-frame{
+    position:relative;overflow:hidden;border-radius:18px;
+    background:#101015;border:1px solid rgba(255,255,255,.13);
+    box-shadow:0 32px 80px rgba(0,0,0,.46),0 2px 0 rgba(255,255,255,.05) inset;
+  }
+  .visual-frame img{
+    width:100%;aspect-ratio:4/3;object-fit:cover;background:#f3f5f8;
+    transition:transform .7s var(--ease);
+  }
+  .visual-frame.is-plan img{object-fit:contain;background:#f2f4f7;aspect-ratio:16/9}
+  .visual-frame.is-plan .visual-cap{
+    position:relative;z-index:3;padding:11px 16px;background:#15141a;border-top:1px solid rgba(255,255,255,.08);
+    font-size:12px;
+  }
+  .visual-frame.is-fallback{min-height:clamp(240px,30vw,380px)}
+  .space-stage.is-fallback{min-height:clamp(260px,34vw,520px)}
+  .visual-frame:hover img{transform:scale(1.015)}
+  .visual-badge{
+    position:absolute;top:14px;left:14px;z-index:2;
+    display:inline-flex;align-items:center;gap:7px;
+    padding:6px 11px;border-radius:999px;
+    background:rgba(21,20,26,.66);border:1px solid rgba(255,255,255,.16);
+    -webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px);
+    font-size:11.5px;color:rgba(255,255,255,.85);letter-spacing:.04em;
+  }
+  .visual-badge::before{content:"";width:5px;height:5px;border-radius:50%;background:var(--nord)}
+  .visual-cap{
+    position:absolute;left:0;right:0;bottom:0;z-index:2;
+    padding:34px 18px 14px;
+    background:linear-gradient(to top,rgba(16,16,21,.86),rgba(16,16,21,0));
+    font-size:12.5px;color:rgba(255,255,255,.8);
+    display:flex;justify-content:space-between;gap:12px;
+  }
+  .visual-cap span:last-child{color:rgba(255,255,255,.48)}
+  .visual-fallback{position:absolute;inset:0;overflow:hidden}
+  .bp{position:absolute;inset:0;background:#101015}
+  .bp::before{
+    content:"";position:absolute;inset:0;
+    background-image:
+      linear-gradient(rgba(136,192,208,.055) 1px,transparent 1px),
+      linear-gradient(90deg,rgba(136,192,208,.055) 1px,transparent 1px);
+    background-size:28px 28px;
+  }
+  .bp-room{
+    position:absolute;border:1px solid rgba(136,192,208,.62);
+    background:rgba(136,192,208,.075);border-radius:4px;
+    display:flex;align-items:center;justify-content:center;
+    color:rgba(255,255,255,.82);font-size:11px;line-height:1.2;text-align:center;
+    padding:4px;overflow:hidden;letter-spacing:.02em;
+  }
+  .bp-room:nth-child(3n+1){background:rgba(22,119,255,.13);border-color:rgba(88,166,255,.6)}
+  .bp-void{position:absolute;inset:0;display:grid;place-items:center;color:rgba(255,255,255,.55);font-size:13px}
+  .bp-void::before{
+    content:"";position:absolute;width:58%;aspect-ratio:1;border-radius:50%;
+    border:1px solid rgba(136,192,208,.28);
+    box-shadow:0 0 0 30px rgba(136,192,208,.05),0 0 0 70px rgba(136,192,208,.03);
+  }
+
+  /* ---------------- 户型总览 ---------------- */
+  .ov-grid{display:grid;grid-template-columns:minmax(0,.82fr) minmax(0,1.18fr);gap:clamp(24px,4vw,56px);align-items:stretch}
+  .ov-stats{display:grid;gap:14px}
+  .stat{
+    display:flex;align-items:center;justify-content:space-between;gap:18px;
+    padding:20px 24px;background:#fff;border:1px solid var(--line-soft);
+    border-radius:var(--radius-sm);box-shadow:var(--shadow-soft);
+    position:relative;overflow:hidden;
+  }
+  .stat::before{content:"";position:absolute;left:0;top:0;bottom:0;width:2px;background:var(--brand)}
+  .stat-val{font-size:clamp(26px,2.6vw,34px);font-weight:600;line-height:1.1;color:var(--ink);letter-spacing:-.02em}
+  .stat-val small{font-size:12.5px;font-weight:400;color:var(--muted);margin-left:4px;letter-spacing:0}
+  .stat-label{font-size:13px;color:var(--muted);white-space:nowrap}
+  .bars-card{
+    height:100%;padding:clamp(22px,2.4vw,30px);
+    background:#fff;border:1px solid var(--line-soft);border-radius:var(--radius);
+    box-shadow:var(--shadow-soft);
+  }
+  .card-head{display:flex;align-items:baseline;justify-content:space-between;gap:16px;margin-bottom:22px}
+  .card-head h3{font-size:15.5px;font-weight:600;color:var(--ink)}
+  .card-head span{font-size:12px;color:var(--muted-soft)}
+  .bar-row{display:grid;grid-template-columns:88px minmax(0,1fr) 82px;align-items:center;gap:14px;padding:8px 0}
+  .bar-name{font-size:13.5px;color:var(--text);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .bar-track{height:9px;border-radius:999px;background:#eef1f5;overflow:hidden}
+  .bar-track i{display:block;height:100%;border-radius:999px;background:var(--brand);min-width:3px}
+  .bar-row:nth-child(2) .bar-track i{background:linear-gradient(90deg,var(--brand),#4f9bff)}
+  .bar-val{text-align:right;font-size:13px;color:var(--muted);white-space:nowrap}
+  .bar-foot{margin-top:16px;padding-top:14px;border-top:1px solid var(--line-soft);display:flex;justify-content:space-between;gap:12px;font-size:12px;color:var(--muted-soft)}
+
+  /* ---------------- 3D 空间 ---------------- */
+  .space-head{display:flex;align-items:flex-end;justify-content:space-between;gap:26px;flex-wrap:wrap;margin-bottom:clamp(24px,3vw,34px)}
+  .space-head .sec-head{margin-bottom:0}
+  .space-stage{
+    position:relative;border-radius:var(--radius);overflow:hidden;
+    border:1px solid rgba(255,255,255,.12);background:#0c0b10;
+    box-shadow:0 28px 70px rgba(0,0,0,.4);
+  }
+  .space-stage img{width:100%;aspect-ratio:16/9;object-fit:cover;background:#0c0b10}
+  .space-stage.is-plan img{object-fit:contain;background:#111116}
+  .stage-shade{
+    position:absolute;left:0;right:0;bottom:0;z-index:2;
+    display:flex;align-items:flex-end;justify-content:space-between;gap:20px;
+    padding:clamp(20px,3vw,32px);
+    background:linear-gradient(to top,rgba(9,9,13,.9),rgba(9,9,13,0));
+  }
+  .stage-caption{font-size:13px;color:rgba(255,255,255,.66);line-height:1.6}
+  .stage-caption b{display:block;font-size:15px;font-weight:500;color:#fff;margin-bottom:3px}
+  .feature-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px;margin-top:16px}
+  .feature{
+    padding:22px 24px;border-radius:var(--radius-sm);
+    background:var(--dark-card);border:1px solid var(--dark-line);
+  }
+  .feature-no{font-size:11.5px;letter-spacing:.14em;color:var(--nord)}
+  .feature h3{margin-top:10px;font-size:15.5px;font-weight:600;color:#fff}
+  .feature p{margin-top:7px;font-size:13.5px;line-height:1.7;color:var(--dark-sub)}
+
+  /* ---------------- 空间清单 ---------------- */
+  .room-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(270px,1fr));gap:16px}
+  .room{
+    position:relative;padding:22px 22px 20px;
+    background:#fff;border:1px solid var(--line-soft);border-radius:var(--radius-sm);
+    box-shadow:var(--shadow-soft);
+    transition:transform .22s var(--ease),box-shadow .22s var(--ease),border-color .22s var(--ease);
+  }
+  .room:hover{transform:translateY(-2px);box-shadow:var(--shadow);border-color:#dfe3e8}
+  .room.is-hit{border-color:var(--brand);box-shadow:0 0 0 3px rgba(22,119,255,.11),var(--shadow)}
+  .room.is-hit::after{
+    content:"场景涉及";position:absolute;top:12px;right:12px;
+    font-size:10.5px;color:var(--brand);letter-spacing:.04em;
+    background:rgba(22,119,255,.08);border-radius:999px;padding:2px 8px;
+  }
+  .room-top{display:flex;align-items:baseline;justify-content:space-between;gap:12px;padding-right:6px}
+  .room h3{font-size:18px;font-weight:600;color:var(--ink);letter-spacing:-.01em}
+  .room-area{font-size:20px;font-weight:600;color:var(--brand);letter-spacing:-.01em;white-space:nowrap}
+  .room-area small{font-size:11.5px;font-weight:400;color:var(--muted);margin-left:2px}
+  .room-meta{display:flex;flex-wrap:wrap;gap:6px 14px;margin-top:10px;font-size:12.5px;color:var(--muted)}
+  .room-meta span{display:inline-flex;align-items:center;gap:6px}
+  .room-meta span::before{content:"";width:4px;height:4px;border-radius:50%;background:var(--nord-2)}
+  .room-bar{height:3px;border-radius:999px;background:#eef1f4;margin-top:16px;overflow:hidden}
+  .room-bar i{display:block;height:100%;background:var(--brand);border-radius:999px;min-width:2px}
+  .room-products{margin-top:14px;padding-top:12px;border-top:1px dashed var(--line);display:grid;gap:5px}
+  .room-products li{
+    font-size:12px;color:var(--muted);line-height:1.5;
+    display:flex;gap:7px;
+  }
+  .room-products li::before{content:"";flex:none;width:4px;height:4px;border-radius:50%;background:#c9cfd8;margin-top:7px}
+  .room-products .more{color:var(--muted-soft)}
+  .room-empty,.scene-empty{
+    padding:44px 24px;border:1px dashed var(--line);border-radius:var(--radius-sm);
+    text-align:center;font-size:14px;color:var(--muted);background:rgba(255,255,255,.55);
+  }
+
+  /* ---------------- 设备与场景 ---------------- */
+  .dev-stats{display:flex;flex-wrap:wrap;gap:10px;margin-top:22px}
+  .chip{
+    display:inline-flex;align-items:baseline;gap:8px;
+    padding:8px 14px;border-radius:999px;
+    background:rgba(255,255,255,.045);border:1px solid var(--dark-line);
+    font-size:12.5px;color:var(--dark-sub);
+  }
+  .chip b{font-size:16px;font-weight:600;color:#fff}
+  .chip.is-nord b{color:var(--nord)}
+  .dev-layout{display:grid;grid-template-columns:minmax(0,1.58fr) minmax(0,1fr);gap:16px;align-items:start}
+  .panel{
+    background:var(--dark-card);border:1px solid var(--dark-line);
+    border-radius:var(--radius);padding:clamp(18px,2vw,24px);
+  }
+  .panel-head{display:flex;align-items:center;justify-content:space-between;gap:14px;margin-bottom:16px}
+  .panel-head h3{font-size:15.5px;font-weight:600;color:#fff}
+  .panel-head span{font-size:11.5px;color:var(--dark-muted)}
+  .btn-clear{
+    height:28px;padding:0 10px;border-radius:8px;border:1px solid rgba(136,192,208,.32);
+    background:transparent;color:var(--nord);font-size:11.5px;cursor:pointer;
+  }
+  .btn-clear:hover{background:rgba(136,192,208,.1)}
+  .dev-list{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:7px}
+  .dev{
+    display:flex;align-items:center;gap:10px;min-width:0;
+    padding:10px 12px;border-radius:10px;
+    background:rgba(255,255,255,.028);border:1px solid transparent;
+    transition:background .2s var(--ease),border-color .2s var(--ease);
+  }
+  .dev:hover{background:rgba(255,255,255,.055)}
+  .dev.is-hit{background:rgba(136,192,208,.11);border-color:rgba(136,192,208,.34)}
+  .dev-dot{flex:none;width:7px;height:7px;border-radius:50%;background:#4b505b}
+  .dev.is-on .dev-dot{background:var(--nord);box-shadow:0 0 0 4px rgba(136,192,208,.13)}
+  .dev-main{min-width:0;flex:1}
+  .dev-name{
+    font-size:13px;font-weight:500;color:rgba(255,255,255,.9);line-height:1.4;
+    white-space:nowrap;overflow:hidden;text-overflow:ellipsis;
+  }
+  .dev-name em{font-style:normal;font-size:11px;color:var(--dark-muted);margin-left:5px}
+  .dev-meta{
+    margin-top:2px;font-size:11px;color:var(--dark-muted);line-height:1.5;
+    white-space:nowrap;overflow:hidden;text-overflow:ellipsis;
+  }
+  .dev-meta .src{color:var(--nord-2);font-weight:500}
+  .dev-state{
+    flex:none;font-size:11.5px;color:var(--dark-muted);white-space:nowrap;text-align:right;
+    max-width:42%;overflow:hidden;text-overflow:ellipsis;
+  }
+  .dev.is-on .dev-state{color:var(--nord)}
+  .dev-empty{
+    padding:48px 24px;border:1px dashed rgba(255,255,255,.14);border-radius:12px;
+    text-align:center;
+  }
+  .dev-empty-ic{
+    width:38px;height:38px;margin:0 auto 14px;border-radius:50%;
+    border:1px solid rgba(255,255,255,.18);display:grid;place-items:center;
+    color:var(--dark-muted);font-size:16px;
+  }
+  .dev-empty h4{font-size:15px;font-weight:500;color:#fff}
+  .dev-empty p{margin-top:6px;font-size:12.5px;color:var(--dark-muted);line-height:1.7}
+  .scene-panel{position:static}
+  .scene-list{display:grid;gap:7px}
+  .scene{
+    width:100%;display:flex;align-items:flex-start;gap:12px;text-align:left;
+    padding:12px 14px;border-radius:11px;cursor:pointer;
+    background:rgba(255,255,255,.028);border:1px solid rgba(255,255,255,.06);
+    transition:background .2s var(--ease),border-color .2s var(--ease);
+  }
+  .scene:hover{background:rgba(255,255,255,.06)}
+  .scene.is-active{background:rgba(136,192,208,.11);border-color:rgba(136,192,208,.42)}
+  .scene-idx{
+    flex:none;width:26px;height:26px;border-radius:50%;
+    display:grid;place-items:center;font-size:10.5px;font-weight:600;
+    color:var(--nord);border:1px solid rgba(136,192,208,.34);
+    font-variant-numeric:tabular-nums;
+  }
+  .scene.is-active .scene-idx{background:var(--nord);color:#15141a;border-color:var(--nord)}
+  .scene-body{min-width:0;display:grid;gap:2px}
+  .scene-name{font-size:13.5px;font-weight:500;color:rgba(255,255,255,.94);line-height:1.4}
+  .scene-name em{font-style:normal;font-size:10.5px;font-weight:400;color:var(--dark-muted);margin-left:7px;padding:1px 6px;border-radius:999px;background:rgba(255,255,255,.06)}
+  .scene-desc{font-size:11.5px;color:var(--dark-sub);line-height:1.6;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+  .scene-meta{font-size:10.5px;color:var(--dark-muted);margin-top:2px}
+  .scene-hint{margin-top:12px;font-size:11.5px;line-height:1.65;color:var(--dark-muted)}
+  .scene-hint b{color:var(--nord);font-weight:600}
+  .scene-hit{display:flex;flex-wrap:wrap;align-items:center;gap:5px;margin-top:7px}
+  .scene-hit em{font-style:normal;font-size:10.5px;color:var(--dark-muted);margin-right:1px}
+  .scene-hit span{font-size:10.5px;line-height:1.4;padding:2px 8px;border-radius:999px;color:var(--nord);background:rgba(136,192,208,.1);border:1px solid rgba(136,192,208,.22)}
+  .scene-empty{margin-top:0;background:rgba(255,255,255,.02);border-color:rgba(255,255,255,.12);color:var(--dark-muted)}
+
+  /* ---------------- 报价 ---------------- */
+  .quote-card{background:#fff;border:1px solid var(--line-soft);border-radius:var(--radius);box-shadow:var(--shadow-soft);overflow:hidden}
+  .quote-sum{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));border-bottom:1px solid var(--line-soft)}
+  .quote-sum > div{padding:20px 24px;border-right:1px solid var(--line-soft)}
+  .quote-sum > div:last-child{border-right:0}
+  .quote-sum .lbl{font-size:12px;color:var(--muted);letter-spacing:.02em}
+  .quote-sum .val{margin-top:5px;font-size:clamp(18px,2vw,24px);font-weight:600;color:var(--ink);letter-spacing:-.01em}
+  .quote-sum .val small{font-size:11.5px;font-weight:400;color:var(--muted);margin-left:5px}
+  .quote-sum .is-final .val{color:var(--brand)}
+  .table-wrap{overflow-x:auto;-webkit-overflow-scrolling:touch}
+  table{width:100%;border-collapse:collapse;min-width:640px}
+  thead th{
+    padding:12px 18px;text-align:left;font-size:11.5px;font-weight:500;letter-spacing:.06em;
+    color:var(--muted-soft);background:#f7f8fa;white-space:nowrap;
+  }
+  thead th:nth-child(1){width:44px}
+  thead th:nth-child(4){width:72px}
+  thead th:nth-child(5){width:112px}
+  thead th:nth-child(6){width:128px}
+  thead th.r,td.r{text-align:right}
+  tbody td{padding:12px 18px;border-top:1px solid #f0f2f4;font-size:13.5px;color:var(--text);vertical-align:middle}
+  tbody tr:hover td{background:#fbfcfe}
+  td.name{color:var(--ink);font-weight:500}
+  td.name small{display:block;font-size:11.5px;font-weight:400;color:var(--muted-soft);margin-top:2px}
+  td.name small.m-space{display:none}
+  td.space{color:var(--muted)}
+  td.r{font-variant-numeric:tabular-nums;white-space:nowrap}
+  tfoot td{padding:14px 18px;border-top:1px solid var(--line);font-size:13.5px;color:var(--text);background:#fafbfd}
+  tfoot tr:last-child td{font-size:16px;font-weight:600;color:var(--ink);background:#f3f8ff}
+  tfoot tr:last-child td.r{color:var(--brand);font-size:20px}
+  .quote-note{padding:16px 20px;border-top:1px solid var(--line-soft);font-size:12px;line-height:1.7;color:var(--muted)}
+  .quote-note b{color:var(--text);font-weight:500}
+
+  /* ---------------- 服务流程与封底 ---------------- */
+  .steps{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px}
+  .step{padding:24px 22px;border-radius:var(--radius-sm);background:var(--dark-card);border:1px solid var(--dark-line)}
+  .step-no{
+    width:30px;height:30px;border-radius:50%;display:grid;place-items:center;
+    background:var(--nord);color:#15141a;font-size:11.5px;font-weight:600;
+    font-variant-numeric:tabular-nums;
+  }
+  .step h3{margin-top:14px;font-size:15.5px;font-weight:600;color:#fff}
+  .step p{margin-top:7px;font-size:13px;line-height:1.7;color:var(--dark-sub)}
+  .contact-card{
+    margin-top:clamp(26px,2.6vw,34px);padding:clamp(26px,3vw,38px);
+    border-radius:var(--radius);border:1px solid rgba(255,255,255,.12);
+    background:linear-gradient(120deg,rgba(22,119,255,.13),rgba(136,192,208,.06));
+    display:flex;align-items:center;justify-content:space-between;gap:28px;flex-wrap:wrap;
+  }
+  .contact-copy{max-width:640px}
+  .contact-copy h3{font-size:clamp(20px,2.2vw,26px);font-weight:600;color:#fff;letter-spacing:-.01em}
+  .contact-copy p{margin-top:8px;font-size:13.5px;line-height:1.75;color:var(--dark-sub)}
+  .contact-actions{display:flex;flex-wrap:wrap;gap:10px}
+  .foot{
+    margin-top:clamp(36px,4vw,52px);padding-top:22px;border-top:1px solid rgba(255,255,255,.1);
+    display:flex;justify-content:space-between;gap:14px;flex-wrap:wrap;
+    font-size:11.5px;line-height:1.8;color:var(--dark-muted);
+  }
+  .foot b{color:rgba(255,255,255,.62);font-weight:400}
+
+  /* ---------------- 状态屏 ---------------- */
+  #state{
+    min-height:calc(100svh - var(--nav-h));display:grid;place-items:center;
+    padding:48px var(--pad);background:var(--surface);
+  }
+  .state-card{max-width:440px;text-align:center}
+  .state-mark{
+    width:44px;height:44px;margin:0 auto 18px;border-radius:12px;background:var(--brand);
+    display:grid;place-items:center;color:#fff;font-weight:600;font-size:17px;
+  }
+  .state-card h2{font-size:22px;font-weight:600;color:var(--ink)}
+  .state-card p{margin-top:10px;font-size:14px;line-height:1.75;color:var(--muted)}
+  .state-card code{
+    display:inline-block;margin-top:12px;padding:3px 8px;border-radius:6px;
+    background:#f1f3f6;color:var(--muted);font-size:11.5px;word-break:break-all;
+  }
+  .state-card .btn{margin-top:22px}
+  .spinner{
+    width:26px;height:26px;margin:0 auto;border-radius:50%;
+    border:2px solid #e3e8ef;border-top-color:var(--brand);
+    animation:spin .8s linear infinite;
+  }
+  @keyframes spin{to{transform:rotate(360deg)}}
+
+  .to-top{
+    position:fixed;right:20px;bottom:20px;z-index:55;
+    width:42px;height:42px;border-radius:50%;border:1px solid rgba(255,255,255,.18);
+    background:var(--brand);color:#fff;cursor:pointer;
+    display:grid;place-items:center;box-shadow:0 8px 24px rgba(22,119,255,.3);
+  }
+  .to-top:hover{background:var(--brand-deep)}
+
+  /* ---------------- 响应式 ---------------- */
+  @media (max-width:1120px){
+    .dev-layout{grid-template-columns:1fr}
+    .scene-panel{position:static}
+    .scene-list{grid-template-columns:1fr 1fr}
+    .steps{grid-template-columns:1fr 1fr}
+  }
+  @media (max-width:980px){
+    .hero-inner{grid-template-columns:1fr}
+    .hero{min-height:auto;padding-top:clamp(28px,5vw,44px)}
+    .hero-visual{order:2;max-width:720px}
+    .hero h1{max-width:100%}
+    .hero-metrics{grid-template-columns:repeat(4,minmax(0,1fr))}
+    .ov-grid{grid-template-columns:1fr}
+    .ov-stats{grid-template-columns:repeat(3,minmax(0,1fr))}
+    .stat{flex-direction:column;align-items:flex-start;gap:4px;padding:18px}
+    .stat::before{width:100%;height:2px;right:0;bottom:auto}
+    .stat-label{white-space:normal}
+    .feature-grid{grid-template-columns:1fr}
+    .space-stage img{aspect-ratio:16/9}
+  }
+  @media (max-width:760px){
+    body{font-size:15px}
+    .ov-stats{grid-template-columns:1fr 1fr}
+    .hero-metrics{grid-template-columns:1fr 1fr;gap:18px 14px}
+    .metric-label{white-space:normal}
+    .hero-cta .btn{flex:1 1 auto}
+    .dev-list{grid-template-columns:1fr}
+    .scene-list{grid-template-columns:1fr}
+    .quote-sum{grid-template-columns:1fr}
+    .quote-sum > div{border-right:0;border-bottom:1px solid var(--line-soft);padding:14px 20px;display:flex;align-items:baseline;justify-content:space-between;gap:12px}
+    .quote-sum > div:last-child{border-bottom:0}
+    .quote-sum .val{margin-top:0}
+    .steps{grid-template-columns:1fr}
+    .contact-card{align-items:flex-start}
+    .contact-actions{width:100%}
+    .contact-actions .btn{flex:1 1 auto}
+    .stage-shade{flex-direction:column;align-items:flex-start}
+    .stage-shade .btn{width:100%}
+    .space-head .btn{width:100%}
+    table{min-width:0;table-layout:fixed}
+    thead th:nth-child(1){width:30px}
+    thead th:nth-child(4){width:46px}
+    thead th:nth-child(6){width:128px}
+    tfoot tr:last-child td{font-size:17px}
+    tfoot tr:last-child td.r{font-size:17px}
+    tbody td,thead th{padding-left:10px;padding-right:10px}
+    td.name{word-break:break-word}
+    .col-space,.col-price{display:none}
+    .m-space{display:block}
+    td.name small.m-space{display:block}
+    .to-top{display:none}
+    .room-grid{grid-template-columns:1fr}
+  }
+  @media (max-width:420px){
+    .bar-row{grid-template-columns:70px minmax(0,1fr) 68px;gap:10px}
+    .bar-name{font-size:12.5px}
+    .bar-val{font-size:12px}
+    .hero-metrics{grid-template-columns:1fr 1fr}
+    .btn{padding:0 18px}
+  }
+  @media (prefers-reduced-motion:reduce){
+    html{scroll-behavior:auto}
+    *,*::before,*::after{animation-duration:.001ms!important;transition-duration:.001ms!important}
+  }
+
+  /* ---------------- 打印 ---------------- */
+  @media print{
+    .nav,.nav-mobile,.to-top,.stage-shade .btn,.contact-actions,.hero-cta{display:none!important}
+    body{background:#fff}
+    .sec{padding:28px 0;break-inside:avoid}
+    .hero{min-height:auto;padding:36px 0}
+    .visual-frame,.space-stage{box-shadow:none}
+    .panel,.scene,.step,.contact-card{border-color:#ddd;background:#fff;color:#15141a}
+    .dev-name,.scene-name,.step h3,.contact-copy h3,.sec-dark .sec-title{color:#15141a}
+    .dev-meta,.scene-desc,.step p,.contact-copy p,.sec-dark .sec-sub{color:#555}
+  }
+</style>
+</head>
+<body>
+<a class="skip" href="#overview" style="position:absolute;left:-9999px;top:0;z-index:100;background:#1677ff;color:#fff;padding:10px 16px" onfocus="this.style.left='8px';this.style.top='8px'" onblur="this.style.left='-9999px'">跳到主要内容</a>
+
+<header class="nav" id="nav">
+  <div class="wrap nav-inner">
+    <a class="brand" href="#hero" aria-label="智能空间平台 方案演示">
+      <span class="brand-mark" aria-hidden="true">智</span>
+      <span class="brand-name">智能空间平台</span>
+      <span class="brand-sub">方案演示</span>
+    </a>
+    <nav class="nav-links" aria-label="页面导航">
+      <a href="#overview" data-nav="overview">总览</a>
+      <a href="#space" data-nav="space">3D 空间</a>
+      <a href="#rooms" data-nav="rooms">空间清单</a>
+      <a href="#devices" data-nav="devices">设备与场景</a>
+      <a href="#quote" data-nav="quote">报价</a>
+      <a href="#contact" data-nav="contact">联系</a>
+    </nav>
+    <button class="nav-toggle" type="button" id="navToggle" aria-label="打开导航菜单" aria-expanded="false" aria-controls="navMobile">
+      <span aria-hidden="true"></span>
+    </button>
+  </div>
+  <div class="nav-mobile" id="navMobile">
+    <a href="#overview" data-nav="overview">总览</a>
+    <a href="#space" data-nav="space">3D 空间</a>
+    <a href="#rooms" data-nav="rooms">空间清单</a>
+    <a href="#devices" data-nav="devices">设备与场景</a>
+    <a href="#quote" data-nav="quote">报价</a>
+    <a href="#contact" data-nav="contact">联系</a>
+  </div>
+</header>
+
+<div id="state">
+  <div class="state-card" id="stateLoading">
+    <div class="state-mark" aria-hidden="true">智</div>
+    <div class="spinner" aria-hidden="true"></div>
+    <h2 style="margin-top:16px">方案加载中</h2>
+    <p>正在读取空间、设备与报价数据。</p>
+  </div>
+  <div class="state-card" id="stateError" hidden>
+    <div class="state-mark" aria-hidden="true">!</div>
+    <h2 id="stateTitle">方案暂时无法打开</h2>
+    <p id="stateDesc">请检查网络后重试。</p>
+    <code id="stateCode" hidden></code>
+    <div><button class="btn btn-primary" type="button" id="stateRetry">重新加载</button></div>
+  </div>
+</div>
+
+<main id="main" hidden>
+  <!-- ================= Hero ================= -->
+  <section class="hero" id="hero">
+    <div class="wrap hero-inner">
+      <div class="hero-copy">
+        <p class="hero-kicker">全屋智能 · 客户方案</p>
+        <h1 id="heroTitle">全屋智能方案</h1>
+        <p class="hero-lede" id="heroLede"></p>
+        <div class="hero-metrics" id="heroMetrics"></div>
+        <div class="hero-cta">
+          <a class="btn btn-primary" id="heroViewer" href="#" target="_blank" rel="noopener">
+            查看 3D 空间
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M5 12h13m0 0-5-5m5 5-5 5"/></svg>
+          </a>
+          <a class="btn btn-ghost" id="heroPptx" target="_blank" rel="noopener" href="#">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M12 4v11m0 0 4-4m-4 4-4-4M5 19h14"/></svg>
+            下载方案 PPT
+          </a>
+        </div>
+      </div>
+      <div class="hero-visual">
+        <figure class="visual-frame" id="heroFrame">
+          <img id="heroImg" alt="方案空间效果图">
+          <div class="visual-fallback bp" id="heroFallback" hidden></div>
+          <span class="visual-badge" id="heroBadge">效果图</span>
+          <figcaption class="visual-cap">
+            <span id="heroCap">方案空间</span>
+            <span id="heroCap2"></span>
+          </figcaption>
+        </figure>
+      </div>
+    </div>
+  </section>
+
+  <!-- ================= 户型总览 ================= -->
+  <section class="sec sec-light" id="overview">
+    <div class="wrap">
+      <div class="sec-head">
+        <p class="eyebrow"><span data-secno>01</span>&nbsp;/&nbsp;户型总览</p>
+        <h2 class="sec-title">先看空间，再看配置</h2>
+        <p class="sec-sub">面积取自方案户型数据，设备点位按房间归位。房间清单按套内面积从大到小排列。</p>
+      </div>
+      <div class="ov-grid">
+        <div class="ov-stats" id="ovStats"></div>
+        <div class="bars-card">
+          <div class="card-head">
+            <h3 id="barsTitle">房间面积</h3>
+            <span id="barsNote"></span>
+          </div>
+          <div id="areaBars"></div>
+          <div class="bar-foot">
+            <span>单位：平方米（㎡）</span>
+            <span id="barsTotal"></span>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ================= 3D 空间 ================= -->
+  <section class="sec sec-dark" id="space">
+    <div class="wrap">
+      <div class="space-head">
+        <div class="sec-head">
+          <p class="eyebrow"><span data-secno>02</span>&nbsp;/&nbsp;3D 空间</p>
+          <h2 class="sec-title">在 3D 里走一遍再决定</h2>
+          <p class="sec-sub">拖拽旋转、缩放查看，对照房间与设备点位。点开交互演示可切换视角，查看灯光、窗帘与空调的实际位置。</p>
+        </div>
+        <a class="btn btn-primary" id="spaceViewer" href="#" target="_blank" rel="noopener">
+          打开 3D 交互演示
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M5 12h13m0 0-5-5m5 5-5 5"/></svg>
+        </a>
+      </div>
+      <div class="space-stage" id="spaceStage">
+        <img id="spaceImg" alt="方案 3D 空间效果">
+        <div class="visual-fallback bp" id="spaceFallback" hidden></div>
+        <div class="stage-shade">
+          <div class="stage-caption" id="spaceCap"></div>
+          <span class="visual-badge" id="spaceBadge" style="position:static">3D 效果图</span>
+        </div>
+      </div>
+      <div class="feature-grid">
+        <article class="feature">
+          <div class="feature-no">01</div>
+          <h3>自由旋转</h3>
+          <p>拖拽旋转与滚轮缩放，从任意角度查看空间关系，不必只看一张固定角度的图。</p>
+        </article>
+        <article class="feature">
+          <div class="feature-no">02</div>
+          <h3>视角预设</h3>
+          <p>俯视、斜视与楼层切换，快速对位现场；汇报时可以按讲解顺序切换视角。</p>
+        </article>
+        <article class="feature">
+          <div class="feature-no">03</div>
+          <h3>设备联动</h3>
+          <p>在 3D 场景中查看灯光、窗帘与空调的位置与开关状态，点位与清单一一对应。</p>
+        </article>
+      </div>
+    </div>
+  </section>
+
+  <!-- ================= 空间清单 ================= -->
+  <section class="sec sec-light" id="rooms">
+    <div class="wrap">
+      <div class="sec-head">
+        <p class="eyebrow"><span data-secno>03</span>&nbsp;/&nbsp;空间清单</p>
+        <h2 class="sec-title">每个房间配置了什么</h2>
+        <p class="sec-sub">房间面积、家具件数与设备点位数均来自方案数据。设备清单只列已落位的点位，未分配的不计入房间。</p>
+      </div>
+      <div class="room-grid" id="roomGrid"></div>
+    </div>
+  </section>
+
+  <!-- ================= 设备与场景 ================= -->
+  <section class="sec sec-dark" id="devices">
+    <div class="wrap">
+      <div class="sec-head">
+        <p class="eyebrow"><span data-secno>04</span>&nbsp;/&nbsp;设备与场景</p>
+        <h2 class="sec-title">设备逐台落位，场景逐条对应</h2>
+        <p class="sec-sub">左侧为方案内的设备点位与当前状态，右侧为场景联动。选择场景，会在上方空间清单与设备列表中高亮涉及的房间与设备。</p>
+        <div class="dev-stats" id="devStats"></div>
+      </div>
+      <div class="dev-layout">
+        <div class="panel">
+          <div class="panel-head">
+            <h3>设备点位</h3>
+            <span id="devNote">按房间归位</span>
+          </div>
+          <div class="dev-list" id="devList"></div>
+          <div class="dev-empty" id="devEmpty" hidden>
+            <div class="dev-empty-ic" aria-hidden="true">—</div>
+            <h4>该方案暂未配置设备点位</h4>
+            <p>设备清单为空时，本页只保留空间与方案说明，不展示空列表。</p>
+          </div>
+        </div>
+        <aside class="panel scene-panel">
+          <div class="panel-head">
+            <h3>场景联动</h3>
+            <button class="btn-clear" type="button" id="clearScene" hidden>清除高亮</button>
+          </div>
+          <div class="scene-list" id="sceneList"></div>
+          <div class="scene-empty" id="sceneEmpty" hidden>该方案暂未配置场景联动</div>
+          <p class="scene-hint" id="sceneHint">选择场景，可查看它涉及哪些房间与设备点位。</p>
+        </aside>
+      </div>
+    </div>
+  </section>
+
+  <!-- ================= 报价 ================= -->
+  <section class="sec sec-light" id="quote" hidden>
+    <div class="wrap">
+      <div class="sec-head">
+        <p class="eyebrow"><span data-secno>05</span>&nbsp;/&nbsp;报价</p>
+        <h2 class="sec-title">设备清单与金额口径</h2>
+        <p class="sec-sub">明细按设备原价列示，合计为方案折后金额。设备清单价不等同于工程总价，最终以门店正式报价单为准。</p>
+      </div>
+      <div class="quote-card">
+        <div class="quote-sum" id="quoteSum"></div>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>#</th>
+                <th>设备</th>
+                <th class="col-space">空间</th>
+                <th class="r">数量</th>
+                <th class="r col-price">单价</th>
+                <th class="r">小计</th>
+              </tr>
+            </thead>
+            <tbody id="quoteBody"></tbody>
+            <tfoot id="quoteFoot"></tfoot>
+          </table>
+        </div>
+        <div class="quote-note" id="quoteNote"></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ================= 服务流程 / 封底 ================= -->
+  <section class="sec sec-dark" id="contact">
+    <div class="wrap">
+      <div class="sec-head">
+        <p class="eyebrow"><span data-secno>06</span>&nbsp;/&nbsp;服务流程</p>
+        <h2 class="sec-title">从沟通到交付，四步落地</h2>
+        <p class="sec-sub">方案确认后再进场，设备安装与场景联调由同一套清单对齐，避免点位与实物对不上。</p>
+      </div>
+      <div class="steps">
+        <article class="step">
+          <div class="step-no">01</div>
+          <h3>需求沟通</h3>
+          <p>现场量房，确认家庭成员、使用习惯与预算区间，明确必须实现的空间。</p>
+        </article>
+        <article class="step">
+          <div class="step-no">02</div>
+          <h3>方案设计</h3>
+          <p>按房间落位点位，输出空间、设备与报价清单；调整配置同步更新清单。</p>
+        </article>
+        <article class="step">
+          <div class="step-no">03</div>
+          <h3>现场调试</h3>
+          <p>设备安装后统一联调，场景逐条实测，确认灯光、窗帘与空调响应正常。</p>
+        </article>
+        <article class="step">
+          <div class="step-no">04</div>
+          <h3>交付培训</h3>
+          <p>完成面板、App 与场景使用培训，交代售后方式与常见问题的处理路径。</p>
+        </article>
+      </div>
+      <div class="contact-card">
+        <div class="contact-copy">
+          <h3>需要调整点位或重新核算？</h3>
+          <p>联系方案师，按实际户型与预算调整配置。本页空间、设备与报价均来自当前方案版本，改动后以新版本为准。</p>
+        </div>
+        <div class="contact-actions">
+          <a class="btn btn-primary" id="contactPptx" target="_blank" rel="noopener" href="#">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M12 4v11m0 0 4-4m-4 4-4-4M5 19h14"/></svg>
+            下载方案 PPT
+          </a>
+          <a class="btn btn-ghost" id="contactViewer" href="#" target="_blank" rel="noopener">打开 3D 演示</a>
+        </div>
+      </div>
+      <footer class="foot">
+        <span><b>智能空间平台</b> · 客户方案演示</span>
+        <span id="footMeta"></span>
+      </footer>
+    </div>
+  </section>
+</main>
+
+<button class="to-top" type="button" id="toTop" aria-label="回到顶部" hidden>
+  <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M12 19V5m0 0-6 6m6-6 6 6"/></svg>
+</button>
+
+<script>
+(function () {
+  'use strict';
+
+  var API_PREFIX = '/admin-api';
+  var TENANT_ID = '1';
+  var SITE_ORIGIN = 'https://smart-space.example.com';
+  var NEED_ABS = location.protocol === 'file:';
+  var API_BASE = NEED_ABS ? SITE_ORIGIN + API_PREFIX : API_PREFIX;
+
+  var $ = function (sel, root) { return (root || document).querySelector(sel); };
+  var $$ = function (sel, root) { return Array.prototype.slice.call((root || document).querySelectorAll(sel)); };
+
+  function esc(v) {
+    return String(v == null ? '' : v).replace(/[&<>"']/g, function (c) {
+      return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c];
+    });
+  }
+  function num(v) {
+    var n = typeof v === 'number' ? v : parseFloat(v);
+    return isFinite(n) ? n : null;
+  }
+  function pad2(n) { return n < 10 ? '0' + n : String(n); }
+  function fmtArea(v) {
+    var n = num(v);
+    if (n == null) return '—';
+    n = Math.round(n * 100) / 100;
+    return Math.abs(n - Math.round(n)) < 0.005 ? String(Math.round(n)) : String(n);
+  }
+  function fmtMoney(v) {
+    var n = num(v);
+    return '¥' + (n == null ? 0 : n).toLocaleString('zh-CN', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+  }
+  function imgUrl(path) {
+    if (typeof path !== 'string') return '';
+    path = path.trim();
+    if (!path) return '';
+    if (/^https?:\/\//i.test(path)) return path;
+    if (/^\/\//.test(path)) return NEED_ABS ? 'https:' + path : path;
+    if (NEED_ABS && path.charAt(0) === '/') return SITE_ORIGIN + path;
+    return path;
+  }
+  function safeParse(v) {
+    if (v == null) return null;
+    if (typeof v === 'object') return v;
+    if (typeof v !== 'string' || !v.trim()) return null;
+    try { return JSON.parse(v); } catch (e) { return null; }
+  }
+
+  var DOMAIN_LABEL = {
+    light: '灯光', switch: '开关', cover: '窗帘', climate: '空调', sensor: '传感器',
+    media: '影音', lock: '门锁', vacuum: '清洁', fan: '新风', camera: '安防',
+    humidifier: '加湿', water_heater: '热水'
+  };
+  var HVAC_LABEL = { cool: '制冷', heat: '制热', auto: '自动', dry: '除湿', fan_only: '送风', off: '关闭' };
+
+  var params = new URLSearchParams(location.search);
+  var state = {
+    token: (params.get('token') || '').trim(),
+    planId: (params.get('planId') || '').trim(),
+    model: null,
+    activeScene: -1
+  };
+
+  function showError(title, desc, code) {
+    $('#stateLoading').hidden = true;
+    var box = $('#stateError');
+    box.hidden = false;
+    $('#stateTitle').textContent = title;
+    $('#stateDesc').textContent = desc;
+    var c = $('#stateCode');
+    if (code) { c.hidden = false; c.textContent = code; } else { c.hidden = true; c.textContent = ''; }
+    $('#stateRetry').hidden = !state.token;
+  }
+
+  /* ---------------- 数据归一化 ---------------- */
+  function normalize(data) {
+    var plan = data.plan || {};
+    var fps = (plan.floorplans || []).filter(Boolean);
+    var fpWithData = null;
+    for (var i = 0; i < fps.length; i++) {
+      var f = fps[i];
+      if ((f.rooms && f.rooms.length) || (f.items && f.items.length)) { fpWithData = f; break; }
+    }
+    if (!fpWithData) fpWithData = fps[0] || {};
+    var primary = fpWithData;
+
+    var rooms = [];
+    var items = [];
+    fps.forEach(function (f) {
+      (f.rooms || []).forEach(function (r) {
+        rooms.push(Object.assign({}, r, { floorIndex: f.floorIndex }));
+      });
+      (f.items || []).forEach(function (it) {
+        items.push(Object.assign({}, it, { floorIndex: f.floorIndex }));
+      });
+    });
+    if (!rooms.length && (primary.rooms || []).length) rooms = primary.rooms.slice();
+
+    var doc = data.doc || {};
+    var pages = doc.pages || [];
+    var quoteData = null;
+    var spaces = null;
+    pages.forEach(function (p) {
+      if (!quoteData && p && p.quoteData) quoteData = p.quoteData;
+      if (!spaces && p && p.spaces && p.spaces.length) spaces = p.spaces;
+    });
+
+    var coverSub = '';
+    pages.some(function (p) { if (p && p.type === 'cover' && p.subtitle) { coverSub = String(p.subtitle); return true; } return false; });
+
+    var roomById = {};
+    rooms.forEach(function (r) { if (r.id) roomById[r.id] = r; });
+
+    var scenes = (data.scenes && data.scenes.length ? data.scenes : (plan.scenes || [])).filter(Boolean);
+    var entityMap = data.entityItemMap || {};
+    var itemById = {};
+    items.forEach(function (it) { if (it.id) itemById[it.id] = it; });
+
+    var totalArea = 0;
+    var hasArea = false;
+    var totalFurniture = 0;
+    var hasFurniture = false;
+    rooms.forEach(function (r) {
+      var a = num(r.areaSqm);
+      if (a != null) { totalArea += a; hasArea = true; }
+      if (typeof r.furnitureCount === 'number') { totalFurniture += r.furnitureCount; hasFurniture = true; }
+    });
+
+    var floorCount = fps.filter(function (f) { return (f.rooms || []).length > 0; }).length || 1;
+
+    var haCount = 0;
+    var onCount = 0;
+    var offCount = 0;
+    items.forEach(function (it) {
+      var v = it.deviceVisual || {};
+      if (v.source === 'ha') haCount++;
+      if (v.on === true) onCount++;
+      if (v.available === false || /unavailable/i.test(String(v.stateText || ''))) offCount++;
+    });
+
+    var renderSrc = '';
+    var renderKind = '';
+    for (var j = 0; j < fps.length; j++) {
+      if (fps[j].renderImageLight) { renderSrc = fps[j].renderImageLight; renderKind = 'render'; break; }
+    }
+    if (!renderSrc) {
+      for (var k = 0; k < fps.length; k++) {
+        if (fps[k].imageUrl) { renderSrc = fps[k].imageUrl; renderKind = 'plan'; break; }
+      }
+    }
+
+    return {
+      raw: data, plan: plan, pages: pages, quoteData: quoteData, spaces: spaces,
+      rooms: rooms, items: items, roomById: roomById, itemById: itemById,
+      scenes: scenes, entityMap: entityMap, coverSub: coverSub,
+      totalArea: hasArea ? Math.round(totalArea * 100) / 100 : null,
+      totalFurniture: hasFurniture ? totalFurniture : null,
+      floorCount: floorCount, haCount: haCount, onCount: onCount, offCount: offCount,
+      src: imgUrl(renderSrc), kind: renderKind || (renderSrc ? 'render' : ''),
+      allowPrice: data.allowPrice !== false,
+      primary: primary,
+      planId: state.planId || plan.planId || '',
+      planName: plan.planName || '全屋智能方案',
+      planNo: plan.planNo || ''
+    };
+  }
+
+  /* ---------------- 图片与降级图纸 ---------------- */
+  function drawBlueprint(el) {
+    if (!el) return;
+    var m = state.model;
+    el.innerHTML = '';
+    var roomList = (m && m.rooms || []).filter(function (r) {
+      return num(r.rectW) != null && num(r.rectH) != null;
+    });
+    if (!roomList.length) {
+      var v = document.createElement('div');
+      v.className = 'bp-void';
+      v.innerHTML = '<span>空间数据待补充</span>';
+      el.appendChild(v);
+      return;
+    }
+    var minX = Infinity, minY = Infinity, maxX = -Infinity, maxY = -Infinity;
+    roomList.forEach(function (r) {
+      var x = num(r.rectX), y = num(r.rectY), w = num(r.rectW), h = num(r.rectH);
+      minX = Math.min(minX, x); minY = Math.min(minY, y);
+      maxX = Math.max(maxX, x + w); maxY = Math.max(maxY, y + h);
+    });
+    var spanX = maxX - minX || 1, spanY = maxY - minY || 1;
+    var scale = Math.min(88 / spanX, 82 / spanY);
+    var offX = (100 - spanX * scale) / 2, offY = (100 - spanY * scale) / 2;
+    roomList.forEach(function (r) {
+      var d = document.createElement('div');
+      d.className = 'bp-room';
+      var x = num(r.rectX), y = num(r.rectY), w = num(r.rectW), h = num(r.rectH);
+      d.style.left = (offX + (x - minX) * scale) + '%';
+      d.style.top = (offY + (y - minY) * scale) + '%';
+      d.style.width = (w * scale) + '%';
+      d.style.height = (h * scale) + '%';
+      d.textContent = r.name + ' · ' + fmtArea(r.areaSqm) + '㎡';
+      el.appendChild(d);
+    });
+  }
+
+  function bindImage(img, fallback, src, kind) {
+    var frame = img.parentElement;
+    function useFallback() {
+      img.hidden = true;
+      fallback.hidden = false;
+      if (frame) frame.classList.add('is-fallback');
+      drawBlueprint(fallback);
+    }
+    if (!src) {
+      useFallback();
+      return;
+    }
+    img.onerror = useFallback;
+    img.onload = function () {
+      img.hidden = false;
+      fallback.hidden = true;
+      if (frame) frame.classList.remove('is-fallback');
+    };
+    img.src = src;
+    if (kind === 'plan' && frame) frame.classList.add('is-plan');
+  }
+
+  /* ---------------- 渲染各区块 ---------------- */
+  function renderHero(m) {
+    $('#heroTitle').textContent = m.planName;
+    var ledeHtml = '';
+    if (m.coverSub) ledeHtml += '为' + esc(m.coverSub) + '定制。';
+    ledeHtml += '覆盖 <b>' + m.rooms.length + ' 个空间</b>、<b>' + m.items.length + ' 个设备点位</b>';
+    if (m.totalArea != null) ledeHtml += '，套内净面积 <b>' + fmtArea(m.totalArea) + ' ㎡</b>';
+    ledeHtml += '。';
+    if (m.scenes.length) ledeHtml += '已配置 ' + m.scenes.length + ' 个场景联动。';
+    $('#heroLede').innerHTML = ledeHtml;
+
+    var metrics = [
+      { v: m.rooms.length, u: '个', l: '空间' },
+      { v: m.totalArea == null ? '—' : fmtArea(m.totalArea), u: '㎡', l: '套内净面积' }
+    ];
+    if (m.totalFurniture != null) metrics.push({ v: String(m.totalFurniture), u: '件', l: '家具模型' });
+    metrics.push({ v: m.items.length, u: '个', l: '设备点位' });
+    $('#heroMetrics').innerHTML = metrics.map(function (x) {
+      return '<div class="metric"><div class="metric-val num">' + esc(x.v) + '<span class="metric-unit">' + esc(x.u) + '</span></div><div class="metric-label">' + esc(x.l) + '</div></div>';
+    }).join('');
+
+    var cap = m.primary.name || '户型平面';
+    $('#heroCap').textContent = cap;
+    $('#heroCap2').textContent = m.totalArea == null ? '' : fmtArea(m.totalArea) + ' ㎡ · ' + m.rooms.length + ' 个空间';
+    $('#heroBadge').textContent = m.kind === 'plan' ? '户型底图' : (m.kind === 'render' ? '3D 效果图' : '空间示意');
+    bindImage($('#heroImg'), $('#heroFallback'), m.src, m.kind);
+
+    var viewer = '/plan/viewer?id=' + encodeURIComponent(m.planId) + '&token=' + encodeURIComponent(state.token);
+    if (NEED_ABS) viewer = SITE_ORIGIN + viewer;
+    $('#heroViewer').href = viewer;
+    $('#spaceViewer').href = viewer;
+    $('#contactViewer').href = viewer;
+
+    var pptx = API_PREFIX + '/saas/plan/share/public/' + encodeURIComponent(state.token) + '/pptx';
+    if (NEED_ABS) pptx = SITE_ORIGIN + pptx;
+    $('#heroPptx').href = pptx;
+    $('#contactPptx').href = pptx;
+  }
+
+  function renderOverview(m) {
+    var stats = [
+      { v: m.rooms.length, u: '间', l: '房间数' },
+      { v: m.totalArea == null ? '—' : fmtArea(m.totalArea), u: '㎡', l: '套内净面积' },
+      { v: m.floorCount, u: '层', l: '有数据的楼层' }
+    ];
+    if (m.totalFurniture != null) stats.push({ v: m.totalFurniture, u: '件', l: '家具模型' });
+    $('#ovStats').innerHTML = stats.map(function (s) {
+      return '<div class="stat"><div class="stat-val num">' + esc(s.v) + '<small>' + esc(s.u) + '</small></div><div class="stat-label">' + esc(s.l) + '</div></div>';
+    }).join('');
+
+    var sorted = m.rooms.slice().sort(function (a, b) { return (num(b.areaSqm) || 0) - (num(a.areaSqm) || 0); });
+    var top = sorted.slice(0, 6);
+    var max = num(top[0] && top[0].areaSqm) || 1;
+    $('#barsTitle').textContent = '房间面积 · 前 ' + top.length + ' 名';
+    $('#barsNote').textContent = '共 ' + m.rooms.length + ' 间';
+    $('#areaBars').innerHTML = top.map(function (r) {
+      var a = num(r.areaSqm) || 0;
+      var w = Math.max(2, Math.round(a / max * 100));
+      return '<div class="bar-row"><span class="bar-name" title="' + esc(r.name) + '">' + esc(r.name || '未命名') + '</span>' +
+        '<div class="bar-track"><i style="width:' + w + '%"></i></div>' +
+        '<span class="bar-val num">' + fmtArea(r.areaSqm) + ' ㎡</span></div>';
+    }).join('') || '<div class="room-empty">暂无房间面积数据</div>';
+    $('#barsTotal').textContent = m.totalArea == null ? '' : '合计 ' + fmtArea(m.totalArea) + ' ㎡';
+  }
+
+  function renderSpace(m) {
+    var cap = '<b>' + esc(m.kind === 'plan' ? '户型平面与点位' : (m.kind === 'render' ? '方案 3D 效果' : '空间示意')) + '</b>';
+    cap += esc((m.primary.name || '空间') + (m.totalArea != null ? ' · ' + fmtArea(m.totalArea) + ' ㎡' : ''));
+    $('#spaceCap').innerHTML = cap;
+    $('#spaceBadge').textContent = m.kind === 'plan' ? '户型底图' : (m.kind === 'render' ? '3D 效果图' : '空间示意');
+    bindImage($('#spaceImg'), $('#spaceFallback'), m.src, m.kind);
+    if (m.kind === 'plan') $('#spaceStage').classList.add('is-plan');
+  }
+
+  function renderRooms(m) {
+    var spacesByName = {};
+    (m.spaces || []).forEach(function (s) { if (s && s.roomName) spacesByName[s.roomName] = s; });
+    var maxArea = 1;
+    m.rooms.forEach(function (r) { maxArea = Math.max(maxArea, num(r.areaSqm) || 0); });
+    var sorted = m.rooms.slice().sort(function (a, b) { return (num(b.areaSqm) || 0) - (num(a.areaSqm) || 0); });
+    if (!sorted.length) {
+      $('#roomGrid').innerHTML = '<div class="room-empty">该方案暂未录入房间数据</div>';
+      return;
+    }
+    $('#roomGrid').innerHTML = sorted.map(function (r) {
+      var devs = m.items.filter(function (it) { return it.roomId && r.id && it.roomId === r.id; }).length;
+      var area = num(r.areaSqm);
+      var width = Math.max(2, Math.round((area || 0) / maxArea * 100));
+      var share = (m.totalArea && area != null) ? Math.round(area / m.totalArea * 1000) / 10 : null;
+      var furn = typeof r.furnitureCount === 'number' ? r.furnitureCount + ' 件' : '—';
+      var sp = spacesByName[r.name];
+      var prods = (sp && sp.products) || [];
+      var prodHtml = '';
+      if (prods.length) {
+        var shown = prods.slice(0, 3);
+        prodHtml = '<ul class="room-products">' + shown.map(function (p) { return '<li>' + esc(p) + '</li>'; }).join('') +
+          (prods.length > shown.length ? '<li class="more">另 ' + (prods.length - shown.length) + ' 项设备</li>' : '') + '</ul>';
+      }
+      return '<article class="room" data-room="' + esc(r.id || '') + '">' +
+        '<div class="room-top"><h3>' + esc(r.name || '未命名房间') + '</h3>' +
+        '<span class="room-area num">' + fmtArea(r.areaSqm) + '<small>㎡</small></span></div>' +
+        '<div class="room-meta"><span>设备 ' + devs + ' 个点位</span><span>家具 ' + esc(furn) + '</span>' +
+        (share == null ? '' : '<span>占全屋 ' + share + '%</span>') + '</div>' +
+        '<div class="room-bar"><i style="width:' + width + '%"></i></div>' +
+        prodHtml + '</article>';
+    }).join('');
+  }
+
+  function deviceState(it) {
+    var v = it.deviceVisual || {};
+    if (v.available === false) return { text: '未在线', on: false };
+    var text = v.stateText;
+    if (!text) {
+      if (v.on === true) {
+        if (v.domain === 'light' || v.domain === 'switch') {
+          text = '开';
+          if (v.brightnessPct != null) text += ' · ' + v.brightnessPct + '%';
+          if (v.colorTempK != null) text += ' · ' + v.colorTempK + 'K';
+        } else if (v.domain === 'cover') {
+          text = '开' + (v.positionPct != null ? ' · ' + v.positionPct + '%' : '');
+        } else if (v.domain === 'climate') {
+          text = (HVAC_LABEL[v.hvacMode] || v.hvacMode || '运行') + (v.targetTemp != null ? ' · ' + v.targetTemp + '℃' : '');
+        } else {
+          text = '开';
+        }
+      } else if (v.on === false) {
+        text = '关';
+      } else {
+        text = '—';
+      }
+    }
+    if (/unavailable/i.test(text)) text = '未在线';
+    return { text: text, on: v.on === true };
+  }
+
+  function renderDevices(m) {
+    var stats = [
+      { l: '设备点位', v: m.items.length, nord: false },
+      { l: '已接入 HA', v: m.haCount, nord: true },
+      { l: '场景', v: m.scenes.length, nord: false }
+    ];
+    $('#devStats').innerHTML = stats.map(function (s) {
+      return '<span class="chip' + (s.nord ? ' is-nord' : '') + '"><b class="num">' + s.v + '</b>' + esc(s.l) + '</span>';
+    }).join('');
+    $('#devNote').textContent = '共 ' + m.items.length + ' 个点位 · ' + m.onCount + ' 个开启' + (m.offCount ? ' · ' + m.offCount + ' 个未在线' : '');
+
+    var list = $('#devList');
+    if (!m.items.length) {
+      list.hidden = true;
+      $('#devEmpty').hidden = false;
+      return;
+    }
+    list.hidden = false;
+    $('#devEmpty').hidden = true;
+    list.innerHTML = m.items.map(function (it) {
+      var v = it.deviceVisual || {};
+      var st = deviceState(it);
+      var room = m.roomById[it.roomId];
+      var roomName = room ? room.name : '未分配房间';
+      var domain = DOMAIN_LABEL[v.domain || it.deviceDomain] || v.domain || it.deviceDomain || '设备';
+      var src = v.source === 'ha' ? 'HA' : (v.source === 'local' ? '本地' : '');
+      var qty = num(it.quantity);
+      var qtyHtml = qty && qty > 1 ? '<em>×' + qty + '</em>' : '';
+      return '<div class="dev' + (st.on ? ' is-on' : '') + '" data-room="' + esc(it.roomId || '') + '" data-item="' + esc(it.id || '') + '" title="' + esc((it.productName || '设备') + ' · ' + roomName + ' · ' + st.text) + '">' +
+        '<span class="dev-dot" aria-hidden="true"></span>' +
+        '<div class="dev-main"><div class="dev-name">' + esc(it.productName || '设备') + qtyHtml + '</div>' +
+        '<div class="dev-meta">' + esc(roomName) + ' · ' + esc(domain) + (src ? ' · <b class="src">' + esc(src) + '</b>' : '') + '</div></div>' +
+        '<span class="dev-state">' + esc(st.text) + '</span></div>';
+    }).join('');
+  }
+
+  function sceneRoomIds(scene) {
+    var set = {};
+    var actions = (scene && scene.actions) || [];
+    actions.forEach(function (a) {
+      var itemId = state.model.entityMap[a && a.entityId];
+      var it = itemId ? state.model.itemById[itemId] : null;
+      if (it && it.roomId) set[it.roomId] = true;
+    });
+    return set;
+  }
+  function sceneItemIds(scene) {
+    var set = {};
+    ((scene && scene.actions) || []).forEach(function (a) {
+      var itemId = state.model.entityMap[a && a.entityId];
+      if (itemId && state.model.itemById[itemId]) set[itemId] = true;
+    });
+    return set;
+  }
+
+  function renderScenes(m) {
+    var list = $('#sceneList');
+    if (!m.scenes.length) {
+      list.innerHTML = '';
+      $('#sceneEmpty').hidden = false;
+      $('#sceneHint').hidden = true;
+      return;
+    }
+    $('#sceneEmpty').hidden = true;
+    $('#sceneHint').hidden = false;
+    list.innerHTML = m.scenes.map(function (s, i) {
+      var roomSet = sceneRoomIds(s);
+      var roomNames = m.rooms.filter(function (r) { return roomSet[r.id]; }).map(function (r) { return r.name; });
+      var acts = (s.actions || []).length;
+      var desc = s.description ? '<span class="scene-desc">' + esc(s.description) + '</span>' : '';
+      var detail = roomNames.length ? '<span class="scene-hit" hidden><em>涉及房间</em>' +
+        roomNames.map(function (n) { return '<span>' + esc(n) + '</span>'; }).join('') + '</span>' : '';
+      return '<button type="button" class="scene" data-scene="' + i + '" aria-pressed="false">' +
+        '<span class="scene-idx num">' + pad2(i + 1) + '</span>' +
+        '<span class="scene-body"><span class="scene-name">' + esc(s.name || '未命名场景') +
+        (s.category ? '<em>' + esc(s.category) + '</em>' : '') + '</span>' + desc +
+        '<span class="scene-meta">' + acts + ' 个动作' + (roomNames.length ? ' · 涉及 ' + roomNames.length + ' 个房间' : ' · 未关联房间') + '</span>' +
+        detail + '</span></button>';
+    }).join('');
+  }
+
+  function clearSceneHighlight() {
+    state.activeScene = -1;
+    $$('.scene').forEach(function (el) {
+      el.classList.remove('is-active');
+      el.setAttribute('aria-pressed', 'false');
+      var d = el.querySelector('.scene-hit');
+      if (d) d.hidden = true;
+    });
+    $$('.room').forEach(function (el) { el.classList.remove('is-hit'); });
+    $$('.dev').forEach(function (el) { el.classList.remove('is-hit'); });
+    $('#clearScene').hidden = true;
+    var hint = $('#sceneHint');
+    hint.hidden = false;
+    hint.innerHTML = '选择场景，可查看它涉及哪些房间与设备点位。';
+  }
+
+  function activateScene(idx) {
+    var m = state.model;
+    var scene = m.scenes[idx];
+    if (!scene) return;
+    window.__PLAN_SHOW__.activeScene = scene.name || '';
+    if (state.activeScene === idx) { clearSceneHighlight(); return; }
+    state.activeScene = idx;
+    var rooms = sceneRoomIds(scene);
+    var items = sceneItemIds(scene);
+    $$('.scene').forEach(function (el) {
+      var on = +el.getAttribute('data-scene') === idx;
+      el.classList.toggle('is-active', on);
+      el.setAttribute('aria-pressed', on ? 'true' : 'false');
+      var d = el.querySelector('.scene-hit');
+      if (d) d.hidden = !on;
+    });
+    $$('.room').forEach(function (el) { el.classList.toggle('is-hit', !!rooms[el.getAttribute('data-room')]); });
+    $$('.dev').forEach(function (el) { el.classList.toggle('is-hit', !!items[el.getAttribute('data-item')]); });
+    $('#clearScene').hidden = false;
+    var hint = $('#sceneHint');
+    var rc = Object.keys(rooms).length, ic = Object.keys(items).length;
+    if (rc || ic) {
+      hint.innerHTML = '已高亮 <b>' + rc + '</b> 个房间 · <b>' + ic + '</b> 个设备点位，涉及房间见当前场景卡片。';
+    } else {
+      hint.textContent = '该场景未关联到本方案的房间与设备点位。';
+    }
+  }
+
+  function renderQuote(m) {
+    var section = $('#quote');
+    var rows = m.items.map(function (it) {
+      var qty = num(it.quantity) || 1;
+      var unit = num(it.originPrice);
+      if (unit == null) unit = num(it.finalPrice);
+      if (unit == null) unit = num(it.amount);
+      if (unit == null) unit = 0;
+      return { name: it.productName || '设备', room: (m.roomById[it.roomId] || {}).name || '未分配', qty: qty, unit: unit, sub: unit * qty };
+    });
+    var subtotal = rows.reduce(function (s, r) { return s + r.sub; }, 0);
+    if (!m.allowPrice || !rows.length || subtotal <= 0) {
+      section.hidden = true;
+      $$('[data-nav="quote"]').forEach(function (a) { a.hidden = true; });
+      return false;
+    }
+    section.hidden = false;
+
+    var qd = m.quoteData || {};
+    var discount = num(qd.discount);
+    if (discount == null) discount = num(m.plan.discount);
+    if (discount == null) discount = 1;
+    var total = num(qd.totalAmount);
+    if (total == null) total = subtotal;
+    var discountAmount = num(qd.discountAmount);
+    if (discountAmount == null) discountAmount = total - total * discount;
+    var finalAmount = num(qd.finalAmount);
+    if (finalAmount == null) finalAmount = total * discount;
+
+    var discountText = discount >= 1 ? '无折扣' : (Math.round(discount * 100) / 10) + ' 折';
+    $('#quoteSum').innerHTML =
+      '<div><div class="lbl">设备原价合计</div><div class="val num">' + fmtMoney(total) + '<small>' + rows.length + ' 项</small></div></div>' +
+      '<div><div class="lbl">方案折扣</div><div class="val num">' + esc(discountText) + '<small>减免 ' + fmtMoney(discountAmount) + '</small></div></div>' +
+      '<div class="is-final"><div class="lbl">应付合计</div><div class="val num">' + fmtMoney(finalAmount) + '</div></div>';
+
+    $('#quoteBody').innerHTML = rows.map(function (r, i) {
+      return '<tr><td class="num" style="color:#9aa1ac">' + (i + 1) + '</td>' +
+        '<td class="name">' + esc(r.name) + '<small class="m-space">' + esc(r.room) + '</small></td>' +
+        '<td class="space col-space">' + esc(r.room) + '</td>' +
+        '<td class="r num">' + r.qty + '</td>' +
+        '<td class="r num col-price">' + fmtMoney(r.unit) + '</td>' +
+        '<td class="r num">' + fmtMoney(r.sub) + '</td></tr>';
+    }).join('');
+
+    $('#quoteFoot').innerHTML =
+      '<tr><td colspan="2">合计</td><td class="col-space"></td><td class="r num">' + rows.reduce(function (s, r) { return s + r.qty; }, 0) + '</td><td class="col-price"></td><td class="r num">' + fmtMoney(total) + '</td></tr>' +
+      (discount < 1 ? '<tr><td colspan="2">方案折扣</td><td class="col-space"></td><td></td><td class="col-price"></td><td class="r num">−' + fmtMoney(discountAmount) + '</td></tr>' : '') +
+      '<tr><td colspan="2">应付合计</td><td class="col-space"></td><td></td><td class="col-price"></td><td class="r num">' + fmtMoney(finalAmount) + '</td></tr>';
+
+    var note = qd.note || '设备清单价不含辅材、人工与调试，工程总价以门店正式报价单为准。';
+    $('#quoteNote').innerHTML = '<b>口径说明：</b>' + esc(note) +
+      (qd.installFeeLabel || qd.debugFeeLabel ? ' 安装与调试：' + esc(qd.installFeeLabel || qd.debugFeeLabel) + '。' : '');
+    return true;
+  }
+
+  function renderContact(m) {
+    var meta = [];
+    if (m.planNo) meta.push('方案编号 ' + m.planNo);
+    if (m.planId) meta.push('方案 ID ' + m.planId);
+    meta.push('报价以门店正式报价单为准');
+    $('#footMeta').textContent = meta.join(' · ');
+  }
+
+  function renumberSections() {
+    var n = 0;
+    $$('main section[data-secno], main .sec').forEach(function (sec) {
+      if (sec.hidden) return;
+      n++;
+      var el = sec.querySelector('[data-secno]');
+      if (el) el.textContent = pad2(n);
+    });
+  }
+
+  /* ---------------- 导航与滚动 ---------------- */
+  function initNav() {
+    var toggle = $('#navToggle');
+    var nav = $('#nav');
+    toggle.addEventListener('click', function () {
+      var open = nav.classList.toggle('is-open');
+      toggle.setAttribute('aria-expanded', open ? 'true' : 'false');
+      toggle.setAttribute('aria-label', open ? '关闭导航菜单' : '打开导航菜单');
+      document.documentElement.style.overflow = open ? 'hidden' : '';
+    });
+    $$('#navMobile a').forEach(function (a) {
+      a.addEventListener('click', function () {
+        nav.classList.remove('is-open');
+        toggle.setAttribute('aria-expanded', 'false');
+        document.documentElement.style.overflow = '';
+      });
+    });
+
+    var links = $$('.nav-links a, #navMobile a');
+    var secs = $$('main section[id]').filter(function (s) { return !s.hidden; });
+    var ticking = false;
+    function update() {
+      ticking = false;
+      var cur = secs.length ? secs[0].id : '';
+      var y = window.scrollY + 120;
+      secs.forEach(function (s) { if (s.offsetTop <= y) cur = s.id; });
+      links.forEach(function (a) {
+        var on = a.getAttribute('href') === '#' + cur;
+        a.classList.toggle('is-active', on);
+        if (on) a.setAttribute('aria-current', 'true'); else a.removeAttribute('aria-current');
+      });
+      $('#toTop').hidden = window.scrollY < 600;
+    }
+    window.addEventListener('scroll', function () {
+      if (!ticking) { ticking = true; requestAnimationFrame(update); }
+    }, { passive: true });
+    window.addEventListener('resize', function () {
+      if (window.innerWidth > 1020 && nav.classList.contains('is-open')) {
+        nav.classList.remove('is-open');
+        toggle.setAttribute('aria-expanded', 'false');
+        document.documentElement.style.overflow = '';
+      }
+    });
+    update();
+
+    $('#toTop').addEventListener('click', function () {
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    });
+  }
+
+  function initSceneEvents() {
+    $('#sceneList').addEventListener('click', function (e) {
+      var btn = e.target.closest ? e.target.closest('.scene') : null;
+      if (!btn) return;
+      activateScene(+btn.getAttribute('data-scene'));
+    });
+    $('#clearScene').addEventListener('click', clearSceneHighlight);
+  }
+
+  /* ---------------- 启动 ---------------- */
+  async function load() {
+    if (!state.token) {
+      showError('链接不完整', '缺少方案访问令牌（token）。请向方案师索取完整链接，或重新扫描二维码打开。');
+      return;
+    }
+    $('#stateLoading').hidden = false;
+    $('#stateError').hidden = true;
+    try {
+      var res = await fetch(API_BASE + '/saas/plan/share/public/' + encodeURIComponent(state.token), {
+        headers: { 'tenant-id': TENANT_ID },
+        cache: 'no-store'
+      });
+      if (!res.ok) throw new Error('HTTP ' + res.status);
+      var json = await res.json();
+      if (!json || json.code !== 0 || !json.data) throw new Error((json && (json.msg || json.message)) || '方案不存在或已过期');
+      var model = normalize(json.data);
+      state.model = model;
+      window.__PLAN_SHOW__ = {
+        ready: true,
+        planName: model.planName,
+        planId: model.planId,
+        rooms: model.rooms.length,
+        devices: model.items.length,
+        scenes: model.scenes.length,
+        haDevices: model.haCount,
+        hasQuote: false,
+        activeScene: ''
+      };
+
+      renderHero(model);
+      renderOverview(model);
+      renderSpace(model);
+      renderRooms(model);
+      renderDevices(model);
+      renderScenes(model);
+      var hasQuote = renderQuote(model);
+      window.__PLAN_SHOW__.hasQuote = hasQuote;
+      renderContact(model);
+
+      $('#state').hidden = true;
+      $('#main').hidden = false;
+      document.title = model.planName + ' · 方案演示';
+      renumberSections();
+      initNav();
+      initSceneEvents();
+
+      var devCount = $$('#devList .dev').length;
+      console.log('[plan-show] ready rooms=' + model.rooms.length + ' devices=' + devCount + ' scenes=' + model.scenes.length + ' quote=' + hasQuote);
+    } catch (err) {
+      showError('方案加载失败', '链接可能已过期，或当前网络无法访问方案服务。请稍后重试，或联系方案师重新获取链接。', err && err.message ? err.message : '');
+      console.error('[plan-show] load failed', err);
+    }
+  }
+
+  $('#stateRetry').addEventListener('click', function () { location.reload(); });
+  load();
+})();
+</script>
+</body>
+</html>

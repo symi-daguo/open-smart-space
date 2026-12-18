@@ -1,0 +1,329 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>现场抽奖 · 大屏</title>
+<style>
+  :root{
+    --bg:#080b10; --bg2:#0e141c;
+    --line:rgba(255,255,255,.10);
+    --text:#eef2f7; --dim:#8b97a8;
+    --brand:#2157ac; --brand2:#3d7dd6; --accent:#0fa99a; --gold:#ffc53d;
+  }
+  *{box-sizing:border-box;margin:0;padding:0}
+  html,body{height:100%}
+  body{
+    background:radial-gradient(120% 90% at 50% -10%, #12203a 0%, var(--bg) 55%, #05070a 100%);
+    color:var(--text); font-family:"PingFang SC","Microsoft YaHei",system-ui,sans-serif;
+    overflow:hidden; display:flex; flex-direction:column;
+  }
+  /* 顶部信息条 */
+  header{
+    display:flex; align-items:center; justify-content:space-between;
+    padding:2.2vh 3.2vw 0; flex:0 0 auto;
+  }
+  .left h1{font-size:2.4vw; font-weight:700; letter-spacing:.02em}
+  .left .sub{font-size:1.15vw; color:var(--dim); margin-top:.5vh}
+  .right{text-align:right}
+  .right .k{font-size:.95vw; color:var(--dim)}
+  .right .v{font-size:2.6vw; font-weight:800; color:var(--accent); font-variant-numeric:tabular-nums}
+
+  /* 转盘 */
+  main{flex:1 1 auto; display:flex; align-items:center; justify-content:center; position:relative; min-height:0}
+  .wheel-wrap{position:relative; width:min(62vh,46vw); aspect-ratio:1/1}
+  canvas{width:100%; height:100%; display:block; filter:drop-shadow(0 1.2vh 4vh rgba(0,0,0,.55))}
+  /* 指针：三角形压在转盘正上方 */
+  .pointer{
+    position:absolute; left:50%; top:-1.6vh; transform:translateX(-50%);
+    width:0; height:0; border-left:1.5vh solid transparent; border-right:1.5vh solid transparent;
+    border-top:2.6vh solid var(--gold); filter:drop-shadow(0 .3vh .6vh rgba(0,0,0,.6));
+  }
+  .hub{
+    position:absolute; left:50%; top:50%; transform:translate(-50%,-50%);
+    width:14%; aspect-ratio:1/1; border-radius:50%;
+    background:linear-gradient(160deg,#1b2534,#0a0f16);
+    border:.35vh solid rgba(255,255,255,.14);
+    display:flex; align-items:center; justify-content:center;
+    font-size:1vw; color:var(--dim); letter-spacing:.1em;
+  }
+
+  /* 右侧/中央结果 */
+  .panel{
+    position:absolute; inset:auto 0 0 0; display:flex; justify-content:center; pointer-events:none;
+  }
+  .idle{
+    position:absolute; left:50%; bottom:6vh; transform:translateX(-50%);
+    font-size:1.5vw; color:var(--dim); letter-spacing:.08em; text-align:center;
+  }
+  .idle b{color:var(--accent)}
+  .result{
+    position:absolute; left:50%; top:50%; transform:translate(-50%,-50%) scale(.86);
+    padding:1.5vh 1.8vw; border-radius:1.6vh;
+    background:radial-gradient(120% 120% at 50% 0%, rgba(8,12,18,.94), rgba(8,12,18,.86));
+    box-shadow:0 1vh 5vh rgba(0,0,0,.7), inset 0 0 0 1px rgba(255,255,255,.10);
+    opacity:0; pointer-events:none; transition:opacity .35s ease, transform .35s cubic-bezier(.2,1.4,.4,1);
+    text-align:center;
+  }
+  .result.show{opacity:1; transform:translate(-50%,-50%) scale(1)}
+  .result .tag{font-size:1.1vw; color:var(--gold); letter-spacing:.3em; margin-bottom:1.2vh}
+  .result .name{
+    font-size:4.2vw; font-weight:900; line-height:1.08; white-space:nowrap;
+    background:linear-gradient(180deg,#fff,#ffd97a); -webkit-background-clip:text; background-clip:text; color:transparent;
+    text-shadow:0 0 6vh rgba(255,197,61,.25);
+  }
+  .result .prize{font-size:1.35vw; color:var(--text); margin-top:1.6vh; opacity:.92}
+
+  footer{
+    flex:0 0 auto; padding:0 3.2vw 2.4vh; display:flex; align-items:center; justify-content:space-between;
+    font-size:.95vw; color:var(--dim);
+  }
+  .dots{display:flex; gap:.5vw; align-items:center}
+  .dot{width:.55vw; height:.55vw; border-radius:50%; background:var(--accent); opacity:.25}
+  .dot.on{opacity:1; box-shadow:0 0 .8vw var(--accent)}
+  .warn{color:#ffb44d}
+
+  @media (max-aspect-ratio: 1/1){
+    .left h1{font-size:4.4vw}
+    .left .sub,.right .k{font-size:2.2vw}
+    .right .v{font-size:5vw}
+    .wheel-wrap{width:min(52vh,78vw)}
+    .result .name{font-size:10vw}
+    .result .prize,.idle{font-size:3vw}
+    footer{font-size:2vw}
+  }
+</style>
+</head>
+<body>
+<header>
+  <div class="left">
+    <h1 id="title">现场抽奖</h1>
+    <div class="sub" id="sub">加载中…</div>
+  </div>
+  <div class="right">
+    <div class="k">本场候选</div>
+    <div class="v" id="count">—</div>
+  </div>
+</header>
+
+<main>
+  <div class="wheel-wrap">
+    <div class="pointer"></div>
+    <canvas id="wheel"></canvas>
+    <div class="hub" id="hub">抽奖</div>
+    <div class="result" id="result">
+      <div class="tag">中 奖</div>
+      <div class="name" id="winner">—</div>
+      <div class="prize" id="prize"></div>
+    </div>
+  </div>
+  <div class="idle" id="idle">等待主持人开奖…</div>
+</main>
+
+<footer>
+  <div id="hint">本页免登录，可投屏到第二块屏；后台点「开奖」后自动揭晓</div>
+  <div class="dots"><span class="dot on"></span><span class="dot"></span><span class="dot"></span></div>
+</footer>
+
+<script>
+(function () {
+  const API = '/admin-api/saas/scoring';
+  const Q = new URLSearchParams(location.search);
+  const SID = Q.get('sessionId') || '';
+  const TENANT = Q.get('tenantId') || '1';
+
+  const cvs = document.getElementById('wheel');
+  const ctx = cvs.getContext('2d');
+  const elTitle = document.getElementById('title');
+  const elSub = document.getElementById('sub');
+  const elCount = document.getElementById('count');
+  const elIdle = document.getElementById('idle');
+  const elResult = document.getElementById('result');
+  const elWinner = document.getElementById('winner');
+  const elPrize = document.getElementById('prize');
+  const elHint = document.getElementById('hint');
+
+  // 扇区配色：品牌蓝系 + 一个强调色，相邻不撞色
+  const COLORS = ['#2157ac', '#0fa99a', '#8a6fd1', '#c96a4b', '#3d7dd6', '#d4a017', '#2a8f86', '#4a7fb5'];
+
+  let candidates = [];
+  let winner = null;
+  let angle = 0;          // 当前旋转角（弧度）
+  let targetAngle = 0;    // 目标角
+  let spinning = false;
+  // 每次开奖自增，旧动画看到序号变了就自己退出。
+  // 没有这个，2.5s 轮询连抽两轮时会同时跑两段 rAF，两边都改 angle，转盘会抖着停在错的人身上。
+  let spinSeq = 0;
+  let booted = false;
+  let lastTs = 0;
+  let dpr = Math.min(window.devicePixelRatio || 1, 2);
+
+  function sizeCanvas() {
+    const r = cvs.getBoundingClientRect();
+    dpr = Math.min(window.devicePixelRatio || 1, 2);
+    cvs.width = Math.round(r.width * dpr);
+    cvs.height = Math.round(r.height * dpr);
+  }
+
+  function drawWheel(a) {
+    const W = cvs.width, H = cvs.height;
+    const cx = W / 2, cy = H / 2, R = Math.min(W, H) / 2 - 6 * dpr;
+    ctx.clearRect(0, 0, W, H);
+    const n = candidates.length;
+    // 空态：还没有人打分时画一个虚线占位圈，别整块填蓝（看着像"已经抽完"）
+    if (!n) {
+      ctx.beginPath();
+      ctx.arc(cx, cy, R, 0, Math.PI * 2);
+      ctx.setLineDash([12 * dpr, 10 * dpr]);
+      ctx.strokeStyle = 'rgba(255,255,255,.20)';
+      ctx.lineWidth = 4 * dpr;
+      ctx.stroke();
+      ctx.setLineDash([]);
+      return;
+    }
+    const seg = (Math.PI * 2) / n;
+
+    for (let i = 0; i < n; i++) {
+      const s = a + i * seg - Math.PI / 2 - seg / 2;
+      const e = s + seg;
+      ctx.beginPath();
+      ctx.moveTo(cx, cy);
+      ctx.arc(cx, cy, R, s, e);
+      ctx.closePath();
+      ctx.fillStyle = COLORS[i % COLORS.length];
+      ctx.fill();
+      ctx.strokeStyle = 'rgba(0,0,0,.28)';
+      ctx.lineWidth = 1.5 * dpr;
+      ctx.stroke();
+
+      // 文字沿半径排布
+      if (candidates.length) {
+        ctx.save();
+        ctx.translate(cx, cy);
+        ctx.rotate(s + seg / 2);
+        ctx.textAlign = 'right';
+        ctx.textBaseline = 'middle';
+        const fs = Math.max(13 * dpr, Math.min(30 * dpr, R * 0.12));
+        ctx.font = `600 ${fs}px "PingFang SC","Microsoft YaHei",sans-serif`;
+        ctx.fillStyle = 'rgba(255,255,255,.96)';
+        const name = String(candidates[i]);
+        const label = name.length > 7 ? name.slice(0, 6) + '…' : name;
+        ctx.fillText(label, R - 14 * dpr, 0);
+        ctx.restore();
+      }
+    }
+    // 外圈
+    ctx.beginPath();
+    ctx.arc(cx, cy, R, 0, Math.PI * 2);
+    ctx.strokeStyle = 'rgba(255,255,255,.18)';
+    ctx.lineWidth = 5 * dpr;
+    ctx.stroke();
+  }
+
+  function easeOutCubic(t) { return 1 - Math.pow(1 - t, 3); }
+
+  function spinTo(idx, turns, ms) {
+    const n = candidates.length || 1;
+    const seg = (Math.PI * 2) / n;
+    // 指针在正上方（-90°），要让第 idx 段的中线转到指针位置
+    const base = -idx * seg;
+    const start = angle % (Math.PI * 2);
+    const end = base + turns * Math.PI * 2;
+    const delta = end - start;
+    const t0 = performance.now();
+    const seq = ++spinSeq;          // 顶掉上一段动画
+    spinning = true;
+    elIdle.style.display = 'none';
+
+    return new Promise(resolve => {
+      function step(now) {
+        if (seq !== spinSeq) { resolve(false); return; }   // 被新一次开奖接管：告知调用方不要显示旧名字
+        const p = Math.min(1, (now - t0) / ms);
+        angle = start + delta * easeOutCubic(p);
+        drawWheel(angle);
+        if (p < 1) requestAnimationFrame(step);
+        else { spinning = false; resolve(true); }
+      }
+      requestAnimationFrame(step);
+    });
+  }
+
+  function showWinner(w) {
+    elWinner.textContent = w.nickname || '—';
+    elPrize.textContent = w.prizeName ? '奖品：' + w.prizeName : '';
+    elResult.classList.add('show');
+    elHint.innerHTML = w.status === 0
+      ? '请主持人确认 <b>中奖人是否在场</b>；不在场可在后台点「未到场弃奖」重抽'
+      : '本次开奖已确认';
+  }
+
+  async function fetchState() {
+    const r = await fetch(`${API}/draw/screen?sessionId=${encodeURIComponent(SID)}&tenantId=${encodeURIComponent(TENANT)}`, { cache: 'no-store' });
+    const j = await r.json();
+    if (j.code !== 0) throw new Error(j.msg || '接口返回失败');
+    return j.data || {};
+  }
+
+  async function tick() {
+    // 转盘正在转时跳过轮询：否则 2.5s 的 tick 会在 4.2s 动画中途并发进来
+    if (spinning) return;
+    try {
+      const d = await fetchState();
+      elTitle.textContent = d.teacherName ? d.teacherName : '现场抽奖';
+      elSub.textContent = `第 ${d.sessionNo || 1} 场 · 导师评分现场抽奖`;
+      const names = Array.isArray(d.candidates) ? d.candidates : [];
+      if (names.length && names.join('|') !== candidates.join('|')) {
+        candidates = names;
+        drawWheel(angle);
+      }
+      elCount.textContent = names.length || (d.candidateCount ?? 0) || 0;
+
+      const w = d.winner;
+      if (w && w.id) {
+        // 新中奖人（或换了人）才转；同一人重复轮询不重播
+        if (!winner || winner.id !== w.id || winner.nickname !== w.nickname) {
+          const prev = winner;
+          winner = w;
+          const idx = Math.max(0, candidates.indexOf(w.nickname));
+          if (candidates.length <= 1) {
+            angle = 0; drawWheel(angle); showWinner(w);
+          } else {
+            elResult.classList.remove('show');
+            const finished = await spinTo(idx, prev ? 3 : 5, prev ? 2600 : 4200);
+            if (!finished) return;   // 动画已被下一轮顶掉，别把旧名字闪到屏幕上
+            showWinner(w);
+          }
+        }
+      } else {
+        // 还没开奖：待机慢转由 loop() 统一驱动，这里不要再来一次 —— 两处都加就是双倍转速
+        if (!booted) elIdle.style.display = '';
+      }
+      booted = true;
+    } catch (e) {
+      elHint.innerHTML = '<span class="warn">数据加载失败：' + (e.message || e) + '，稍后自动重试</span>';
+    }
+  }
+
+  function loop() {
+    if (!spinning) {
+      // 待机慢转
+      if (!winner && candidates.length > 1) { angle += 0.0016; drawWheel(angle); }
+    }
+    requestAnimationFrame(loop);
+  }
+
+  if (!SID) {
+    elSub.textContent = '缺少 sessionId 参数';
+    elHint.innerHTML = '<span class="warn">链接应形如 /draw/index.html?sessionId=xxx&amp;tenantId=1</span>';
+  } else {
+    sizeCanvas();
+    drawWheel(0);
+    window.addEventListener('resize', () => { sizeCanvas(); drawWheel(angle); });
+    tick();
+    setInterval(tick, 2500);
+    requestAnimationFrame(loop);
+  }
+})();
+</script>
+</body>
+</html>

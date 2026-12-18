@@ -1,0 +1,44 @@
+# NOTICE
+
+Copyright (C) 2026 Open Smart Space Contributors
+
+Open Smart Space 自有代码以 **GNU Affero General Public License v3.0（AGPL-3.0，见 `LICENSE`）** 发布。
+以下第三方组件、字体与素材保留其各自许可与署名；上游 MIT 组件与 AGPL-3.0 兼容，并入本项目时其 MIT 许可继续有效。
+分发本仓库或其衍生作品时，请保留本文件、`LICENSE` 与各目录中的 LICENSE / LICENSE.txt / OFL.txt。
+
+## 上游框架与模板（MIT）
+
+| 组件 | 位置 | 许可与署名 |
+|---|---|---|
+| ruoyi-vue-pro（yudao 后端） | `backend/` | MIT，Copyright (c) 2021 ruoyi-vue-pro / 芋道源码 contributors（见 `backend/LICENSE`） |
+| yudao-ui-admin-vue3（管理端） | `frontend/admin/`（除 `src/views/saas`、`src/api/saas` 等自研目录） | MIT，Copyright (c) 2021-present Archer / yudao-ui-admin-vue3 contributors（见 `frontend/admin/LICENSE`） |
+| house-plan-designer（户型设计器） | `frontend/admin/public/plan-studio/` | MIT，Copyright (c) 2026 ZWD11（见同目录 `LICENSE.txt`） |
+| three.js 等前端依赖 | 构建期依赖 | MIT（见各包 LICENSE） |
+
+> `cn.iocoder.yudao` 包名与上游注释中的文档链接属于上游命名空间与署名，按 MIT 要求保留，不代表本项目品牌。
+
+## 字体
+
+| 字体 | 位置 | 许可 |
+|---|---|---|
+| Noto Sans SC | `backend/yudao-module-saas/src/main/resources/fonts/` | SIL Open Font License 1.1（随附 `OFL.txt`），用于 PPTX / PDF 导出 |
+
+管理端与业务页面使用系统字体栈；未打包任何需单独授权的商业字体。
+
+## 素材
+
+- 默认 Logo / favicon（`frontend/admin/public/logo-mark*.png`、`favicon.*`）为本项目自绘中性图标，随 AGPL-3.0 发布。
+- `frontend/admin/public/social/*.svg` 为本项目自绘的通用图标与卡片占位图。
+- 上游管理端自带的第三方示例图片（动漫头像、真人照片、风景图、客服表情包）已删除或替换为自绘占位图。
+- `frontend/admin/src/assets/` 中的 SVG 图标来自上游 MIT 仓库；其中涉及支付渠道的商标图形仅用于支付方式指示。
+
+## 运行时依赖
+
+- 后端：以 Apache-2.0 / BSD / MIT 为主（pdfbox、poi、tika、jts、hutool、redisson 等）；个别为弱 copyleft / 双许可（jsqlparser LGPL-2.1/Apache-2.0 双许可、aspectjweaver EPL、jaxb/istack EDL/EPL），均以未修改的二进制依赖形式使用。
+- 前端：以 MIT / ISC / Apache-2.0 / BSD 为主，无 GPL/AGPL；dompurify、lightningcss 为 MPL-2.0（文件级弱 copyleft），未修改其源码。
+
+## 已移除的第三方内容
+
+- 第三方表单系统（TDuck 快照前端 / 建库脚本 / 对接代码）：授权不明，已整体剥离，详见 `docs/modules.md`。
+- 微信小程序模板（saas-uniapp / sheep 模板及 uni_modules）：素材许可不完整且依赖已移除模块，已排除。
+- 上游仓库自带的 README 截图目录（`.image/`）、演示账号 / 租户 / 示例密钥与演示数据：已移除（见 `docs/license-audit.md`）。

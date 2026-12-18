@@ -1,0 +1,234 @@
+.sq {
+  background: var(--surface-card);
+  border: 1px solid var(--border-base);
+  border-radius: 14px;
+  overflow: hidden;
+}
+
+.sq__head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 14px 16px;
+  background: var(--surface-subtle);
+  border-bottom: 1px solid var(--border-base);
+}
+
+.sq__title {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  font-size: 14px;
+  font-weight: 600;
+  color: var(--text-primary);
+}
+
+.sq__sum {
+  display: inline-flex;
+  align-items: baseline;
+  gap: 10px;
+}
+
+.sq__count {
+  font-size: 12px;
+  color: var(--text-secondary);
+}
+
+.sq__amount {
+  font-size: 20px;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+  color: var(--brand-primary, var(--el-color-primary));
+}
+
+/* 视图切换：轻量分段控件，不抢报价数字的注意力 */
+.sq__tabs {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding: 10px 16px 8px;
+}
+
+.sq__tab {
+  padding: 4px 12px;
+  font-size: 12px;
+  color: var(--text-secondary);
+  cursor: pointer;
+  background: transparent;
+  border: 1px solid var(--border-base);
+  border-radius: 999px;
+
+  &.is-on {
+    color: var(--brand-primary, var(--el-color-primary));
+    background: var(--surface-subtle);
+    border-color: currentcolor;
+  }
+}
+
+.sq__tabs-hint {
+  margin-left: auto;
+  font-size: 11px;
+  color: var(--text-secondary);
+  opacity: 0.75;
+}
+
+.sq__groups {
+  padding: 0 0 4px;
+}
+
+.sq__group {
+  border-top: 1px solid var(--border-base);
+}
+
+.sq__group-head {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  width: 100%;
+  padding: 9px 16px;
+  font-size: 13px;
+  color: var(--text-primary);
+  text-align: left;
+  cursor: pointer;
+  background: transparent;
+  border: 0;
+
+  &:hover {
+    background: var(--surface-hover);
+  }
+}
+
+.sq__group-arrow {
+  color: var(--text-secondary);
+}
+
+.sq__group-name {
+  font-weight: 600;
+}
+
+.sq__group-meta {
+  font-size: 11px;
+  color: var(--text-secondary);
+}
+
+.sq__group-amount {
+  margin-left: auto;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+  color: var(--brand-primary, var(--el-color-primary));
+}
+
+.sq__table {
+  padding: 2px 0;
+}
+
+.sq__tr {
+  display: grid;
+  grid-template-columns: 1fr 56px 92px 104px;
+  gap: 8px;
+  align-items: center;
+  padding: 9px 16px;
+  font-size: 13px;
+  color: var(--text-primary);
+
+  &--head {
+    font-size: 12px;
+    color: var(--text-secondary);
+    border-bottom: 1px solid var(--border-base);
+  }
+
+  /* 分组内的行缩进一档，视觉上从属于上面的房间名 */
+  &--sub {
+    padding-left: 34px;
+    font-size: 12.5px;
+    color: var(--text-secondary);
+  }
+
+  &:not(&--head):hover {
+    background: var(--surface-hover);
+  }
+}
+
+.sq__c-name {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.sq__c-qty,
+.sq__c-price,
+.sq__c-amount {
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+}
+
+.sq__c-amount {
+  font-weight: 600;
+  color: var(--text-primary);
+}
+
+.sq__foot {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  padding: 12px 16px 14px;
+  background: var(--surface-subtle);
+  border-top: 1px solid var(--border-base);
+}
+
+.sq__line {
+  display: flex;
+  justify-content: space-between;
+  font-size: 13px;
+  color: var(--text-secondary);
+
+  &--final {
+    padding-top: 6px;
+    font-size: 14px;
+    color: var(--text-primary);
+    border-top: 1px dashed var(--border-base);
+  }
+}
+
+/* 口径说明跟在文字后面，小一号、淡一档，不抢金额 */
+.sq__hint {
+  margin-left: 6px;
+  font-size: 11px;
+  font-style: normal;
+  color: var(--text-secondary);
+  opacity: 0.85;
+}
+
+/* 优惠是减项，用一档弱化的颜色区分于加项 */
+.sq__line--cut {
+  color: var(--text-secondary);
+}
+
+.sq__final {
+  font-size: 22px;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+  color: var(--brand-primary, var(--el-color-primary));
+}
+
+.sq__note {
+  margin: 4px 0 0;
+  font-size: 11px;
+  line-height: 1.6;
+  color: var(--text-secondary);
+}
+
+/*
+ * 打印只出册子。
+ *
+ * 这块是网页上的「看完效果顺手看价格」，不是给纸用的：
+ * 它有按房间/按产品的切换和分组折叠，打到 338×190 的幻灯片纸上会占掉前三页，
+ * 客户拿到的 PDF 第一页变成设备清单、封面跑到第四页 —— 就不像一份 PPT 了。
+ * 册子里的报价页仍在（第 8 页），价格不会丢。
+ */
+@media print {
+  .sq {
+    display: none !important;
+  }
+}

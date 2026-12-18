@@ -1,0 +1,18 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32" width="32" height="32">
+  <!--
+    品牌中性图标：三根递增立柱 + 渐变底
+    不用具体字母或房子图形，避免绑定某个品牌名；
+    三柱递增表达「从设计到交付逐级推进」，也像设备/门店的分层堆叠。
+    换品牌时把这个文件替换掉即可，或在「品牌白标 → 标签图标」里配 URL 覆盖。
+  -->
+  <defs>
+    <linearGradient id="brandGrad" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#4F46E5" />
+      <stop offset="100%" stop-color="#6D3BEF" />
+    </linearGradient>
+  </defs>
+  <rect width="32" height="32" rx="7" fill="url(#brandGrad)" />
+  <rect x="7" y="18" width="4.4" height="7" rx="1.6" fill="#ffffff" opacity="0.6" />
+  <rect x="13.8" y="13.5" width="4.4" height="11.5" rx="1.6" fill="#ffffff" opacity="0.82" />
+  <rect x="20.6" y="8.5" width="4.4" height="16.5" rx="1.6" fill="#ffffff" />
+</svg>

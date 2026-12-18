@@ -1,0 +1,44 @@
+# 开发指南
+
+## 环境要求
+
+- JDK 25（后端编译与运行）
+- Node.js >= 26（验证版本 26.13.1）、pnpm >= 12.18（`packageManager` 指定 12.18.0）
+- Docker Desktop（本地 PostgreSQL 18 + Redis）
+- Python 3（可选，用于 `scripts/verify-schema.py`）
+
+## 常用命令
+
+```bash
+# 后端编译（跳过测试）
+cd backend && mvn -B -DskipTests -Dmaven.test.skip=true package
+
+# 只编译 saas 模块（更快）
+cd backend && mvn -B -DskipTests -pl yudao-module-saas -am compile
+
+# 前端管理端开发 / 生产构建
+cd frontend/admin && pnpm install && pnpm dev        # 本地开发服务
+cd frontend/admin && pnpm build:prod                 # 输出 dist-prod
+
+# 诊断 H5
+cd frontend/apps/diagnosis && pnpm install && pnpm build
+
+# 库表一致性
+python3 scripts/verify-schema.py --help 2>/dev/null || python3 scripts/verify-schema.py
+
+# 本地验收
+cd deploy/local && bash verify.sh
+```
+
+## 数据库变更
+
+- 结构变更直接更新 `backend/sql/init/03-schema.sql`（开发库可用本地 PostgreSQL 导出的 schema 对齐）。
+- 菜单 / 角色 / 默认品牌属于种子数据，维护在 `backend/sql/init/04-seed.sql`。
+- 不要提交只适用于某一台服务器的临时修复 SQL 或个人账号数据。
+
+## 代码规范
+
+- 后端：分层 Controller → Service → Mapper/DO；包名沿用 `cn.iocoder.yudao.module.saas.*`（上游框架命名空间）。
+- 前端：业务页在 `frontend/admin/src/views/saas/`；API 在 `src/api/saas/`；颜色与品牌变量走 `brand.css` 与 `brand_config`，不要硬编码品牌名。
+- 提交前确认未新增任何品牌字面量、真实域名/IP、个人账号或密钥；图片/字体/图标需在 `NOTICE` 登记来源与许可。
+- 不提交 `node_modules/`、`target/`、`dist*`、`.env.local`。

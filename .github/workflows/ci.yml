@@ -1,0 +1,43 @@
+name: CI
+
+on:
+  push:
+    branches: [ main ]
+  pull_request:
+
+jobs:
+  backend:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '25'
+          cache: maven
+      - name: Build backend
+        working-directory: backend
+        run: mvn -B -DskipTests -Dmaven.test.skip=true package
+
+  frontend:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: pnpm/action-setup@v4
+        with:
+          version: 12.18.0
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 26
+          cache: pnpm
+          cache-dependency-path: frontend/admin/pnpm-lock.yaml
+      - name: Build admin
+        working-directory: frontend/admin
+        run: |
+          pnpm install --no-frozen-lockfile
+          pnpm build:prod
+      - name: Build diagnosis H5
+        working-directory: frontend/apps/diagnosis
+        run: |
+          pnpm install --no-frozen-lockfile
+          pnpm build

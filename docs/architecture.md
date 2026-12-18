@@ -1,0 +1,64 @@
+# 架构说明
+
+## 总览
+
+Open Smart Space 采用前后端分离 + 单库多租户（PostgreSQL `tenant_id`）架构：
+
+```
+浏览器（管理后台 / 客户演示页 / 诊断 H5 / 大屏）
+        │  HTTPS
+        ▼
+      nginx ── 静态资源（Vue 3 管理端 + 独立 H5 应用）
+        │  /admin-api 反向代理
+        ▼
+  Spring Boot 4（JDK 25，端口 48080）
+    ├── yudao-framework          公共框架（Web / Security / MyBatis / Redis / 多租户 / 数据权限 / Excel / 定时任务）
+    ├── yudao-module-system      用户 / 角色 / 菜单 / 租户 / 字典 / 日志
+    ├── yudao-module-infra       文件 / 代码生成 / 定时任务 / 配置
+    ├── yudao-module-saas        ★ 自研业务域（见下）
+    └── yudao-module-fms         财务（凭证 / 账簿 / 报表 / 结账）
+        │
+        ├── PostgreSQL 18 + pgvector（业务库，多租户）
+        ├── Redis 8.2（缓存 / 令牌 / Redisson）
+        └── 外部集成：Home Assistant（设备控制）、对象存储、可选大模型 API、frp
+```
+
+## 自研业务域（`backend/yudao-module-saas`）
+
+| 子域 | 包前缀 | 说明 |
+|---|---|---|
+| 客户 | `customer` | 客户档案、客户池、预约、渠道、自定义字段 |
+| 产品 | `product` | 产品库、价格等级、图片、点位图标、3D 模型资产、Excel 导入 |
+| 方案 | `plan` | 方案、户型、房间、墙体、门窗、点位、报价、分享、交付册、PPTX/PDF 导出 |
+| 合同 | `contract` | 合同模板、签署、印章 |
+| 项目 | `project` | 项目、任务、巡检、签到、文档、验收 |
+| 库存 / 采购 | `stock`、`purchase` | 批次、出入库、盘点、序列号、供应商、采购单 |
+| 售后 | `aftersale` | 工单、类型、解决方式、成本结算 |
+| 设备 IoT | `iot` | HA 实例、设备、场景、告警、空间、frp、授权、大屏配置 |
+| 知识库 | `kb` | 文档解析、切片、向量化、检索问答 |
+| Agent | `agent` | API Key、策略、工具、审计、对话、网关 |
+| 教务 / 活动 | `edu`、`scoring`、`verify`、`mkt` | 课程、班级、报名、排课、考勤、评分、核销、抽奖 |
+| 财务（项目侧） | `finance` | 财务科目、凭证、收支（与 `fms` 财务模块配合） |
+| 白标 | `brand` | 品牌名、Logo、主题色、主题包、知识库开关 |
+| 平台支付 | `pay` | 微信支付 v3 自实现（`saas_pay_order`） |
+
+## 前端结构
+
+- `frontend/admin`：管理后台。上游 `yudao-ui-admin-vue3` 源码 + 自研页面 `src/views/saas/**`
+  + 静态单页 `public/{plan-studio,plan-deck,plan-show,plan-view,immersive,score,game,draw,doc-templates}`。
+- `frontend/packages/theme`：默认品牌与主题色定义（`brand.ts`，默认值中性占位，可被后端 `brand_config` 覆盖）。
+- `frontend/apps/diagnosis`：能力诊断 H5（Vue 3 + Vite，`base=/diagnosis/`）。
+- `frontend/apps/promo`：宣传落地页（纯静态）。
+
+## 数据与初始化
+
+- 库表：`backend/sql/init/03-schema.sql` 定义 155 张业务表；上游基线 49 张见 `01-upstream.sql`、Quartz 11 张见 `02-quartz.sql`（全库合计 215 张）。
+- 种子：`04-seed.sql` 写入启用的菜单（842 条）、角色、默认租户与中性品牌配置。
+- 一致性：`scripts/verify-schema.py` 扫描 `@TableName` 与 `@TableField`，对比库表缺失列与租户忽略表登记。
+
+## 设计约束
+
+- 多租户：`yudao.tenant.enable=true`，框架按 `tenant_id` 过滤；无 `tenant_id` 的表需登记 `ignore-tables`。
+- 免登录边界：仅品牌配置、分享页、大屏公开接口、支付回调等显式白名单接口；其余接口必须登录。
+- 上传/导出：文件字段走 `infra_file_config`；大文件上传默认限制 64MB/128MB。
+- 性能：演示页 3D 渲染全部在客户端（three.js），服务端只提供数据与静态资源；静态资源由 nginx gzip。

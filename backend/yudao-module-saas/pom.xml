@@ -1,0 +1,126 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<project xmlns="http://maven.apache.org/POM/4.0.0"
+         xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+         xsi:schemaLocation="http://maven.apache.org/POM/4.0.0 http://maven.apache.org/xsd/maven-4.0.0.xsd">
+    <parent>
+        <groupId>cn.iocoder.boot</groupId>
+        <artifactId>yudao</artifactId>
+        <version>${revision}</version>
+    </parent>
+    <modelVersion>4.0.0</modelVersion>
+    <artifactId>yudao-module-saas</artifactId>
+    <packaging>jar</packaging>
+
+    <name>${project.artifactId}</name>
+    <description>
+        saas 包下，智能空间门店连锁平台的业务模块。
+        包含：客户（crm_）、产品库（prd_）、方案与报价（plan_）、
+        项目施工（prj_）、库存（stock_）、品牌白标（brand_）、Agent 授权（agent_）
+    </description>
+
+    <dependencies>
+        <dependency>
+            <groupId>cn.iocoder.boot</groupId>
+            <artifactId>yudao-module-system</artifactId>
+            <version>${revision}</version>
+        </dependency>
+        <dependency>
+            <groupId>cn.iocoder.boot</groupId>
+            <artifactId>yudao-module-infra</artifactId>
+            <version>${revision}</version>
+        </dependency>
+
+        <!-- 业务组件 -->
+        <dependency>
+            <groupId>cn.iocoder.boot</groupId>
+            <artifactId>yudao-spring-boot-starter-biz-tenant</artifactId>
+        </dependency>
+
+        <!-- Web 相关 -->
+        <dependency>
+            <groupId>cn.iocoder.boot</groupId>
+            <artifactId>yudao-spring-boot-starter-web</artifactId>
+        </dependency>
+        <dependency>
+            <groupId>cn.iocoder.boot</groupId>
+            <artifactId>yudao-spring-boot-starter-security</artifactId>
+        </dependency>
+
+        <!-- DB 相关 -->
+        <dependency>
+            <groupId>cn.iocoder.boot</groupId>
+            <artifactId>yudao-spring-boot-starter-mybatis</artifactId>
+        </dependency>
+
+        <!-- 校验注解 -->
+        <dependency>
+            <groupId>org.springframework.boot</groupId>
+            <artifactId>spring-boot-starter-validation</artifactId>
+        </dependency>
+
+        <!-- 测试相关 -->
+        <dependency>
+            <groupId>cn.iocoder.boot</groupId>
+            <artifactId>yudao-spring-boot-starter-test</artifactId>
+            <scope>test</scope>
+        </dependency>
+        <!-- PostgreSQL 驱动：仅编译期需要（JsonbTypeHandler 用到 PGobject）。
+             starter-mybatis 里是 optional 不传递，运行时由 yudao-server 提供。 -->
+        <dependency>
+            <groupId>org.postgresql</groupId>
+            <artifactId>postgresql</artifactId>
+            <scope>provided</scope>
+        </dependency>
+
+        <!-- 电子合同 PDF 生成与数字签名。
+             选 Apache PDFBox 3.0.8 而不是 DocuSeal / Documenso / OpenSign 的理由：
+             1) 那三个都是独立服务（Ruby on Rails / Next.js / Parse Server + MongoDB），
+                要额外部署、额外数据库、额外运维，与单体 Spring Boot + PG 架构格格不入；
+             2) 全部是 AGPL-3.0，商业 SaaS 用它会触发「修改后通过网络提供服务必须开源」；
+             3) PDFBox 是 Apache-2.0（可闭源商用）+ Apache 顶级项目 + 纯 Java 库，
+                直接进依赖即可，还能做真正的 PKCS#7 数字签名（防篡改），不只是贴图。
+             详见 docs/decisions/ADR-001-电子合同方案选型.md -->
+        <dependency>
+            <groupId>org.apache.pdfbox</groupId>
+            <artifactId>pdfbox</artifactId>
+            <version>3.0.8</version>
+        </dependency>
+
+        <!--
+            知识库文档解析。只引 core + pdf + microsoft 三个模块（约 25~30MB），
+            不引 tika-parsers-standard-package（会拖 60+ 个 parser，约 70MB）。
+            版本由 yudao-dependencies 的 tika-core.version 统一管理（3.3.3）。
+        -->
+        <dependency>
+            <groupId>org.apache.tika</groupId>
+            <artifactId>tika-core</artifactId>
+        </dependency>
+        <dependency>
+            <groupId>org.apache.tika</groupId>
+            <artifactId>tika-parser-pdf-module</artifactId>
+        </dependency>
+        <dependency>
+            <groupId>org.apache.tika</groupId>
+            <artifactId>tika-parser-microsoft-module</artifactId>
+        </dependency>
+
+        <!-- 平面几何：设计器导入时按墙图求房间围合面（节点化 + Polygonizer + 内缩）。
+             选 JTS 而不是自己写扫描线/环拼接：T 形与十字墙的节点化、共线合并、
+             带洞面判定都是坑，JTS 是 OGC 简单要素规范的参考实现（LocationTech，EPL-2.0/EDL）。
+             只用 1.19.0 一个 jar，无传递依赖。 -->
+        <dependency>
+            <groupId>org.locationtech.jts</groupId>
+            <artifactId>jts-core</artifactId>
+            <version>1.19.0</version>
+        </dependency>
+
+
+        <!-- PPTX 生成需要 OOXML 全量 schema（POI 5.5.1）。
+             Tika 4.0 起不再按旧版传递 poi-ooxml-full，这里显式声明。 -->
+        <dependency>
+            <groupId>org.apache.poi</groupId>
+            <artifactId>poi-ooxml-full</artifactId>
+            <version>5.5.1</version>
+        </dependency>
+    </dependencies>
+</project>

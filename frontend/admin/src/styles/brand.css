@@ -1,0 +1,1430 @@
+/**
+ * 品牌视觉覆盖（本项目定制）
+ *
+ * 思路：不改 RuoYi 源码里的变量原值，而是用更高优先级的选择器覆盖，
+ * 这样以后升级 RuoYi 不会冲突，也方便回滚。
+ *
+ * 三区配色：
+ *   顶栏 深墨 #17407f  ｜  侧栏 白 #FFFFFF  ｜  内容 浅灰工作台
+ *
+ * 硬规约：
+ *   1. 语义色不随主题变 ——「红 = 施工中」是行业约定
+ *   2. 品牌渐变仅用于主按钮与 AI 元素，卡片背景一律纯色
+ *   3. 所有颜色走 CSS 变量，组件里不硬编码
+ *
+ * ── 2026-10-29 修正（0.1.4） ──────────────────────────────
+ * 之前这里声明的是 --app-content-bg，而组件真正消费的是
+ * --app-content-bg-color（定义在 styles/var.css），变量名差一个后缀，
+ * 于是「内容区」这一区的品牌色从未生效：侧栏是白的、内容区也是近白（#f5f7f9），
+ * 白卡片落在近白底上，层次只剩 1px 边框，整屏糊成一片。
+ * 本次同时做四件事：
+ *   1. 变量名对齐，内容区改用真正的浅灰工作台底色 --surface-page；
+ *   2. 补齐内容区所需的 Element Plus 语义变量（表头/分页/输入/弹窗/标签）；
+ *   3. 把本文件下面所有硬编码色值改为变量引用（原文注释写着「不硬编码」，
+ *      实际下面全是 #ffffff / #f5f6fa / #17407f，自相矛盾）；
+ *   4. 工具栏里 success/warning/danger 描边按钮统一降为中性，
+ *      只有主操作抢眼，悬停才给语义色（原来一排按钮三四个颜色）。
+ */
+
+/* ============================================================
+   展示舞台（方案演示 / 客户交付册）
+
+   用途：把一份「作品」（户型图、交付册页面）放在深灰墙面上看。
+   展厅挂画不会用白墙，客户看方案时也一样 —— 深色舞台能让浅色页面
+   浮起来，页面之间的分界靠阴影而不是靠描边。
+
+   它不跟随明暗主题：舞台是「展陈空间」，两个主题下都该是同一面墙。
+   ============================================================ */
+:root {
+  --surface-stage: #14161a; /* 舞台底色 */
+  --surface-stage-edge: rgb(255 255 255 / 6%); /* 舞台上的卡片细边 */
+  --shadow-stage: 0 24px 60px -14px rgb(0 0 0 / 55%), 0 2px 8px rgb(0 0 0 / 30%);
+  --text-on-stage: #eceef2; /* 舞台上的主文字 */
+  --text-on-stage-dim: #9aa0ac; /* 舞台上的次要文字 */
+  /* 卡片圆角：与明暗主题无关，放 :root 供 EP 外部消费者继承
+     （如 .el-timeline-right-content）；.el-card 自身由文件末尾 .el-card.el-card 覆盖。 */
+  --el-card-border-radius: 8px;
+}
+
+/* ============================================================
+   浅色主题变量（只作用于非暗色，避免污染 .dark）
+   ============================================================ */
+html:not(.dark) {
+  /* ---- 品牌主色（靛蓝）与渐变终点 ---- */
+  --brand-primary: #2157ac;
+  --brand-primary-end: #2e6bd6;
+  --brand-accent: #0fa99a;
+  --brand-gradient: linear-gradient(135deg, #2157ac 0%, #2e6bd6 100%);
+  --ink: #17407f;
+
+  /* ---- Element Plus 主色联动 ----
+   * 色阶必须与 --el-color-primary 同色相（H=217°）。
+   * 历史问题：light-3/5/7/8/dark-2 曾取值 #837bf0 / #a7a1f5 / #cbc8f9 /
+   * #dddbfb / #3f38b7（H=244°，紫），导致 --el-link-hover-text-color、
+   * --el-button-hover-border-color、--el-tag-hover-color 全部从蓝跳紫。
+   * 现值按 mix(#fff, #2157ac, n×10%) 实算。
+   */
+  --el-color-primary: #2157ac;
+  --el-color-primary-light-3: #6489c5;
+  --el-color-primary-light-5: #90abd6;
+  --el-color-primary-light-7: #bccde6;
+  --el-color-primary-light-8: #d3ddee;
+  --el-color-primary-light-9: #e9eef7;
+  --el-color-primary-dark-2: #1a468a;
+
+  /* ---- 表面层（内容区层次的地基）---- */
+  /* 工作台底色：与白卡片的明度差必须够大，否则卡片「浮不起来」。
+     #F1F2F7 只有约 4% 的亮度差，实测整屏仍像一片白，故加深到 #EBEDF4
+     （约 8%），既看得出层次又不会显得脏。 */
+  --surface-page: #ebedf4;
+  /*
+   * 户型演示区画布底色 = 页面底色。
+   *
+   * 走过的弯路：为了让画布和效果图自带的留白（#b6b7b7）对齐，把这里设成 #b9bac0，
+   * 结果是页面上凭空出现一块**更深的灰方块** —— 图纸没融进去，反而多了一层色块。
+   * 正解是让画布等于页面色，再由图纸自己淡出（ViewerStage 的 edgeFadeMask）。
+   */
+  --stage-canvas: var(--surface-page);
+  --surface-card: #ffffff; /* 卡片 / 表格 / 弹窗 */
+  --surface-subtle: #f7f7fa; /* 表头、次级填充 */
+  --surface-hover: #fafafc; /* 行悬停 */
+  --surface-input: #ffffff; /* 输入框 */
+
+  /* ---- 描边 ---- */
+  --border-base: #e7e7ef; /* 卡片、输入框主边框 */
+  --border-subtle: #f0f0f5; /* 表格行分隔 */
+  --border-strong: #d8d8e4; /* 悬停时的中性强调 */
+
+  /* ---- 文字 ---- */
+  --text-primary: #17407f;
+  --text-regular: #4a4a5c;
+  /* 原 #8a8a9e 在浅灰底(#ebedf4)上对比只有 2.89，低于 WCAG 3:1；加深到 #666a7d（≈4.55:1）
+     暗色段另有取值(#a3a6ad)，不受影响 */
+  --text-secondary: #666a7d;
+  --text-placeholder: #a8a8b8;
+
+  /*
+   * ---- 强调文字色（主色作为「文字」时用，不是按钮填充） ----
+   *
+   * 为什么必须跟按钮主色分开：
+   *   #2157ac 当按钮底 + 白字是 5.6:1，合格；
+   *   但同一个 #2157ac 当文字压在深色底 #141414 上只有 2.66:1，不合格。
+   *   一个变量同时担「填充底」和「文字色」两个角色，必然有一头不达标。
+   *   所以拆成 --brand-primary（填充）+ --accent-text（文字）。
+   *   金额、折扣、链接、主色标签的文字一律用 --accent-text。
+   */
+  --accent-text: #2157ac;
+
+  /* 危险/错误文字色：深色下 #B91C1C 只有 2.58:1，必须单独给一套亮红 */
+  --danger-text: #b91c1c;
+  --warning-text: #b45309;
+  --success-text: #047857;
+
+  /* ---- 小标签 / 代码块底色（原 #f5f6fa 系硬编码收敛到这里） ---- */
+  --surface-chip: #f5f6fa;
+
+  /* ---- 状态底色（浅色版；深色版在 html.dark 里另给一套） ---- */
+  --state-warning-bg: #fffbeb;
+  --state-warning-border: #fde68a;
+  --state-danger-bg: #fef2f2;
+  --state-danger-border: #fecaca;
+  --state-success-bg: #f0fbf5;
+  --state-success-border: #a7f3d0;
+  --state-info-bg: #eef2ff;
+  --state-info-border: #c7d2fe;
+
+  /* ---- 三区配色 ---- */
+  /* 顶栏：深墨 */
+  --top-header-bg-color: #17407f;
+  --top-header-text-color: #e6ebf5;
+  --top-header-hover-color: rgba(255, 255, 255, 0.08);
+
+  /* 侧栏：白 */
+  --left-menu-bg-color: #ffffff;
+  --left-menu-bg-light-color: #f7f7fa;
+  --left-menu-bg-active-color: #e8f0fe;
+  --left-menu-text-color: #4a4a5c;
+  --left-menu-text-active-color: #2157ac;
+  --left-menu-collapse-bg-active-color: #e8f0fe;
+
+  /* logo */
+  --logo-title-text-color: #ffffff;
+
+  /* 内容区底色（RuoYi 组件真正消费的变量名，之前这里写错成 --app-content-bg） */
+  --app-content-bg-color: var(--surface-page);
+
+  /* ---- 把上面这套映射进 Element Plus 语义变量 ---- */
+  --el-bg-color: var(--surface-card);
+  --el-bg-color-page: var(--surface-page);
+  --el-bg-color-overlay: var(--surface-card);
+  --el-fill-color: var(--surface-subtle);
+  --el-fill-color-light: var(--surface-subtle);
+  --el-fill-color-lighter: var(--surface-hover);
+  --el-fill-color-blank: var(--surface-card);
+  --el-border-color: var(--border-base);
+  --el-border-color-light: var(--border-base);
+  --el-border-color-lighter: var(--border-subtle);
+  --el-border-color-extra-light: var(--surface-subtle);
+  --el-text-color-primary: var(--text-primary);
+  --el-text-color-regular: var(--text-regular);
+  --el-text-color-secondary: var(--text-secondary);
+  --el-text-color-placeholder: var(--text-placeholder);
+  --el-mask-color: rgba(28, 27, 46, 0.45);
+}
+
+/* ============================================================
+   顶栏（深墨）
+   ============================================================ */
+.el-menu--horizontal {
+  /* 顶栏用品牌深蓝：logo 主色 #2157AC 压深一档，既呼应 logo 又能撑住白字对比 */
+  background-color: #17407f !important;
+  border-bottom: none !important;
+}
+
+/*
+ * 顶栏右侧工具项（12 个元素挂 custom-hover 类）的圆角补充。
+ *
+ * 澄清，避免后人误判：custom-hover 的样式不是「缺失」——
+ *   uno.config.ts:5-24 有一条 Uno rule 生成了
+ *   display/height/padding/align-items/cursor + transition + :hover 背景 + .dark 覆盖。
+ * 这里只补 Uno 那条没给的一件事：圆角。
+ *   —— 原先 `.layout-navbar .tool-item:hover`（已删，`.layout-navbar` 全仓无人使用，
+ *      属死选择器）里带过 border-radius: 6px，悬停时图标块是圆角；
+ *      迁到真实存在的 class 上，视觉与其他按钮一致。
+ *
+ * 不要在这里重复写 transition：Uno 已给 `transition: background var(--transition-time-02)`，
+ * 再写一条只会互相覆盖（本文件历史上就是这样一层层叠到 1300+ 行的）。
+ *
+ * hover 背景这条保留，只为给 --top-header-hover-color 一个同值回落
+ * （该变量在 styles/var.css:32 的 :root 里定义，与 .dark 无关，正常不会走到回落分支）。
+ */
+.custom-hover {
+  border-radius: 6px;
+}
+
+.custom-hover:hover {
+  background: var(--top-header-hover-color, rgb(255 255 255 / 8%));
+}
+
+/* ============================================================
+   侧栏（白）
+   ============================================================ */
+.layout-sidebar,
+.el-aside,
+.el-menu,
+.el-menu--vertical {
+  background-color: var(--left-menu-bg-color) !important;
+}
+
+/* 侧栏 logo 区：深色底（与顶栏同色，形成连续深色块） */
+.layout-sidebar .logo-wrapper,
+.layout-sidebar .el-menu .logo {
+  background-color: var(--ink) !important;
+}
+
+/* 菜单项默认态 */
+.el-menu-item,
+.el-sub-menu__title {
+  color: var(--left-menu-text-color) !important;
+  border-radius: 8px;
+  margin: 2px 8px;
+  height: 44px;
+  line-height: 44px;
+}
+
+/* 悬停态 */
+.el-menu-item:hover,
+.el-sub-menu__title:hover {
+  background-color: var(--left-menu-bg-light-color) !important;
+  color: var(--text-primary) !important;
+}
+
+/* 激活态：浅靛蓝底 + 主色文字 */
+.el-menu-item.is-active {
+  background-color: var(--left-menu-bg-active-color) !important;
+  color: var(--left-menu-text-active-color) !important;
+  font-weight: 500;
+}
+
+.el-menu-item.is-active i,
+.el-menu-item.is-active .el-icon {
+  color: var(--left-menu-text-active-color) !important;
+}
+
+/* 侧栏边框：右侧细线分隔 */
+.layout-sidebar {
+  border-right: 1px solid var(--border-base);
+  box-shadow: none !important;
+}
+
+/* 子菜单（展开后的 inline 模式）——
+   RuoYi 的 sub-menu 内容块用的是 .el-menu--inline，单独设背景，
+   只覆盖 .el-menu 不够，这里补齐 */
+.el-menu--inline,
+.el-sub-menu .el-menu,
+.el-menu--inline .el-menu-item,
+.el-sub-menu .el-menu-item {
+  background-color: var(--left-menu-bg-color) !important;
+}
+
+.el-menu--inline .el-menu-item,
+.el-sub-menu .el-menu-item {
+  color: var(--text-regular) !important;
+  height: 42px;
+  line-height: 42px;
+  margin: 1px 8px;
+  border-radius: 8px;
+  padding-left: 44px !important;
+}
+
+.el-menu--inline .el-menu-item:hover,
+.el-sub-menu .el-menu-item:hover {
+  background-color: var(--left-menu-bg-light-color) !important;
+  color: var(--text-primary) !important;
+}
+
+/* 子菜单激活态：浅靛蓝底 + 主色文字（不用深色渐变块） */
+.el-menu--inline .el-menu-item.is-active,
+.el-sub-menu .el-menu-item.is-active {
+  background-color: var(--left-menu-bg-active-color) !important;
+  color: var(--left-menu-text-active-color) !important;
+  font-weight: 500;
+}
+
+/* 父级 sub-menu 标题在展开时的底色 */
+.el-sub-menu.is-active > .el-sub-menu__title,
+.el-sub-menu.is-opened > .el-sub-menu__title {
+  background-color: var(--left-menu-bg-light-color) !important;
+  color: var(--text-primary) !important;
+}
+
+.el-sub-menu.is-active > .el-sub-menu__title i,
+.el-sub-menu.is-opened > .el-sub-menu__title i {
+  color: var(--left-menu-text-active-color) !important;
+}
+
+/* ============================================================
+   Logo 区：深墨底，与顶栏形成连续深色块
+   ============================================================ */
+.logo-brand-bar {
+  background-color: var(--ink) !important;
+}
+.logo-brand-bar .logo-title,
+.logo-brand-bar div {
+  color: var(--logo-title-text-color) !important;
+}
+
+/* ============================================================
+   内容区（第三区）
+   浅灰工作台 + 白卡片：层次必须由「底色 vs 卡片」的明度差建立，
+   不能只靠 1px 边框，否则整屏糊成一片白。
+   ============================================================ */
+.app-main,
+.layout-main {
+  background-color: var(--surface-page) !important;
+}
+
+/* 卡片：白底 + 8px 圆角 + 双层阴影（阴影要能看见，与工作台底色一起建立层次） */
+.el-card,
+.card-box {
+  border-radius: 8px;
+  border: 1px solid var(--border-base) !important;
+  background-color: var(--surface-card);
+  box-shadow:
+    0 1px 2px rgba(28, 27, 46, 0.06),
+    0 6px 16px rgba(28, 27, 46, 0.07) !important;
+}
+
+/* 搜索区与列表区同层级，不要一个更白一个更灰 */
+.el-form--inline,
+.search-card {
+  background-color: var(--surface-card);
+}
+
+/* ============================================================
+   表格：表头浅灰、无竖线、只有横线
+   ============================================================ */
+.el-table {
+  --el-table-border-color: var(--border-subtle);
+  --el-table-header-bg-color: var(--surface-subtle);
+  --el-table-header-text-color: var(--text-regular);
+  --el-table-row-hover-bg-color: var(--surface-hover);
+  --el-table-bg-color: var(--surface-card);
+  --el-table-tr-bg-color: var(--surface-card);
+}
+
+.el-table th.el-table__cell {
+  background-color: var(--surface-subtle) !important;
+  color: var(--text-regular) !important;
+  font-weight: 500;
+}
+
+.el-table td.el-table__cell,
+.el-table th.el-table__cell {
+  border-right: none !important;
+}
+
+.el-table__body tr:hover > td.el-table__cell {
+  background-color: var(--surface-hover) !important;
+}
+
+/* ============================================================
+   输入类控件：边框统一走中性描边，聚焦才出品牌色
+   ============================================================ */
+.el-input__wrapper,
+.el-textarea__inner,
+.el-select__wrapper {
+  box-shadow: 0 0 0 1px var(--border-base) inset;
+  background-color: var(--surface-input);
+}
+
+.el-input__wrapper:hover,
+.el-textarea__inner:hover,
+.el-select__wrapper:hover {
+  box-shadow: 0 0 0 1px var(--border-strong) inset;
+}
+
+.el-input__wrapper.is-focus,
+.el-textarea__inner:focus,
+.el-select__wrapper.is-focused {
+  box-shadow: 0 0 0 1px var(--brand-primary) inset;
+}
+
+/* ============================================================
+   弹窗 / 抽屉 / 下拉：与卡片同一套表面色
+   ============================================================ */
+.el-dialog,
+.el-drawer,
+.el-message-box {
+  background-color: var(--surface-card);
+  border-radius: 10px;
+}
+
+.el-dialog__header,
+.el-drawer__header {
+  margin-right: 0;
+  padding-bottom: 16px;
+  border-bottom: 1px solid var(--border-subtle);
+}
+
+.el-popper.is-light,
+.el-dropdown__popper,
+.el-select__popper {
+  border-color: var(--border-base) !important;
+}
+
+/* ============================================================
+   按钮：主按钮用品牌渐变；次要按钮一律中性，不许各显其色
+   ------------------------------------------------------------
+   原实现里「导出」是绿描边、「客户池」是绿描边、「批量删除」禁用时是粉底，
+   工具栏一排三四个颜色，和靛蓝主色体系不在一个世界。
+   规约：一排按钮里只有「一个」主操作可以抢眼；危险操作默认中性、
+   悬停才转红（既不误触，也不把工具栏变成调色板）。
+   ============================================================ */
+.el-button--primary {
+  background: var(--brand-gradient) !important;
+  border: none !important;
+  color: #fff !important;
+}
+
+.el-button--primary:hover {
+  opacity: 0.92;
+  box-shadow: 0 4px 16px rgba(33, 87, 172, 0.28);
+}
+
+/* 次按钮保持朴素 */
+.el-button--default {
+  border-color: var(--border-base);
+  color: var(--text-regular);
+}
+
+/* 彩色描边按钮（success / warning / info）降为中性，悬停才给品牌色 */
+.el-button--success.is-plain,
+.el-button--warning.is-plain,
+.el-button--info.is-plain {
+  background-color: var(--surface-card);
+  border-color: var(--border-base);
+  color: var(--text-regular);
+}
+
+.el-button--success.is-plain:hover,
+.el-button--warning.is-plain:hover,
+.el-button--info.is-plain:hover {
+  background-color: var(--el-color-primary-light-9);
+  border-color: var(--brand-primary);
+  color: var(--brand-primary);
+}
+
+/* 危险操作：默认中性，悬停才转红 */
+.el-button--danger.is-plain {
+  background-color: var(--surface-card);
+  border-color: var(--border-base);
+  color: var(--text-regular);
+}
+
+.el-button--danger.is-plain:hover:not(.is-disabled) {
+  background-color: #fef2f2;
+  border-color: #e5484d;
+  color: #e5484d;
+}
+
+/* 禁用态一律中性灰，不许保留粉/红底（原实现批量删除禁用时是粉底） */
+.el-button.is-disabled,
+.el-button.is-disabled:hover {
+  background-color: var(--surface-subtle) !important;
+  border-color: var(--border-base) !important;
+  color: var(--text-placeholder) !important;
+}
+
+/* ============================================================
+   标签
+   ------------------------------------------------------------
+   注意：这里只调整圆角，**不覆盖 background-color**。
+   曾试图给 .el-tag--plain 统一白底，结果带 type 的标签
+   （状态列 / 客户池）整列消失——Element Plus 的 plain 标签
+   底色与文字色是配套推导的，强行改底色会破坏可读性。
+   ============================================================ */
+.el-tag {
+  border-radius: 4px;
+  font-weight: 400;
+}
+
+/* ============================================================
+   交互细节（无障碍）
+   ============================================================ */
+a,
+button,
+.el-button,
+.el-menu-item,
+[role='button'] {
+  cursor: pointer;
+  transition:
+    color 150ms cubic-bezier(0.4, 0, 0.2, 1),
+    background-color 150ms cubic-bezier(0.4, 0, 0.2, 1),
+    border-color 150ms cubic-bezier(0.4, 0, 0.2, 1),
+    box-shadow 150ms cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+:focus-visible {
+  outline: 2px solid var(--brand-primary);
+  outline-offset: 2px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    transition-duration: 0.01ms !important;
+  }
+}
+
+/* ============================================================
+   登录页左侧背景
+   原实现是 login-bg.svg 里塞了一张 5760×3040 的纯色 PNG（#2C344A），
+   既占体积又不能跟着品牌色变。这里直接用 CSS 纯色覆盖，
+   颜色由 --brand-login-bg 控制（brand store 按主色推导后注入）。
+   ============================================================ */
+.vab-login__left::before,
+[class*='-login__left']::before {
+  background-image: none !important;
+  background-color: var(--brand-login-bg, var(--ink)) !important;
+}
+
+/* 登录页左侧的大标题与副标题用品牌渐变做一条细装饰线 */
+[class*='-login__left'] .login-welcome-line {
+  width: 48px;
+  height: 3px;
+  margin: 14px auto 0;
+  border-radius: 2px;
+  background: var(--brand-gradient);
+}
+
+/* ============================================================
+   统计卡片（各列表页顶部的 KPI 卡）
+   ------------------------------------------------------------
+   左侧竖条的颜色由各页面的 statCards 内联传入，代表业务语义
+   （资源/意向/签约），按硬规约第 1 条不消除。
+   但 6 张卡 6 种饱和色排一排太吵，这里统一三件事降噪：
+     1. 竖条收窄到 3px 并加圆角 —— 从「色块」变「提示线」；
+     2. 透明度 0.85 —— 让语义色退到背景层，不与主按钮抢视线；
+     3. 卡片本身圆角/描边/阴影与 .el-card 对齐，避免同屏两种卡片风格。
+   ============================================================ */
+.stat-card {
+  border-radius: 8px !important;
+  border-color: var(--border-base) !important;
+  background: var(--surface-card) !important;
+  box-shadow:
+    0 1px 2px rgba(28, 27, 46, 0.05),
+    0 4px 12px rgba(28, 27, 46, 0.05) !important;
+}
+
+.stat-card:hover {
+  box-shadow:
+    0 2px 4px rgba(28, 27, 46, 0.06),
+    0 8px 20px rgba(28, 27, 46, 0.08) !important;
+}
+
+.stat-bar {
+  width: 3px !important;
+  border-radius: 0 3px 3px 0;
+  opacity: 0.85;
+}
+
+
+/*
+ * 深色主题：侧边栏配色（必须放在本文件末尾）
+ *
+ * 为什么不能只改 var.css 的 .dark：
+ * 上面的 html:not(.dark) 块里又把这 6 个变量定义了一遍浅色值，
+ * 而 html:not(.dark) 的特异性是 (0,1,1)，比 var.css 里 .dark 的 (0,1,0) 高。
+ * 浏览器实测三份规则的生效顺序是：
+ *   1. :root            = #ffffff   (var.css)
+ *   2. .dark            = #141414   (var.css)
+ *   3. html:not(.dark)  = #ffffff   (brand.css)  ← 特异性最高，赢了
+ * 所以在同一个文件末尾用 html.dark（同样 0,1,1）再压回来。
+ *
+ * 一直把 html.light 和 html.dark 同时挂着的情况也测过（主题切换只 add 不 remove
+ * 时会这样）：此时 :not(.dark) 不匹配，问题自然消失 —— 但不能依赖这个，
+ * 因为正常切换流程是 add dark / remove light，html:not(.dark) 确实会失效，
+ * 然而上面这条已经被实测证明在混合类名时仍会赢，所以两头都兜住。
+ */
+html.dark {
+  /* !important 是必须的，不是保险：
+     appStore.setCssVarTheme() 会把这些变量 setCssVar 到 documentElement 的内联
+     style 上（utils/index.ts:47 → dom.style.setProperty），内联样式的优先级高于
+     任意普通 CSS 规则。实测：不加 !important 时，即使选择器特异性赢了、
+     加载顺序也排在最后，计算值仍然是内联里的 #ffffff。 */
+  --left-menu-bg-color: #141414 !important;
+  --left-menu-bg-light-color: #1d1e1f !important;
+  --left-menu-bg-active-color: #262727 !important;
+  --left-menu-text-color: #cfd3dc !important;
+  --left-menu-text-active-color: #7aa7e8 !important;
+  --left-menu-collapse-bg-active-color: #262727 !important;
+
+/*
+ * 上面 html:not(.dark) 块里的自定义变量，深色下必须补齐。
+ *
+ * 漏了会怎样（实测过）：--text-primary 在深色下解析为「未定义」，
+ * 于是 var(--text-primary, #17407f) 回退成 rgb(28,27,46)，
+ * 压在 rgb(29,30,31) 的内容区上 —— 亮度差 0.001，肉眼完全看不见。
+ * 受影响的是产品名称、市场价、列表总数、财务结余金额这些「业务数字」。
+ * --text-* 在 views/saas 下有 148 处引用、76 个文件。
+ *
+ * 取值对齐 Element Plus 暗色（--el-text-color-primary 实测为 #e5eaf3）。
+ * 这 12 个不加 !important：它们没有被内联样式覆盖。
+ */
+--text-primary: #e5eaf3;
+--text-regular: #cfd3dc;
+--text-secondary: #a3a6ad;
+--text-placeholder: #8d9095;
+
+/*
+ * 深色主题主色：比浅色版的 #2157ac 亮一档
+ *
+ * 为什么必须单独给：浅色版的 #2157ac 放在 #141414 上会「陷进去」——
+ * 同一个色值在深底上的感知亮度要低 15~20%，日历选中、按钮、开关看着都发闷发灰，
+ * 客户说的「深蓝紫」其实就是这个。
+ *
+ * 深色下提到 #6366f1（Indigo 500），饱和度和亮度都够在深底上跳出来；
+ * 浅色主题继续用 #2157ac 不变 —— 深浅底各用各的，不是简单换一个值。
+ *
+ * 变体按 Element Plus 的混色规则算（light-n = 混 n×10% 白，dark-2 = 混 20% 黑）。
+ * 只改主色不改变体会割裂：hover 用 light-3、禁用态用 light-5/7、浅底选中用 light-9。
+ */
+/*
+ * 深色下主色 = 原色往白混 12%，用 color-mix 从 JS 给的基线派生。
+ *
+ * 必须 !important：brand.ts 的 setCssVar 把主色写到 documentElement 的内联样式上，
+ * 内联优先级高于任何普通 CSS 规则（和上面侧栏那几个变量同一个坑）。
+ * 内联里现在只放 --*-base，深浅判断整个交给 CSS。
+ */
+--brand-primary: color-mix(in srgb, var(--brand-primary-base, #2157ac) 88%, #fff) !important;
+--el-color-primary: color-mix(in srgb, var(--el-color-primary-base, #2157ac) 88%, #fff) !important;
+
+/* 色阶在深底上往黑混（Element 规范），跟着提亮后的主色走 */
+--el-color-primary-light-3: color-mix(in srgb, var(--el-color-primary) 70%, #000) !important;
+--el-color-primary-light-5: color-mix(in srgb, var(--el-color-primary) 50%, #000) !important;
+--el-color-primary-light-7: color-mix(in srgb, var(--el-color-primary) 30%, #000) !important;
+--el-color-primary-light-8: color-mix(in srgb, var(--el-color-primary) 20%, #000) !important;
+--el-color-primary-light-9: color-mix(in srgb, var(--el-color-primary) 10%, #000) !important;
+--el-color-primary-dark-2: color-mix(in srgb, var(--el-color-primary) 80%, #fff) !important;
+
+--surface-page: #0a0a0a;
+/*
+ * 深色下画布**不再单独取一档灰**，直接跟页面底色。
+ *
+ * 原来取 #5a5c60 是为了和压暗后的图纸留白对齐，但结果是黑色界面上浮着一块
+ * 浅灰方块 —— 客户看着像「一张没铺满的纸」，反而更乱。
+ * 现在画布 = 页面色，图纸本身靠边缘蒙版淡出（见 ViewerStage 的 edgeFade），
+ * 整块融合成一个背景，没有分层的色块。
+ */
+--stage-canvas: #0a0a0a;
+--surface-card: #141414;
+--surface-subtle: #1d1e1f;
+--surface-hover: #262727;
+--surface-input: #1d1e1f;
+
+--border-base: #414243;
+--border-subtle: #363637;
+--border-strong: #58585a;
+
+/*
+ * 强调文字色：深色下必须提亮。
+ * 实测 #2157ac 压在 #1d1e1f 上只有 2.66:1（远低于正文 4.5:1 门槛），
+ * 受影响的是金额、折扣、主色标签、链接、自定义 tab 选中态 —— 75 个自研页面里命中 25 处。
+ * #A8A2FB 压在 #1d1e1f 上约 8.9:1，压在 #141414 上约 9.4:1。
+ * 取色与侧边栏选中态 #7aa7e8 同族，避免出现两种不同的紫。
+ */
+--accent-text: #a8a2fb;
+
+/* 深色版的语义文字色：都是「同色相提亮」，压 #1d1e1f 实测 > 6:1 */
+--danger-text: #f87171;
+--warning-text: #fbbf24;
+--success-text: #4ade80;
+
+/* 小标签底：与 --surface-subtle 区分一档，避免和表头糊在一起 */
+--surface-chip: #262727;
+
+/*
+ * 状态底色（深色版）。
+ * 浅色那套 #FFFBEB / #FEF2F2 直接放到深色页面上是一整块亮斑，
+ * 这里改成同色相的深色底 + 亮一档的描边，保留「黄=警告 / 红=危险 / 绿=正常」的语义。
+ */
+--state-warning-bg: #33280f;
+--state-warning-border: #6b5220;
+--state-danger-bg: #351a1a;
+--state-danger-border: #6b3030;
+--state-success-bg: #132a1d;
+--state-success-border: #2c5c40;
+--state-info-bg: #1e1f3a;
+--state-info-border: #3b3d6b;
+
+/* 这个例外：setCssVarTheme() 会把它写进内联 style，只有 !important 能压过（见 §5.7） */
+--app-content-bg-color: var(--surface-page) !important;
+}
+
+/*
+ * ============ 深色：主色「文字」统一提亮 ============
+ *
+ * 为什么在主题层统一改，而不是逐页改 25 个金额/标签：
+ *   这 25 处的选择器各不相同（.el-tag--primary / .el-link--primary /
+ *   .amount / .discount / .stat-amount / .kpi__value / .preview-num /
+ *   .group-label / .tree-node__count / #tab-*），但根因只有一个 ——
+ *   深色底上直接用了按钮填充色 #2157ac 当文字色，实测 2.66:1。
+ *   能在主题层用选择器收口的就先收口，剩下的业务类改用 --accent-text。
+ *
+ * 特异性说明：.el-tag--primary 是 (0,1,0)，这里 html.dark .el-tag--primary
+ * 是 (0,2,1)，不需要 !important 就能赢。
+ */
+html.dark .el-tag--primary {
+  color: var(--accent-text);
+  background-color: #232338;
+  border-color: #45406b;
+}
+
+html.dark .el-tag--primary.el-tag--dark {
+  color: #ffffff;
+  background-color: #5b54d6;
+  border-color: #5b54d6;
+}
+
+html.dark .el-link.el-link--primary,
+html.dark .el-link.el-link--primary .el-link__inner {
+  --el-link-text-color: var(--accent-text);
+  color: var(--accent-text);
+}
+
+html.dark .el-button.is-link.el-button--primary {
+  color: var(--accent-text);
+}
+
+html.dark .el-checkbox.is-checked .el-checkbox__label,
+html.dark .el-radio.is-checked .el-radio__label {
+  color: var(--accent-text);
+}
+
+/* 主色文字压在深色底上的其余场景：分页当前页、下拉选中项、菜单激活项 */
+html.dark .el-pagination.is-background .el-pager li.is-active {
+  color: #ffffff;
+  background-color: #2157ac;
+}
+
+/*
+ * ============ 补齐「被引用但从未定义」的别名变量 ============
+ *
+ * 这些名字在视图里被当成 var(--x, #fff) 用了很久，但全项目没有一处定义，
+ * 于是永远走回退值 #fff —— 浅色主题下看不出问题，切到深色就是一块白。
+ * 实测引用次数：--border-light 11、--container-bg 8、--table-header-bg 1、
+ * --bg-page 1、--bg-content 1、--bg-card 1，合计 23 处。
+ *
+ * 故意定义在 :root 而不是 html:not(.dark)：
+ *   放在 :not(.dark) 里的话深色下整条规则失效，又回到回退 #fff。
+ *   这里只做「别名」，指向的 --surface-* / --border-* 会随主题变化，所以一处定义够了。
+ */
+:root {
+  --container-bg: var(--surface-card);
+  --bg-card: var(--surface-card);
+  --bg-page: var(--surface-page);
+  --bg-content: var(--surface-page);
+  --table-header-bg: var(--surface-subtle);
+  --border-light: var(--border-subtle);
+}
+
+/*
+ * 自定义/原生 tabs 的选中态文字。
+ * el-tab-pane 容器带 id="tab-xxx"，体检报的低对比就是它继承到的
+ * .el-tabs__item.is-active 颜色（--el-color-primary 在深色底上 2.66:1）。
+ */
+html.dark .el-tabs__item.is-active {
+  color: var(--accent-text);
+}
+
+html.dark .el-tabs__item:hover {
+  color: var(--accent-text);
+}
+
+html.dark .el-tabs--card > .el-tabs__header .el-tabs__item.is-active {
+  color: var(--accent-text);
+  background: var(--surface-subtle);
+  border-bottom-color: transparent;
+}
+
+/*
+ * Element Plus 组件内部「用主色当文字」的其余场景。
+ * 逐个补是因为 Element Plus 把这些写死在组件样式里，不走业务 Token：
+ *   .el-upload__text em  —— 上传区的「点击选择文件」，实测 #2157ac 压 #141414 只有 2.93:1
+ *   .el-step__title.is-process —— 步骤条当前步
+ *   .el-select-dropdown__item.selected —— 下拉选中项文字
+ *   .el-breadcrumb__inner a:hover —— 面包屑悬停
+ */
+html.dark .el-upload__text em,
+html.dark .el-step__title.is-process,
+html.dark .el-step__head.is-process,
+html.dark .el-breadcrumb__inner a:hover,
+html.dark .el-select-dropdown__item.selected {
+  color: var(--accent-text);
+}
+
+html.dark .el-upload-dragger {
+  background-color: var(--surface-subtle);
+  border-color: var(--border-base);
+}
+
+html.dark .el-upload-dragger:hover {
+  border-color: var(--accent-text);
+}
+
+/*
+ * 深色下 el-tag 的 effect="dark" 变体：白字压在浅色底上只有 2.9:1
+ * （Element Plus 的 danger 底色 #F56C6C 是按浅色主题调的）。
+ * 深色主题下把底色压深，白字才立得住。
+ */
+html.dark .el-tag--danger.el-tag--dark {
+  color: #ffffff;
+  background-color: #7d2f2f;
+  border-color: #7d2f2f;
+}
+
+html.dark .el-tag--success.el-tag--dark {
+  color: #ffffff;
+  background-color: #1f6b4a;
+  border-color: #1f6b4a;
+}
+
+html.dark .el-tag--warning.el-tag--dark {
+  color: #1f1500;
+  background-color: #c99a2e;
+  border-color: #c99a2e;
+}
+
+html.dark .el-tag--info.el-tag--dark {
+  color: #ffffff;
+  background-color: #4a4a55;
+  border-color: #4a4a55;
+}
+
+/*
+ * ============ 上游模块的 Tailwind/UnoCSS 背景工具类 ============
+ *
+ * 问题：views/ai/*（yudao AI 模块）整屏用 bg-white / bg-[#f5f7f9] 写死了浅色，
+ * 深色主题下整块白（实测 /ai/write 亮块面积 865300px²、/ai/mind-map 320250px²）。
+ * 这些是上游 vendor 代码，按项目规矩不直接改上游，所以在自研主题层兜底。
+ *
+ * 为什么能全局覆盖而不误伤：
+ *   views/saas（自研 16 个板块）里 bg-white 的使用次数为 0，
+ *   自研页面全部走 --surface-* Token，所以这条规则只影响上游模块。
+ *
+ * [class~="bg-white"] 只匹配完整的 class token，
+ * 不会命中 bg-whiteish 这种前缀相同的类名。
+ */
+html.dark [class~='bg-white'] {
+  background-color: var(--surface-card);
+}
+
+html.dark [class~='bg-gray-50'],
+html.dark [class~='bg-gray-100'],
+html.dark [class~='bg-gray-1'],
+html.dark [class~='bg-gray-2'],
+html.dark [class~='bg-[#f5f7f9]'],
+html.dark [class~='bg-[#f5f5f5]'],
+html.dark [class~='bg-[#f8f9fa]'],
+html.dark [class~='bg-[#ececec]'] {
+  background-color: var(--surface-subtle);
+}
+
+html.dark [class~='bg-[#ecf5ff]'],
+html.dark [class~='bg-[#e6f4ff]'] {
+  background-color: var(--state-info-bg);
+}
+
+html.dark [class~='bg-[#faf6ec]'] {
+  background-color: var(--state-warning-bg);
+}
+
+/*
+ * 上游页面里 Tailwind 浅色底的工具类（统计图标块、标签、浅灰容器）。
+ * 实测统计：bg-gray-100 25 处、bg-gray-50 17 处、bg-blue-100/50 各 5 处、
+ * bg-yellow-100 6 处、bg-red-50 5 处…… 深色下这些是亮斑。
+ *
+ * 彩色块保留色相（统计模块靠颜色区分指标类型），只压暗明度；
+ * 中性灰统一并入 --surface-subtle，避免和卡片底糊在一起。
+ */
+html.dark [class~='bg-gray-200'],
+html.dark [class~='bg-slate-50'],
+html.dark [class~='bg-zinc-50'],
+html.dark [class~='bg-neutral-50'],
+html.dark [class~='bg-stone-50'],
+html.dark [class~='bg-[#DDDFE3]'],
+html.dark [class~='bg-[#F0F0F0]'],
+html.dark [class~='bg-[#F5F5F5]'] {
+  background-color: var(--surface-subtle);
+}
+
+html.dark [class~='bg-blue-50'],
+html.dark [class~='bg-blue-100'] {
+  background-color: #1c2b4a;
+}
+
+html.dark [class~='bg-cyan-50'],
+html.dark [class~='bg-cyan-100'],
+html.dark [class~='bg-sky-50'],
+html.dark [class~='bg-sky-100'] {
+  background-color: #16353d;
+}
+
+html.dark [class~='bg-green-50'],
+html.dark [class~='bg-green-100'],
+html.dark [class~='bg-emerald-50'],
+html.dark [class~='bg-emerald-100'] {
+  background-color: #16311f;
+}
+
+html.dark [class~='bg-yellow-100'],
+html.dark [class~='bg-amber-50'],
+html.dark [class~='bg-amber-100'] {
+  background-color: #3a2f10;
+}
+
+html.dark [class~='bg-orange-50'],
+html.dark [class~='bg-orange-100'] {
+  background-color: #3a2a12;
+}
+
+html.dark [class~='bg-red-50'],
+html.dark [class~='bg-rose-50'] {
+  background-color: #3a1b1b;
+}
+
+html.dark [class~='bg-purple-100'],
+html.dark [class~='bg-violet-100'],
+html.dark [class~='bg-indigo-100'] {
+  background-color: #2a1e42;
+}
+
+/*
+ * 上游硬编码文字色 #333 / #606266 压在深色底上（实测 1.41:1 与 2.4:1）。
+ * 只在深色下把这些内联/类里的深灰字提亮 —— 用属性选择器限定在 style 内联写法上太脆，
+ * 改为按常见类名收口：.text-[#333] 这类 Tailwind 任意值类，以及 style="color:#333"。
+ */
+html.dark [style*='color: rgb(51, 51, 51)'],
+html.dark [style*='color: #333'] {
+  color: var(--text-primary) !important;
+}
+
+html.dark [style*='color: rgb(96, 98, 102)'],
+html.dark [style*='color: #606266'] {
+  color: var(--text-regular) !important;
+}
+
+/*
+ * 深色下实心语义按钮的文字色。
+ * 实测 /mp/menu「保存并发布菜单」、/infra/websocket「关闭连接」的按钮文字
+ * 是 rgb(207,211,220)（--text-regular 的深色值）而不是白色，
+ * 压在 #0FB5A5 / #F56C6C 上只有 1.71~1.93:1 —— 深色主题下按钮字被主题变量带偏了。
+ * 实心按钮的文字必须固定为白色，跟主题无关。
+ */
+html.dark .el-button--success:not(.is-plain):not(.is-text):not(.is-link),
+html.dark .el-button--danger:not(.is-plain):not(.is-text):not(.is-link),
+html.dark .el-button--warning:not(.is-plain):not(.is-text):not(.is-link),
+html.dark .el-button--info:not(.is-plain):not(.is-text):not(.is-link),
+html.dark .el-button--primary:not(.is-plain):not(.is-text):not(.is-link) {
+  color: #ffffff;
+}
+
+/* 微信菜单预览区的浅灰底上写着深色文字变量（1.02:1，等于看不见） */
+html.dark [class~='bg-[#E8E7E7]'],
+html.dark [class~='bg-[#e8e7e7]'] {
+  background-color: var(--surface-subtle);
+}
+
+/* tailwind 的 cyan-500 / teal-500 梯形块：白字只有 2.43:1，压暗一档 */
+html.dark [class~='bg-cyan-500'] {
+  background-color: #0e7490;
+}
+
+html.dark [class~='bg-teal-500'] {
+  background-color: #0f766e;
+}
+
+/*
+ * el-segmented 选中项：Element Plus 深色下选中底是 #ECECEC（浅灰），
+ * 但文字被主题染成白色 → /ai/image 的分段选择器 1.18:1。
+ */
+html.dark .el-segmented {
+  --el-segmented-item-selected-bg-color: #2157ac;
+  --el-segmented-item-selected-color: #ffffff;
+  --el-segmented-bg-color: var(--surface-subtle);
+}
+
+html.dark .el-segmented__item.is-selected {
+  color: #ffffff;
+  background-color: #2157ac;
+}
+
+/*
+ * ============ UnoCSS「无方括号」简写颜色类 ============
+ *
+ * 这类写法是 bg-#ecf5ff / text-#606266（注意没有方括号），
+ * 跟 Tailwind 的 bg-[#ecf5ff] 是两套不同类名，前面那组规则匹配不到它们。
+ * 实测 bg-#f5f7fa 46 处、bg-#ecf5ff 2 处、text-#606266 3 处 ——
+ * 都在上游页面里，深色下要么是亮块要么是隐形字。
+ */
+html.dark [class~='bg-#f5f7fa'],
+html.dark [class~='bg-#f8f9fa'],
+html.dark [class~='bg-#f8f8fa'],
+html.dark [class~='bg-#f5f5f5'] {
+  background-color: var(--surface-subtle);
+}
+
+html.dark [class~='bg-#ecf5ff'],
+html.dark [class~='bg-#e8eeff'] {
+  background-color: var(--state-info-bg);
+}
+
+html.dark [class~='bg-#fff'],
+html.dark [class~='bg-#ffffff'] {
+  background-color: var(--surface-card);
+}
+
+/* 浅色底上的中性文字：深色下统一提亮 */
+html.dark [class~='text-#606266'],
+html.dark [class~='text-#858585'],
+html.dark [class~='text-#8f8f8f'],
+html.dark [class~='text-#878c93'],
+html.dark [class~='text-#8a909c'],
+html.dark [class~='text-#909399'],
+html.dark [class~='text-#a5a5a5'],
+html.dark [class~='text-#ccc'] {
+  color: var(--text-secondary);
+}
+
+html.dark [class~='text-#409eff'],
+html.dark [class~='text-#3e7bff'] {
+  color: var(--accent-text);
+}
+
+/* 语义色的文字保留色相，只提亮明度 */
+html.dark [class~='text-#f56c6c'] {
+  color: var(--danger-text);
+}
+
+html.dark [class~='text-#67c23a'] {
+  color: var(--success-text);
+}
+
+/*
+ * 深色下实心语义按钮的底色要压暗一档 ——
+ * 白字虽然补上了，但 #0FB5A5 / #F56C6C 本身太浅，
+ * 白字压上去只有 2.57 / 2.9:1，仍然不达标。
+ * 压暗后实测 4.8 / 7.0:1，色相不变，一眼还能认出「绿=成功、红=危险」。
+ */
+html.dark .el-button--success:not(.is-plain):not(.is-text):not(.is-link) {
+  background-color: #0b7f74;
+  border-color: #0b7f74;
+}
+
+html.dark .el-button--danger:not(.is-plain):not(.is-text):not(.is-link) {
+  background-color: #b04a4a;
+  border-color: #b04a4a;
+}
+
+html.dark .el-button--success:not(.is-plain):not(.is-text):not(.is-link):hover {
+  background-color: #0d9488;
+  border-color: #0d9488;
+}
+
+html.dark .el-button--danger:not(.is-plain):not(.is-text):not(.is-link):hover {
+  background-color: #c25656;
+  border-color: #c25656;
+}
+
+/* UnoCSS 把 cyan-500 简写成 cyan-5（跟 bg-cyan-500 是两个类名） */
+html.dark [class~='bg-cyan-5'],
+html.dark [class~='bg-teal-5'] {
+  background-color: #0e7490;
+}
+
+/*
+ * ============ 「固定浅色岛」：模拟真实客户端的预览区 ============
+ *
+ * 这几块跟品牌白标的 .browser 是同一类东西 —— 它们模拟的是「别人家的浅色界面」，
+ * 跟着深色变就失去意义，但内部文字如果被主题变量染成浅灰就会隐形（实测 1.02:1）。
+ * 所以底色固定浅色 + 文字固定深色，两头都钉死。
+ */
+html.dark .public-account-management .right {
+  color: #333333 !important;
+  background-color: #e8e7e7 !important;
+}
+
+html.dark .public-account-management .right p,
+html.dark .public-account-management .right span,
+html.dark .public-account-management .right div {
+  color: #333333 !important;
+}
+
+/*
+ * 手机屏幕内容区（MenuPreviewer 容器）：不补白底的话会露出页面深色底，
+ * 看起来像「黑屏的微信」，跟真实客户端完全不像。
+ * 上游是 scoped 样式，这里必须 !important 才压得住。
+ */
+html.dark .public-account-management .weixin-menu,
+html.dark .public-account-management .weixin-menu > div {
+  background-color: #f7f7f7 !important;
+}
+
+/*
+ * .left 用 background:url(iphone_backImg.png) 简写 → background-color 被重置成透明，
+ * 手机壳图片的透明区域直接露出页面深色底，看起来像「黑屏的微信」。
+ * 补一层浅色垫底，图片照旧盖在上面。
+ */
+html.dark .public-account-management .left {
+  background-color: #f7f7f7 !important;
+}
+
+/*
+ * form-create 表单设计器（/infra/build）。
+ * 设计器本身是「白纸画布」，34 处亮块都是它的白底，属于业务语义；
+ * 真正的问题是顶部 tab 容器背景透明，露出深色父容器，
+ * 于是 #303133 的 tab 文字变成 1.41:1。这里只补背景，不改配色。
+ */
+html.dark ._fc-designer,
+html.dark ._fc-designer .el-container,
+html.dark ._fc-designer .el-header,
+html.dark ._fc-designer .el-main,
+html.dark ._fc-designer .el-aside,
+html.dark ._fc-designer ._fc-l-tabs,
+html.dark ._fc-designer ._fc-r-tabs {
+  background-color: #ffffff;
+}
+
+/*
+ * dhtmlx 甘特图（/mes/pro/task）：图表画布，白底是它自己的语义。
+ * 只把外层容器的白底兜住，避免出现「白图表 + 深色缝」的割裂感。
+ */
+html.dark .gantt_layout_root,
+html.dark .gantt_layout_cell {
+  background-color: #ffffff;
+}
+
+/*
+ * ============ Tailwind 文字工具类（深色必须提亮） ============
+ *
+ * 实测 text-gray-600 23 处、text-black 5 处、text-gray-700 3 处、text-gray-900 1 处。
+ * 这些深灰/黑字压在 #1d1e1f 上最低只有 1.26:1 —— 跟设备卡片 #1f2733 是同一类问题。
+ */
+html.dark [class~='text-black'],
+html.dark [class~='text-gray-900'],
+html.dark [class~='text-gray-800'],
+html.dark [class~='text-gray-700'] {
+  color: var(--text-primary);
+}
+
+html.dark [class~='text-gray-600'] {
+  color: var(--text-regular);
+}
+
+/* 语义色文字：保留色相，提亮到深色底上可读 */
+html.dark [class~='text-blue-700'],
+html.dark [class~='text-blue-600'] {
+  color: #93b4ff;
+}
+
+html.dark [class~='text-violet-600'],
+html.dark [class~='text-purple-600'],
+html.dark [class~='text-indigo-600'] {
+  color: #b9a8ff;
+}
+
+html.dark [class~='text-green-700'],
+html.dark [class~='text-emerald-600'] {
+  color: var(--success-text);
+}
+
+html.dark [class~='text-orange-700'],
+html.dark [class~='text-orange-600'],
+html.dark [class~='text-amber-600'] {
+  color: var(--warning-text);
+}
+
+html.dark [class~='text-red-600'],
+html.dark [class~='text-rose-600'] {
+  color: var(--danger-text);
+}
+
+/*
+ * el-tabs 当前项：/mes/cal/calendar 的 #tab-type 仍然是 #2157ac（2.66:1）。
+ * 前面那条 html.dark .el-tabs__item.is-active 没能覆盖到，
+ * 这里补 !important —— 目标是唯一的，不存在误伤。
+ */
+html.dark .el-tabs__item.is-active {
+  color: var(--accent-text) !important;
+}
+
+/* el-segmented：EP 的深色变量没跟着走，选中/未选中两头都钉死 */
+html.dark .el-segmented {
+  background-color: var(--surface-subtle) !important;
+  --el-segmented-bg-color: var(--surface-subtle);
+  --el-segmented-item-selected-bg-color: #2157ac;
+  --el-segmented-item-selected-color: #ffffff;
+  --el-segmented-item-hover-bg-color: var(--surface-hover);
+}
+
+html.dark .el-segmented__item.is-selected {
+  color: #ffffff !important;
+  background-color: #2157ac !important;
+}
+
+html.dark .el-segmented__item:not(.is-selected) {
+  color: var(--text-regular) !important;
+}
+
+/*
+ * 上游有按钮把主色写进内联 CSS 变量：
+ *   style="--el-button-bg-color:#846af7; --el-button-text-color:var(--el-color-black)"
+ * 深色下 --el-color-black 被 Element Plus 改成浅灰，于是「白底按钮」的文字变成
+ * rgb(207,211,220) 压在 #846AF7 上只有 2.6:1。
+ * 凡是内联指定了按钮底色的，文字一律钉白。
+ */
+html.dark .el-button[style*='--el-button-bg-color'] {
+  --el-button-text-color: #ffffff !important;
+}
+
+/*
+ * UnoCSS 的 color-[#xxxxxx] 任意值类（注意不是 text-[...]）：
+ * /mes/mes/home 的指标数字用 color-[#7c3aed]，深色下 2.93:1。
+ * 语义色保留色相提亮，绿色/橙色原本就够，不动。
+ */
+html.dark [class~='color-[#7c3aed]'],
+html.dark [class~='color-[#8b5cf6]'],
+html.dark [class~='color-[#6366f1]'] {
+  color: #b9a8ff;
+}
+
+html.dark [class~='color-[#409eff]'] {
+  color: #7cb3ff;
+}
+
+/*
+ * 上面那条 --el-button-text-color 还是没盖住 /ai/write 的「生成」按钮：
+ * 内联把 --el-button-text-color 设成了 var(--el-color-black)，
+ * 而按钮内的 span 继承到的是主题的 --text-regular（#CFD3DC），
+ * 压在 #846AF7 上 2.6:1。变量那一层没赢，直接把文字色钉死。
+ */
+html.dark .el-button[style*='--el-button-bg-color'],
+html.dark .el-button[style*='--el-button-bg-color'] span {
+  color: #ffffff !important;
+}
+
+/*
+ * /ai/mind-map 左侧栏标题：上游写的是 `.title { color: var(--el-color-primary) }`，
+ * 深色下 --el-color-primary 仍是 #2157ac，压在 #1D1E1F 上 2.66:1。
+ * 限定在带 .title 的 h3 上，避免影响其他叫 title 的类。
+ */
+html.dark h3.title {
+  color: var(--accent-text);
+}
+
+/*
+ * form-create 的「设置事件」弹窗（/bpm/manager/form）。
+ * 里面是函数列表 + 代码高亮，属于白纸工具区：
+ * 背景透明时露出深色父容器，于是「事件列表」标题（#F8F9FF）和
+ * 代码高亮色（#9D238C、#000）全部落在 #141414 上，实测 1.14~2.68:1。
+ * 跟 _fc-designer 一样处理：把这一片区域的底色钉白，配色不动。
+ */
+html.dark ._fd-fn-list-con,
+html.dark ._fd-fn-list-con .el-aside,
+html.dark ._fd-fn-list-con .el-header,
+html.dark ._fd-fn-list-con .el-main,
+html.dark ._fd-fn-list-head {
+  background-color: #ffffff;
+}
+
+/*
+ * /mp/draft「新建图文」的素材卡片：.news-main 写了 background-color:#fff。
+ * 这不是「模拟微信客户端界面」（那个是 .public-account-management），
+ * 而是后台自己的素材卡片，应该跟主题走。
+ */
+html.dark .news-main {
+  background-color: var(--surface-card);
+}
+
+
+/*
+ * ============ 品牌 Logo 的主题切换 ============
+ *
+ * 侧边栏深色下是 #141414，深色图形的 logo 贴上去看不见；浅色图形贴白底也一样。
+ * 所以渲两张图，用 html.dark 切显隐 —— 不依赖 appStore.isDark，
+ * 因为 store 状态和 DOM class 有可能不同步（自动化截图环境里就不同步）。
+ *
+ * 放在全局而不是 Logo.vue 的 scoped 里：scoped 内的 :global() 实测不生效。
+ */
+.logo-brand-img--dark {
+  display: none;
+}
+
+html.dark .logo-brand-img:not(.logo-brand-img--dark):not(.logo-brand-img--only-light) {
+  display: none;
+}
+
+html.dark .logo-brand-img--dark {
+  display: block;
+}
+
+/* ============================================================
+   全局 UI 规范：搜索表单对齐与控件最小尺寸
+   （min-width 只设下限，不破坏已有更宽的页面，一处兜底全部页面）
+   ============================================================ */
+
+/* 日期时间范围选择器：datetimerange 要显示两个 "YYYY-MM-DD HH:mm:ss"，
+   240px 会被挤压变形（看起来比旁边按钮扁）；设最小宽度兜底 */
+.el-date-editor--datetimerange {
+  min-width: 340px;
+}
+
+/* 日期范围选择器（仅到日）：两个 "YYYY-MM-DD" 至少 240px */
+.el-date-editor--daterange {
+  min-width: 240px;
+}
+
+/* inline 搜索表单：label 与控件垂直居中，行内控件对齐基线 */
+.el-form--inline .el-form-item {
+  margin-bottom: 12px;
+}
+.el-form--inline .el-form-item__label {
+  line-height: 32px;
+}
+
+/* 表格空值统一用「—」，不再留白（配合各列表格的 formatter） */
+
+
+/* ============================================================
+   顶栏右上角品牌头像位：logo 已是透明底 PNG，
+   el-avatar 自带的浅灰容器背景会透出来形成一个圆盘，这里显式透明。
+   ============================================================ */
+.brand-avatar__img {
+  background-color: transparent !important;
+  object-fit: contain;
+}
+
+/* 顶栏是品牌深蓝底：蓝色 logo 贴上去对比不足。
+   brightness(0) 把所有非透明像素压成黑、invert(1) 翻成白，alpha 保留，
+   于是无论后台上传什么颜色的 logo，在这个位置都自动呈白色剪影。 */
+.brand-avatar__img {
+  filter: brightness(0) invert(1);
+}
+
+/* ============================================================
+   语义色文字工具类（全局唯一一份）
+   ------------------------------------------------------------
+   历史问题：plan/CostPanel.vue、product/index.vue、product/ProductForm.vue、
+   customer/index.vue 各自 scoped 复制了一份 .text-success/.text-warning/
+   .text-danger，取值互不相同（#0fb5a5 / #f59e0b / #ef4444），
+   最差在白底上只有 2.15:1，几乎读不清。
+   统一用语义 token（--success-text 5.48:1、--warning-text 5.02:1、
+   --danger-text 6.47:1，已在 html:not(.dark) / html.dark 各自定义）。
+   ============================================================ */
+.text-success {
+  color: var(--success-text);
+}
+
+.text-warning {
+  color: var(--warning-text);
+}
+
+.text-danger {
+  color: var(--danger-text);
+}
+
+
+/* ---- Element Plus 组件级变量覆盖 ----
+   EP 在 .el-card 自身声明 --el-card-border-radius: 4px，
+   写在 :root 会被元素自身的声明覆盖，所以这里用 .el-card.el-card 提高特异性。
+   卡片圆角统一 8px（项目规范 4/8/12/999）。 */
+.el-card.el-card {
+  --el-card-border-radius: 8px;
+}
+
+/* ===== 移动端全局兜底（2026-11-13 补，ui-ux 审查 M8/M9）=====
+   这两条问题不是某个页面写错了，是 Element Plus 的默认行为在窄屏不成立：
+   · el-dialog 用固定 px 宽度（如 560px），390px 视口里右侧 170px 在屏幕外，
+     overlay 变成横向可滚、body 滚动已锁，「保存」按钮要拖才能点到。
+   · el-pagination 是 inline-flex 不换行，total + sizes + 5 个页按钮 + next
+     在 310px 可用宽里溢出约 70px，且被 overflow 裁掉后彻底摸不到。
+   统一在这里兜底，避免每个页面各改一遍。 */
+@media (max-width: 1024px) {
+  /* 必须排除 .is-fullscreen：Element Plus 的全屏是靠 --el-dialog-width:100% 实现的，
+     而本项目封装的 Dialog.vue 里 fullscreen 默认就是 true（右上角那个全屏图标），
+     147 个业务弹窗都在用。不加 :not() 会把全屏弹窗压成 calc(100vw-24px) 的窄框。 */
+  .el-dialog:not(.is-fullscreen) {
+    width: calc(100vw - 24px) !important;
+    max-width: calc(100vw - 24px);
+    margin: 12px auto !important;
+  }
+  .el-dialog:not(.is-fullscreen) .el-dialog__body {
+    /* dvh 而不是 vh：iOS 上 100vh 含收起的地址栏，底部按钮会被压出屏幕 */
+    max-height: calc(100dvh - 140px);
+    overflow-y: auto;
+  }
+
+  /* el-drawer 与弹窗同一套兜底：场景模板库等 900px 抽屉在平板上会顶出视口。
+     直接压到 100vw-24px，内容区纵向可滚，底部按钮保持可达。 */
+  .el-drawer {
+    width: calc(100vw - 24px) !important;
+    max-width: calc(100vw - 24px) !important;
+  }
+  .el-drawer__body {
+    overflow-y: auto;
+    -webkit-overflow-scrolling: touch;
+  }
+
+  /* 手机上只留翻页必要控件；total / sizes 属于桌面信息密度 */
+  .el-pagination .el-pagination__total,
+  .el-pagination .el-pagination__sizes {
+    display: none;
+  }
+  .el-pagination {
+    flex-wrap: wrap;
+    row-gap: 8px;
+  }
+}

@@ -1,0 +1,141 @@
+:root {
+  --login-bg-color: #17407f;
+
+  --left-menu-max-width: 200px;
+
+  --left-menu-min-width: 64px;
+
+  --left-menu-bg-color: #ffffff;
+
+  --left-menu-bg-light-color: #f5f6fa;
+
+  --left-menu-bg-active-color: #e8f0fe;
+
+  --left-menu-text-color: #4a4a5c;
+
+  --left-menu-text-active-color: #2157ac;
+
+  --left-menu-collapse-bg-active-color: #e8f0fe;
+  /* left menu end */
+
+  /* logo start */
+  --logo-height: 50px;
+
+  --logo-title-text-color: #fff;
+  /* logo end */
+
+  /* header start */
+  --top-header-bg-color: #17407f;
+
+  --top-header-text-color: #e6ebf5;
+
+  --top-header-hover-color: rgba(255, 255, 255, 0.08);
+
+  --top-tool-height: var(--logo-height);
+
+  --top-tool-p-x: 0;
+
+  --tags-view-height: 35px;
+  /* header start */
+
+  /* tab menu start */
+  --tab-menu-max-width: 80px;
+
+  --tab-menu-min-width: 30px;
+
+  --tab-menu-collapse-height: 36px;
+  /* tab menu end */
+
+  --app-content-padding: 20px;
+
+  --app-content-bg-color: #f5f7f9;
+
+  --app-footer-height: 50px;
+
+  --transition-time-02: 0.2s;
+}
+
+.dark {
+  --app-content-bg-color: var(--el-bg-color);
+
+  /*
+   * 侧边栏的深色变体。
+   *
+   * 原来这 6 个变量只在 :root 里定义了浅色值（--left-menu-bg-color: #ffffff），
+   * .dark 块里一个都没覆盖 —— 结果是切到暗色后，侧边栏容器还是白底，
+   * 而菜单文字跟着主题变成了浅色，浅字压白底几乎看不清；
+   * 侧边栏底部没有菜单项的那一段更是直接露出一整块白。
+   *
+   * 取值对齐 Element Plus 暗色：容器用 --el-bg-color 的深色（#141414 系），
+   * hover/激活用比容器亮一档的灰，避免纯黑导致层次全糊。
+   */
+  --left-menu-bg-color: #141414;
+  --left-menu-bg-light-color: #1d1e1f;
+  --left-menu-bg-active-color: #262727;
+  --left-menu-text-color: #cfd3dc;
+  --left-menu-text-active-color: #7aa7e8;
+  --left-menu-collapse-bg-active-color: #262727;
+}
+
+html,
+body {
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+
+*,
+:after,
+:before {
+  margin: 0;
+  padding: 0;
+  box-sizing: border-box;
+}
+
+/*
+ * 深色主题：侧边栏菜单底色覆盖
+ *
+ * 为什么必须写在全局并带 !important：
+ * el-menu 的 background-color 是通过 prop 传进去的（Menu.vue:435/560），
+ * 最终落在元素的内联 style 上。那个 prop 来自 computed，切主题时不一定重算
+ * （store 的 isDark 与 html.dark 类可能不同步），于是内联样式一直是白色。
+ * 在 scoped style 里用 html.dark + :deep 嵌套覆盖过一版，编译出来的选择器
+ * 压不住内联样式（实测三处仍是 rgb(255,255,255)），所以挪到全局 CSS。
+ *
+ * 三个元素都要覆盖，少一个就露白：
+ *   ul.el-menu--vertical  —— 整个侧边栏菜单（1175px 高，露出最多）
+ *   ul.el-menu--inline    —— 数据统计展开的子菜单
+ *   div.v-menu__vertical  —— 菜单外层容器
+ */
+.dark .el-menu--vertical,
+.dark .el-menu--inline,
+.dark .v-menu__vertical {
+  background-color: var(--left-menu-bg-color) !important;
+}
+
+/* 菜单项本身透出容器底色，避免逐项再叠一层白 */
+.dark .el-menu--vertical .el-menu-item,
+.dark .el-menu--vertical .el-sub-menu__title,
+.dark .el-menu--inline .el-menu-item {
+  background-color: transparent !important;
+}
+
+.dark .el-menu--vertical .el-menu-item:hover,
+.dark .el-menu--vertical .el-sub-menu__title:hover,
+.dark .el-menu--inline .el-menu-item:hover {
+  background-color: var(--left-menu-bg-light-color) !important;
+}
+
+.dark .el-menu--vertical .el-menu-item.is-active,
+.dark .el-menu--inline .el-menu-item.is-active {
+  background-color: var(--left-menu-bg-active-color) !important;
+}
+
+/* 移动端页边距收窄（2026-11-13，ui-ux 审查 S10）
+   20px 在 390px 宽上左右各吃 10.2%，表格和 KPI 卡实际只剩 350px；
+   12–16px 是移动端容器内边距的通行值，这里取 12。
+   会影响全屏 iframe 容器的 height calc（同一变量），自动跟随。 */
+@media (max-width: 1024px) {
+  :root {
+    --app-content-padding: 12px;
+  }
+}

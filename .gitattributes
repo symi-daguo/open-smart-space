@@ -1,0 +1,10 @@
+# GitHub 语言统计：上游底座与前端 vendor 属第三方代码，不计入本项目语言分布。
+# 只做元数据标记，不设 eol —— 给已有 13k+ 文件加行尾归一化会触发全仓重写，违反低写盘红线。
+backend/vendor/** linguist-vendored
+frontend/** linguist-vendored
+
+# 二进制资源不做文本 diff
+*.png binary
+*.jpg binary
+*.ttf binary
+*.jar binary
