@@ -6,7 +6,7 @@ tenant-id: {{adminTenantId}}
 
 {
   "templateCode": "test_01",
-  "mail": "7685413@qq.com",
+  "mail": "test@example.com",
   "templateParams": {
     "key01": "value01",
     "key02": "value02"

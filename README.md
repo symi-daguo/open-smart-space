@@ -1,12 +1,12 @@
 # Open Smart Space · 开放智能空间平台
 
-**版本 1.0.3** · 面向智能家居与门店连锁场景的开源一体化运营平台：客户、产品、方案设计与 3D 演示、电子合同、项目施工、库存、采购、财务、售后、设备 IoT、知识库、Agent 授权、教务与活动、数据看板，以及可配置的白标品牌。
+**版本 1.0.5** · 面向智能家居与门店连锁场景的开源一体化运营平台：客户、产品、方案设计与 3D 演示、电子合同、项目施工、库存、采购、财务、售后、设备 IoT、知识库、Agent 授权、教务与活动、数据看板，以及可配置的白标品牌。
 
 > 本仓库是**独立开源版本**：不以任何商业品牌作为默认值，不含第三方商业模块或个人 / 生产数据。
 > 默认品牌为中性占位「智能空间平台 / 平台」，可在后台「平台设置 → 品牌白标」中修改，产品代码不依赖任何品牌字面量。
 
 [![License: AGPL v3](https://img.shields.io/badge/License-AGPL_v3-blue.svg)](LICENSE)
-[![Version](https://img.shields.io/badge/version-1.0.3-informational.svg)](CHANGELOG.md)
+[![Version](https://img.shields.io/badge/version-1.0.5-informational.svg)](CHANGELOG.md)
 
 ## 功能板块
 
@@ -25,7 +25,7 @@
 | 售后管理 | `/aftersale` | 工单、类型、解决方式、成本与结算 |
 | 设备管理（IoT） | `/iot` | HA 实例、设备、场景、告警、空间、frp、授权（自研，非上游 IoT 模块） |
 | 知识库 | `/kb` | 文档解析（Tika）、切片、向量化、问答 |
-| Agent 授权 | `/agent` | API Key、策略、审计、大模型配置、对话网关 |
+| Agent 授权 | `/agent` | API Key、策略、审计、大模型配置、对话网关；**MCP 服务端**（`POST /admin-api/saas/agent/mcp`，双协议 2026-07-28 / 2025-11-25），工具按「Key 授权 ∩ 板块开关」实时收窄，内置 37 个工具并标注所属板块 |
 | 教务管理 | `/edu` | 课程、班级、学员、报名、讲师、排课、考勤、评分、核销、抽奖 |
 | 能力诊断 H5 | `/diagnosis/` | 10 题经营能力诊断与雷达图报告 |
 | 宣传落地页 | `/promo/` | 纯静态介绍页 |
@@ -44,7 +44,8 @@
 | 前端 | Vue 3 / TypeScript / Vite | 3.5.47 / 6.0.3 / 8.4.4 |
 | UI | Element Plus | 2.14.9 |
 | 3D | three.js | 0.187.0 |
-| 包管理 | Node / pnpm | >= 26（验证用 26.13.1）/ 12.18.0 |
+| 包管理 | Node / pnpm | >= 26（验证用 26.15.0）/ 12.18.0 |
+| Agent 协议 | Model Context Protocol（MCP） | 2026-07-28 + 2025-11-25 兼容 |
 | 上游基线 | ruoyi-vue-pro（yudao）`v2026.11(jdk25)` + yudao-ui-admin-vue3 `v2026.11` | MIT |
 
 ## 目录结构
@@ -66,10 +67,11 @@ open-smart-space/
 │   ├── development.md                   开发指南与数据库变更约定
 │   ├── upstream-sync.md                 芋道上游同步策略、保留模块清单与合并记录
 │   ├── upstream-baseline.json           上游基线（tag / commit / 发布日），供检查脚本读取
+│   ├── agent-mcp.md                     MCP 接入：协议版本、RPC 方法、错误码、工具目录与板块门禁
 │   ├── 3d-digital-twin.md               3D 数字孪生：技术栈对比、家居/办公双风格、顶部机电、契约、交互与验证
 │   └── ha-digital-twin/                 数字孪生立项规格包（TwinManifest 0.2.0 Schema 与 UI 规格，已脱敏）
 ├── backend/                             后端（Maven 多模块，JDK 25，端口 48080）
-│   ├── pom.xml                          聚合根（revision = 1.0.4）
+│   ├── pom.xml                          聚合根（revision = 1.0.5）
 │   ├── LICENSE                          上游 ruoyi-vue-pro 的 MIT 许可
 │   ├── config/
 │   │   └── application-local.yaml.example   本地配置模板（仅占位，无密钥）
@@ -92,8 +94,8 @@ open-smart-space/
 │   ├── yudao-module-saas/               ★ 自研业务模块（AGPL-3.0）
 │   │   └── src/main/
 │   │       ├── java/cn/iocoder/yudao/module/saas/
-│   │       │   ├── controller/admin/    管理端 REST 接口（22 个子域：customer/product/plan/contract/project/stock/purchase/finance/aftersale/iot/kb/agent/edu/scoring/verify/mkt/stats/screen/pay/brand/system/wanshifu）
-│   │       │   ├── service/             业务服务（与 controller 子域对应）
+│   │       │   ├── controller/admin/    管理端 REST 接口（22 个子域：customer/product/plan/contract/project/stock/purchase/finance/aftersale/iot/kb/agent/edu/scoring/verify/mkt/stats/screen/pay/brand/system/wanshifu；agent/AgentMcpController 为 MCP JSON-RPC 入口）
+│   │       │   ├── service/             业务服务（与 controller 子域对应；agent/mcp/AgentMcpService 负责协议与工具发现，agent/gateway/handler/*Tool 为工具执行器）
 │   │       │   ├── dal/                 MyBatis-Plus DO / Mapper / TypeHandler
 │   │       │   ├── framework/           模块内配置（module 板块注册表与门禁、kb、wxpay、wanshifu、mybatis、web、scheduling）
 │   │       │   ├── finance/ iot/ purchase/ stock/ stats/ enums/ util/ tool/
@@ -107,7 +109,7 @@ open-smart-space/
 │   │   ├── shared/                      预留共享包占位
 │   │   └── ui/                          预留 UI 包占位
 │   ├── admin/                           管理后台（Vue 3 + TypeScript + Vite 8 + Element Plus 2.14）
-│   │   ├── src/views/saas/              自研业务页面（aftersale/agent/brand/contract/customer/edu/iot/kb/module/plan/product/project/purchase/screen/stats/stock/system）
+│   │   ├── src/views/saas/              自研业务页面（aftersale/agent/brand/contract/customer/edu/iot/kb/module/plan/product/project/purchase/screen/stats/stock/system；agent/key 含 MCP 接入卡片与工具板块列）
 │   │   ├── src/views/saas/plan/share/   ★ 客户分享页与交互式 HTML PPT（index.vue 分享页、PlanReader.vue 16:9 舞台/翻页/全屏/快照导出、DeckTwinSlide.vue 3D 实景交互页、ShareStage/ShareDeck/ShareQuote/SharePrintSheet）
 │   │   ├── src/views/saas/plan/twin/    ★ 3D 数字孪生（TwinManifest 0.2.0 契约 / 校验 / 导出、TwinScene、TwinStage、TwinInspector）
 │   │   │   ├── deviceModels.ts          设备 3D 造型目录（灯光/空调/窗帘多造型）与本地偏好持久化
@@ -116,7 +118,7 @@ open-smart-space/
 │   │   │   ├── ceiling.ts               办公风顶部机电（保温风管/水管/桥架/灯带/风口气流/机柜）
 │   │   │   ├── officeKit.ts             CC0 办公家具 GLB 套件懒加载、材质合并与碰撞
 │   │   │   └── officeDemo.ts            内置两层总部办公示例（540㎡ + 360㎡，107 个本地模拟点位）
-│   │   ├── src/api/saas/                自研业务 API 封装（含 module 板块开关）
+│   │   ├── src/api/saas/                自研业务 API 封装（含 module 板块开关、agent MCP 工具目录类型）
 │   │   ├── src/utils/moduleFilter.ts    板块开关：按租户状态过滤路由与侧边栏
 │   │   ├── src/views/fms/               财务页面（上游 MIT）
 │   │   ├── src/                         其余上游管理端源码（components/layout/router/store/styles/utils 等）

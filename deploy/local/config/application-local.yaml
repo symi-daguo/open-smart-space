@@ -68,4 +68,8 @@ logging:
   level:
     root: info
     cn.iocoder.yudao: info
+    # 本地验收默认不打 SQL：上游 application-local.yaml 把 system/infra 的 Mapper 设成了 debug，
+    # 一次页面加载就能刷几十行。排查问题时把下面两行临时改成 debug 即可。
+    cn.iocoder.yudao.module.system.dal.mysql: info
+    cn.iocoder.yudao.module.infra.dal.mysql: info
     org.springframework.context.support.PostProcessorRegistrationDelegate: error

@@ -46,6 +46,11 @@ export interface AgentToolVO {
   description?: string
   enabled?: boolean
   needConfirm?: boolean
+  /** 所属板块编码，来自后端板块注册表 */
+  module?: string
+  moduleName?: string
+  /** 板块被关闭时，工具不允许授权与调用 */
+  moduleEnabled?: boolean
 }
 
 export interface AgentToolCatalogVO {
@@ -54,6 +59,9 @@ export interface AgentToolCatalogVO {
   riskLevel: string
   description?: string
   needConfirm?: boolean
+  module?: string
+  moduleName?: string
+  moduleEnabled?: boolean
 }
 
 export interface AgentPolicyVO {

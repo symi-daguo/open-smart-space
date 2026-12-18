@@ -103,7 +103,12 @@ public class AgentChatToolService {
             Map.entry("plan.design.apply", "saas:plan:update"),
             Map.entry("plan.design.inspect", "saas:plan:query"),
             Map.entry("plan.design.verify", "saas:plan:query"),
-            Map.entry("plan.design.share", "saas:plan:update"));
+            Map.entry("plan.design.share", "saas:plan:update"),
+            Map.entry("contract.query", "saas:contract:query"),
+            Map.entry("purchase.order.query", "saas:purchase-order:query"),
+            Map.entry("aftersale.ticket.query", "saas:aftersale:query"),
+            Map.entry("stats.overview.query", "saas:stats:query"),
+            Map.entry("edu.course.query", "saas:edu-course:query"));
 
     @Resource
     private AgentKeyService agentKeyService;
@@ -128,6 +133,10 @@ public class AgentChatToolService {
         List<Map<String, Object>> tools = new ArrayList<>();
         for (AgentToolCatalogRespVO catalog : agentKeyService.getToolCatalog()) {
             String name = catalog.getToolName();
+            // 板块被关闭时，工具跟着下架：菜单藏了、接口 404 了，模型还能调就说不通
+            if (Boolean.FALSE.equals(catalog.getModuleEnabled())) {
+                continue;
+            }
             // 执行器不存在就不告诉模型 —— 否则模型调了必然失败，白烧一轮 token
             if (!handlerMap.containsKey(name)) {
                 continue;

@@ -3,7 +3,7 @@
 ## 环境要求
 
 - JDK 25（后端编译与运行）
-- Node.js >= 26（验证版本 26.13.1）、pnpm >= 12.18（`packageManager` 指定 12.18.0）
+- Node.js >= 26（验证版本 26.15.0）、pnpm >= 12.18（`packageManager` 指定 12.18.0）
 - Docker Desktop（本地 PostgreSQL 18 + Redis）
 - Python 3（可选，用于 `scripts/verify-schema.py`）
 

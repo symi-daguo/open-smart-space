@@ -24,6 +24,8 @@ import cn.iocoder.yudao.module.saas.dal.mysql.agent.AgentApiKeyMapper;
 import cn.iocoder.yudao.module.saas.dal.mysql.agent.AgentAuditMapper;
 import cn.iocoder.yudao.module.saas.dal.mysql.agent.AgentPolicyMapper;
 import cn.iocoder.yudao.module.saas.dal.mysql.agent.AgentToolMapper;
+import cn.iocoder.yudao.module.saas.framework.module.ModuleRegistry;
+import cn.iocoder.yudao.module.saas.service.system.ModuleService;
 import com.baomidou.mybatisplus.core.conditions.update.LambdaUpdateWrapper;
 import jakarta.annotation.Resource;
 import lombok.Getter;
@@ -229,9 +231,27 @@ public class AgentKeyService {
                             + "含被新版本顶掉的历史版本，status=1 为当前启用，只读", false),
             new AgentToolCatalogRespVO("customer.update", "修改客户", "medium",
                     "修改客户档案的已有字段（跟进阶段、电话、项目名、需求等），只改传入的字段；"
-                            + "跨门店的客户会被拒绝", false));
+                            + "跨门店的客户会被拒绝", false),
+            // ===== 1.0.5 补齐板块工具：原来合同/采购/售后/统计/教务只有页面，Agent 查不到 =====
+            new AgentToolCatalogRespVO("contract.query", "查询合同", "low",
+                    "按合同号/标题/状态/客户/项目查电子合同（编号/标题/客户/项目/金额/状态/签署时间），只读；"
+                            + "不返回模板自定义字段与 PDF 文件，避免带出身份证号等隐私", false),
+            new AgentToolCatalogRespVO("purchase.order.query", "查询采购单", "low",
+                    "按采购单号/供应商/仓库/状态查采购单（单据头：金额/状态/预计到货/条目数），只读；"
+                            + "不返回明细行，避免把采购单价当售价引用", false),
+            new AgentToolCatalogRespVO("aftersale.ticket.query", "查询售后工单", "low",
+                    "按工单号/联系人/状态/客户/处理人查售后工单（类型/问题摘要/状态/紧急度/处理人），只读；"
+                            + "联系电话中间四位脱敏", false),
+            new AgentToolCatalogRespVO("stats.overview.query", "查询经营总览", "low",
+                    "返回工作台同口径指标（本月实收/成本/结余/签约/在建项目/待审采购/库存/待处理售后/设备在线）"
+                            + "与 12 个月趋势，只读；按当前账号的数据范围聚合，不接受部门参数", false),
+            new AgentToolCatalogRespVO("edu.course.query", "查询课程", "low",
+                    "按名称/分类/等级/状态查课程（编号/课程码/名称/分类/课时/价格/状态），只读", false));
 
     private static final Map<String, AgentToolCatalogRespVO> TOOL_CATALOG_MAP = toMap(TOOL_CATALOG);
+
+    @Resource
+    private ModuleService moduleService;
 
     @Resource
     private AgentApiKeyMapper apiKeyMapper;
@@ -579,7 +599,18 @@ public class AgentKeyService {
     }
 
     public List<AgentToolCatalogRespVO> getToolCatalog() {
-        return TOOL_CATALOG;
+        Set<String> disabledModules = moduleService.getDisabledCodes();
+        List<AgentToolCatalogRespVO> result = new ArrayList<>(TOOL_CATALOG.size());
+        for (AgentToolCatalogRespVO item : TOOL_CATALOG) {
+            AgentToolCatalogRespVO vo = item.copy();
+            String module = ModuleRegistry.moduleOfTool(item.getToolName());
+            vo.setModule(module);
+            vo.setModuleName(ModuleRegistry.nameOf(module));
+            // 没有归属的工具视为始终可用；有归属的按租户开关判断
+            vo.setModuleEnabled(module == null || !disabledModules.contains(module));
+            result.add(vo);
+        }
+        return result;
     }
 
     /**

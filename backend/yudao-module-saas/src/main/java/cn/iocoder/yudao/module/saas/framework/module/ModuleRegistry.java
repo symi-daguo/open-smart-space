@@ -155,6 +155,35 @@ public final class ModuleRegistry {
         return null;
     }
 
+    /**
+     * 按工具名找板块。工具前缀来自各板块定义，最长前缀优先
+     * （例如 {@code finance.voucher} 归 fms，而不是被更短的规则误判）。
+     *
+     * @return 板块编码；没有归属（例如内部工具）返回 null
+     */
+    public static String moduleOfTool(String toolName) {
+        if (toolName == null) {
+            return null;
+        }
+        String matched = null;
+        int matchedLength = -1;
+        for (ModuleDefinition module : MODULES) {
+            for (String prefix : module.agentToolPrefixes()) {
+                if (toolName.startsWith(prefix) && prefix.length() > matchedLength) {
+                    matched = module.code();
+                    matchedLength = prefix.length();
+                }
+            }
+        }
+        return matched;
+    }
+
+    /** 板块中文名；用于工具目录展示 */
+    public static String nameOf(String code) {
+        ModuleDefinition module = get(code);
+        return module == null ? null : module.name();
+    }
+
     public static List<String> codes() {
         return MODULES.stream().map(ModuleDefinition::code).toList();
     }

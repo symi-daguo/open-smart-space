@@ -25,6 +25,28 @@
       />
 
     <ContentWrap>
+      <div class="mcp-card">
+        <div class="mcp-info">
+          <div class="mcp-title">
+            MCP 接入
+            <el-tag size="small" type="success" effect="plain">Claude Desktop / Cursor 可用</el-tag>
+          </div>
+          <p class="mcp-desc">
+            外部 Agent 用下面这个地址，按 Model Context Protocol 标准协议（2026-07-28，
+            兼容 2025-11-25 initialize）发现并调用工具。可见工具 = 下方为机器人勾选的工具
+            ∩ 所属板块已启用。鉴权用 <code>X-Api-Key</code> 或 <code>Authorization: Bearer</code>，
+            写操作仍受「需确认」与金额阈值限制。
+          </p>
+          <div class="mcp-endpoint">
+            <el-input :model-value="mcpEndpoint" readonly size="small" />
+            <el-button size="small" @click="copyMcpEndpoint">复制地址</el-button>
+            <el-button size="small" @click="copyMcpConfig">复制客户端配置</el-button>
+          </div>
+        </div>
+      </div>
+    </ContentWrap>
+
+    <ContentWrap>
       <el-form class="-mb-15px" :model="queryParams" :inline="true" label-width="88px">
         <el-form-item label="机器人账号">
           <el-select
@@ -248,6 +270,17 @@
                 <div class="cell-sub">{{ row.toolName }}</div>
               </template>
             </el-table-column>
+            <el-table-column label="板块" width="110">
+              <template #default="{ row }">
+                <el-tag v-if="row.moduleName" size="small" effect="plain" :type="row.moduleEnabled === false ? 'info' : ''">
+                  {{ row.moduleName }}
+                </el-tag>
+                <span v-else class="cell-sub">—</span>
+                <el-tooltip v-if="row.moduleEnabled === false" content="板块已关闭：该工具不会暴露给模型，也无法被外部 Agent 调用">
+                  <el-tag size="small" type="warning" effect="plain" class="ml-4px">已关闭</el-tag>
+                </el-tooltip>
+              </template>
+            </el-table-column>
             <el-table-column label="风险" width="80" align="center">
               <template #default="{ row }">
                 <el-tag :type="riskOf(row.riskLevel).type" size="small" effect="plain">
@@ -257,7 +290,7 @@
             </el-table-column>
             <el-table-column label="允许" width="70" align="center">
               <template #default="{ row }">
-                <el-switch v-model="row.enabled" />
+                <el-switch v-model="row.enabled" :disabled="row.moduleEnabled === false" />
               </template>
             </el-table-column>
             <el-table-column label="需确认" width="80" align="center">
@@ -315,7 +348,7 @@
 </template>
 
 <script setup lang="ts">
-import { ref, reactive, onMounted } from 'vue'
+import { computed, ref, reactive, onMounted } from 'vue'
 import { useClipboard } from '@vueuse/core'
 import { formatDate } from '@/utils/formatTime'
 import { useTitle } from '@/hooks/web/useTitle'
@@ -343,6 +376,35 @@ useTitle('API Key')
 
 const message = useMessage()
 const { copy, copied } = useClipboard({ legacy: true })
+
+/** MCP 端点：当前站点 + API 前缀，部署到反代后也能复制出可直接用的地址 */
+const mcpEndpoint = computed(() => {
+  const base = import.meta.env.VITE_API_URL || '/admin-api'
+  return `${window.location.origin}${base}/saas/agent/mcp`
+})
+
+const copyMcpEndpoint = async () => {
+  await copy(mcpEndpoint.value)
+  message.success('MCP 地址已复制')
+}
+
+const copyMcpConfig = async () => {
+  const config = JSON.stringify(
+    {
+      mcpServers: {
+        'open-smart-space': {
+          type: 'http',
+          url: mcpEndpoint.value,
+          headers: { 'X-Api-Key': 'sk-在此填入创建 Key 时保存的明文' }
+        }
+      }
+    },
+    null,
+    2
+  )
+  await copy(config)
+  message.success('客户端配置已复制；请把 sk- 占位替换成真实 Key')
+}
 
 const loading = ref(true)
 const list = ref<AgentKeyVO[]>([])
@@ -534,7 +596,10 @@ const openSettings = async (row: AgentKeyVO) => {
         description: item.description,
         // 没配过的工具默认关：白名单应该从「都不许」开始
         enabled: hit ? !!hit.enabled : false,
-        needConfirm: hit ? !!hit.needConfirm : !!item.needConfirm
+        needConfirm: hit ? !!hit.needConfirm : !!item.needConfirm,
+        module: item.module,
+        moduleName: item.moduleName,
+        moduleEnabled: item.moduleEnabled
       }
     })
     policy.timeWindow = savedPolicy?.timeWindow || ''
@@ -608,6 +673,40 @@ onMounted(async () => {
   font-size: 12px;
   line-height: 1.5;
   color: var(--text-secondary, #8a8a9e);
+}
+
+.mcp-card {
+  display: flex;
+  gap: 16px;
+}
+
+.mcp-title {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 15px;
+  font-weight: 600;
+  color: var(--el-text-color-primary);
+}
+
+.mcp-desc {
+  margin: 8px 0 12px;
+  font-size: 13px;
+  line-height: 1.7;
+  color: var(--el-text-color-regular);
+}
+
+.mcp-desc code {
+  padding: 1px 4px;
+  border-radius: 3px;
+  background: var(--el-fill-color-light);
+  font-family: var(--el-font-family-mono, monospace);
+}
+
+.mcp-endpoint {
+  display: flex;
+  gap: 8px;
+  max-width: 760px;
 }
 
 .toolbar-row {

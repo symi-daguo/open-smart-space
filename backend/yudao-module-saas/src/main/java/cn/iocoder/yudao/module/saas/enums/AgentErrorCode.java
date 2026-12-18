@@ -82,6 +82,15 @@ public interface AgentErrorCode {
      */
     ErrorCode AGENT_GATEWAY_TOOL_FAILED = new ErrorCode(1_100_020_406, "工具「{}」执行失败：{}");
 
+    /**
+     * 工具所属板块已被租户关闭。
+     *
+     * <p>和「工具未授权」分开报：管理员排查时第一反应是查白名单，
+     * 如果只给 211，会反复在授权页找问题，实际开关在「板块管理」。
+     */
+    ErrorCode AGENT_GATEWAY_MODULE_DISABLED = new ErrorCode(1_100_020_408,
+            "板块「{}」已关闭，工具「{}」不可用；如需使用请先在「板块管理」中启用");
+
     // ==================== 大模型配置（1_100_020_5xx） ====================
 
     ErrorCode AGENT_LLM_CONFIG_NOT_EXISTS = new ErrorCode(1_100_020_500, "模型配置不存在，可能已被删除");

@@ -18,7 +18,7 @@
 | 售后管理 | `.../aftersale`、`.../wanshifu`、`views/saas/aftersale` | 自研，AGPL-3.0（第三方物流 API 为普通 HTTP 对接） |
 | 设备 IoT | `.../iot`、`views/saas/iot` | 自研，AGPL-3.0（对接 Home Assistant / frp） |
 | 知识库 | `.../kb`、`views/saas/kb` | 自研，AGPL-3.0（Apache Tika / POI / pgvector） |
-| Agent 授权 | `.../agent`、`views/saas/agent` | 自研，AGPL-3.0 |
+| Agent 授权 / MCP | `.../agent`（含 `service/agent/mcp`、`gateway/handler/*Tool`）、`views/saas/agent` | 自研，AGPL-3.0（MCP 协议为公开规范，无第三方 SDK） |
 | 教务 / 评分 / 核销 / 抽奖 | `.../edu`、`.../scoring`、`.../verify`、`.../mkt`、`views/saas/edu` | 自研，AGPL-3.0 |
 | 平台白标 | `.../brand`、`views/saas/brand`、`frontend/packages/theme` | 自研，AGPL-3.0 |
 | 组织架构 / 板块管理 | `.../system`（dept）、`framework/module`、`views/saas/{system,module}` | 自研，AGPL-3.0 |
@@ -38,7 +38,7 @@
 | 第三方示例图片 / 表情包 / 旧域名校验文件 | 版权来源不明 | 删除或替换为自绘占位图（见 `NOTICE`） |
 | 内部历史归档与截图 | 含真实业务数据与第三方产品图片 | 不进入本仓库 |
 
-## 板块开关（1.0.4）
+## 板块开关（1.0.4 起）
 
 板块不再只是「菜单显不显示」，而是三层同时生效：
 
@@ -46,12 +46,34 @@
 | --- | --- | --- |
 | 前端菜单/路由 | `src/utils/moduleFilter.ts` 在生成路由前过滤 | 左侧不出现；直接输入地址落入 404 |
 | 后端接口 | `framework/module/ModuleSwitchFilter` | 该板块所有 `/admin-api` 接口返回 404 |
-| Agent 工具 | `ModuleService#getEnabledAgentToolPrefixes` | 关闭板块的工具不再下发给模型（1.0.5 接入） |
+| Agent 工具 | `ModuleService#getDisabledCodes` + `ModuleRegistry#moduleOfTool` | `tools/list` 下架；已发出的 `tools/call` 返回 `isError=true`（1.0.5 起） |
 
 - 唯一清单：`framework/module/ModuleRegistry`（编码、名称、路由、接口前缀、Agent 工具前缀、依赖、是否核心）。
 - 持久化：`saas_module_setting`（按租户，只存与默认值不同的行），迁移脚本 `backend/sql/migrations/1.0.4.sql`。
 - 核心板块：系统管理、基础设施、组织架构、平台设置 —— 统计口径、权限与白标都依赖它们，不可关闭。
 - 依赖提示：关闭被其它板块依赖的模块时，界面会列出受影响板块；数据不删除，重新打开原样恢复。
+
+### Agent 工具矩阵（1.0.5）
+
+MCP 服务端把工具按板块归属，授权与开关取交集。完整协议、错误码与客户端配置见 [`agent-mcp.md`](agent-mcp.md)。
+
+| 板块 | 工具数 | 代表工具 |
+| --- | ---: | --- |
+| 客户管理 | 3 | `customer.query` / `customer.create` / `customer.update` |
+| 产品库 | 3 | `product.query` / `product.model.list` / `product.model.ingest` |
+| 方案报价 | 11 | `plan.floorplan.query` / `plan.design.apply` / `plan.design.share` |
+| 电子合同 | 1 | `contract.query` |
+| 项目管理 | 1 | `project.query` |
+| 采购管理 | 1 | `purchase.order.query` |
+| 库存管理 | 1 | `stock.query` |
+| 设备管理 | 5 | `device.query` / `device.control` / `scene.dispatch` |
+| 安装维修 | 1 | `aftersale.ticket.query` |
+| 财务管理 | 1 | `finance.voucher` |
+| 数据统计 | 1 | `stats.overview.query` |
+| 品牌知识库 | 1 | `kb.search` |
+| 教务管理 | 7 | `edu.course.query` / `scoring.result.query` / `verify.code.consume` |
+
+合计 37 个工具。核心板块（系统管理、基础设施、组织架构、平台设置）不暴露业务工具；`agent` 板块自身也不下放工具，避免通过模型修改授权绕过审计。
 
 ## 前端保留的上游源码说明
 

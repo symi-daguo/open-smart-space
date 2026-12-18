@@ -47,5 +47,5 @@ tenant-id: {{adminTenantId}}
 ### 请求 /list-menus 接口 => 成功
 GET {{baseUrl}}/system/list-menus
 Authorization: Bearer {{token}}
-#Authorization: Bearer a6aa7714a2e44c95aaa8a2c5adc2a67a
+#Authorization: Bearer {{token}}
 tenant-id: {{adminTenantId}}

@@ -20,6 +20,7 @@ Open Smart Space 采用前后端分离 + 单库多租户（PostgreSQL `tenant_id
         │
         ├── PostgreSQL 18 + pgvector（业务库，多租户）
         ├── Redis 8.2（缓存 / 令牌 / Redisson）
+        ├── MCP 服务端（POST /admin-api/saas/agent/mcp，无会话 JSON-RPC）
         └── 外部集成：Home Assistant（设备控制）、对象存储、可选大模型 API、frp
 ```
 
@@ -36,7 +37,7 @@ Open Smart Space 采用前后端分离 + 单库多租户（PostgreSQL `tenant_id
 | 售后 | `aftersale` | 工单、类型、解决方式、成本结算 |
 | 设备 IoT | `iot` | HA 实例、设备、场景、告警、空间、frp、授权、大屏配置 |
 | 知识库 | `kb` | 文档解析、切片、向量化、检索问答 |
-| Agent | `agent` | API Key、策略、工具、审计、对话、网关 |
+| Agent / MCP | `agent` | API Key、策略、工具、审计、对话、网关；`agent/mcp` 提供无状态 MCP 服务端（JSON-RPC 2.0，兼容 2026-07-28 与 2025-11-25），`gateway/handler/*Tool` 为 37 个工具执行器 |
 | 教务 / 活动 | `edu`、`scoring`、`verify`、`mkt` | 课程、班级、报名、排课、考勤、评分、核销、抽奖 |
 | 财务（项目侧） | `finance` | 财务科目、凭证、收支（与 `fms` 财务模块配合） |
 | 白标 | `brand` | 品牌名、Logo、主题色、主题包、知识库开关 |
@@ -48,7 +49,8 @@ Open Smart Space 采用前后端分离 + 单库多租户（PostgreSQL `tenant_id
 - `frontend/admin`：管理后台。上游 `yudao-ui-admin-vue3` 源码 + 自研页面 `src/views/saas/**`
   + 静态单页 `public/{plan-studio,plan-deck,plan-show,plan-view,immersive,score,game,draw,doc-templates}`。
 - 3D 数字孪生：`src/views/saas/plan/twin/`（Vue 3 + Three.js 0.187 动态加载，TwinManifest 0.2.0 契约，自动由户型数据生成并可导出/导入 GLB 模型；家居/办公双风格自动布置、办公风顶部机电与按需懒加载的 CC0 办公家具套件、内置两层总部办公示例；接入 `views/saas/plan/viewer/index.vue`（支持 `embed=twin` 极简嵌入与同源快照消息桥）；HTML 交互 PPT 由 `views/saas/plan/share/{PlanReader,DeckTwinSlide}.vue` 实现并融合交付册与每层 3D 实景；对接 HA 的真实方案/验收分享控制走方案点位或公开分享控制接口并持久化 `plan_item.local_state`，只读分享/内置示例本地模拟；固定 PPTX 导出支持可选 3D 快照（`POST /saas/plan/share/public/{token}/pptx`），详见 `docs/3d-digital-twin.md`）。
-- 板块开关：`framework/module/ModuleRegistry` 是唯一清单；前端 `src/utils/moduleFilter.ts` 在生成路由前按租户开关过滤，后端 `ModuleSwitchFilter` 对关闭板块返回 404，三层一致。
+- 板块开关：`framework/module/ModuleRegistry` 是唯一清单；前端 `src/utils/moduleFilter.ts` 在生成路由前按租户开关过滤，后端 `ModuleSwitchFilter` 对关闭板块返回 404，MCP 工具目录同步下架，三层一致。
+- Agent / MCP：`AgentMcpController` 只做 HTTP 入口与协议头处理，`AgentMcpService` 负责 `server/discover` / `initialize` / `tools/list` / `tools/call` 与错误码，`AgentGatewayService.executeWithKey` 复用同一套鉴权、限流、板块门禁与审计；MCP 不建立会话，也不复制业务逻辑。详见 `docs/agent-mcp.md`。
 - `frontend/packages/theme`：默认品牌与主题色定义（`brand.ts`，默认值中性占位，可被后端 `brand_config` 覆盖）。
 - `frontend/apps/diagnosis`：能力诊断 H5（Vue 3 + Vite，`base=/diagnosis/`）。
 - `frontend/apps/promo`：宣传落地页（纯静态）。

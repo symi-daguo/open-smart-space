@@ -11,7 +11,9 @@ import cn.iocoder.yudao.module.saas.controller.admin.agent.vo.AgentInvokeRespVO;
 import cn.iocoder.yudao.module.saas.dal.dataobject.agent.AgentApiKeyDO;
 import cn.iocoder.yudao.module.saas.dal.dataobject.agent.AgentToolDO;
 import cn.iocoder.yudao.module.saas.dal.mysql.agent.AgentToolMapper;
+import cn.iocoder.yudao.module.saas.framework.module.ModuleRegistry;
 import cn.iocoder.yudao.module.saas.service.agent.AgentKeyService;
+import cn.iocoder.yudao.module.saas.service.system.ModuleService;
 import cn.iocoder.yudao.module.saas.util.DeptScopeUtils;
 import cn.iocoder.yudao.module.system.api.user.AdminUserApi;
 import cn.iocoder.yudao.module.system.api.user.dto.AdminUserRespDTO;
@@ -30,6 +32,7 @@ import java.util.Map;
 import static cn.iocoder.yudao.framework.common.exception.util.ServiceExceptionUtil.exception;
 import static cn.iocoder.yudao.module.saas.enums.AgentErrorCode.AGENT_GATEWAY_CALLER_NO_DEPT;
 import static cn.iocoder.yudao.module.saas.enums.AgentErrorCode.AGENT_GATEWAY_KEY_INVALID;
+import static cn.iocoder.yudao.module.saas.enums.AgentErrorCode.AGENT_GATEWAY_MODULE_DISABLED;
 import static cn.iocoder.yudao.module.saas.enums.AgentErrorCode.AGENT_GATEWAY_NEED_CONFIRM;
 import static cn.iocoder.yudao.module.saas.enums.AgentErrorCode.AGENT_GATEWAY_TOOL_DENIED;
 import static cn.iocoder.yudao.module.saas.enums.AgentErrorCode.AGENT_GATEWAY_TOOL_UNKNOWN;
@@ -70,6 +73,8 @@ public class AgentGatewayService {
     public static final int RESULT_MALFORMED_REQUEST = 214;
     /** 调用方身份不可用：机器人账号不存在 / 未挂部门，无法确定数据边界 */
     public static final int RESULT_CALLER_INVALID = 215;
+    /** 工具所属板块已被关闭 —— 和「未授权」分开，便于管理员定位 */
+    public static final int RESULT_MODULE_DISABLED = 216;
 
     private final Map<String, AgentToolHandler> handlerMap = new HashMap<>();
 
@@ -79,6 +84,8 @@ public class AgentGatewayService {
     private AgentToolMapper agentToolMapper;
     @Resource
     private AdminUserApi adminUserApi;
+    @Resource
+    private ModuleService moduleService;
 
     /**
      * 单笔金额确认阈值（元）。超过它，网关一律不执行。
@@ -100,6 +107,11 @@ public class AgentGatewayService {
                 throw new IllegalStateException("Agent 工具重复注册：" + handler.toolName());
             }
         }
+    }
+
+    /** 该工具是否真有执行器；MCP tools/list 只暴露能跑通的工具 */
+    public boolean supports(String toolName) {
+        return handlerMap.containsKey(toolName);
     }
 
     public AgentInvokeRespVO invoke(String plainKey, AgentInvokeReqVO reqVO, String ip,
@@ -126,6 +138,20 @@ public class AgentGatewayService {
             auditFailure(auth, toolName, ip, requestTenantId, start);
             throw exception(AGENT_GATEWAY_KEY_INVALID);
         }
+        return executeWithKey(key, toolName, params, ip, request);
+    }
+
+    /**
+     * 已鉴权的执行入口 —— 给 MCP 复用。
+     *
+     * <p>MCP 的 tools/call 在协议层已经用同一个 key 鉴过权，如果这里再调一次
+     * {@link #invoke}，会重复写 lastUsedAt、重复扣限流配额，调用方看到的配额
+     * 是一半。所以把「鉴权之后」的部分单独暴露，鉴权只做一次。
+     */
+    public AgentInvokeRespVO executeWithKey(AgentApiKeyDO key, String toolName,
+                                            Map<String, Object> params, String ip,
+                                            HttpServletRequest request) {
+        long start = System.currentTimeMillis();
         Long previousTenantId = TenantContextHolder.getTenantId();
         try {
             bindCaller(key, request);
@@ -134,6 +160,14 @@ public class AgentGatewayService {
             if (handler == null) {
                 writeAudit(key, toolName, params, null, ip, RESULT_TOOL_UNKNOWN, start);
                 throw exception(AGENT_GATEWAY_TOOL_UNKNOWN, toolName);
+            }
+
+            // 板块关掉后，工具必须跟着下架：否则菜单和接口都隐藏了，机器人仍能改设备
+            String module = ModuleRegistry.moduleOfTool(toolName);
+            if (module != null && !moduleService.isEnabled(module)) {
+                writeAudit(key, toolName, params, null, ip, RESULT_MODULE_DISABLED, start);
+                throw exception(AGENT_GATEWAY_MODULE_DISABLED,
+                        ModuleRegistry.nameOf(module), toolName);
             }
 
             AgentToolDO grant = findGrant(key.getRobotUserId(), toolName);

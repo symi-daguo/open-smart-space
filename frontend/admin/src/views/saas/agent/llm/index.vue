@@ -365,11 +365,18 @@ const domesticProviders = computed(() => providers.value.filter((p) => p.domesti
 const overseasProviders = computed(() => providers.value.filter((p) => !p.domestic && p.deployType === 'cloud'))
 const localProviders = computed(() => providers.value.filter((p) => p.deployType === 'local'))
 
-/** 工具按「板块」分组：勾选粒度是板块，比让用户逐条勾 9 个工具好理解 */
+/**
+ * 工具按「板块」分组：勾选粒度是板块，比让用户逐条勾几十个工具好理解。
+ * 板块名与启用状态来自后端注册表；已关闭板块的工具直接不展示 ——
+ * 授权了也不会被调用，展示出来只会让人以为「勾了就能用」。
+ */
 const toolGroups = computed(() => {
   const groups: Record<string, { label: string; tools: AgentToolCatalogVO[] }> = {}
   for (const tool of toolCatalog.value) {
-    const board = boardOf(tool.toolName)
+    if (tool.moduleEnabled === false) {
+      continue
+    }
+    const board = tool.moduleName || boardOf(tool.toolName)
     if (!groups[board]) {
       groups[board] = { label: board, tools: [] }
     }

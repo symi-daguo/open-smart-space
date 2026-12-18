@@ -481,6 +481,12 @@ saas:
       # 0 或负数关闭；Redis 不可用时降级放行，不阻断对话。
       rate-limit:
         per-minute: 20
+    mcp:
+      # MCP 服务端：POST /admin-api/saas/agent/mcp（JSON-RPC 2.0，无会话）。
+      # 同时兼容 2026-07-28（每请求带 _meta 协议版本）与 2025-11-25 的 initialize 握手。
+      # 这里只影响 server/discover 里展示的 serverInfo；升级版本改配置即可，不必改代码。
+      server-name: open-smart-space
+      server-version: 1.0.5
     finance:
       # 单笔金额确认阈值（元）。达到它：网关直接拒（无确认重放通道），站内助手强制弹确认。
       # 为什么单独一条：agent_policy.max_batch_size 只管「一次几条」，管不到金额 ——

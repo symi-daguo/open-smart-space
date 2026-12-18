@@ -33,13 +33,15 @@ docker compose -f deploy/local/compose.local.yml --env-file deploy/local/.env.lo
 
 再次启动直接 `bash up.sh`，卷与口令复用，不会重复初始化数据库。
 
+日志：本地验收默认只打 INFO，`system` / `infra` 的 Mapper SQL DEBUG 已在 `config/application-local.yaml` 关闭，避免一次页面加载刷几十行；排查 SQL 时把这两行临时改回 `debug`。容器日志由 Docker `local` 驱动限制为 10MB × 2，不会撑满磁盘。
+
 ## 数据库初始化
 
 `backend/sql/init/` 四个文件按顺序导入：
 
 1. `01-upstream.sql`：上游 ruoyi-vue-pro 基线表与系统数据
 2. `02-quartz.sql`：Quartz 表
-3. `03-schema.sql`：业务表结构（215 张表）
+3. `03-schema.sql`：业务表结构（156 张表）
 4. `04-seed.sql`：本项目的菜单、角色、租户与中性默认品牌种子（含演示管理员 `admin / admin123`）
 
 `up.sh` 结束前会执行 `python3 scripts/verify-schema.py` 校验 DO 与库表一致。

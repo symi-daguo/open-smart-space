@@ -230,6 +230,43 @@ public final class AgentChatToolSchema {
                 opt("remark", "string", "备注"),
                 opt("nextFollowTime", "string", "下次跟进时间，格式 YYYY-MM-DD HH:mm:ss")
         ));
+
+        // ===== 1.0.5 补齐板块工具 =====
+        DEFS.put("contract.query", List.of(
+                opt("keyword", "string", "合同号 / 标题关键词，支持模糊"),
+                opt("status", "integer", "合同状态"),
+                opt("customerId", "integer", "客户编号"),
+                opt("projectId", "integer", "项目编号"),
+                opt("templateId", "integer", "合同模板编号"),
+                opt("pageSize", "integer", "每页条数，默认 10，上限 50")
+        ));
+
+        DEFS.put("purchase.order.query", List.of(
+                opt("orderNo", "string", "采购单号"),
+                opt("supplierId", "integer", "供应商编号"),
+                opt("warehouseId", "integer", "入库仓库编号"),
+                opt("status", "integer", "采购单状态"),
+                opt("pageSize", "integer", "每页条数，默认 10，上限 50")
+        ));
+
+        DEFS.put("aftersale.ticket.query", List.of(
+                opt("keyword", "string", "工单号 / 联系人 / 联系电话，三选一模糊匹配"),
+                opt("status", "integer", "工单状态：0 已取消 1 待派单 2 待接收 3 服务中 4 已完成 5 已关单"),
+                opt("customerId", "integer", "客户编号"),
+                opt("assignUserId", "integer", "处理人用户编号"),
+                opt("typeId", "integer", "售后类型编号"),
+                opt("pageSize", "integer", "每页条数，默认 10，上限 50")
+        ));
+
+        DEFS.put("stats.overview.query", List.of());
+
+        DEFS.put("edu.course.query", List.of(
+                opt("name", "string", "课程名称，支持模糊"),
+                opt("category", "string", "课程分类"),
+                opt("level", "integer", "课程等级"),
+                opt("status", "integer", "状态：0 下架 1 上架"),
+                opt("pageSize", "integer", "每页条数，默认 10，上限 50")
+        ));
     }
 
     /**

@@ -39,17 +39,23 @@ public class ApiAccessLogInterceptor implements HandlerInterceptor {
 
         // 打印 request 日志
         if (!SpringUtils.isProd()) {
-            Map<String, String> queryString = ServletUtils.getParamMap(request);
-            String requestBody = ServletUtils.getBody(request);
-            if (CollUtil.isEmpty(queryString) && StrUtil.isEmpty(requestBody)) {
-                log.info("[preHandle][开始请求 URL({}) 无参数]", request.getRequestURI());
+            ApiAccessLog accessLogAnnotation = ApiAccessLogFilter.getApiAccessLogAnnotation(handlerMethod);
+            // requestEnable=false 的接口（如 MCP tools/call）请求体可能含手机号、地址等个人信息，
+            // 连读取都不做，只留一行 URL 与耗时；工具名与结果码由 Agent 审计表记录。
+            if (accessLogAnnotation != null && !accessLogAnnotation.requestEnable()) {
+                log.info("[preHandle][开始请求 URL({}) 请求体不记录]", request.getRequestURI());
             } else {
-                // 与访问日志入库使用相同的脱敏规则，避免密码、令牌、注解声明的凭据打印到日志文件
-                ApiAccessLog accessLogAnnotation = ApiAccessLogFilter.getApiAccessLogAnnotation(handlerMethod);
-                String[] sanitizeKeys = accessLogAnnotation != null ? accessLogAnnotation.sanitizeKeys() : null;
-                log.info("[preHandle][开始请求 URL({}) 参数({})]", request.getRequestURI(), StrUtil.isNotBlank(requestBody)
-                        ? ApiAccessLogFilter.sanitizeJson(requestBody, sanitizeKeys)
-                        : ApiAccessLogFilter.sanitizeMap(queryString, sanitizeKeys));
+                Map<String, String> queryString = ServletUtils.getParamMap(request);
+                String requestBody = ServletUtils.getBody(request);
+                if (CollUtil.isEmpty(queryString) && StrUtil.isEmpty(requestBody)) {
+                    log.info("[preHandle][开始请求 URL({}) 无参数]", request.getRequestURI());
+                } else {
+                    // 与访问日志入库使用相同的脱敏规则，避免密码、令牌、注解声明的凭据打印到日志文件
+                    String[] sanitizeKeys = accessLogAnnotation != null ? accessLogAnnotation.sanitizeKeys() : null;
+                    log.info("[preHandle][开始请求 URL({}) 参数({})]", request.getRequestURI(), StrUtil.isNotBlank(requestBody)
+                            ? ApiAccessLogFilter.sanitizeJson(requestBody, sanitizeKeys)
+                            : ApiAccessLogFilter.sanitizeMap(queryString, sanitizeKeys));
+                }
             }
             // 计时
             StopWatch stopWatch = new StopWatch();

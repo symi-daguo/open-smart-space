@@ -2,6 +2,23 @@
 
 本项目遵循 [语义化版本](https://semver.org/lang/zh-CN/)。
 
+## 1.0.5 (2026-12-18)
+
+全板块 Agent 协作与 MCP 服务端（继续 1.0.x 小版本节奏）：
+
+- **MCP 服务端**：新增 `POST /admin-api/saas/agent/mcp`（`AgentMcpController` + `AgentMcpService`），JSON-RPC 2.0、全程无会话。同时兼容 **2026-07-28**（每请求 `params._meta["io.modelcontextprotocol/protocolVersion"]` + `MCP-Protocol-Version` 头）与 **2025-11-25** 及更早的 `initialize` 握手；旧客户端未带版本时按 `2025-11-25` 返回，避免不认现代版本号。实现 `server/discover`、`initialize`、`ping`、`tools/list`、`tools/call`，通知返回 `202` 空体。
+- **协议错误语义**：`401/-32001`（缺少或无效 Key）、`400/-32700`（JSON 解析失败）、`400/-32600`（结构非法 / 版本头与请求体不一致，`data.reason=HeaderMismatch`）、`404/-32601`（未知方法）、`400/-32022`（版本不支持，`data.supported` 返回支持列表）、`500/-32603`。`tools/call` 的业务失败统一 `result.isError=true`，不抛 5xx，便于客户端回灌模型。
+- **一套授权，不复制业务逻辑**：MCP 调用复用 `AgentGatewayService.executeWithKey`，鉴权、限流、板块门禁、审计与传统 `/gateway/invoke` 完全一致；`invoke` 只负责鉴权后转调，避免 MCP 重复鉴权与重复扣限流。MCP 还显式校验 `tenant-id` 与 Key 归属租户一致，跨租户头返回 `401/-32001`（已用临时租户实测）。
+- **工具按「Key 授权 ∩ 板块开关」实时收窄**：`tools/list` 只返回已授权、所属板块启用且有执行器的工具；板块关闭后工具立即下架，已发出的 `tools/call` 返回 `isError=true` 并提示板块名；传统网关返回 `1100020408`（`AGENT_GATEWAY_MODULE_DISABLED`），审计结果码 `216`。
+- **补齐板块工具（+5，共 37 个）**：`contract.query`、`purchase.order.query`、`aftersale.ticket.query`（手机号脱敏、问题描述截断 120 字）、`stats.overview.query`（不接受 `deptId`，防越权）、`edu.course.query`；`finance.voucher` 沿用既有执行器。`AgentChatToolSchema` 同步补齐参数 Schema，站内助手与 MCP 看到同一份工具契约。
+- **工具目录带板块归属**：`AgentToolCatalogRespVO` 增加 `module` / `moduleName` / `moduleEnabled`，`ModuleRegistry` 新增 `moduleOfTool`（最长前缀匹配）与 `nameOf`；`AgentKeyService.getToolCatalog` 按租户开关逐项装饰，前端工具表格新增「板块」列，板块关闭时显示警告标签并禁用开关；大模型工具分组改为按 `moduleName` 分组并跳过已关闭板块。
+- **前端 MCP 接入卡片**：`Agent 授权 → API Key` 页面展示 MCP 端点、复制地址与复制客户端配置（`mcpServers` 示例，Key 用 `sk-` 占位），无需查文档即可接入 Claude Desktop / Cursor 等客户端。
+- **隐私与日志**：MCP 入口标注 `@ApiAccessLog(requestEnable = false)`，`ApiAccessLogInterceptor` 同步支持该语义——`tools/call` 的 `arguments` 可能含客户手机号、地址，访问日志只记录 URL 与耗时，不再回显请求体；工具名、结果码、耗时写入 `agent_audit`。坏 JSON 改由 `ObjectMapper` 直接解析，不再触发 `JsonUtils` 的 ERROR 堆栈与原文回显。本地验收还关闭了 `system` / `infra` Mapper 的 SQL DEBUG（一次页面加载少刷几十行）。
+- **配置**：`saas.mcp.server-name` / `saas.mcp.server-version`（默认 `open-smart-space` / `1.0.5`），只影响 `serverInfo`，不用于伪造协议能力。
+- **文档**：新增 `docs/agent-mcp.md`（协议版本、鉴权、RPC 方法、37 个工具矩阵、板块门禁、错误码、客户端配置、验证基线）；`README.md` 更新版本、技术栈、目录结构与 Agent 板块说明；`docs/modules.md` 增加工具矩阵；`docs/architecture.md` 增加 MCP 层。
+- **本地验证**：后端 JDK 25 打包通过、管理端 `build:prod` 通过；MCP E2E **22/22**（旧版 initialize 版本回退、discover 双版本、tools/list 授权过滤、tools/call 成功/未授权、板块关闭下架与拒绝、恢复回归、401/-32700/-32601/-32022/HeaderMismatch、通知 202）；板块开关 E2E **11/11**、18 板块页面 smoke **20/20**、Agent 页 MCP 卡片与板块列 E2E **10/10**；`deploy/local/verify.sh` 全过（216 张表、schema vs code 0 差异、ERROR 0 行）。本地验收默认关闭 `system` / `infra` Mapper 的 SQL DEBUG（此前一次页面加载刷几十行），登录与页面巡检后无新增 DEBUG；`server` 内存约 0.95–1.35GiB / 2GiB 上限，CPU 空闲 <5%。
+- **版本统一**：`VERSION`、Maven `revision`、前端各 `package.json` 统一升至 `1.0.5`。
+
 ## 1.0.4 (2026-12-18)
 
 上游同步机制、遗留清理与板块开关底座（继续 1.0.x 小版本节奏）：
