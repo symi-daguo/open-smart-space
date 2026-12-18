@@ -64,18 +64,21 @@ open-smart-space/
 │   ├── license-audit.md                 依赖 / 字体 / 素材许可审查记录
 │   ├── deployment.md                    生产部署检查清单
 │   ├── development.md                   开发指南与数据库变更约定
+│   ├── upstream-sync.md                 芋道上游同步策略、保留模块清单与合并记录
+│   ├── upstream-baseline.json           上游基线（tag / commit / 发布日），供检查脚本读取
 │   ├── 3d-digital-twin.md               3D 数字孪生：技术栈对比、家居/办公双风格、顶部机电、契约、交互与验证
 │   └── ha-digital-twin/                 数字孪生立项规格包（TwinManifest 0.2.0 Schema 与 UI 规格，已脱敏）
 ├── backend/                             后端（Maven 多模块，JDK 25，端口 48080）
-│   ├── pom.xml                          聚合根（revision = 1.0.3）
+│   ├── pom.xml                          聚合根（revision = 1.0.4）
 │   ├── LICENSE                          上游 ruoyi-vue-pro 的 MIT 许可
 │   ├── config/
 │   │   └── application-local.yaml.example   本地配置模板（仅占位，无密钥）
 │   ├── sql/init/                        数据库初始化脚本（按编号顺序导入）
 │   │   ├── 01-upstream.sql              上游基线：表结构（49 张）+ 系统字典 + 基础配置
 │   │   ├── 02-quartz.sql                Quartz 表结构（11 张）
-│   │   ├── 03-schema.sql                业务表结构（155 张，含索引与注释）
+│   │   ├── 03-schema.sql                业务表结构（156 张，含索引与注释）
 │   │   └── 04-seed.sql                  种子数据：菜单（842 条）/ 角色 / 租户 / 管理员 / 中性品牌
+│   ├── sql/migrations/                  增量迁移（幂等，up.sh 每次启动按文件名顺序执行）
 │   ├── yudao-dependencies/              依赖版本 BOM（Spring Boot / MyBatis-Plus / Hutool 等）
 │   ├── yudao-framework/                 公共框架 starter 集合
 │   │   ├── yudao-common                 通用工具与基础模型
@@ -92,7 +95,7 @@ open-smart-space/
 │   │       │   ├── controller/admin/    管理端 REST 接口（22 个子域：customer/product/plan/contract/project/stock/purchase/finance/aftersale/iot/kb/agent/edu/scoring/verify/mkt/stats/screen/pay/brand/system/wanshifu）
 │   │       │   ├── service/             业务服务（与 controller 子域对应）
 │   │       │   ├── dal/                 MyBatis-Plus DO / Mapper / TypeHandler
-│   │       │   ├── framework/           模块内配置（kb、wxpay、wanshifu、mybatis、web、module、scheduling）
+│   │       │   ├── framework/           模块内配置（module 板块注册表与门禁、kb、wxpay、wanshifu、mybatis、web、scheduling）
 │   │       │   ├── finance/ iot/ purchase/ stock/ stats/ enums/ util/ tool/
 │   │       │   └── 单元测试位于 src/test（28 个测试类）
 │   │       └── resources/               fonts/（Noto Sans SC + OFL.txt）、sql/（可选运维脚本）
@@ -113,7 +116,8 @@ open-smart-space/
 │   │   │   ├── ceiling.ts               办公风顶部机电（保温风管/水管/桥架/灯带/风口气流/机柜）
 │   │   │   ├── officeKit.ts             CC0 办公家具 GLB 套件懒加载、材质合并与碰撞
 │   │   │   └── officeDemo.ts            内置两层总部办公示例（540㎡ + 360㎡，107 个本地模拟点位）
-│   │   ├── src/api/saas/                自研业务 API 封装
+│   │   ├── src/api/saas/                自研业务 API 封装（含 module 板块开关）
+│   │   ├── src/utils/moduleFilter.ts    板块开关：按租户状态过滤路由与侧边栏
 │   │   ├── src/views/fms/               财务页面（上游 MIT）
 │   │   ├── src/                         其余上游管理端源码（components/layout/router/store/styles/utils 等）
 │   │   ├── public/                      静态资源与独立单页
@@ -141,6 +145,7 @@ open-smart-space/
 │       └── .env.local.example           本地口令模板（.env.local 由 up.sh 生成，不入库）
 └── scripts/
     ├── verify-schema.py                 校验 DO 注解与库表 / 租户忽略表一致性
+    ├── check-upstream.py                检查芋道上游是否有影响保留模块的新提交
     └── product-3d/                      产品 3D 模型批量生成
         ├── build_product_models.py      Blender 无头参数化建模脚本
         └── products.example.json        清单示例

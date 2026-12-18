@@ -2,7 +2,7 @@
   <!--
     页脚：左边品牌名，右边页码（"03 / 09"）
 
-    写法对标 PlanSlide 的 Footer（apps/web/src/components/PlanSlide.tsx:300-308）：
+    写法对标参考版的 Footer：
     一条发丝线收口，两侧各一段 11px 注释字 —— 有页脚的一页才像「一页纸」，
     而不是一段从上面流下来的内容。
 

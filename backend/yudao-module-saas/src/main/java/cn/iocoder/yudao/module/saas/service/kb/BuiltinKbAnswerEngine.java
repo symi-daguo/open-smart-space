@@ -10,7 +10,6 @@ import cn.iocoder.yudao.module.saas.service.agent.AgentLlmClient;
 import com.baomidou.mybatisplus.core.conditions.query.QueryWrapper;
 import jakarta.annotation.Resource;
 import lombok.extern.slf4j.Slf4j;
-import org.springframework.boot.autoconfigure.condition.ConditionalOnProperty;
 import org.springframework.stereotype.Component;
 
 import java.math.BigDecimal;
@@ -39,8 +38,6 @@ import static cn.iocoder.yudao.module.saas.enums.AgentErrorCode.AGENT_LLM_CONFIG
  */
 @Slf4j
 @Component
-// 与 BrandKbController 同一个开关：模块关闭时连 Bean 都不注册，避免占内存
-@ConditionalOnProperty(prefix = "saas.modules.kb", name = "enabled", havingValue = "true")
 public class BuiltinKbAnswerEngine implements KbAnswerEngine {
 
     /** 固定的 provider 标识，与 brand_kb_config.provider 的取值约定一致 */

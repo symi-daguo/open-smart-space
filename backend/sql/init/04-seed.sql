@@ -412,7 +412,7 @@ INSERT INTO public.system_menu VALUES (901111, '审计查询', 'saas:agent:audit
 INSERT INTO public.system_menu VALUES (900401, '品牌白标', 'saas:brand:query', 2, 1, 900400, 'brand', 'ep:brush', 'saas/brand/index', 'SaasBrand', 0, true, true, true, '', '2026-11-06 10:27:41.284705', '', '2026-11-06 10:27:41.284705', 0);
 INSERT INTO public.system_menu VALUES (900402, '品牌查询', 'saas:brand:query', 3, 1, 900401, '', '', NULL, NULL, 0, true, true, true, '', '2026-11-06 10:27:41.284705', '', '2026-11-06 10:27:41.284705', 0);
 INSERT INTO public.system_menu VALUES (900403, '品牌修改', 'saas:brand:update', 3, 2, 900401, '', '', NULL, NULL, 0, true, true, true, '', '2026-11-06 10:27:41.284705', '', '2026-11-06 10:27:41.284705', 0);
-INSERT INTO public.system_menu VALUES (449, '商城系统', '', 1, 90, 0, '/mall', 'ep:shop', '', '', 0, true, true, true, '1', '2023-09-30 11:52:02', '1', '2026-11-10 20:52:12.536478', 0);
+INSERT INTO public.system_menu VALUES (449, '商城系统', '', 1, 90, 0, '/mall', 'ep:shop', '', '', 0, false, true, true, '1', '2023-09-30 11:52:02', '1', '2026-11-10 20:52:12.536478', 0);
 INSERT INTO public.system_menu VALUES (1894, '财务管理', '', 1, 120, 0, '/fms', 'ep:money', NULL, NULL, 0, true, true, true, '1', '2026-08-02 01:30:15', '1', '2026-11-10 20:52:12.536478', 0);
 INSERT INTO public.system_menu VALUES (901400, '安装维修', '', 1, 110, 0, '/aftersale', 'ep:tools', NULL, NULL, 0, true, true, true, '1', '2026-11-06 10:27:40.165645', '1', '2026-11-07 14:39:03.141686', 0);
 INSERT INTO public.system_menu VALUES (901100, 'Agent 授权', '', 1, 160, 0, '/agent', 'ep:cpu', '', NULL, 0, true, true, true, '1', '2026-11-06 10:27:40.984897', '1', '2026-11-07 14:39:03.141686', 0);

@@ -21,7 +21,7 @@
 | Agent 授权 | `.../agent`、`views/saas/agent` | 自研，AGPL-3.0 |
 | 教务 / 评分 / 核销 / 抽奖 | `.../edu`、`.../scoring`、`.../verify`、`.../mkt`、`views/saas/edu` | 自研，AGPL-3.0 |
 | 平台白标 | `.../brand`、`views/saas/brand`、`frontend/packages/theme` | 自研，AGPL-3.0 |
-| 组织架构 / 模块管理 | `.../node`（dept）、`.../system`、`views/saas/{system,module}` | 自研，AGPL-3.0 |
+| 组织架构 / 板块管理 | `.../system`（dept）、`framework/module`、`views/saas/{system,module}` | 自研，AGPL-3.0 |
 | 能力诊断 H5 | `frontend/apps/diagnosis` | 自研，AGPL-3.0 |
 | 宣传落地页 | `frontend/apps/promo` | 自研，AGPL-3.0 |
 | 平台支付（自研） | `.../saas/.../pay`（`PayController` / `SaasPayOrder`） | 自研，AGPL-3.0（微信支付 v3 协议自实现，无付费 SDK） |
@@ -38,6 +38,26 @@
 | 第三方示例图片 / 表情包 / 旧域名校验文件 | 版权来源不明 | 删除或替换为自绘占位图（见 `NOTICE`） |
 | 内部历史归档与截图 | 含真实业务数据与第三方产品图片 | 不进入本仓库 |
 
+## 板块开关（1.0.4）
+
+板块不再只是「菜单显不显示」，而是三层同时生效：
+
+| 层 | 实现 | 关闭后的表现 |
+| --- | --- | --- |
+| 前端菜单/路由 | `src/utils/moduleFilter.ts` 在生成路由前过滤 | 左侧不出现；直接输入地址落入 404 |
+| 后端接口 | `framework/module/ModuleSwitchFilter` | 该板块所有 `/admin-api` 接口返回 404 |
+| Agent 工具 | `ModuleService#getEnabledAgentToolPrefixes` | 关闭板块的工具不再下发给模型（1.0.5 接入） |
+
+- 唯一清单：`framework/module/ModuleRegistry`（编码、名称、路由、接口前缀、Agent 工具前缀、依赖、是否核心）。
+- 持久化：`saas_module_setting`（按租户，只存与默认值不同的行），迁移脚本 `backend/sql/migrations/1.0.4.sql`。
+- 核心板块：系统管理、基础设施、组织架构、平台设置 —— 统计口径、权限与白标都依赖它们，不可关闭。
+- 依赖提示：关闭被其它板块依赖的模块时，界面会列出受影响板块；数据不删除，重新打开原样恢复。
+
 ## 前端保留的上游源码说明
 
-`frontend/admin/src/views` 与 `src/components` 中仍保留上游 MIT 仓库的部分未启用页面源码（如 `mall/`、`member/`、`pay/`、`bpm/` 等）以维持上游组件（如 DIY 编辑器）可编译；这些页面**不在默认菜单中**，其对应后端模块未打包，调用会返回 404。如需进一步精简可在后续版本移除对应组件引用。
+`frontend/admin/src/views` 与 `src/components` 中仍保留少量上游 MIT 源码：
+
+- `views/bpm/model/form/PrintTemplate`：rich-text 编辑器的 wangEditor 插件（`components/Editor` 直接引用），不是工作流页面；
+- `views/fms`：财务管理页面，后端 `yudao-module-fms` 已构建，属于正式板块。
+
+商城 / 会员 / 支付 / 报表页面、`api/mall|member|pay`、`store/modules/mall`、`DiyEditor`、`AppLinkInput` 与对应静态路由已在 1.0.4 删除；未使用的 26 个 npm 依赖同步移除，构建产物不再为这些页面生成 chunk。

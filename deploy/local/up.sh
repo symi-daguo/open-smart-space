@@ -80,6 +80,14 @@ if ! has_table brand_config; then
 else
   echo "  business schema exists, skip 03/04"
 fi
+# 增量迁移：每次启动都跑，脚本自身必须幂等（CREATE IF NOT EXISTS / 条件 UPDATE）
+MIG_DIR="$ROOT/backend/sql/migrations"
+if [ -d "$MIG_DIR" ]; then
+  for f in "$MIG_DIR"/*.sql; do
+    [ -f "$f" ] || continue
+    run_sql "$f" "migrations/$(basename "$f")"
+  done
+fi
 TABLES=$($PSQL -t -A -c "select count(*) from information_schema.tables where table_schema='public';" 2>/dev/null)
 echo "  public tables: $TABLES"
 

@@ -93,9 +93,9 @@ public class PlanSharePptxService {
     /** 正文可用宽度 = 页宽 - 左右边距 */
     private static final double CONTENT_W = PAGE_W - M * 2;
 
-    // ==================== aisaas 设计令牌（与前端 HTML 演示册同源） ====================
+    // ==================== 演示册设计令牌（与前端 HTML 演示册同源） ====================
     // 原来这套是"白底 + 深蓝字"，投影出来像一份 Word 文档；改成深底 + 高亮蓝，
-    // 与客户看到的 aisaas 控制台/官网同一个视觉语言，才像"方案册"而不是"打印件"。
+    // 与客户看到的方案册/官网同一个视觉语言，才像"方案册"而不是"打印件"。
     private static final Color C_PRIMARY = new Color(0x16, 0x77, 0xFF);     // 主色：强调、条形、场景标题
     private static final Color C_DARK = new Color(0x15, 0x14, 0x1A);        // 深色页底
     private static final Color C_BODY = new Color(0x3B, 0x41, 0x51);        // 浅色页正文
@@ -112,7 +112,7 @@ public class PlanSharePptxService {
      * 或者投在会议室大屏上，长时间盯着高对比白字会出现光晕（halation）——白字边缘发虚、
      * 越看越累。#C9D1D9 把对比度降到约 11:1，仍然远高于 WCAG AA 要求的 4.5:1，
      * 深底上读起来"柔但不灰"；纯白只留给标题和关键数字，层级反而更清楚。
-     * 这也是 aisaas / Nord 深色主题统一采用的正文色。
+     * 这也是 Nord 深色主题统一采用的正文色。
      */
     private static final Color C_ON_DARK = new Color(0xC9, 0xD1, 0xD9);
     private static final Color C_ON_DARK_MUTED = new Color(0x8F, 0x9B, 0xA8); // 深色页次要文字
@@ -476,7 +476,7 @@ public class PlanSharePptxService {
      *
      * <p>深底 + 40pt 纯白标题 + #88C0D0 副标题，右侧有渲染图时满高出血、文字自动收窄到左半。
      * 不做半透明蒙层：蒙层在 WPS / LibreOffice 上的叠加差异很大（同一份 pptx 打开白一块灰一块），
-     * 改用"留白 + 出血图"更稳，也更接近 aisaas 官网首屏的做法。
+     * 改用"留白 + 出血图"更稳，也更接近官网首屏的做法。
      */
     private static void cover(XSLFSlide slide, DeckModel m) {
         pageBg(slide, C_DARK);

@@ -9,7 +9,7 @@
 <style>
   /* ===== 设计 token：语义色板（默认 = 商务蓝） =====
      一套 token 驱动 9 页所有底色/描边/文字/阴影；?theme= 可切换 4 套预设。
-     aisaas 参考的两级阴影原值：CARD_SHADOW / CARD_SHADOW_SOFT。 */
+     参考版的两级阴影原值：CARD_SHADOW / CARD_SHADOW_SOFT。 */
   :root{
     --brand:#2157AC;
     --brand-deep:#163C7C;
@@ -137,7 +137,7 @@
   .card::before{content:"智能空间平台 · 方案演示册";position:absolute;left:60px;bottom:24px;font-size:12px;color:var(--muted-soft);letter-spacing:.4px;z-index:3}
   .card::after{content:attr(data-page);position:absolute;right:60px;bottom:24px;font-size:12px;color:var(--muted-soft);letter-spacing:1px;z-index:3}
 
-  /* 页眉标识 = 页码 + 竖线 + 页型中文标签（对齐 aisaas Folio 的层级） */
+  /* 页眉标识 = 页码 + 竖线 + 页型中文标签（对齐参考版 Folio 的层级） */
   .kicker{display:inline-flex;align-items:center;gap:9px;font-size:13px;font-weight:800;letter-spacing:.6px}
   .kicker .k-no{color:var(--accent);font-weight:800;font-variant-numeric:tabular-nums}
   .kicker .k-bar{width:2px;height:14px;border-radius:1px;background:var(--accent)}
@@ -170,7 +170,7 @@
   .cover .grid-bg{position:absolute;inset:0;pointer-events:none;opacity:.45;
     background-image:linear-gradient(rgba(33,87,172,.055) 1px,transparent 1px),linear-gradient(90deg,rgba(33,87,172,.055) 1px,transparent 1px);
     background-size:44px 44px;mask-image:radial-gradient(120% 100% at 78% 32%,#000 22%,transparent 72%)}
-  /* 右侧满高实景大图，左侧渐变遮罩过渡（对齐 aisaas CoverSlide） */
+  /* 右侧满高实景大图，左侧渐变遮罩过渡（对齐参考版 CoverSlide） */
   .cover-photo{position:absolute;right:0;top:0;width:42%;height:100%;z-index:1;overflow:hidden}
   .cover-photo img{width:100%;height:100%;object-fit:cover;object-position:center;display:block}
   .cover-photo .veil{position:absolute;inset:0;pointer-events:none;background:var(--cover-mask)}

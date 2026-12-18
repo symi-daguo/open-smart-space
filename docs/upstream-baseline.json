@@ -1,0 +1,18 @@
+{
+  "backend": {
+    "repo": "YunaiV/ruoyi-vue-pro",
+    "ref": "v2026.11(jdk25)",
+    "commit": "3b63a50e37dc0b4f400fe9e5f72e1e442f7615d8",
+    "releasedAt": "2026-11-30",
+    "branch": "master-jdk25"
+  },
+  "frontend": {
+    "repo": "yudaocode/yudao-ui-admin-vue3",
+    "ref": "v2026.11",
+    "commit": "09932226b1a2350dabbbad4b2e9ea52855a1d86d",
+    "releasedAt": "2026-11-30",
+    "branch": "master"
+  },
+  "verifiedAt": "2026-12-18",
+  "note": "本项目只构建 system/infra/saas/fms 四个业务模块；同步时只关心保留模块与 framework 的变更。"
+}

@@ -7,7 +7,6 @@ import cn.iocoder.yudao.module.saas.service.kb.KbEmbeddingConfigService;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.tags.Tag;
 import jakarta.annotation.Resource;
-import org.springframework.boot.autoconfigure.condition.ConditionalOnProperty;
 import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PutMapping;
@@ -28,7 +27,6 @@ import static cn.iocoder.yudao.framework.common.pojo.CommonResult.success;
 @Tag(name = "管理后台 - 知识库 embedding 配置")
 @RestController
 @RequestMapping("/saas/kb/embedding")
-@ConditionalOnProperty(prefix = "saas.modules.kb", name = "enabled", havingValue = "true")
 public class KbEmbeddingController {
 
     @Resource

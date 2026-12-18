@@ -4,7 +4,7 @@
 
     这一页的主视觉锚点：数字 40px 强调色横贯整页，宽度均分。
     上一版把指标做成白色小卡（22px 数字），在 16:9 的纸上只比正文大一号，
-    整页仍然「只有字」。参考 PlanSlide 的 QuoteSlide 合计卡（PlanSlide.tsx:530-547）：
+    整页仍然「只有字」。参考版的 QuoteSlide 合计卡：
     数字比它上面那行标签大 3 倍以上，一眼先看到数，再读标签。
   -->
   <div class="dmb" :class="{ 'is-dense': metrics.length >= 6 }">

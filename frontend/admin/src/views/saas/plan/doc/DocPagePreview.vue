@@ -5,7 +5,7 @@
     管理端预览、客户分享页（ShareDeck）、打印页（print）、全屏演示（PlanReader）
     共用这一个组件 —— 改版式等于四个出口一起生效，所以这里只吃数据、不碰接口。
 
-    三层结构对标参考项目 aisaas 的 PlanSlide（apps/web/src/components/PlanSlide.tsx:26-30）：
+    三层结构对标参考版的：
       tokens       DocPagePreview.scss 里的 --dp-*（8pt 网格 / 5 档字号 / 四层配色）
       primitives   Header / MetricBand / BulletCards / GoldBar / Footer
       compositions 本文件按页型组合：有图 / 有指标 / 有要点 / 有金句 / 纯文字
@@ -182,7 +182,7 @@ const view = computed(() => {
 /**
  * 标题按「｜」切成两段，分隔符单独染强调色
  *
- * 对标 PlanSlide.tsx:244-252：主张句里的分隔符用 accent 断开，
+ * 对标参考版：主张句里的分隔符用 accent 断开，
  * 一个字符的彩色比整行变色克制，又让标题有两段节奏。
  */
 const titleSegs = computed(() => (view.value.heading || props.page.label).split(/[｜|]/))

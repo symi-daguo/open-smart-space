@@ -41,19 +41,22 @@ Open Smart Space 采用前后端分离 + 单库多租户（PostgreSQL `tenant_id
 | 财务（项目侧） | `finance` | 财务科目、凭证、收支（与 `fms` 财务模块配合） |
 | 白标 | `brand` | 品牌名、Logo、主题色、主题包、知识库开关 |
 | 平台支付 | `pay` | 微信支付 v3 自实现（`saas_pay_order`） |
+| 板块治理 | `framework/module`、`service/system` | 板块注册表、租户级开关、接口门禁与 Agent 工具下架 |
 
 ## 前端结构
 
 - `frontend/admin`：管理后台。上游 `yudao-ui-admin-vue3` 源码 + 自研页面 `src/views/saas/**`
   + 静态单页 `public/{plan-studio,plan-deck,plan-show,plan-view,immersive,score,game,draw,doc-templates}`。
 - 3D 数字孪生：`src/views/saas/plan/twin/`（Vue 3 + Three.js 0.187 动态加载，TwinManifest 0.2.0 契约，自动由户型数据生成并可导出/导入 GLB 模型；家居/办公双风格自动布置、办公风顶部机电与按需懒加载的 CC0 办公家具套件、内置两层总部办公示例；接入 `views/saas/plan/viewer/index.vue`（支持 `embed=twin` 极简嵌入与同源快照消息桥）；HTML 交互 PPT 由 `views/saas/plan/share/{PlanReader,DeckTwinSlide}.vue` 实现并融合交付册与每层 3D 实景；对接 HA 的真实方案/验收分享控制走方案点位或公开分享控制接口并持久化 `plan_item.local_state`，只读分享/内置示例本地模拟；固定 PPTX 导出支持可选 3D 快照（`POST /saas/plan/share/public/{token}/pptx`），详见 `docs/3d-digital-twin.md`）。
+- 板块开关：`framework/module/ModuleRegistry` 是唯一清单；前端 `src/utils/moduleFilter.ts` 在生成路由前按租户开关过滤，后端 `ModuleSwitchFilter` 对关闭板块返回 404，三层一致。
 - `frontend/packages/theme`：默认品牌与主题色定义（`brand.ts`，默认值中性占位，可被后端 `brand_config` 覆盖）。
 - `frontend/apps/diagnosis`：能力诊断 H5（Vue 3 + Vite，`base=/diagnosis/`）。
 - `frontend/apps/promo`：宣传落地页（纯静态）。
 
 ## 数据与初始化
 
-- 库表：`backend/sql/init/03-schema.sql` 定义 155 张业务表；上游基线 49 张见 `01-upstream.sql`、Quartz 11 张见 `02-quartz.sql`（全库合计 215 张）。
+- 库表：`backend/sql/init/03-schema.sql` 定义 156 张业务表；上游基线 49 张见 `01-upstream.sql`、Quartz 11 张见 `02-quartz.sql`（全库合计 216 张）。
+- 增量迁移：`backend/sql/migrations/*.sql` 必须幂等，`deploy/local/up.sh` 每次启动按文件名顺序执行；新装与升级走同一份脚本。
 - 种子：`04-seed.sql` 写入启用的菜单（842 条）、角色、默认租户与中性品牌配置。
 - 一致性：`scripts/verify-schema.py` 扫描 `@TableName` 与 `@TableField`，对比库表缺失列与租户忽略表登记。
 

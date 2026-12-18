@@ -2,6 +2,23 @@
 
 本项目遵循 [语义化版本](https://semver.org/lang/zh-CN/)。
 
+## 1.0.4 (2026-12-18)
+
+上游同步机制、遗留清理与板块开关底座（继续 1.0.x 小版本节奏）：
+
+- **芋道上游同步机制**：新增 `docs/upstream-baseline.json`（后端 `v2026.11(jdk25)` @ `3b63a50e`、前端 `v2026.11` @ `09932226`）、`docs/upstream-sync.md` 与 `scripts/check-upstream.py`。脚本只读调用 GitHub API，报告「基线是否最新正式版 / 主干领先多少提交 / 其中落在保留模块的文件」，`--strict` 可在 CI 中作为门禁。
+- **上游差异结论**：后端主干领先 96 个提交、300 个文件，其中保留模块（framework/system/infra/fms/server/dependencies）72 个文件，以编码规范整理与补单测为主，无安全或阻断性修复；前端 `master` 与 `v2026.11` 一致。已移植 `1d94db13` 的用户昵称筛选（`UserPageReqVO` + `AdminUserMapper` + 用户管理搜索框），其余列入 `docs/upstream-sync.md` 的 backlog，按季度批量审阅，禁止整包覆盖 `sql/init` 与本项目本土化文件。
+- **板块注册表**：新增 `framework/module/{ModuleDefinition,ModuleRegistry}`，把「菜单路径 + 接口前缀 + Agent 工具前缀 + 依赖 + 是否核心」收敛为唯一清单（18 个板块）；`ModuleDefinition` 的注释说明三者必须绑定，避免「菜单藏了但接口还能调」。
+- **租户级板块开关**：新增表 `saas_module_setting`（只存与默认值不同的行）与 `ModuleService`（30 秒缓存、修改后立即失效、多实例最多 30 秒收敛）。接口 `GET /saas/module/list`、`PUT /saas/module/update`、`POST /saas/module/reset`；系统管理 / 基础设施 / 组织架构 / 平台设置标记为核心板块不可关闭。
+- **三层同时生效**：后端 `ModuleSwitchFilter` 改为按注册表前缀动态拦截（排在租户过滤器之后），关闭板块的 `/admin-api` 请求返回 404；前端 `utils/moduleFilter.ts` 在生成路由前过滤，左侧菜单不出现且直达地址落入 404；Agent 工具前缀同步暴露给后续版本做下架。
+- **板块管理页重写**：由「手写 16 个路径 + 改 `system_menu.visible`」改为注册表驱动，展示说明、依赖、被依赖影响与核心标记；关闭被依赖板块时弹窗列出受影响板块；支持上下排序与「恢复默认」，恢复默认只删当前租户的覆盖行，不动业务数据。
+- **知识库开关改为运行时**：移除 `BrandKbController` / `KbDocumentController` / `KbEmbeddingController` / `BuiltinKbAnswerEngine` 的 `@ConditionalOnProperty`，改由板块开关控制 —— 否则界面上重新打开必须重启才生效；`application.yaml` 中 `saas.modules.kb.enabled` 替换为 `saas.module.default-tenant-id`。
+- **遗留清理**：删除商城 / 会员 / 支付 / 报表页面（`views/mall` 186 个文件、`views/member` 34、`views/pay` 20、`views/report` 3）、`api/{mall,member,pay}`、`store/modules/mall`、`components/{DiyEditor,AppLinkInput}` 及 `remaining.ts` 中 10 条静态路由；保留 `views/bpm/model/form/PrintTemplate`（富文本编辑器插件，不是工作流页面）与 `views/fms`（正式板块）。移除 26 个确认未引用的 npm 依赖（bpmn-js 系列、livekit-client、markmap 系列、video.js 等），`package.json` / `pnpm-lock.yaml` 同步更新。
+- **数据库迁移机制**：新增 `backend/sql/migrations/`（幂等），`deploy/local/up.sh` 每次启动按文件名顺序执行；`03-schema.sql` 补 `saas_module_setting`（业务表 156 张，全库 216 张）；种子脚本把已移除后端的 `/mall` 菜单改为默认隐藏。
+- **文档**：`README.md` 目录结构补充 `docs/upstream-sync.md`、`docs/upstream-baseline.json`、`backend/sql/migrations/`、`api/saas/module`、`utils/moduleFilter.ts`、`scripts/check-upstream.py`；`docs/modules.md` 新增「板块开关」三层说明与清理记录；`docs/architecture.md` 更新板块治理、库表数量与迁移约定。
+- **本地验证**：后端 JDK 25 `mvn -pl yudao-server -am package` 通过；管理端 `build:prod` 通过、修改文件 ESLint 0 错误；`deploy/local/verify.sh` 全过（216 张表、schema vs code 0 差异、backend ERROR 0 行）；板块开关 E2E **11/11**（关闭后侧边栏消失、直达 404、接口 404、重新启用恢复、核心板块拒绝关闭、0 pageerror / 0 console.error）；18 个板块首页 + 板块管理 + 用户管理 **20/20** 页面渲染通过；`saas_module_setting` 迁移可重复执行。
+- **版本统一**：`VERSION`、Maven `revision`、前端各 `package.json` 统一升至 `1.0.4`。
+
 ## 1.0.3 (2026-12-18)
 
 3D 数字孪生与 HTML 交互 PPT 融合（小版本迭代；继续遵循 1.0.x 节奏）：

@@ -11,7 +11,6 @@ import jakarta.annotation.Resource;
 import jakarta.validation.Valid;
 import cn.iocoder.yudao.framework.ratelimiter.core.annotation.RateLimiter;
 import cn.iocoder.yudao.framework.ratelimiter.core.keyresolver.impl.UserRateLimiterKeyResolver;
-import org.springframework.boot.autoconfigure.condition.ConditionalOnProperty;
 import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.web.bind.annotation.*;
 
@@ -30,10 +29,8 @@ import static cn.iocoder.yudao.framework.common.pojo.CommonResult.success;
 @Tag(name = "管理后台 - 品牌知识库")
 @RestController
 @RequestMapping("/saas/kb")
-// 默认关闭：目标机是 4核4G，而知识库引擎（WeKnora）要 4核8G 起步。
-// 只藏菜单不够 —— 接口还在就还能被直接调，也还会注册 Bean 占内存。
-// 关闭后所有 /saas/kb/** 直接 404，等于这个模块在部署层面不存在。
-@ConditionalOnProperty(prefix = "saas.modules.kb", name = "enabled", havingValue = "true")
+// 开关由「板块管理」在运行时控制：关闭后 ModuleSwitchFilter 让所有 /saas/kb/** 直接 404。
+// 不在启动时用 @ConditionalOnProperty 摘 Bean —— 那样客户在界面上重新打开必须重启才生效。
 public class BrandKbController {
 
     @Resource

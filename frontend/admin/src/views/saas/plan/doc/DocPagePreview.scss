@@ -1,8 +1,8 @@
 /*
  * 交付册内页版式（PagePreview 专用）
  *
- * 只做「版式系统」这一件事，三层结构对标参考项目 aisaas 的 PlanSlide
- * （apps/web/src/components/PlanSlide.tsx:26-30 注释：tokens / primitives / compositions）：
+ * 只做「版式系统」这一件事，三层结构对标参考版的
+ * （参考版 注释：tokens / primitives / compositions）：
  *
  *   tokens       本文件的 .dp 变量块（8pt 网格 + 5 档字号 + 四层配色）
  *   primitives   DocPageHeader / DocPageFooter / DocMetricBand / DocGoldBar / DocBulletCards
@@ -58,7 +58,7 @@
   background: var(--dp-paper);
 }
 
-/* 有配图：右侧 40% 整幅图列（参考 PlanSlide CoverSlide 的 44% / SceneSlide 的 36%，
+/* 有配图：右侧 40% 整幅图列（参考版 CoverSlide 的 44% / SceneSlide 的 36%，
    取中值 40%）。27% 那版图太窄，客户在分享页上根本看不清，等于没有锚点。 */
 .dp.has-media {
   grid-template-columns: minmax(0, 1fr) 40%;
@@ -104,7 +104,7 @@
   color: var(--dp-text);
 }
 
-/* 标题里的「｜」用强调色断开（PlanSlide.tsx:244-252 Claim 的做法）：
+/* 标题里的「｜」用强调色断开（参考版 Claim 的做法）：
    一个字符的强调色，比整行变色克制，又让标题有断句节奏 */
 .dp__title-sep {
   padding: 0 0.08em;
@@ -168,7 +168,7 @@
 }
 
 /*
- * 说明条做成「压在图上的渐隐条」（PlanSlide.tsx:270-288 ImagePanel 的 label 做法）：
+ * 说明条做成「压在图上的渐隐条」（参考版 ImagePanel 的 label 做法）：
  * 实心色条会把图切掉一条，渐隐条只是压暗图的下缘。
  */
 .dp__media figcaption {

@@ -66,7 +66,7 @@ public class BrandKbServiceImpl implements BrandKbService {
     /**
      * 可用的问答引擎（目前只有 builtin 一个）
      *
-     * 用 List 注入而不是单个 Bean：{@link BuiltinKbAnswerEngine} 带 @ConditionalOnProperty，
+     * 用 List 注入而不是单个 Bean：以后接第二个引擎（外部 WeKnora / 第三方）时不用改这里，
      * 知识库模块关掉时容器里一个实现都没有，单 Bean 注入会让整个服务启动失败；
      * List 注入在无候选时是空集合，可以安全地走 orElseThrow 给出业务提示。
      */

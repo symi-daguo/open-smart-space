@@ -32,7 +32,7 @@ import static org.junit.jupiter.api.Assertions.assertNotNull;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 /**
- * aisaas 深色主题自检：把 7 页样张写到 target/pptx-selfcheck/，供转 PDF 后逐页目视
+ * 深色主题自检：把 7 页样张写到 target/pptx-selfcheck/，供转 PDF 后逐页目视
  *
  * <p>为什么要落盘而不是只断言：这次改的是**配色和版式**，颜色对不对、有没有出现
  * "深底白字看不见"、有没有退化成白页，只有渲染出来看才知道。断言只能锁住
@@ -60,8 +60,8 @@ class PlanSharePptxThemeSelfCheckTest {
         byte[] noImage = service.generate(vo(null));
 
         Files.createDirectories(OUT_DIR);
-        Files.write(OUT_DIR.resolve("aisaas-theme.pptx"), withImage);
-        Files.write(OUT_DIR.resolve("aisaas-theme-noimg.pptx"), noImage);
+        Files.write(OUT_DIR.resolve("deck-theme.pptx"), withImage);
+        Files.write(OUT_DIR.resolve("deck-theme-noimg.pptx"), noImage);
 
         assertEquals(7, slideCount(withImage), "页数必须仍是 7 页");
         assertEquals(7, slideCount(noImage), "无图版本也必须是 7 页");

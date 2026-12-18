@@ -3,7 +3,7 @@
     金句条
 
     整宽、左侧 4px 强调竖线、文字 16px（不是 12px）——
-    参考 PlanSlide 的 QuoteBar（apps/web/src/components/PlanSlide.tsx:290-298）：
+    参考版的 QuoteBar：
     左侧 borderLeft 0.55cqw 实色 + surface 底 + 引号独立放大，
     结论句在整页里要有「换了个语气」的重量，而不是一行灰色小字。
   -->

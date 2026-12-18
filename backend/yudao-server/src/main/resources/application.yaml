@@ -469,19 +469,12 @@ debug: false
 # 注意：embedding 的 base-url/api-key/model 只是「租户还没在设置页配」时的兜底，
 # 正常运行以库里的 kb_embedding_config 为准（每个租户自己的 Key）。
 saas:
-  # 模块开关。
-  #
-  # 为什么默认 true：内置知识库跑在自己的 PostgreSQL 里（pgvector 扩展），
-  # 不依赖任何外部服务，装完就该能用。关掉它没有任何好处，只会让客户以为功能缺失。
-  #
-  # 关掉会发生什么：`@ConditionalOnProperty` 让 BrandKbController 等 Bean 不注册，
-  # 所有 /saas/kb/** 直接 404 —— 等于这个模块在部署层面不存在（不是菜单隐藏，是接口没了）。
-  #
-  # 注意这里必须写默认值：ModuleSwitchFilter 的 @Value 兜底是 false，
-  # 老版本客户升级上来如果没有这一项，整个知识库会被静默关闭。
-  modules:
-    kb:
-      enabled: true
+  # 板块开关已改为「系统管理 → 板块管理」在界面上按租户配置，落表 saas_module_setting。
+  # 关闭一个板块会同时：隐藏左侧菜单、让该板块接口返回 404、下架对应 Agent 工具。
+  # 这里不再用配置文件做启动期开关 —— 那样客户重新打开必须重启，体验不可接受。
+  module:
+    # 没有租户上下文时（健康检查、公开分享页）按哪个租户的开关执行
+    default-tenant-id: 1
   agent:
     chat:
       # 站内助手分钟级限流（按 租户+用户 计数，Redis 共享）。

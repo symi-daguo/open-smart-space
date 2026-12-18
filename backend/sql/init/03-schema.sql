@@ -10206,3 +10206,25 @@ CREATE UNIQUE INDEX uk_system_user_grant_user_menu ON public.system_user_grant U
 
 -- 上游基线 sql 较旧，补上当前 DO 需要的列
 ALTER TABLE public.system_oauth2_client ADD COLUMN IF NOT EXISTS user_id bigint;
+
+--
+-- 板块开关（1.0.4）：默认值来自 ModuleRegistry，这里只存「与默认不同」的行
+--
+CREATE TABLE IF NOT EXISTS public.saas_module_setting (
+    id bigint NOT NULL,
+    tenant_id bigint DEFAULT 0 NOT NULL,
+    module_code character varying(64) NOT NULL,
+    enabled boolean DEFAULT true NOT NULL,
+    sort integer,
+    creator character varying(64) DEFAULT ''::character varying,
+    create_time timestamp without time zone DEFAULT CURRENT_TIMESTAMP NOT NULL,
+    updater character varying(64) DEFAULT ''::character varying,
+    update_time timestamp without time zone DEFAULT CURRENT_TIMESTAMP NOT NULL,
+    deleted smallint DEFAULT 0 NOT NULL
+);
+
+ALTER TABLE ONLY public.saas_module_setting
+    ADD CONSTRAINT saas_module_setting_pkey PRIMARY KEY (id);
+
+CREATE UNIQUE INDEX IF NOT EXISTS uk_saas_module_setting_tenant_code
+    ON public.saas_module_setting USING btree (tenant_id, module_code) WHERE (deleted = 0);

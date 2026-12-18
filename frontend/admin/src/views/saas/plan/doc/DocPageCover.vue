@@ -2,7 +2,7 @@
   <!--
     封面
 
-    左 60% 文案、右 40% 满高图或大色块，对标 aisaas 的 CoverSlide（PlanSlide.tsx:313-345）。
+    左 60% 文案、右 40% 满高图或大色块，对标参考版的 CoverSlide。
     没配图时右列落「渐层 + 首字水印 + 4px 竖线 + 内框」：竖线与内框是 border，纸上会印，
     客户「另存为 PDF」即使不输出背景，右栏也不会塌成白纸。
   -->
@@ -13,7 +13,7 @@
         <span class="cvr__brand-name">{{ view.subtitle || brand }}</span>
       </div>
 
-      <!-- 标题与要点是一组，整组在品牌与页底之间垂直居中（同 aisaas 的 justifyContent:center） -->
+      <!-- 标题与要点是一组，整组在品牌与页底之间垂直居中（同参考版的 justifyContent:center） -->
       <div class="cvr__body">
         <div class="cvr__head">
           <h1 class="cvr__display">{{ view.heading || page.label }}</h1>

@@ -7,7 +7,7 @@
     拆不出来就整条当标题，不截断、不改写，客户看到的内容和原文一字不差。
 
     视觉锚点是左边的序号块：32×32 强调色淡底方块 + 01/02/03。
-    参考 PlanSlide 的 PointCard（apps/web/src/components/PlanSlide.tsx:254-268）：
+    参考版的 PointCard：
     每张卡左侧一枚编号徽章，标题与说明拉开字重与颜色 —— 卡片没有序号时
     整组卡就是四块一样的白砖，扫不出顺序，也看不出「这是三条并列的结论」。
   -->
@@ -81,7 +81,7 @@ const cards = computed(() =>
  *   2) `flex:1 + grid-auto-rows:1fr` → 7 条排 3 行时每张卡拉到 100px，
  *      卡内只有两行字、下面一大片空 —— 从「页面空」变成「卡片空」，同样难看。
  *
- * 正解（照 aisaas 的做法）：整组 flex:1 吃满高度，但行高按 min-content，
+ * 正解（照参考版的做法）：整组 flex:1 吃满高度，但行高按 min-content，
  * 多余空间交给 align-content 均布 —— 单行时上下居中，多行时行间拉开，
  * 卡片永远不会被拉成空壳，页面也永远不会留一大块白。
  */
@@ -89,7 +89,7 @@ const cards = computed(() =>
   display: grid;
   flex: 1 1 auto;
   /*
-   * stretch + 1fr：卡片本身吃掉多余高度（aisaas 的做法），而不是把间隙拉大。
+   * stretch + 1fr：卡片本身吃掉多余高度（参考版的做法），而不是把间隙拉大。
    * space-evenly 试过——两行卡之间拉开 100px，看着像四张孤立浮岛，
    * 客户会问「中间是不是少东西」。卡片变高、间距恒定更像整套版式。
    * 卡片内容垂直居中（.dbc__card 已是 align-items:center），所以变高不等于变空。

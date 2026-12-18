@@ -26,9 +26,9 @@ public class EncryptedStringTypeHandlerTest {
 
     @Test
     void 加密后带版本前缀且不等于明文() {
-        String cipher = EncryptedStringTypeHandler.encrypt("sk-1234567890abcdef");
+        String cipher = EncryptedStringTypeHandler.encrypt("test-api-key-placeholder");
         assertTrue(cipher.startsWith(EncryptedStringTypeHandler.PREFIX));
-        assertNotEquals("sk-1234567890abcdef", cipher);
+        assertNotEquals("test-api-key-placeholder", cipher);
     }
 
     @Test

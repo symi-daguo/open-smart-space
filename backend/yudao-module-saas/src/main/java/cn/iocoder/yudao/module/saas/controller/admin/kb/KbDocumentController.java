@@ -12,7 +12,6 @@ import io.swagger.v3.oas.annotations.tags.Tag;
 import jakarta.annotation.Resource;
 import jakarta.servlet.http.HttpServletResponse;
 import lombok.extern.slf4j.Slf4j;
-import org.springframework.boot.autoconfigure.condition.ConditionalOnProperty;
 import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.web.bind.annotation.DeleteMapping;
 import org.springframework.web.bind.annotation.GetMapping;
@@ -39,8 +38,6 @@ import static cn.iocoder.yudao.framework.common.pojo.CommonResult.success;
 @Tag(name = "管理后台 - 知识库文档")
 @RestController
 @RequestMapping("/saas/kb/doc")
-// 与 BrandKbController 同一个开关：模块关闭时整个 /saas/kb/** 不注册，接口直接 404
-@ConditionalOnProperty(prefix = "saas.modules.kb", name = "enabled", havingValue = "true")
 @Slf4j
 public class KbDocumentController {
 

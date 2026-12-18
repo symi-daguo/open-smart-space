@@ -1,127 +1,125 @@
 <script setup lang="ts">
 import { computed, onMounted, ref } from 'vue'
-import { ElMessage } from 'element-plus'
-import * as MenuApi from '@/api/system/menu'
+import { ElMessage, ElMessageBox } from 'element-plus'
+import * as ModuleApi from '@/api/saas/module'
+import type { ModuleVO } from '@/api/saas/module'
+import { invalidateModuleCache } from '@/utils/moduleFilter'
 
 defineOptions({ name: 'SaasModule' })
 
 /**
- * 板块管理：把「菜单可见性」做成可视化开关。
+ * 板块管理：一个开关同时管三件事
+ *   1. 左侧菜单是否露出（前端按同一份状态过滤路由）
+ *   2. 接口是否可用（后端 ModuleSwitchFilter 返回 404）
+ *   3. Agent 工具是否下架（按板块登记的工具前缀过滤）
  *
- * 为什么不做成写死的 if 分支：
- *   主站的业务链和工程公司的业务链不完全重合（客户/方案/施工/库存/采购是工程侧，
- *   课程/学员/讲师是教育侧）。哪些板块要露出来，应该由使用者在界面上决定，
- *   而不是由开发在代码里写死。底层复用 yudao 既有的 system_menu.visible，
- *   不新增表、不改后端（后端 jar 当前无法重建，见 CHANGELOG 0.0.6 待办）。
+ * 状态按租户隔离，落表 saas_module_setting；没配置过的板块走注册表默认值，
+ * 所以升级不会把客户已有的开关冲掉。
  */
 
-interface MenuRow {
-  id: number
-  name: string
-  path: string
-  icon?: string
-  visible: boolean
-  status: number
-  sort: number
-  parentId: number
-}
-
-/** 自研板块（本项目 yudao-module-saas，已打包进 jar；页面是否随前端打包以实际菜单为准） */
-const OWN_PATHS = [
-  '/customer',
-  '/product',
-  '/plan',
-  '/contract',
-  '/project',
-  '/stock',
-  '/purchase',
-  '/stats',
-  '/finance',
-  '/iot',
-  '/aftersale',
-  '/agent',
-  '/org',
-  '/kb',
-  '/system',
-  '/infra'
-]
-
 const loading = ref(false)
-const rows = ref<MenuRow[]>([])
-const saving = ref<number | null>(null)
+const saving = ref('')
+const resetting = ref(false)
+const rows = ref<ModuleVO[]>([])
 
-const ownCount = computed(() => rows.value.filter((r) => OWN_PATHS.includes(r.path)).length)
-const upstreamCount = computed(() => rows.value.length - ownCount.value)
-const visibleCount = computed(() => rows.value.filter((r) => r.visible).length)
-
-const sourceOf = (r: MenuRow) => (OWN_PATHS.includes(r.path) ? '自研' : '上游')
+const enabledCount = computed(() => rows.value.filter((r) => r.enabled).length)
+const disabledCount = computed(() => rows.value.filter((r) => !r.enabled).length)
+const coreCount = computed(() => rows.value.filter((r) => r.core).length)
+const dirtyCount = computed(
+  () => rows.value.filter((r) => !r.core && r.enabled !== r.defaultEnabled).length
+)
 
 async function load() {
   loading.value = true
   try {
-    const data = (await MenuApi.getMenuList({})) as unknown as MenuRow[]
-    rows.value = (data || [])
-      .filter((m) => !m.parentId)
-      .sort((a, b) => (a.sort ?? 0) - (b.sort ?? 0))
+    rows.value = (await ModuleApi.getModuleList()) || []
+  } catch (e) {
+    ElMessage.error(`读取板块失败：${(e as Error).message || '请查看控制台'}`)
   } finally {
     loading.value = false
   }
 }
 
-/**
- * 先取完整 VO 再改 visible。
- * yudao 的 update 接口是整对象校验（name/permission/type/component 等都必填），
- * 只传 {id, visible} 会被参数校验挡掉。
- */
-async function toggleVisible(row: MenuRow) {
-  saving.value = row.id
+/** 关闭前提示「谁在用」：被依赖的板块一关，依赖方的关联数据会一起不可用 */
+async function toggle(row: ModuleVO) {
+  if (row.core) {
+    ElMessage.warning(`「${row.name}」是核心板块，不能关闭`)
+    return
+  }
+  const next = !row.enabled
+  if (!next && row.blockedBy?.length) {
+    try {
+      await ElMessageBox.confirm(
+        `「${row.name}」正被 ${row.blockedBy.join('、')} 使用。关闭后这些板块里与它相关的数据将无法读取，确定继续？`,
+        '有关联板块正在使用',
+        { type: 'warning', confirmButtonText: '仍然关闭', cancelButtonText: '取消' }
+      )
+    } catch {
+      return
+    }
+  }
+  saving.value = row.code
   try {
-    const full = (await MenuApi.getMenu(row.id)) as Record<string, unknown>
-    const next = !row.visible
-    await MenuApi.updateMenu({ ...full, visible: next } as never)
-    row.visible = next
-    ElMessage.success(`「${row.name}」已${next ? '启用' : '隐藏'}`)
+    await ModuleApi.updateModule({ code: row.code, enabled: next, sort: row.sort })
+    row.enabled = next
+    invalidateModuleCache()
+    ElMessage.success(`「${row.name}」已${next ? '启用' : '关闭'}，刷新页面后菜单生效`)
+    await load()
   } catch (e) {
     ElMessage.error(`操作失败：${(e as Error).message || '请查看控制台'}`)
   } finally {
-    saving.value = null
+    saving.value = ''
   }
 }
 
-/**
- * 调整板块顺序（上移 -1 / 下移 +1）
- *
- * 只在「已启用」的板块之间换位：隐藏项 sort 统一是 900，跟它们换没有意义。
- * 交换两边的 sort 值即可，不用整体重排 —— 别的板块顺序不受影响，出错也好回滚。
- * yudao 的 update 是整对象校验，同样必须先 getMenu 拿完整 VO。
- */
-async function move(row: MenuRow, dir: -1 | 1) {
-  const list = rows.value.filter((r) => r.visible)
-  const idx = list.findIndex((r) => r.id === row.id)
+/** 上下移动：与相邻板块交换 sort，只影响这一个板块的位置 */
+async function move(row: ModuleVO, dir: -1 | 1) {
+  const list = rows.value
+  const idx = list.findIndex((r) => r.code === row.code)
   const target = list[idx + dir]
   if (idx < 0 || !target) {
     ElMessage.warning(dir < 0 ? '已经是第一个了' : '已经是最后一个了')
     return
   }
-  saving.value = row.id
+  saving.value = row.code
   try {
-    const a = (await MenuApi.getMenu(row.id)) as Record<string, unknown>
-    const b = (await MenuApi.getMenu(target.id)) as Record<string, unknown>
-    let sa = Number(a.sort ?? 0)
-    let sb = Number(b.sort ?? 0)
-    // 两条 sort 相同时（历史数据常见），先拉开间距再交换，否则交换等于没动
-    if (sa === sb) {
-      sb = sa + 10
-      await MenuApi.updateMenu({ ...b, sort: sb } as never)
-    }
-    await MenuApi.updateMenu({ ...a, sort: sb } as never)
-    await MenuApi.updateMenu({ ...b, sort: sa } as never)
+    const aSort = row.sort
+    const bSort = target.sort
+    // 历史数据可能两条 sort 相同：相同就只把当前这条挪到相邻位，避免「交换等于没动」
+    const nextASort = aSort === bSort ? bSort + dir : bSort
+    const nextBSort = aSort === bSort ? bSort : aSort
+    await ModuleApi.updateModule({ code: row.code, enabled: row.enabled, sort: nextASort })
+    await ModuleApi.updateModule({ code: target.code, enabled: target.enabled, sort: nextBSort })
+    invalidateModuleCache()
     ElMessage.success(`「${row.name}」已${dir < 0 ? '上移' : '下移'}`)
     await load()
   } catch (e) {
     ElMessage.error(`调整失败：${(e as Error).message || '请查看控制台'}`)
   } finally {
-    saving.value = null
+    saving.value = ''
+  }
+}
+
+async function reset() {
+  try {
+    await ElMessageBox.confirm(
+      '将把当前租户的所有板块开关恢复为默认值（不删除任何业务数据），确定继续？',
+      '恢复默认',
+      { type: 'warning', confirmButtonText: '恢复', cancelButtonText: '取消' }
+    )
+  } catch {
+    return
+  }
+  resetting.value = true
+  try {
+    await ModuleApi.resetModules()
+    invalidateModuleCache()
+    await load()
+    ElMessage.success('已恢复默认开关，刷新页面后菜单生效')
+  } catch (e) {
+    ElMessage.error(`恢复失败：${(e as Error).message || '请查看控制台'}`)
+  } finally {
+    resetting.value = false
   }
 }
 
@@ -133,64 +131,41 @@ onMounted(load)
     <el-card shadow="never">
       <template #header>
         <div class="hd">
-          <div>
+          <div class="hd-title">
             <span class="title">板块管理</span>
-            <span class="sub">决定侧边栏露出哪些业务板块，隐藏后不影响已有数据</span>
+            <span class="sub">一个开关同时控制菜单、接口与 Agent 工具</span>
           </div>
-          <div class="stat">
-            <el-tag type="success" effect="plain">启用 {{ visibleCount }}</el-tag>
-            <el-tag type="info" effect="plain">隐藏 {{ rows.length - visibleCount }}</el-tag>
-            <el-tag type="primary" effect="plain">自研 {{ ownCount }}</el-tag>
-            <el-tag type="warning" effect="plain">上游 {{ upstreamCount }}</el-tag>
+          <div class="hd-actions">
+            <el-tag type="success" effect="plain">启用 {{ enabledCount }}</el-tag>
+            <el-tag type="info" effect="plain">关闭 {{ disabledCount }}</el-tag>
+            <el-tag type="warning" effect="plain">核心 {{ coreCount }}</el-tag>
+            <el-button :loading="loading" text @click="load">刷新</el-button>
+            <el-button :loading="resetting" @click="reset">恢复默认</el-button>
           </div>
         </div>
       </template>
 
-      <el-alert
-        type="info"
-        :closable="false"
-        show-icon
-        title="说明"
-        class="tip"
-      >
+      <el-alert type="info" :closable="false" show-icon class="tip">
         <p>
-          「自研」是本项目 <code>yudao-module-saas</code> 的板块，后端接口已打包进 jar；
-          但页面需随前端一起打包，未随包提供的（如自研财务 <code>/finance</code>）默认隐藏，避免点进去空白。
-          「上游」是 yudao 原生模块（商城 / 支付 / 工作流 等），当前 jar 未包含，隐藏它们可避免点进去空白。
+          关闭板块后：左侧菜单不再显示、该板块接口返回 404、对应 Agent 工具自动下架。
+          数据不会被删除，重新打开即原样恢复。
         </p>
         <p>
-          隐藏只影响菜单显示，不会删除任何业务数据；重新启用后数据原样回来。
+          系统管理、基础设施、组织架构、平台设置是平台运行的基础（统计口径、白标、权限都依赖它），
+          标记为「核心」且不可关闭。
         </p>
-        <p>
-          用「顺序」列的 ↑ ↓ 调整侧边栏排列，改的是菜单排序值，只影响显示顺序，
-          不动任何业务数据；调整后刷新页面即可看到新顺序。
+        <p v-if="dirtyCount > 0">
+          当前有 {{ dirtyCount }} 个板块与默认值不同，可用「恢复默认」一键还原。
         </p>
       </el-alert>
 
       <el-table v-loading="loading" :data="rows" border stripe size="small" class="tbl">
-        <el-table-column prop="name" label="板块" min-width="150" />
-        <el-table-column prop="path" label="路径" min-width="140" />
-        <el-table-column label="来源" width="90" align="center">
-          <template #default="{ row }">
-            <el-tag :type="sourceOf(row) === '自研' ? 'primary' : 'warning'" size="small" effect="plain">
-              {{ sourceOf(row) }}
-            </el-tag>
-          </template>
-        </el-table-column>
-        <el-table-column prop="sort" label="排序" width="80" align="center" />
-        <el-table-column label="状态" width="110" align="center">
-          <template #default="{ row }">
-            <el-tag :type="row.visible ? 'success' : 'info'" size="small">
-              {{ row.visible ? '已启用' : '已隐藏' }}
-            </el-tag>
-          </template>
-        </el-table-column>
-        <el-table-column label="顺序" width="110" align="center">
-          <template #default="{ row }">
+        <el-table-column label="顺序" width="96" align="center">
+          <template #default="{ row, $index }">
             <el-button
               size="small"
               text
-              :disabled="!row.visible || saving === row.id"
+              :disabled="$index === 0 || saving === row.code"
               title="上移"
               @click="move(row, -1)"
             >
@@ -199,7 +174,7 @@ onMounted(load)
             <el-button
               size="small"
               text
-              :disabled="!row.visible || saving === row.id"
+              :disabled="$index === rows.length - 1 || saving === row.code"
               title="下移"
               @click="move(row, 1)"
             >
@@ -207,16 +182,52 @@ onMounted(load)
             </el-button>
           </template>
         </el-table-column>
-        <el-table-column label="操作" width="110" align="center" fixed="right">
+        <el-table-column label="板块" min-width="170">
           <template #default="{ row }">
-            <el-switch
-              :model-value="row.visible"
-              :loading="saving === row.id"
-              inline-prompt
-              active-text="显"
-              inactive-text="隐"
-              @change="toggleVisible(row)"
-            />
+            <div class="name-line">
+              <span class="name">{{ row.name }}</span>
+              <el-tag v-if="row.core" type="warning" size="small" effect="plain">核心</el-tag>
+            </div>
+            <div class="code">{{ row.code }}</div>
+          </template>
+        </el-table-column>
+        <el-table-column prop="path" label="路径" width="110" />
+        <el-table-column prop="description" label="说明" min-width="240" show-overflow-tooltip />
+        <el-table-column label="关联" min-width="150">
+          <template #default="{ row }">
+            <div v-if="row.dependsOn?.length" class="rel">
+              <span class="rel-label">依赖</span>
+              <el-tag
+                v-for="dep in row.dependsOn"
+                :key="dep"
+                size="small"
+                effect="plain"
+                class="rel-tag"
+              >
+                {{ rows.find((m) => m.code === dep)?.name || dep }}
+              </el-tag>
+            </div>
+            <div v-if="!row.enabled && row.blockedBy?.length" class="rel blocked">
+              <span class="rel-label">影响</span>
+              <el-tag v-for="name in row.blockedBy" :key="name" type="danger" size="small" effect="plain">
+                {{ name }}
+              </el-tag>
+            </div>
+          </template>
+        </el-table-column>
+        <el-table-column label="状态" width="120" align="center" fixed="right">
+          <template #default="{ row }">
+            <el-tooltip :disabled="!row.core" content="核心板块不可关闭" placement="top">
+              <el-switch
+                :model-value="row.enabled"
+                :loading="saving === row.code"
+                :disabled="row.core"
+                inline-prompt
+                active-text="开"
+                inactive-text="关"
+                @change="toggle(row)"
+              />
+            </el-tooltip>
           </template>
         </el-table-column>
       </el-table>
@@ -237,21 +248,28 @@ onMounted(load)
   flex-wrap: wrap;
 }
 
+.hd-title {
+  display: flex;
+  align-items: baseline;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+
+.hd-actions {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
 .title {
   font-size: 16px;
   font-weight: 600;
-  margin-right: 10px;
 }
 
 .sub {
   font-size: 12px;
-  /* 原用 --text-secondary(#8a8a9e)，在 #ebedf4 底上对比只有 2.89，改用 element 语义灰（≈3.4） */
   color: var(--el-text-color-secondary);
-}
-
-.stat {
-  display: flex;
-  gap: 8px;
 }
 
 .tip {
@@ -269,5 +287,44 @@ onMounted(load)
 
 .tbl {
   width: 100%;
+}
+
+.name-line {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.name {
+  font-weight: 500;
+}
+
+.code {
+  font-size: 12px;
+  color: var(--el-text-color-secondary);
+}
+
+.rel {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  flex-wrap: wrap;
+}
+
+.rel + .rel {
+  margin-top: 4px;
+}
+
+.rel-label {
+  font-size: 12px;
+  color: var(--el-text-color-secondary);
+}
+
+.rel-tag {
+  margin: 0;
+}
+
+.blocked .rel-label {
+  color: var(--el-color-danger);
 }
 </style>
