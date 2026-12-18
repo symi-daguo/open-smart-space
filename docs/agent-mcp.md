@@ -125,13 +125,28 @@ curl -s http://127.0.0.1:28081/admin-api/saas/agent/mcp \
 
 ```yaml
 saas:
-  mcp:
-    server-name: open-smart-space
-    server-version: 1.0.5
+  agent:
+    mcp:
+      server-name: open-smart-space
+      server-version: 1.0.6
 ```
 
-`server-name` / `server-version` 只影响 `server/discover` 与 `initialize` 返回的 `serverInfo`，修改后重启生效；协议版本能力由代码固定，不能用配置伪造。
+`server-name` / `server-version` 只影响 `server/discover` 与 `initialize` 返回的 `serverInfo`，修改后重启生效；协议版本能力由代码固定，不能用配置伪造。键位于 `saas.agent.mcp.*`（与 `saas.agent.chat.*`、`saas.agent.finance.*` 同级）；1.0.5 代码里误读成 `saas.mcp.*`，一直在用默认值，1.0.6 已修正。
 
 ## 9. 验证基线
 
 `v1.0.5` 的本地 E2E 覆盖 22 项：旧版 `initialize` 版本回退、`server/discover` 双版本、`tools/list` 授权过滤、`tools/call` 成功与未授权、板块关闭后下架与拒绝、恢复后回归、401 / -32700 / -32601 / -32022 / HeaderMismatch、通知 202。脚本位于 `scripts/` 之外的临时验证环境，仓库不保存带真实 Key 的脚本；复现时用自己创建的 Key 替换占位。
+
+## 10. 工具授权总览（1.0.6）
+
+`GET /admin-api/saas/agent/tool/access-overview`（权限 `saas:agent:tool:query`）是只读聚合接口，用于核对「某个工具到底谁能用」，不修改任何授权：
+
+| 字段 | 含义 |
+| --- | --- |
+| `tools[].module` / `moduleName` / `moduleEnabled` | 工具所属板块与当前租户开关；关闭时无论哪层授权都不暴露 |
+| `tools[].riskLevel` / `needConfirm` | 工具风险等级（low / medium / high）与是否需要二次确认 |
+| `tools[].chatExposed` / `chatDefault` / `chatConfigNames` | 站内助手是否放行（启用中的大模型配置里任一白名单包含它且板块开启）；`chatDefault` 表示白名单为空时的最小集默认放行（低风险且不需确认）；`chatConfigNames` 为放行它的配置名称 |
+| `tools[].keyGrantCount` / `keyNames` | 启用中的 API Key 里显式勾选该工具的数量与 Key 名称（MCP 与 `/gateway/invoke` 共用这套授权） |
+| `keyCount` / `enabledKeyCount` / `enabledLlmCount` | 汇总计数 |
+
+授权仍分别在各处修改：站内助手白名单在「Agent 授权 → 大模型配置」，API Key 授权在每把 Key 的「工具与策略」。前端入口：`Agent 授权 → API Key → 授权总览`（`AccessOverviewDialog.vue`）。

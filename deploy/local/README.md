@@ -41,7 +41,7 @@ docker compose -f deploy/local/compose.local.yml --env-file deploy/local/.env.lo
 
 1. `01-upstream.sql`：上游 ruoyi-vue-pro 基线表与系统数据
 2. `02-quartz.sql`：Quartz 表
-3. `03-schema.sql`：业务表结构（156 张表）
+3. `03-schema.sql`：业务表结构（157 张表）
 4. `04-seed.sql`：本项目的菜单、角色、租户与中性默认品牌种子（含演示管理员 `admin / admin123`）
 
 `up.sh` 结束前会执行 `python3 scripts/verify-schema.py` 校验 DO 与库表一致。

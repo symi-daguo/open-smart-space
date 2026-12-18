@@ -209,8 +209,11 @@
             </span>
           </template>
         </el-table-column>
-        <el-table-column label="操作" width="104" align="center" fixed="right">
+        <el-table-column label="操作" width="150" align="center" fixed="right">
           <template #default="{ row }">
+            <el-button link type="primary" @click="openOverview(row)" v-hasPermi="['saas:customer:query']">
+              全景
+            </el-button>
             <el-button
               link
               type="primary"
@@ -260,6 +263,9 @@
       </template>
     </el-dialog>
 
+    <!-- 客户全景抽屉：跨模块聚合方案 / 合同 / 项目 / 售后 / 设备 -->
+    <CustomerOverviewDrawer v-model:visible="overviewVisible" :customer-id="overviewCustomerId" />
+
     <!-- 表单弹窗：新增 / 修改 -->
     <CustomerForm ref="formRef" @success="getList" />
     <!-- 批量导入弹窗：选文件 → 预检 → 导入结果 -->
@@ -288,6 +294,7 @@ import { checkPermi } from '@/utils/permission'
 import { useUserStore } from '@/store/modules/user'
 import CustomerForm from './CustomerForm.vue'
 import CustomerImportDialog from './CustomerImportDialog.vue'
+import CustomerOverviewDrawer from './CustomerOverviewDrawer.vue'
 import CustomerDynamicFilter from './components/CustomerDynamicFilter.vue'
 import { formatDate } from '@/utils/formatTime'
 
@@ -311,6 +318,14 @@ const total = ref(0)
 const selectedIds = ref<number[]>([])
 const formRef = ref()
 const importDialogRef = ref()
+// 客户全景抽屉
+const overviewVisible = ref(false)
+const overviewCustomerId = ref<number>()
+
+const openOverview = (row: any) => {
+  overviewCustomerId.value = row.id
+  overviewVisible.value = true
+}
 const exportLoading = ref(false)
 
 // ============ 搜索字段（动态筛选） ============

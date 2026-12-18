@@ -2,8 +2,10 @@
 import { computed, onMounted, ref } from 'vue'
 import { ElMessage, ElMessageBox } from 'element-plus'
 import * as ModuleApi from '@/api/saas/module'
-import type { ModuleVO } from '@/api/saas/module'
+import type { LinkageRuleVO, ModuleVO } from '@/api/saas/module'
+import { getTypeList } from '@/api/saas/aftersale'
 import { invalidateModuleCache } from '@/utils/moduleFilter'
+import { formatDate } from '@/utils/formatTime'
 
 defineOptions({ name: 'SaasModule' })
 
@@ -123,7 +125,69 @@ async function reset() {
   }
 }
 
-onMounted(load)
+// ==================== 板块联动 ====================
+
+const linkageLoading = ref(false)
+const savingLinkage = ref('')
+const linkageRows = ref<LinkageRuleVO[]>([])
+const typeOptions = ref<any[]>([])
+
+async function loadLinkage() {
+  linkageLoading.value = true
+  try {
+    linkageRows.value = (await ModuleApi.getLinkageRuleList()) || []
+  } catch (e) {
+    ElMessage.error(`读取联动规则失败：${(e as Error).message || '请查看控制台'}`)
+  } finally {
+    linkageLoading.value = false
+  }
+}
+
+async function loadTypes() {
+  // 售后类型是联动的建单参数；没有售后权限的账号读不到也不该报错，只是下拉为空
+  typeOptions.value = (await getTypeList().catch(() => [])) || []
+}
+
+/** 切换开关：开启前必须已有售后类型 */
+async function toggleLinkage(row: LinkageRuleVO) {
+  const next = !row.enabled
+  if (next && !row.typeId) {
+    ElMessage.warning('请先在「自动建单类型」里选择售后类型，再开启联动')
+    return
+  }
+  savingLinkage.value = row.code
+  try {
+    await ModuleApi.updateLinkageRule({ code: row.code, enabled: next, typeId: row.typeId })
+    ElMessage.success(`「${row.name}」已${next ? '开启' : '关闭'}`)
+    await loadLinkage()
+  } catch (e) {
+    ElMessage.error(`操作失败：${(e as Error).message || '请查看控制台'}`)
+    await loadLinkage()
+  } finally {
+    savingLinkage.value = ''
+  }
+}
+
+/** 改自动建单类型：立即保存（关闭状态下也保存，下次开启不用重选） */
+async function changeLinkageType(row: LinkageRuleVO) {
+  savingLinkage.value = row.code
+  try {
+    await ModuleApi.updateLinkageRule({ code: row.code, enabled: row.enabled, typeId: row.typeId })
+    ElMessage.success('已保存自动建单使用的售后类型')
+    await loadLinkage()
+  } catch (e) {
+    ElMessage.error(`保存失败：${(e as Error).message || '请查看控制台'}`)
+    await loadLinkage()
+  } finally {
+    savingLinkage.value = ''
+  }
+}
+
+onMounted(() => {
+  load()
+  loadLinkage()
+  loadTypes()
+})
 </script>
 
 <template>
@@ -232,6 +296,112 @@ onMounted(load)
         </el-table-column>
       </el-table>
     </el-card>
+
+    <!-- 板块联动：触发条件满足时自动在「安装维修」建工单，默认全部关闭 -->
+    <el-card shadow="never" class="linkage-card">
+      <template #header>
+        <div class="hd">
+          <div class="hd-title">
+            <span class="title">板块联动</span>
+            <span class="sub">流程节点自动触发其他板块的单据 · 默认关闭，按需开启</span>
+          </div>
+          <div class="hd-actions">
+            <el-button :loading="linkageLoading" text @click="loadLinkage">刷新</el-button>
+          </div>
+        </div>
+      </template>
+
+      <el-alert type="info" :closable="false" show-icon class="tip">
+        <p>
+          开启后，触发条件满足时系统会在「安装维修」里自动建一张「待派单」售后工单，
+          备注里写明由哪条联动生成、关联的验收单/告警规则是什么。
+        </p>
+        <p>
+          每条规则必须选定自动建单使用的售后类型（先在「安装维修 → 售后类型」里维护好）；
+          规则依赖的板块被关闭时不会触发，也不能开启。
+        </p>
+      </el-alert>
+
+      <el-table v-loading="linkageLoading" :data="linkageRows" border stripe size="small" class="tbl">
+        <el-table-column label="规则" min-width="210">
+          <template #default="{ row }">
+            <div class="name-line">
+              <span class="name">{{ row.name }}</span>
+            </div>
+            <div class="code">{{ row.code }}</div>
+          </template>
+        </el-table-column>
+        <el-table-column label="说明 / 触发时机" min-width="300">
+          <template #default="{ row }">
+            <div class="rule-desc">{{ row.description }}</div>
+            <div class="code">触发：{{ row.triggerDesc }}</div>
+          </template>
+        </el-table-column>
+        <el-table-column label="自动建单类型" width="210">
+          <template #default="{ row }">
+            <el-select
+              v-model="row.typeId"
+              size="small"
+              placeholder="选择售后类型"
+              :loading="savingLinkage === row.code"
+              :disabled="savingLinkage === row.code"
+              class="!w-full"
+              @change="changeLinkageType(row)"
+            >
+              <el-option
+                v-for="t in typeOptions"
+                :key="t.id"
+                :label="t.status === 1 ? `${t.name}（已停用）` : t.name"
+                :value="t.id"
+              />
+            </el-select>
+            <div v-if="row.typeName && !row.typeId" class="code">
+              系统记录的类型：{{ row.typeName }}
+            </div>
+          </template>
+        </el-table-column>
+        <el-table-column label="依赖板块" min-width="130">
+          <template #default="{ row }">
+            <div class="rel">
+              <el-tag
+                v-for="name in row.dependsOnNames"
+                :key="name"
+                size="small"
+                :type="row.disabledDependNames?.includes(name) ? 'danger' : 'info'"
+                effect="plain"
+              >
+                {{ name }}{{ row.disabledDependNames?.includes(name) ? '（已关闭）' : '' }}
+              </el-tag>
+            </div>
+          </template>
+        </el-table-column>
+        <el-table-column label="最近触发" min-width="210">
+          <template #default="{ row }">
+            <template v-if="row.lastTriggerTime">
+              <div class="code">{{ formatDate(row.lastTriggerTime, 'YYYY-MM-DD HH:mm') }}</div>
+              <div class="code" :class="{ 'danger-text': !!row.lastTriggerResult && row.lastTriggerResult.startsWith('失败') }">
+                {{ row.lastTriggerResult }}
+              </div>
+            </template>
+            <span v-else class="code">尚未触发</span>
+            <div v-if="row.triggerCount > 0" class="code">累计成功 {{ row.triggerCount }} 次</div>
+          </template>
+        </el-table-column>
+        <el-table-column label="状态" width="110" align="center" fixed="right">
+          <template #default="{ row }">
+            <el-switch
+              :model-value="row.enabled"
+              :loading="savingLinkage === row.code"
+              :disabled="savingLinkage === row.code"
+              inline-prompt
+              active-text="开"
+              inactive-text="关"
+              @change="toggleLinkage(row)"
+            />
+          </template>
+        </el-table-column>
+      </el-table>
+    </el-card>
   </div>
 </template>
 
@@ -325,6 +495,19 @@ onMounted(load)
 }
 
 .blocked .rel-label {
+  color: var(--el-color-danger);
+}
+
+.linkage-card {
+  margin-top: 16px;
+}
+
+.rule-desc {
+  line-height: 1.6;
+  color: var(--el-text-color-primary);
+}
+
+.danger-text {
   color: var(--el-color-danger);
 }
 </style>

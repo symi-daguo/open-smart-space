@@ -14,6 +14,7 @@ import cn.iocoder.yudao.module.saas.dal.dataobject.project.ProjectTaskDO;
 import cn.iocoder.yudao.module.saas.dal.mysql.project.ProjectAcceptanceMapper;
 import cn.iocoder.yudao.module.saas.dal.mysql.project.ProjectMapper;
 import cn.iocoder.yudao.module.saas.dal.mysql.project.ProjectTaskMapper;
+import cn.iocoder.yudao.module.saas.service.linkage.LinkageService;
 import cn.iocoder.yudao.module.system.api.user.AdminUserApi;
 import cn.iocoder.yudao.module.system.api.user.dto.AdminUserRespDTO;
 import jakarta.annotation.Resource;
@@ -91,6 +92,8 @@ public class ProjectAcceptanceServiceImpl implements ProjectAcceptanceService {
     private AdminUserApi adminUserApi;
     @Resource
     private PlatformTransactionManager transactionManager;
+    @Resource
+    private LinkageService linkageService;
 
     // ==================== 创建 / 修改 ====================
 
@@ -255,6 +258,9 @@ public class ProjectAcceptanceServiceImpl implements ProjectAcceptanceService {
 
         if (targetStatus == STATUS_PASSED) {
             writeBackProjectStatus(acceptance.getProjectId(), acceptance.getStageName());
+            // 板块联动：验收通过 → 自动回访工单（默认关闭，开关在「系统管理 → 板块管理」；
+            // 内部已吞掉所有异常，并走独立事务，不会影响本次确认验收的结果）
+            linkageService.onAcceptancePassed(acceptance, projectMapper.selectById(acceptance.getProjectId()));
         }
         log.info("[confirmAcceptance][验收单 {} 结论={}，阶段={}]", acceptance.getAcceptanceNo(), targetStatus,
                 acceptance.getStageName());

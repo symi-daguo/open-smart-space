@@ -81,9 +81,18 @@
         <span class="sub-hint">
           一行 = 一把 key。停用或删除后，持有这把 key 的 Agent 会立刻调用失败。
         </span>
-        <el-button type="primary" @click="openCreate" v-hasPermi="['saas:agent:key:create']">
-          <Icon icon="ep:plus" class="mr-5px" /> 生成 Key
-        </el-button>
+        <div class="toolbar-actions">
+          <el-button
+            plain
+            @click="accessVisible = true"
+            v-hasPermi="['saas:agent:tool:query']"
+          >
+            <Icon icon="ep:view" class="mr-5px" /> 授权总览
+          </el-button>
+          <el-button type="primary" @click="openCreate" v-hasPermi="['saas:agent:key:create']">
+            <Icon icon="ep:plus" class="mr-5px" /> 生成 Key
+          </el-button>
+        </div>
       </div>
 
       <el-table v-loading="loading" :data="list" class="saas-table" row-key="id">
@@ -344,6 +353,9 @@
         </template>
       </div>
     </el-drawer>
+
+    <!-- 工具授权总览：站内助手白名单 / API Key 授权 / 板块开关三层合并只读视图 -->
+    <AccessOverviewDialog v-model:visible="accessVisible" />
   </div>
 </template>
 
@@ -369,6 +381,7 @@ import {
   type AgentToolVO,
   type AgentPolicyVO
 } from '@/api/saas/agent'
+import AccessOverviewDialog from './AccessOverviewDialog.vue'
 
 defineOptions({ name: 'SaasAgentKey' })
 
@@ -376,6 +389,9 @@ useTitle('API Key')
 
 const message = useMessage()
 const { copy, copied } = useClipboard({ legacy: true })
+
+// 工具授权总览弹窗
+const accessVisible = ref(false)
 
 /** MCP 端点：当前站点 + API 前缀，部署到反代后也能复制出可直接用的地址 */
 const mcpEndpoint = computed(() => {
@@ -707,6 +723,12 @@ onMounted(async () => {
   display: flex;
   gap: 8px;
   max-width: 760px;
+}
+
+.toolbar-actions {
+  display: flex;
+  align-items: center;
+  gap: 8px;
 }
 
 .toolbar-row {

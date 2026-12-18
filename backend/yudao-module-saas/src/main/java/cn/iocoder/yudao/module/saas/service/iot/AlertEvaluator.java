@@ -9,6 +9,7 @@ import cn.iocoder.yudao.module.saas.dal.mysql.iot.AlertEventMapper;
 import cn.iocoder.yudao.module.saas.dal.mysql.iot.AlertRuleMapper;
 import cn.iocoder.yudao.module.saas.dal.mysql.iot.DeviceMapper;
 import cn.iocoder.yudao.module.saas.dal.mysql.iot.HaInstanceMapper;
+import cn.iocoder.yudao.module.saas.service.linkage.LinkageService;
 import jakarta.annotation.Resource;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Component;
@@ -69,6 +70,8 @@ public class AlertEvaluator {
     private HaClient haClient;
     @Resource
     private AlertNotifier alertNotifier;
+    @Resource
+    private LinkageService linkageService;
 
     /**
      * 在当前租户内跑一轮检测
@@ -198,6 +201,8 @@ public class AlertEvaluator {
         alertEventMapper.insert(event);
         log.info("[record][告警] 规则={} 对象={} 级别={} 通知状态={} 说明={}",
                 rule.getName(), objectName, event.getLevel(), event.getNotifyStatus(), message);
+        // 板块联动：严重告警 → 售后工单（默认关闭；内部已吞掉所有异常并走独立事务，不影响告警落库）
+        linkageService.onAlertEvent(event);
     }
 
     private String buildNotifyText(AlertRuleDO rule, String objectName, String message) {

@@ -522,3 +522,50 @@ export const deleteCustomerSetting = async (id: number) => {
 export const updateCustomerSettingSort = async (data: { id: number; sort: number }[]) => {
   return await request.put({ url: '/saas/customer/setting/sort', data })
 }
+
+// ==================== 客户全景（跨模块关联聚合） ====================
+
+/** 全景里的一条关联记录：不同模块字段含义略有差异，time 分别为创建 / 签署 / 更新时间 */
+export interface CustomerOverviewItem {
+  id?: number
+  /** 业务单号 / 实体 ID */
+  no?: string
+  title?: string
+  status?: number
+  statusLabel?: string
+  amount?: number
+  extra?: string
+  time?: string
+}
+
+export interface CustomerOverviewVO {
+  id: number
+  customerNo?: string
+  name?: string
+  /** 已脱敏的手机号（138****8000） */
+  phone?: string
+  projectName?: string
+  address?: string
+  status?: number
+  level?: number
+  stage?: string
+  planCount: number
+  contractCount: number
+  signedContractCount: number
+  signedContractAmount?: number
+  projectCount: number
+  ongoingProjectCount: number
+  aftersaleCount: number
+  openAftersaleCount: number
+  deviceCount: number
+  onlineDeviceCount: number
+  plans: CustomerOverviewItem[]
+  contracts: CustomerOverviewItem[]
+  projects: CustomerOverviewItem[]
+  aftersales: CustomerOverviewItem[]
+  devices: CustomerOverviewItem[]
+}
+
+export const getCustomerOverview = async (id: number): Promise<CustomerOverviewVO> => {
+  return await request.get({ url: '/saas/customer/overview?id=' + id })
+}

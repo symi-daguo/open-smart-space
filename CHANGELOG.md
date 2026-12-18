@@ -2,6 +2,21 @@
 
 本项目遵循 [语义化版本](https://semver.org/lang/zh-CN/)。
 
+## 1.0.6 (2026-12-18)
+
+跨模块聚合与板块联动（继续 1.0.x 小版本节奏，不新增任何第三方依赖）：
+
+- **客户全景（跨模块聚合）**：新增 `GET /admin-api/saas/customer/overview?id=`（`CustomerOverviewService`，权限 `saas:customer:query`）。一次返回客户基础信息（手机号经 `DesensitizedUtil.mobilePhone` 脱敏）+ 9 个计数（方案 / 合同 / 已签合同与已签金额 / 项目与在建项目 / 售后与未完结售后 / 设备与在线设备）+ 5 组最近记录（方案、合同、项目、售后各 8 条，设备 20 条），每条带单号、标题、状态文案、金额或补充信息与时间。固定 5 张表各 1 次 `selectList`（无 N+1）；客户不存在或跨部门一律按「客户不存在」处理，不泄露他人客户是否存在。
+- **客户全景抽屉**：客户列表操作列新增「全景」按钮，`CustomerOverviewDrawer.vue`（760px 抽屉）展示头部信息、6 格指标与分段切换列表（方案 / 合同 / 项目 / 售后 / 设备），沿用既有 `CUSTOMER_STATUS`、`formatMoney`、`formatDate` 与设计令牌，与其它页面风格一致。
+- **板块联动规则**：新增表 `saas_linkage_rule`（`LinkageRuleDO` / `LinkageRuleMapper`，迁移 `backend/sql/migrations/1.0.6.sql`，`03-schema.sql` 同步补表，业务表 157 张 / 全库 217 张）、规则注册表 `LinkageRuleRegistry`、配置服务 `LinkageRuleService` 与接口 `GET /saas/module/linkage/list`、`PUT /saas/module/linkage/update`（权限 `system:menu:update`）。内置两条规则且**默认全部关闭**：`acceptance.followup`「验收通过 → 回访工单」（依赖项目管理 + 安装维修）、`alert.aftersale`「严重告警 → 售后工单」（依赖设备管理 + 安装维修）。开启前必须选择启用中的售后类型；依赖板块被关闭时既不能开启也不会触发。
+- **联动触发与事务边界**：`LinkageServiceImpl` 以钩子形式接入两处 —— `ProjectAcceptanceServiceImpl.confirmAcceptance` 在回写项目阶段后、`targetStatus = 通过` 时触发；`AlertEvaluator.raiseAlert` 在告警事件落库后触发，只处理 `objectType = 设备` 且 `level >= 3（严重）` 的事件，设备未挂项目或项目无客户时跳过（不记失败）。建单由 `LinkageTicketCreator` 的 `@Transactional(REQUIRES_NEW)` 方法执行（回访工单来源=项目转售后、一般紧急度；告警工单来源=内部创建、紧急），`AftersaleService.createAftersaleBySystem` 跳过登录态的客户范围校验但仍按客户归属部门落 `deptId`。钩子全链路 try/catch：任何失败只记 warn 日志与最近触发结果，绝不回滚或中断主流程；只有成功才累计 `trigger_count`，`last_trigger_result` 与 `last_trigger_ref` 记录最近一次结果（含工单号）。
+- **板块管理页「板块联动」卡片**：`views/saas/module/index.vue` 在板块表下方新增联动规则表，展示规则说明与触发时机、自动建单类型下拉（立即保存，停用类型标「（已停用）」）、依赖板块标签（关闭标红并提示）、最近触发时间 / 结果（失败标红）/ 累计成功次数与启用开关；开启前若未选类型给出提示。
+- **Agent 工具授权总览**：新增 `GET /admin-api/saas/agent/tool/access-overview`（`AgentAccessOverviewService`，权限 `saas:agent:tool:query`），只读聚合 37 个工具的三层授权现状：所属板块及开关、风险等级与是否需二次确认、站内助手（各启用大模型配置的白名单，空名单=最小集：低风险且不需确认）、API Key / MCP 授权（启用中 Key 的授权计数与名称）。`Agent 授权 → API Key` 页新增「授权总览」按钮与 `AccessOverviewDialog.vue`（1020px 弹窗，带说明、汇总标签与可滚动工具表）。
+- **文档**：`README.md` 更新版本、功能板块与目录结构（新增文件均已入树）；`docs/modules.md` 新增「跨模块聚合与板块联动」；`docs/architecture.md` 更新子域与库表数量；`docs/agent-mcp.md` 增加授权总览接口与配置版本；`docs/development.md` 补充迁移约定；`deploy/local/README.md` 更新表数。
+- **本地验证**：后端 JDK 25 打包通过、管理端 `build:prod` 通过；新增后端 E2E **41/41**（客户全景空态 / 有数据计数与金额 / 手机号脱敏 / 不存在客户报错、联动规则校验 7 项、验收通过自动建回访工单并回写触发记录、关闭规则后不再建单、mock HA 严重告警自动建售后工单且警告级不建单）；新增前端 E2E **23/23**（客户全景抽屉五类 tab、板块联动卡片开关往返、授权总览弹窗 37 行，0 pageerror / 0 console.error）；回归 v1.0.5 MCP E2E 22/22、Agent 页 10/10、板块开关 11/11、页面 smoke 20/20；`deploy/local/verify.sh` 全过（217 张表、schema vs code 0 差异、ERROR 0 行）；测试期间 `server` 日志 ERROR 0 行，内存约 1.0 GiB / 2 GiB 上限。
+- **修复：MCP `serverInfo` 配置键不匹配**：`AgentMcpService` 原先读取 `saas.mcp.server-name / server-version`，而 `application.yaml` 把它们写在 `saas.agent.mcp.*` 下，导致配置从未生效（一直显示默认 `1.0.5`）。1.0.6 改为读取 `saas.agent.mcp.*`（与 `saas.agent.chat.*` / `saas.agent.finance.*` 同级），`server/discover` 与 `initialize` 现返回正确的 `1.0.6`；`docs/agent-mcp.md` 示例同步更正。
+- **版本统一**：`VERSION`、Maven `revision`、前端各 `package.json`、`saas.agent.mcp.server-version` 统一升至 `1.0.6`。
+
 ## 1.0.5 (2026-12-18)
 
 全板块 Agent 协作与 MCP 服务端（继续 1.0.x 小版本节奏）：

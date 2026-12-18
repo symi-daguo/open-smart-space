@@ -4,6 +4,7 @@ import cn.iocoder.yudao.framework.apilog.core.annotation.ApiAccessLog;
 import cn.iocoder.yudao.framework.common.pojo.CommonResult;
 import cn.iocoder.yudao.framework.common.pojo.PageResult;
 import cn.iocoder.yudao.framework.common.util.servlet.ServletUtils;
+import cn.iocoder.yudao.module.saas.controller.admin.agent.vo.AgentAccessOverviewRespVO;
 import cn.iocoder.yudao.module.saas.controller.admin.agent.vo.AgentAuditPageReqVO;
 import cn.iocoder.yudao.module.saas.controller.admin.agent.vo.AgentAuditRespVO;
 import cn.iocoder.yudao.module.saas.controller.admin.agent.vo.AgentKeyCreateReqVO;
@@ -16,6 +17,7 @@ import cn.iocoder.yudao.module.saas.controller.admin.agent.vo.AgentPolicySaveReq
 import cn.iocoder.yudao.module.saas.controller.admin.agent.vo.AgentToolCatalogRespVO;
 import cn.iocoder.yudao.module.saas.controller.admin.agent.vo.AgentToolRespVO;
 import cn.iocoder.yudao.module.saas.controller.admin.agent.vo.AgentToolSaveReqVO;
+import cn.iocoder.yudao.module.saas.service.agent.AgentAccessOverviewService;
 import cn.iocoder.yudao.module.saas.service.agent.AgentKeyService;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.tags.Tag;
@@ -55,6 +57,9 @@ public class AgentController {
 
     @Resource
     private AgentKeyService agentKeyService;
+
+    @Resource
+    private AgentAccessOverviewService agentAccessOverviewService;
 
     // ==================== API Key ====================
 
@@ -126,6 +131,14 @@ public class AgentController {
     @PreAuthorize("@ss.hasPermission('saas:agent:tool:query')")
     public CommonResult<List<AgentToolCatalogRespVO>> getToolCatalog() {
         return success(agentKeyService.getToolCatalog());
+    }
+
+    @GetMapping("/tool/access-overview")
+    @Operation(summary = "获得工具授权总览",
+            description = "把站内助手白名单、API Key 工具授权、板块开关三层合并成一张只读表，用于核对谁能用哪些工具")
+    @PreAuthorize("@ss.hasPermission('saas:agent:tool:query')")
+    public CommonResult<AgentAccessOverviewRespVO> getToolAccessOverview() {
+        return success(agentAccessOverviewService.getOverview());
     }
 
     @PutMapping("/tool/save")

@@ -23,6 +23,13 @@ public interface AftersaleService {
     /** 创建工单：状态落 1 待派单，工单号系统生成 */
     Long createAftersale(@Valid AftersaleSaveReqVO reqVO);
 
+    /**
+     * 系统自动建单（板块联动用）：与 {@link #createAftersale} 同一条落库逻辑，
+     * 但不校验当前登录人的部门范围 —— 定时任务（告警扫描）没有登录上下文，
+     * 走普通入口会被数据范围校验拦下。仅供后端内部联动调用，不对 Controller 暴露。
+     */
+    Long createAftersaleBySystem(@Valid AftersaleSaveReqVO reqVO);
+
     /** 修改工单：只允许 1 待派单 */
     void updateAftersale(@Valid AftersaleSaveReqVO reqVO);
 

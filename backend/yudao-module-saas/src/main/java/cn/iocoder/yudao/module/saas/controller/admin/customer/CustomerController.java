@@ -7,6 +7,7 @@ import cn.iocoder.yudao.module.saas.controller.admin.customer.vo.CustomerAssignR
 import cn.iocoder.yudao.module.saas.controller.admin.customer.vo.CustomerBatchResultVO;
 import cn.iocoder.yudao.module.saas.controller.admin.customer.vo.CustomerImportExecuteRespVO;
 import cn.iocoder.yudao.module.saas.controller.admin.customer.vo.CustomerImportPrecheckRespVO;
+import cn.iocoder.yudao.module.saas.controller.admin.customer.vo.CustomerOverviewRespVO;
 import cn.iocoder.yudao.module.saas.controller.admin.customer.vo.CustomerPageReqVO;
 import cn.iocoder.yudao.module.saas.controller.admin.customer.vo.CustomerPoolPageReqVO;
 import cn.iocoder.yudao.module.saas.controller.admin.customer.vo.CustomerPoolStatVO;
@@ -18,6 +19,7 @@ import cn.iocoder.yudao.module.saas.dal.dataobject.customer.CustomerDO;
 import cn.iocoder.yudao.module.saas.service.customer.CustomerExportService;
 import cn.iocoder.yudao.module.saas.service.customer.CustomerFieldService;
 import cn.iocoder.yudao.module.saas.service.customer.CustomerImportService;
+import cn.iocoder.yudao.module.saas.service.customer.CustomerOverviewService;
 import cn.iocoder.yudao.module.saas.service.customer.CustomerService;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.Parameter;
@@ -55,6 +57,9 @@ public class CustomerController {
 
     @Resource
     private CustomerFieldService customerFieldService;
+
+    @Resource
+    private CustomerOverviewService customerOverviewService;
 
     @PostMapping("/create")
     @Operation(summary = "创建客户")
@@ -102,6 +107,14 @@ public class CustomerController {
             respVO.setFieldValues(customerFieldService.getCustomerFieldValues(id));
         }
         return success(respVO);
+    }
+
+    @GetMapping("/overview")
+    @Operation(summary = "获得客户全景", description = "跨模块聚合：方案 / 合同 / 项目 / 售后 / 设备")
+    @Parameter(name = "id", description = "客户编号", required = true)
+    @PreAuthorize("@ss.hasPermission('saas:customer:query')")
+    public CommonResult<CustomerOverviewRespVO> getCustomerOverview(@RequestParam("id") Long id) {
+        return success(customerOverviewService.getCustomerOverview(id));
     }
 
     @GetMapping("/page")

@@ -6,7 +6,7 @@
 
 | 板块 | 代码位置 | 归属 / 许可 |
 |---|---|---|
-| 客户管理 | `backend/.../saas/{controller,service}/customer`、`frontend/admin/src/views/saas/customer` | 自研，AGPL-3.0 |
+| 客户管理 | `backend/.../saas/{controller,service}/customer`、`frontend/admin/src/views/saas/customer` | 自研，AGPL-3.0（含客户全景跨模块聚合 `CustomerOverviewService` 与 `CustomerOverviewDrawer.vue`） |
 | 产品库 | `.../product`、`views/saas/product` | 自研，AGPL-3.0（含 3D 模型表 `prd_product_3d_model`） |
 | 方案报价 / 设计器 / 3D 演示 / 数字孪生 / 客户展示页 / 交付册 | `.../plan`、`views/saas/plan`（含 `twin/` 数字孪生、`share/` 分享页与 HTML 交互 PPT）、`public/{plan-studio,plan-deck,plan-show,plan-view,immersive}` | 自研 AGPL-3.0；设计器 `plan-studio` 为第三方 MIT（保留 `LICENSE.txt`）；数字孪生仅使用既有 three.js 0.187（MIT）及自带 addons；办公风家具套件 `public/twin-models/office/` 为 3dassets.dev CC0-1.0 素材（保留 `LICENSE-CC0.txt` 与来源 manifest），其余家具/机电/贴图均为原创程序化生成 |
 | 电子合同 | `.../contract`、`views/saas/contract` | 自研，AGPL-3.0（PDFBox Apache-2.0） |
@@ -21,7 +21,7 @@
 | Agent 授权 / MCP | `.../agent`（含 `service/agent/mcp`、`gateway/handler/*Tool`）、`views/saas/agent` | 自研，AGPL-3.0（MCP 协议为公开规范，无第三方 SDK） |
 | 教务 / 评分 / 核销 / 抽奖 | `.../edu`、`.../scoring`、`.../verify`、`.../mkt`、`views/saas/edu` | 自研，AGPL-3.0 |
 | 平台白标 | `.../brand`、`views/saas/brand`、`frontend/packages/theme` | 自研，AGPL-3.0 |
-| 组织架构 / 板块管理 | `.../system`（dept）、`framework/module`、`views/saas/{system,module}` | 自研，AGPL-3.0 |
+| 组织架构 / 板块管理 / 板块联动 | `.../system`（dept、linkage）、`framework/module`、`service/linkage`、`views/saas/{system,module}` | 自研，AGPL-3.0 |
 | 能力诊断 H5 | `frontend/apps/diagnosis` | 自研，AGPL-3.0 |
 | 宣传落地页 | `frontend/apps/promo` | 自研，AGPL-3.0 |
 | 平台支付（自研） | `.../saas/.../pay`（`PayController` / `SaasPayOrder`） | 自研，AGPL-3.0（微信支付 v3 协议自实现，无付费 SDK） |
@@ -74,6 +74,20 @@ MCP 服务端把工具按板块归属，授权与开关取交集。完整协议�
 | 教务管理 | 7 | `edu.course.query` / `scoring.result.query` / `verify.code.consume` |
 
 合计 37 个工具。核心板块（系统管理、基础设施、组织架构、平台设置）不暴露业务工具；`agent` 板块自身也不下放工具，避免通过模型修改授权绕过审计。
+
+## 跨模块聚合与板块联动（1.0.6）
+
+| 能力 | 入口 | 说明 |
+| --- | --- | --- |
+| 客户全景 | `GET /admin-api/saas/customer/overview?id=`（权限 `saas:customer:query`） | 5 张表各 1 次查询聚合方案 / 合同 / 项目 / 售后 / 设备；手机号脱敏；跨部门按「客户不存在」处理 |
+| 联动规则配置 | `GET /admin-api/saas/module/linkage/list`（登录可读）、`PUT /admin-api/saas/module/linkage/update`（权限 `system:menu:update`） | 规则来自 `LinkageRuleRegistry`，默认全部关闭；开启必须选定启用中的售后类型；依赖板块关闭时不可开启也不触发 |
+| 验收通过 → 回访工单 | `acceptance.followup`，依赖 `project` + `aftersale` | 验收确认通过且为通过态时触发，来源=项目转售后、一般紧急度 |
+| 严重告警 → 售后工单 | `alert.aftersale`，依赖 `iot` + `aftersale` | 告警扫描落库 `level >= 3（严重）` 的设备事件时触发，来源=内部创建、紧急；警告 / 提醒不建单 |
+| 工具授权总览 | `GET /admin-api/saas/agent/tool/access-overview`（权限 `saas:agent:tool:query`） | 只读聚合 37 个工具的板块开关 / 站内助手白名单 / API Key 授权 |
+
+- 持久化：`saas_linkage_rule`（按租户存规则配置与最近触发记录），迁移脚本 `backend/sql/migrations/1.0.6.sql`（幂等，重复执行不报错）。
+- 事务边界：联动建单在 `LinkageTicketCreator` 的 `REQUIRES_NEW` 独立事务中执行，失败只回滚联动自身、不影响验收 / 告警主流程，也不累计成功次数。
+- 自动建单的售后工单与其他工单走同一套流转（待派单 → 派单 → 接收 → 服务中 → 已完成），备注写明触发规则与来源单号，可追溯到验收单 / 告警规则。
 
 ## 前端保留的上游源码说明
 

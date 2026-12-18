@@ -10228,3 +10228,29 @@ ALTER TABLE ONLY public.saas_module_setting
 
 CREATE UNIQUE INDEX IF NOT EXISTS uk_saas_module_setting_tenant_code
     ON public.saas_module_setting USING btree (tenant_id, module_code) WHERE (deleted = 0);
+
+--
+-- 板块联动规则（1.0.6）：只存租户配置过的行（没配置过 = 未启用），规则定义在 LinkageRuleRegistry
+--
+CREATE TABLE IF NOT EXISTS public.saas_linkage_rule (
+    id bigint NOT NULL,
+    tenant_id bigint DEFAULT 0 NOT NULL,
+    rule_code character varying(64) NOT NULL,
+    enabled boolean DEFAULT false NOT NULL,
+    config_json text,
+    trigger_count integer DEFAULT 0 NOT NULL,
+    last_trigger_time timestamp without time zone,
+    last_trigger_result character varying(255),
+    last_trigger_ref character varying(64),
+    creator character varying(64) DEFAULT ''::character varying,
+    create_time timestamp without time zone DEFAULT CURRENT_TIMESTAMP NOT NULL,
+    updater character varying(64) DEFAULT ''::character varying,
+    update_time timestamp without time zone DEFAULT CURRENT_TIMESTAMP NOT NULL,
+    deleted smallint DEFAULT 0 NOT NULL
+);
+
+ALTER TABLE ONLY public.saas_linkage_rule
+    ADD CONSTRAINT saas_linkage_rule_pkey PRIMARY KEY (id);
+
+CREATE UNIQUE INDEX IF NOT EXISTS uk_saas_linkage_rule_tenant_code
+    ON public.saas_linkage_rule USING btree (tenant_id, rule_code) WHERE (deleted = 0);

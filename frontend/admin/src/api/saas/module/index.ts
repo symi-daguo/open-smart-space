@@ -22,3 +22,28 @@ export const updateModule = (data: { code: string; enabled: boolean; sort?: numb
 
 /** 恢复默认开关 */
 export const resetModules = () => request.post({ url: '/saas/module/reset' })
+// ==================== 板块联动规则 ====================
+
+export interface LinkageRuleVO {
+  code: string
+  name: string
+  description: string
+  triggerDesc: string
+  enabled: boolean
+  /** 自动建单使用的售后类型编号 */
+  typeId?: number
+  typeName?: string
+  triggerCount: number
+  lastTriggerTime?: string
+  lastTriggerResult?: string
+  lastTriggerRef?: string
+  dependsOnNames: string[]
+  disabledDependNames: string[]
+}
+
+/** 联动规则清单（未配置过的规则也会返回，enabled=false） */
+export const getLinkageRuleList = () => request.get<LinkageRuleVO[]>({ url: '/saas/module/linkage/list' })
+
+/** 修改联动规则开关 / 自动建单售后类型 */
+export const updateLinkageRule = (data: { code: string; enabled: boolean; typeId?: number }) =>
+  request.put({ url: '/saas/module/linkage/update', data })

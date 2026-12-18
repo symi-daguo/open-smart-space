@@ -161,6 +161,20 @@ public class AftersaleServiceImpl implements AftersaleService {
      */
     @Override
     public Long createAftersale(AftersaleSaveReqVO reqVO) {
+        return doCreateAftersale(reqVO, true);
+    }
+
+    @Override
+    public Long createAftersaleBySystem(AftersaleSaveReqVO reqVO) {
+        return doCreateAftersale(reqVO, false);
+    }
+
+    /**
+     * 建单主流程
+     *
+     * @param checkScope 是否校验当前登录人的部门范围（系统联动传 false：没有登录上下文）
+     */
+    private Long doCreateAftersale(AftersaleSaveReqVO reqVO, boolean checkScope) {
         CustomerDO customer = validateCustomer(reqVO.getCustomerId());
         validateType(reqVO.getTypeId());
         validateUrgency(reqVO.getUrgency());
@@ -177,7 +191,9 @@ public class AftersaleServiceImpl implements AftersaleService {
         ticket.setIsFree(false);
         fillContactFromCustomer(ticket, customer);
         // 工单跟着客户走：归属部门取客户部门，客户没挂部门时退回登录人部门
-        assertCustomerInScope(customer);
+        if (checkScope) {
+            assertCustomerInScope(customer);
+        }
         ticket.setDeptId(resolveTicketDeptId(customer));
 
         TransactionTemplate template = new TransactionTemplate(transactionManager);
@@ -889,7 +905,8 @@ public class AftersaleServiceImpl implements AftersaleService {
         }
     }
 
-    private String statusLabel(Integer status) {
+    /** 状态文案：跨模块聚合（客户全景等）复用同一份映射，避免两处各写一份状态名 */
+    public static String statusLabel(Integer status) {
         if (status == null) {
             return "未知";
         }

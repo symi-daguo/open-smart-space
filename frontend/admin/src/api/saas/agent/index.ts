@@ -158,3 +158,33 @@ export const savePolicy = async (data: AgentPolicyVO & { robotUserId: number }) 
 export const getAuditPage = async (params: any) => {
   return await request.get({ url: '/saas/agent/audit/page', params })
 }
+
+// ============ 工具权限总览（只读） ============
+
+export interface AgentAccessToolItem {
+  toolName: string
+  label: string
+  module?: string
+  moduleName?: string
+  moduleEnabled?: boolean
+  riskLevel?: string
+  needConfirm?: boolean
+  /** 站内助手是否会暴露（任一启用的模型配置放行且板块未关闭） */
+  chatExposed?: boolean
+  /** 低风险只读工具：allowed_tools 为空时「最小集」默认就会带上 */
+  chatDefault?: boolean
+  chatConfigNames?: string[]
+  keyGrantCount?: number
+  keyNames?: string[]
+}
+
+export interface AgentAccessOverviewVO {
+  tools: AgentAccessToolItem[]
+  keyCount: number
+  enabledKeyCount: number
+  enabledLlmCount: number
+}
+
+export const getToolAccessOverview = async (): Promise<AgentAccessOverviewVO> => {
+  return await request.get({ url: '/saas/agent/tool/access-overview' })
+}

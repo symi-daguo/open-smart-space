@@ -33,6 +33,7 @@ cd deploy/local && bash verify.sh
 ## 数据库变更
 
 - 结构变更直接更新 `backend/sql/init/03-schema.sql`（开发库可用本地 PostgreSQL 导出的 schema 对齐）。
+- 已发布版本的增量变更另写一份幂等脚本 `backend/sql/migrations/<版本>.sql`（如 `1.0.6.sql` 建 `saas_linkage_rule`：`CREATE TABLE IF NOT EXISTS` + `DO $$ ... pg_constraint` 兜底约束），`deploy/local/up.sh` 每次启动按文件名顺序执行，新装与老库升级走同一份脚本。
 - 菜单 / 角色 / 默认品牌属于种子数据，维护在 `backend/sql/init/04-seed.sql`。
 - 不要提交只适用于某一台服务器的临时修复 SQL 或个人账号数据。
 

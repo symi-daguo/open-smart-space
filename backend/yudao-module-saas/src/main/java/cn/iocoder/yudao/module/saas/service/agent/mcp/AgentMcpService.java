@@ -64,10 +64,11 @@ public class AgentMcpService {
     private static final int CODE_UNAUTHORIZED = -32001;
     private static final int CODE_UNSUPPORTED_VERSION = -32022;
 
-    @Value("${saas.mcp.server-name:open-smart-space}")
+    // 键名与 application.yaml 的 saas.agent.mcp.* 保持一致（1.0.5 写成 saas.mcp.* 导致配置从未生效，1.0.6 修正）
+    @Value("${saas.agent.mcp.server-name:open-smart-space}")
     private String serverName;
 
-    @Value("${saas.mcp.server-version:1.0.5}")
+    @Value("${saas.agent.mcp.server-version:1.0.6}")
     private String serverVersion;
 
     @Resource

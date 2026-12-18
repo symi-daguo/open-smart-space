@@ -28,21 +28,21 @@ Open Smart Space 采用前后端分离 + 单库多租户（PostgreSQL `tenant_id
 
 | 子域 | 包前缀 | 说明 |
 |---|---|---|
-| 客户 | `customer` | 客户档案、客户池、预约、渠道、自定义字段 |
+| 客户 | `customer` | 客户档案、客户池、预约、渠道、自定义字段、客户全景聚合（`CustomerOverviewService`） |
 | 产品 | `product` | 产品库、价格等级、图片、点位图标、3D 模型资产、Excel 导入 |
 | 方案 | `plan` | 方案、户型、房间、墙体、门窗、点位、报价、分享、交付册、PPTX/PDF 导出 |
 | 合同 | `contract` | 合同模板、签署、印章 |
-| 项目 | `project` | 项目、任务、巡检、签到、文档、验收 |
+| 项目 | `project` | 项目、任务、巡检、签到、文档、验收（验收通过时触发板块联动钩子） |
 | 库存 / 采购 | `stock`、`purchase` | 批次、出入库、盘点、序列号、供应商、采购单 |
 | 售后 | `aftersale` | 工单、类型、解决方式、成本结算 |
 | 设备 IoT | `iot` | HA 实例、设备、场景、告警、空间、frp、授权、大屏配置 |
 | 知识库 | `kb` | 文档解析、切片、向量化、检索问答 |
-| Agent / MCP | `agent` | API Key、策略、工具、审计、对话、网关；`agent/mcp` 提供无状态 MCP 服务端（JSON-RPC 2.0，兼容 2026-07-28 与 2025-11-25），`gateway/handler/*Tool` 为 37 个工具执行器 |
+| Agent / MCP | `agent` | API Key、策略、工具、审计、对话、网关；`agent/mcp` 提供无状态 MCP 服务端（JSON-RPC 2.0，兼容 2026-07-28 与 2025-11-25），`gateway/handler/*Tool` 为 37 个工具执行器；`AgentAccessOverviewService` 汇总三层授权现状 |
 | 教务 / 活动 | `edu`、`scoring`、`verify`、`mkt` | 课程、班级、报名、排课、考勤、评分、核销、抽奖 |
 | 财务（项目侧） | `finance` | 财务科目、凭证、收支（与 `fms` 财务模块配合） |
 | 白标 | `brand` | 品牌名、Logo、主题色、主题包、知识库开关 |
 | 平台支付 | `pay` | 微信支付 v3 自实现（`saas_pay_order`） |
-| 板块治理 | `framework/module`、`service/system` | 板块注册表、租户级开关、接口门禁与 Agent 工具下架 |
+| 板块治理 | `framework/module`、`service/system`、`service/linkage` | 板块注册表、租户级开关、接口门禁与 Agent 工具下架；板块联动规则（`LinkageRuleRegistry` / `LinkageRuleService` / `LinkageService` 钩子 + `LinkageTicketCreator` 独立事务建单） |
 
 ## 前端结构
 
@@ -57,10 +57,11 @@ Open Smart Space 采用前后端分离 + 单库多租户（PostgreSQL `tenant_id
 
 ## 数据与初始化
 
-- 库表：`backend/sql/init/03-schema.sql` 定义 156 张业务表；上游基线 49 张见 `01-upstream.sql`、Quartz 11 张见 `02-quartz.sql`（全库合计 216 张）。
+- 库表：`backend/sql/init/03-schema.sql` 定义 157 张业务表；上游基线 49 张见 `01-upstream.sql`、Quartz 11 张见 `02-quartz.sql`（全库合计 217 张）。
 - 增量迁移：`backend/sql/migrations/*.sql` 必须幂等，`deploy/local/up.sh` 每次启动按文件名顺序执行；新装与升级走同一份脚本。
 - 种子：`04-seed.sql` 写入启用的菜单（842 条）、角色、默认租户与中性品牌配置。
 - 一致性：`scripts/verify-schema.py` 扫描 `@TableName` 与 `@TableField`，对比库表缺失列与租户忽略表登记。
+- 联动事务：板块联动钩子在主流程（验收确认 / 告警落库）内只做判断与记录，实际建单放到 `LinkageTicketCreator` 的 `REQUIRES_NEW` 事务里；钩子吞掉所有异常，避免联动故障反向影响验收与告警。
 
 ## 设计约束
 
