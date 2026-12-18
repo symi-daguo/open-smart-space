@@ -42,6 +42,10 @@ export interface TwinSceneOptions {
   quality: 'low' | 'medium' | 'high'
   reducedMotion: boolean
   callbacks: TwinSceneCallbacks
+  /** 场景风格：不传则按房间/点位自动识别 */
+  style?: 'home' | 'office'
+  /** 已加载的办公家具套件（办公风可选） */
+  officeKit?: any
 }
 
 interface MarkerRuntime {
@@ -165,6 +169,15 @@ export class TwinScene {
   private filterAllowed: Set<string> | null = null
   private showCameraCones = false
   private transitioning = false
+  private lastFrameStats = { calls: 0, triangles: 0 }
+  // 场景风格 / 办公套件
+  private forcedStyle: 'home' | 'office' | undefined = undefined
+  private officeKit: any = null
+  // 顶部机电动效（气流 / 灯带）
+  private ceilingHvacTarget = 0
+  private ceilingHvacMix = 0
+  private ceilingLightTarget = 0.7
+  private ceilingLightMix = 0.7
 
   // 漫游
   private walkActive = false
@@ -205,6 +218,8 @@ export class TwinScene {
     this.systems = opts.systems || {}
     this.quality = opts.quality || 'high'
     this.reducedMotion = !!opts.reducedMotion
+    this.forcedStyle = opts.style
+    this.officeKit = opts.officeKit || null
   }
 
   // ==================== 初始化 ====================
@@ -243,6 +258,7 @@ export class TwinScene {
     this.renderer.toneMapping = THREE.ACESFilmicToneMapping
     this.renderer.toneMappingExposure = 1.02
     this.renderer.shadowMap.enabled = this.quality !== 'low'
+    this.renderer.info.autoReset = false
     this.renderer.shadowMap.type = THREE.PCFSoftShadowMap
     this.renderer.shadowMap.autoUpdate = false
     this.renderer.setPixelRatio(this.dprForQuality())
@@ -370,6 +386,7 @@ export class TwinScene {
     if (!this.ready && !this.scene) return
     this.disposeContent()
     this.manifest = manifest
+    this.autoManifest = manifest
     this.plan = plan
     this.systems = systems || {}
     this.mode = 'procedural'
@@ -387,7 +404,9 @@ export class TwinScene {
       walls: plan.walls,
       itemRoom: plan.itemRoom,
       systems: this.systems,
-      lib: this.lib!
+      lib: this.lib!,
+      style: this.forcedStyle,
+      officeKit: this.officeKit
     })
     this.data = data
     this.contentRoot = data.root
@@ -482,7 +501,10 @@ export class TwinScene {
   applyStates(items: any[]) {
     this.items = items || []
     if (!this.markers.size) {
+      this.ceilingLightTarget = 0.7
+      this.ceilingHvacTarget = 0
       this.refreshDynamicLight()
+      this.requestRender()
       return
     }
     const byId = new Map<string, any>()
@@ -541,6 +563,22 @@ export class TwinScene {
       }
       this.syncMarkerTargets(rig, rt)
     }
+    // 顶部机电统计：灯带亮度跟随已开灯具比例，气流跟随空调/新风开启
+    let lightSum = 0
+    let lightCount = 0
+    let hvacOn = 0
+    for (const [nid, rig] of this.markers) {
+      const rt = this.runtime.get(nid)
+      if (!rt) continue
+      if (rig.adapter === 'light') {
+        lightCount++
+        if (rt.on && rt.available && !rt.dimmed) lightSum += rt.brightness
+      } else if (rig.adapter === 'climate' || rig.adapter === 'fan') {
+        if (rt.on && rt.available && !rt.dimmed) hvacOn++
+      }
+    }
+    this.ceilingLightTarget = lightCount ? 0.28 + 0.72 * clamp(lightSum / lightCount, 0, 1) : 0.7
+    this.ceilingHvacTarget = hvacOn > 0 ? 1 : 0
     // 环境灯 / 颜色
     this.refreshDynamicLight()
     this.refreshTints()
@@ -625,14 +663,15 @@ export class TwinScene {
     for (const room of this.rooms) {
       const tint = room.tint
       if (!tint) continue
-      let opacity = 0.22
+      const base = Number(tint.userData?.baseOpacity) || 0.22
+      let opacity = base
       if (this.filterAllowed) {
         const hasMatch = [...this.markers.values()].some(
           (rig) => rig.system && this.filterAllowed!.has(rig.system) && this.nodeRoom.get(rig.nodeId) === room.roomId
         )
-        opacity = hasMatch ? 0.3 : 0.07
+        opacity = hasMatch ? base + 0.12 : Math.max(0.04, base * 0.45)
       } else if (selectedRoom && selectedRoom === room.roomId) {
-        opacity = 0.34
+        opacity = base + 0.14
       }
       tint.material.opacity = opacity
     }
@@ -1295,6 +1334,41 @@ export class TwinScene {
       }
     }
 
+    // 顶部机电：气流贴图滚动 + 灯带亮度过渡
+    if (this.data) {
+      const k = 1 - Math.exp(-dt * 4.5)
+      const dh = this.ceilingHvacTarget - this.ceilingHvacMix
+      const dl = this.ceilingLightTarget - this.ceilingLightMix
+      if (Math.abs(dh) > 0.004) {
+        this.ceilingHvacMix += dh * k
+        busy = true
+      } else {
+        this.ceilingHvacMix = this.ceilingHvacTarget
+      }
+      if (Math.abs(dl) > 0.004) {
+        this.ceilingLightMix += dl * k
+        busy = true
+      } else {
+        this.ceilingLightMix = this.ceilingLightTarget
+      }
+      const cf = this.data.ceilingFlow
+      if (cf) {
+        if (this.reducedMotion) {
+          cf.mat.opacity = this.ceilingHvacMix > 0.5 ? 0.34 : 0
+        } else {
+          cf.mat.opacity = this.ceilingHvacMix * 0.42
+          if (this.ceilingHvacMix > 0.02) {
+            cf.map.offset.y = (cf.map.offset.y - dt * cf.speed) % 1
+            busy = true
+          }
+        }
+      }
+      const lm = this.data.ceilingLightMat
+      if (lm) {
+        lm.emissiveIntensity = 0.16 + this.ceilingLightMix * 1.15
+      }
+    }
+
     // 选中环脉动
     if (this.selectedNodeId && !this.reducedMotion) {
       const rig = this.markers.get(this.selectedNodeId)
@@ -1358,7 +1432,10 @@ export class TwinScene {
   private renderNow() {
     if (!this.renderer || !this.scene) return
     const cam = this.walkActive ? this.cameraWalk : this.cameraOrbit
+    this.renderer.info.reset()
     this.renderer.render(this.scene, cam)
+    const r = this.renderer.info.render
+    this.lastFrameStats = { calls: Number(r.calls) || 0, triangles: Number(r.triangles) || 0 }
   }
 
   // ==================== GLB 导入 / 导出 ====================
@@ -1598,7 +1675,9 @@ export class TwinScene {
       walls: plan.walls,
       itemRoom: plan.itemRoom,
       systems: this.systems,
-      lib: this.lib!
+      lib: this.lib!,
+      style: this.forcedStyle,
+      officeKit: this.officeKit
     })
     this.data = data
     this.contentRoot = data.root
@@ -1620,6 +1699,25 @@ export class TwinScene {
     this.requestRender()
   }
 
+  /** 仅更新场景外观配置（下次 rebuildPlan / updatePlanData 生效） */
+  setLook(style?: 'home' | 'office', officeKit?: any) {
+    this.forcedStyle = style
+    this.officeKit = officeKit || null
+  }
+
+  /** 切换场景风格 / 注入办公家具套件（保持当前方案，重建几何） */
+  applyLook(style?: 'home' | 'office', officeKit?: any) {
+    this.setLook(style, officeKit)
+    if (!this.ready || !this.plan) return
+    this.cutawaySupported = true
+    this.rebuildPlan(this.autoManifest, this.plan, this.systems)
+  }
+
+  /** 当前实际生效的场景风格（由几何层回填） */
+  getStyle(): 'home' | 'office' | null {
+    return this.data?.style || null
+  }
+
   setQuality(q: 'low' | 'medium' | 'high') {
     if (q === this.quality) return
     this.quality = q
@@ -1634,17 +1732,18 @@ export class TwinScene {
   // ==================== 统计 / 销毁 ====================
 
   getStats() {
-    const info = this.renderer?.info?.render || {}
     const mem = this.renderer?.info?.memory || {}
     return {
-      calls: Number(info.calls) || 0,
-      triangles: Number(info.triangles) || 0,
+      calls: this.lastFrameStats.calls,
+      triangles: this.lastFrameStats.triangles,
       geometries: Number(mem.geometries) || 0,
       textures: Number(mem.textures) || 0,
       mode: this.mode,
       camera: this.walkActive ? 'walk' : 'orbit',
       devices: [...this.markers.values()].filter((m) => m.adapter !== 'room').length,
-      rooms: this.rooms.length
+      rooms: this.rooms.length,
+      style: this.data?.style || null,
+      hasCeiling: !!this.data?.ceilingGroup
     }
   }
 

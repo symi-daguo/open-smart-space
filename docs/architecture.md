@@ -46,7 +46,7 @@ Open Smart Space 采用前后端分离 + 单库多租户（PostgreSQL `tenant_id
 
 - `frontend/admin`：管理后台。上游 `yudao-ui-admin-vue3` 源码 + 自研页面 `src/views/saas/**`
   + 静态单页 `public/{plan-studio,plan-deck,plan-show,plan-view,immersive,score,game,draw,doc-templates}`。
-- 3D 数字孪生：`src/views/saas/plan/twin/`（Vue 3 + Three.js 0.187 动态加载，TwinManifest 0.2.0 契约，自动由户型数据生成并可导出/导入 GLB 模型；接入 `views/saas/plan/viewer/index.vue`，控制仍走方案点位接口并持久化 `plan_item.local_state`，详见 `docs/3d-digital-twin.md`）。
+- 3D 数字孪生：`src/views/saas/plan/twin/`（Vue 3 + Three.js 0.187 动态加载，TwinManifest 0.2.0 契约，自动由户型数据生成并可导出/导入 GLB 模型；家居/办公双风格自动布置、办公风顶部机电与按需懒加载的 CC0 办公家具套件、内置两层总部办公示例；接入 `views/saas/plan/viewer/index.vue`，对接 HA 的真实方案控制仍走方案点位接口并持久化 `plan_item.local_state`，内置示例/分享页本地模拟，详见 `docs/3d-digital-twin.md`）。
 - `frontend/packages/theme`：默认品牌与主题色定义（`brand.ts`，默认值中性占位，可被后端 `brand_config` 覆盖）。
 - `frontend/apps/diagnosis`：能力诊断 H5（Vue 3 + Vite，`base=/diagnosis/`）。
 - `frontend/apps/promo`：宣传落地页（纯静态）。
@@ -62,5 +62,5 @@ Open Smart Space 采用前后端分离 + 单库多租户（PostgreSQL `tenant_id
 - 多租户：`yudao.tenant.enable=true`，框架按 `tenant_id` 过滤；无 `tenant_id` 的表需登记 `ignore-tables`。
 - 免登录边界：仅品牌配置、分享页、大屏公开接口、支付回调等显式白名单接口；其余接口必须登录。
 - 上传/导出：文件字段走 `infra_file_config`；大文件上传默认限制 64MB/128MB。
-- 性能：演示页 3D / 数字孪生渲染全部在客户端（three.js，按需渲染 + 质量档位 + 资源释放），服务端只提供数据与静态资源；静态资源由 nginx gzip。
-- 安全（孪生）：导入的 GLB/TwinManifest 仅在浏览器本地解析并做 Schema 校验，不上传服务器、不执行脚本、不请求外部资源。
+- 性能：演示页 3D / 数字孪生渲染全部在客户端（three.js，按需渲染 + 质量档位 + 静态几何合并 + 资源释放；办公家具套件仅办公场景按需加载约 2.3 MB），服务端只提供数据与静态资源；静态资源由 nginx gzip。
+- 安全（孪生）：导入的 GLB/TwinManifest 仅在浏览器本地解析并做 Schema 校验，不上传服务器、不执行脚本、不请求外部资源；办公家具套件为仓库内静态 CC0 资源，不访问第三方站点。

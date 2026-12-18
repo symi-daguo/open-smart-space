@@ -13,9 +13,28 @@ export interface TwinMaterialLib {
   curtainMap: any
   floorWood: any
   floorTile: any
+  floorCarpet: any
   slab: any
   wall: any
   wallAccent: any
+  wallCap: any
+  skirting: any
+  ceilingPad: any
+  duct: any
+  ductInsulated: any
+  pipeBlue: any
+  pipeOrange: any
+  pipeRed: any
+  cableTray: any
+  lightPanel: any
+  ventDark: any
+  flowMap: any
+  ceilingFlow: any
+  office: Record<string, any>
+  serverBody: any
+  serverPanel: any
+  ledBlue: any
+  ledGreen: any
   furnSoft: any
   furnSemi: any
   furnHard: any
@@ -120,6 +139,10 @@ export interface PlanSceneData {
   cutHeight: number
   paths: TwinPathRig[]
   extraDispose: Array<() => void>
+  ceilingGroup?: any
+  ceilingFlow?: { mat: any; map: any; speed: number } | null
+  ceilingLightMat?: any | null
+  style?: 'home' | 'office'
 }
 
 export interface BuildPlanSceneInput {
@@ -136,4 +159,8 @@ export interface BuildPlanSceneInput {
   exportMode?: boolean
   /** 覆盖全局墙高（米） */
   wallHeight?: number
+  /** 场景风格（决定地面材质、自动家具与顶部机电表现） */
+  style?: 'home' | 'office'
+  /** 办公家具 GLB 套件（已加载时使用；未加载则自动降级为程序化家具） */
+  officeKit?: any
 }

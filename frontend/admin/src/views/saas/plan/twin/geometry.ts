@@ -21,6 +21,18 @@ import {
 } from './manifest'
 import { collectFurnitureGeometries, type FurnitureBuckets } from './furniture'
 import { createMarkerRig } from './rig'
+import {
+  classifyRoomKind,
+  computeRoomBoxes,
+  detectPlanStyle,
+  floorKindOf,
+  generateHomeFurniture,
+  generateOfficeExtras,
+  generateOfficePlacements,
+  type PlanStyle
+} from './autoLayout'
+import { buildCeilingSystems } from './ceiling'
+import { collectOfficeKitGeometries, type OfficeKit } from './officeKit'
 
 const clamp = (v: number, lo: number, hi: number) => Math.max(lo, Math.min(hi, v))
 
@@ -128,6 +140,15 @@ export const buildPlanScene = (input: BuildPlanSceneInput): PlanSceneData => {
   const mergeFn = mergeGeometries!
   const extraDispose: Array<() => void> = []
   if (em) extraDispose.push(() => em.dispose())
+  const style: PlanStyle =
+    input.style === 'office' || input.style === 'home'
+      ? input.style
+      : detectPlanStyle({
+          planName: manifest.name || (floorplan as any)?.name,
+          rooms: srcRooms,
+          items
+        })
+  const roomBoxes = computeRoomBoxes(srcRooms || [], frame, frame.ppm)
 
   const root = new THREE.Group()
   root.name = `Twin_${manifest.id}`
@@ -196,6 +217,7 @@ export const buildPlanScene = (input: BuildPlanSceneInput): PlanSceneData => {
   // ===== 楼地面 + 房间着色 + 标签 =====
   const woodGeos: any[] = []
   const tileGeos: any[] = []
+  const carpetGeos: any[] = []
   const roomsInfo: RoomInfo[] = []
   const roomNodeByName = new Map<string, string>()
   for (const n of manifest.nodes) {
@@ -230,6 +252,7 @@ export const buildPlanScene = (input: BuildPlanSceneInput): PlanSceneData => {
     }
     const span = Math.max(rMaxX - rMinX, rMaxZ - rMinZ, 2.2)
     const wet = isWetRoom(room.name)
+    const floorKind = floorKindOf(classifyRoomKind(room.name), room.name, style)
 
     if (exportMode) {
       const mesh = new THREE.Mesh(geo, wet ? em!.tile : em!.wood)
@@ -237,7 +260,7 @@ export const buildPlanScene = (input: BuildPlanSceneInput): PlanSceneData => {
       mesh.receiveShadow = true
       root.add(mesh)
     } else {
-      ;(wet ? tileGeos : woodGeos).push(geo)
+      ;(floorKind === 'carpet' ? carpetGeos : floorKind === 'tile' ? tileGeos : woodGeos).push(geo)
     }
 
     // 房间着色层（半透明，可被过滤/选中时高亮）
@@ -245,10 +268,11 @@ export const buildPlanScene = (input: BuildPlanSceneInput): PlanSceneData => {
     if (!exportMode && manifest.ui?.room_tint !== false) {
       const tintGeo = new THREE.ShapeGeometry(shape)
       tintGeo.rotateX(-Math.PI / 2)
+      const baseOpacity = style === 'office' ? 0.075 : 0.22
       const tintMat = new THREE.MeshBasicMaterial({
-        color: room.color || '#6fa8ff',
+        color: style === 'office' ? '#8fa9c6' : room.color || '#6fa8ff',
         transparent: true,
-        opacity: 0.22,
+        opacity: baseOpacity,
         depthWrite: false,
         side: THREE.DoubleSide
       })
@@ -256,7 +280,7 @@ export const buildPlanScene = (input: BuildPlanSceneInput): PlanSceneData => {
       tint.position.y = 0.012 + idx * 0.0007
       tint.renderOrder = 1
       tint.userData.roomId = room.id
-      tint.userData.baseOpacity = 0.22
+      tint.userData.baseOpacity = baseOpacity
       root.add(tint)
       extraDispose.push(() => {
         tintGeo.dispose?.()
@@ -315,14 +339,18 @@ export const buildPlanScene = (input: BuildPlanSceneInput): PlanSceneData => {
 
   const woodMesh = exportMode ? null : mergeToMesh(woodGeos, lib.floorWood, 'Floors_Wood', false, true)
   const tileMesh = exportMode ? null : mergeToMesh(tileGeos, lib.floorTile, 'Floors_Tile', false, true)
+  const carpetMesh = exportMode ? null : mergeToMesh(carpetGeos, lib.floorCarpet, 'Floors_Carpet', false, true)
   if (woodMesh) root.add(woodMesh)
   if (tileMesh) root.add(tileMesh)
+  if (carpetMesh) root.add(carpetMesh)
 
   // ===== 墙体 =====
   const wallGeos: any[] = []
   const doorGeos: any[] = []
   const frameGeos: any[] = []
   const glassGeos: any[] = []
+  const wallCapGeos: any[] = []
+  const skirtingGeos: any[] = []
   const collision: CollisionSeg[] = []
 
   for (const w of srcWalls || []) {
@@ -352,9 +380,11 @@ export const buildPlanScene = (input: BuildPlanSceneInput): PlanSceneData => {
     )
     const angle = Math.atan2(dz, dx)
     const rotY = -angle
-    const wallMatrix = (s: number, y: number, extraRot = 0) =>
+    // 视觉墙厚：按真实墙厚等比收窄（剖切俯视时不显笨重），碰撞仍以视觉厚度为准
+    const visThick = exportMode ? thickness : clamp(thickness > 0.19 ? thickness * 0.68 : thickness * 0.72, 0.07, 0.17)
+    const wallMatrix = (dist: number, y: number, extraRot = 0) =>
       new THREE.Matrix4()
-        .makeTranslation(x1 + dirX * s, y, z1 + dirZ * s)
+        .makeTranslation(x1 + dirX * dist, y, z1 + dirZ * dist)
         .multiply(new THREE.Matrix4().makeRotationY(rotY + extraRot))
 
     const ops = normalizeOpenings((w as any).openings, len, frame, wallH)
@@ -362,17 +392,31 @@ export const buildPlanScene = (input: BuildPlanSceneInput): PlanSceneData => {
     for (const p of pieces) {
       const segLen = p.b - p.a
       if (segLen <= 0.015) continue
-      const geo = new THREE.BoxGeometry(segLen, p.y1 - p.y0, thickness)
+      const geo = new THREE.BoxGeometry(segLen, p.y1 - p.y0, visThick)
       const m = wallMatrix((p.a + p.b) / 2, (p.y0 + p.y1) / 2)
       geo.applyMatrix4(m)
       wallGeos.push(geo)
+      if (!exportMode) {
+        // 墙顶压条（仅整高墙段）
+        if (p.y0 <= 0.001 && p.y1 >= wallH - 0.02) {
+          const cap = new THREE.BoxGeometry(segLen + 0.008, 0.028, visThick + 0.02)
+          cap.applyMatrix4(wallMatrix((p.a + p.b) / 2, wallH + 0.014))
+          wallCapGeos.push(cap)
+        }
+        // 踢脚线（落地墙段）
+        if (p.y0 <= 0.001) {
+          const sk = new THREE.BoxGeometry(segLen, 0.1, visThick + 0.022)
+          sk.applyMatrix4(wallMatrix((p.a + p.b) / 2, 0.05))
+          skirtingGeos.push(sk)
+        }
+      }
       if (p.y0 < 0.95 && p.y1 - p.y0 > 0.35) {
         collision.push({
           x1: x1 + dirX * p.a,
           z1: z1 + dirZ * p.a,
           x2: x1 + dirX * p.b,
           z2: z1 + dirZ * p.b,
-          half: thickness / 2
+          half: visThick / 2
         })
       }
     }
@@ -383,13 +427,13 @@ export const buildPlanScene = (input: BuildPlanSceneInput): PlanSceneData => {
       if (op.type === 1) {
         // 门框
         const frameT = 0.07
-        const jambL = new THREE.BoxGeometry(frameT, op.top, thickness + 0.04)
+        const jambL = new THREE.BoxGeometry(frameT, op.top, visThick + 0.04)
         jambL.applyMatrix4(wallMatrix(op.start - frameT / 2, op.top / 2))
         frameGeos.push(jambL)
-        const jambR = new THREE.BoxGeometry(frameT, op.top, thickness + 0.04)
+        const jambR = new THREE.BoxGeometry(frameT, op.top, visThick + 0.04)
         jambR.applyMatrix4(wallMatrix(op.end + frameT / 2, op.top / 2))
         frameGeos.push(jambR)
-        const lintel = new THREE.BoxGeometry(ow + frameT * 2, frameT, thickness + 0.04)
+        const lintel = new THREE.BoxGeometry(ow + frameT * 2, frameT, visThick + 0.04)
         lintel.applyMatrix4(wallMatrix(mid, op.top + frameT / 2))
         frameGeos.push(lintel)
         // 门扇：半开 28°，让视线能看进房间
@@ -402,24 +446,55 @@ export const buildPlanScene = (input: BuildPlanSceneInput): PlanSceneData => {
           .multiply(new THREE.Matrix4().makeTranslation(leafW / 2, leafH / 2 + 0.02, 0))
         leaf.applyMatrix4(leafM)
         doorGeos.push(leaf)
+        if (!exportMode) {
+          // 门把手（两侧）
+          for (const side of [-1, 1]) {
+            const handle = new THREE.BoxGeometry(0.12, 0.026, 0.03)
+            handle.applyMatrix4(
+              leafM
+                .clone()
+                .multiply(new THREE.Matrix4().makeTranslation(leafW / 2 - 0.14, -0.06, side * 0.038))
+            )
+            frameGeos.push(handle)
+          }
+        }
       } else if (op.type === 2) {
         const winH = op.top - op.sill
         const ft = 0.055
         const glass = new THREE.BoxGeometry(ow - 0.08, winH - 0.08, 0.02)
         glass.applyMatrix4(wallMatrix(mid, op.sill + winH / 2))
         glassGeos.push(glass)
-        const topB = new THREE.BoxGeometry(ow, ft, thickness + 0.03)
+        const topB = new THREE.BoxGeometry(ow, ft, visThick + 0.03)
         topB.applyMatrix4(wallMatrix(mid, op.top - ft / 2))
         frameGeos.push(topB)
-        const botB = new THREE.BoxGeometry(ow, ft, thickness + 0.03)
+        const botB = new THREE.BoxGeometry(ow, ft, visThick + 0.03)
         botB.applyMatrix4(wallMatrix(mid, op.sill + ft / 2))
         frameGeos.push(botB)
-        const leftB = new THREE.BoxGeometry(ft, winH, thickness + 0.03)
+        const leftB = new THREE.BoxGeometry(ft, winH, visThick + 0.03)
         leftB.applyMatrix4(wallMatrix(op.start + ft / 2, op.sill + winH / 2))
         frameGeos.push(leftB)
-        const rightB = new THREE.BoxGeometry(ft, winH, thickness + 0.03)
+        const rightB = new THREE.BoxGeometry(ft, winH, visThick + 0.03)
         rightB.applyMatrix4(wallMatrix(op.end - ft / 2, op.sill + winH / 2))
         frameGeos.push(rightB)
+        if (!exportMode) {
+          // 宽窗中梃 + 窗台板
+          if (ow > 1.2) {
+            const mull = new THREE.BoxGeometry(0.045, winH - 0.08, visThick + 0.02)
+            mull.applyMatrix4(wallMatrix(mid, op.sill + winH / 2))
+            frameGeos.push(mull)
+            if (ow > 2.2) {
+              const mullL = new THREE.BoxGeometry(0.035, winH - 0.08, visThick + 0.02)
+              mullL.applyMatrix4(wallMatrix(op.start + ow * 0.25, op.sill + winH / 2))
+              frameGeos.push(mullL)
+              const mullR = new THREE.BoxGeometry(0.035, winH - 0.08, visThick + 0.02)
+              mullR.applyMatrix4(wallMatrix(op.start + ow * 0.75, op.sill + winH / 2))
+              frameGeos.push(mullR)
+            }
+          }
+          const sill = new THREE.BoxGeometry(ow + 0.08, 0.035, visThick + 0.1)
+          sill.applyMatrix4(wallMatrix(mid, op.sill + 0.012))
+          wallCapGeos.push(sill)
+        }
       }
     }
   }
@@ -436,10 +511,48 @@ export const buildPlanScene = (input: BuildPlanSceneInput): PlanSceneData => {
   addWallMesh(mergeToMesh(frameGeos, M.frame || lib.frameDark, 'Frames', true, true))
   const glassMesh = mergeToMesh(glassGeos, M.glass || lib.glass, 'WindowGlass', false, true)
   addWallMesh(glassMesh)
+  if (!exportMode) {
+    addWallMesh(mergeToMesh(wallCapGeos, lib.wallCap, 'WallCaps', false, true))
+    addWallMesh(mergeToMesh(skirtingGeos, lib.skirting, 'Skirting', false, true))
+  }
 
   // ===== 家具 =====
   const buckets: FurnitureBuckets = { soft: [], semi: [], hard: [], glass: [], metal: [] }
-  collectFurnitureGeometries((floorplan as any)?.furnitureJson, frame, buckets, collision)
+  const manualCount = collectFurnitureGeometries((floorplan as any)?.furnitureJson, frame, buckets, collision)
+  if (!manualCount && roomBoxes.length) {
+    // 无家具 JSON：家居风程序化自动布置；办公风补充湿区/茶水间洁具与台面；
+    // 办公套件缺失（加载失败/离线/导出模式）时叠加程序化基础家具兜底，保证房间不空置
+    let autoList: any[]
+    if (style === 'office') {
+      autoList = generateOfficeExtras(roomBoxes, frame.ppm)
+      if (!input.officeKit || exportMode) autoList = autoList.concat(generateHomeFurniture(roomBoxes, frame.ppm))
+    } else {
+      autoList = generateHomeFurniture(roomBoxes, frame.ppm)
+    }
+    if (autoList.length) collectFurnitureGeometries(autoList, frame, buckets, collision)
+  }
+  // 办公风：CC0 办公家具套件（已加载时按共享材质合并，每材质 1 个 draw call）
+  if (style === 'office' && !exportMode && input.officeKit && roomBoxes.length) {
+    const kit = input.officeKit as OfficeKit
+    const placements = generateOfficePlacements(roomBoxes)
+    const out: Record<string, any[]> = {}
+    try {
+      collectOfficeKitGeometries(kit, placements, out, collision)
+    } catch {
+      /* 套件摆放失败时不影响程序化场景 */
+    }
+    for (const key of Object.keys(out)) {
+      const mat = lib.office?.[key]
+      const geos = out[key]
+      if (!mat || !geos?.length) continue
+      const glassy = key === 'glass'
+      const mesh = mergeToMesh(geos, mat, `OfficeKit_${key}`, !glassy, true)
+      if (mesh) {
+        mesh.frustumCulled = false
+        furnitureGroup.add(mesh)
+      }
+    }
+  }
   const furnPairs: Array<[keyof FurnitureBuckets, any]> = [
     ['soft', M.furnSoft || lib.furnSoft],
     ['semi', M.furnSemi || lib.furnSemi],
@@ -448,8 +561,47 @@ export const buildPlanScene = (input: BuildPlanSceneInput): PlanSceneData => {
     ['metal', M.furnMetal || lib.furnMetal]
   ]
   for (const [key, mat] of furnPairs) {
-    const mesh = mergeToMesh(buckets[key], mat, `Furniture_${key}`, true, true)
+    const mesh = mergeToMesh(buckets[key], mat, `Furniture_${key}`, key !== 'glass', true)
     if (mesh) furnitureGroup.add(mesh)
+  }
+
+  // ===== 办公风顶部机电（中央空调风管 / 水管 / 桥架 / 灯带 / 机房机柜） =====
+  let ceilingGroup: any = null
+  let ceilingFlow: PlanSceneData['ceilingFlow'] = null
+  let ceilingLightMat: any = null
+  if (style === 'office' && !exportMode && roomBoxes.length) {
+    try {
+      let pxMinX = Infinity
+      let pxMaxX = -Infinity
+      let pxMinY = Infinity
+      let pxMaxY = -Infinity
+      for (const b of roomBoxes) {
+        pxMinX = Math.min(pxMinX, b.minPxX)
+        pxMaxX = Math.max(pxMaxX, b.maxPxX)
+        pxMinY = Math.min(pxMinY, b.minPxY)
+        pxMaxY = Math.max(pxMaxY, b.maxPxY)
+      }
+      const hvacActive = (items || []).some((it: any) => {
+        const v = it?.deviceVisual
+        if (!v) return false
+        const dom = String(v.domain || '').toLowerCase()
+        return (dom === 'climate' || dom === 'fan') && v.on !== false
+      })
+      const ceil = buildCeilingSystems({
+        boxes: roomBoxes,
+        pxBounds: { minX: pxMinX, maxX: pxMaxX, minY: pxMinY, maxY: pxMaxY },
+        frame,
+        wallHeight: wallH,
+        lib,
+        hvacActive
+      })
+      ceilingGroup = ceil.group
+      root.add(ceilingGroup)
+      ceilingFlow = ceil.flowMat ? { mat: ceil.flowMat, map: ceil.flowMap, speed: 0.55 } : null
+      ceilingLightMat = ceil.lightMat
+    } catch {
+      ceilingGroup = null
+    }
   }
 
   // ===== 底座 + 接影地面 =====
@@ -549,7 +701,11 @@ export const buildPlanScene = (input: BuildPlanSceneInput): PlanSceneData => {
     wallHeight: wallH,
     cutHeight: cutH,
     paths,
-    extraDispose
+    extraDispose,
+    ceilingGroup,
+    ceilingFlow,
+    ceilingLightMat,
+    style
   }
 }
 

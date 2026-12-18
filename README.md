@@ -1,12 +1,12 @@
 # Open Smart Space · 开放智能空间平台
 
-**版本 1.0.1** · 面向智能家居与门店连锁场景的开源一体化运营平台：客户、产品、方案设计与 3D 演示、电子合同、项目施工、库存、采购、财务、售后、设备 IoT、知识库、Agent 授权、教务与活动、数据看板，以及可配置的白标品牌。
+**版本 1.0.2** · 面向智能家居与门店连锁场景的开源一体化运营平台：客户、产品、方案设计与 3D 演示、电子合同、项目施工、库存、采购、财务、售后、设备 IoT、知识库、Agent 授权、教务与活动、数据看板，以及可配置的白标品牌。
 
 > 本仓库是**独立开源版本**：不以任何商业品牌作为默认值，不含第三方商业模块或个人 / 生产数据。
 > 默认品牌为中性占位「智能空间平台 / 平台」，可在后台「平台设置 → 品牌白标」中修改，产品代码不依赖任何品牌字面量。
 
 [![License: AGPL v3](https://img.shields.io/badge/License-AGPL_v3-blue.svg)](LICENSE)
-[![Version](https://img.shields.io/badge/version-1.0.1-informational.svg)](CHANGELOG.md)
+[![Version](https://img.shields.io/badge/version-1.0.2-informational.svg)](CHANGELOG.md)
 
 ## 功能板块
 
@@ -15,7 +15,7 @@
 | 客户管理 | `/customer` | 客户池、离职转移、预约、渠道、自定义字段、组织数据权限 |
 | 产品库 | `/product` | 价格等级、客户 / 公司产品库、图片、点位图标、3D 模型资产 |
 | 方案报价 | `/plan` | 户型设计器、点位图、墙体、模板、报价、演示、交付册、导出（PPTX / PDF） |
-| 方案演示 | `/plan/viewer`、`/plan-view/`、`/plan-deck/`、`/plan-show/` | 2D / 等轴测 / 3D / 数字孪生演示（多楼层、12 类子系统、实时特效、GLB+TwinManifest 往返），可接 Home Assistant 真实设备状态 |
+| 方案演示 | `/plan/viewer`、`/plan-view/`、`/plan-deck/`、`/plan-show/` | 2D / 等轴测 / 3D / 数字孪生演示：多楼层、12 类子系统、实时特效、GLB+TwinManifest 往返；家居 / 办公双风格自动布置与顶部中央空调机电（CC0 办公家具套件按需加载）、内置两层总部办公示例；可接 Home Assistant 真实设备，未接入时本地演示 |
 | 电子合同 | `/contract` | 模板、签署、印章（PDFBox 生成与签名） |
 | 项目管理 | `/project` | 项目、任务、巡检、签到、文档、验收 |
 | 库存管理 | `/stock` | 仓库、批次、出入库、盘点、序列号 |
@@ -64,10 +64,10 @@ open-smart-space/
 │   ├── license-audit.md                 依赖 / 字体 / 素材许可审查记录
 │   ├── deployment.md                    生产部署检查清单
 │   ├── development.md                   开发指南与数据库变更约定
-│   ├── 3d-digital-twin.md               3D 数字孪生：技术栈对比、架构、契约、交互与验证
+│   ├── 3d-digital-twin.md               3D 数字孪生：技术栈对比、家居/办公双风格、顶部机电、契约、交互与验证
 │   └── ha-digital-twin/                 数字孪生立项规格包（TwinManifest 0.2.0 Schema 与 UI 规格，已脱敏）
 ├── backend/                             后端（Maven 多模块，JDK 25，端口 48080）
-│   ├── pom.xml                          聚合根（revision = 1.0.1）
+│   ├── pom.xml                          聚合根（revision = 1.0.2）
 │   ├── LICENSE                          上游 ruoyi-vue-pro 的 MIT 许可
 │   ├── config/
 │   │   └── application-local.yaml.example   本地配置模板（仅占位，无密钥）
@@ -105,12 +105,18 @@ open-smart-space/
 │   │   └── ui/                          预留 UI 包占位
 │   ├── admin/                           管理后台（Vue 3 + TypeScript + Vite 8 + Element Plus 2.14）
 │   │   ├── src/views/saas/              自研业务页面（aftersale/agent/brand/contract/customer/edu/iot/kb/module/plan/product/project/purchase/screen/stats/stock/system）
-│   │   ├── src/views/saas/plan/twin/    ★ 3D 数字孪生（TwinManifest 0.2.0、TwinScene、TwinStage、TwinInspector、程序化材质/家具/设备特效）
+│   │   ├── src/views/saas/plan/twin/    ★ 3D 数字孪生（TwinManifest 0.2.0 契约 / 校验 / 导出、TwinScene、TwinStage、TwinInspector）
+│   │   │   ├── materials.ts / geometry.ts / furniture.ts / rig.ts   程序化材质（木纹/瓷砖/地毯/墙漆/气流）、薄墙与压条/踢脚/门窗细节、家具家电与设备特效
+│   │   │   ├── autoLayout.ts            风格识别（家居/办公）与自动家具家电/办公工位摆放
+│   │   │   ├── ceiling.ts               办公风顶部机电（保温风管/水管/桥架/灯带/风口气流/机柜）
+│   │   │   ├── officeKit.ts             CC0 办公家具 GLB 套件懒加载、材质合并与碰撞
+│   │   │   └── officeDemo.ts            内置两层总部办公示例（540㎡ + 360㎡，107 个本地模拟点位）
 │   │   ├── src/api/saas/                自研业务 API 封装
 │   │   ├── src/views/fms/               财务页面（上游 MIT）
 │   │   ├── src/                         其余上游管理端源码（components/layout/router/store/styles/utils 等）
 │   │   ├── public/                      静态资源与独立单页
 │   │   │   ├── plan-studio/             户型设计器（house-plan-designer，MIT，含 LICENSE.txt）
+│   │   │   ├── twin-models/office/      办公家具 CC0 套件（26 个 GLB + manifest.json + LICENSE-CC0.txt，约 2.3 MB，按需加载）
 │   │   │   ├── plan-deck/ plan-show/ plan-view/ immersive/   方案 2D / 等轴测 / 3D 演示页
 │   │   │   ├── score/ game/ draw/       评分 / 活动 / 抽奖页面
 │   │   │   ├── social/                  自绘社交卡片与图标

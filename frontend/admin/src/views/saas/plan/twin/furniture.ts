@@ -55,6 +55,9 @@ const SIZE: Record<string, [number, number, number]> = {
   plant: [600, 600, 1200],
   washer: [600, 600, 850],
   appliance: [650, 650, 1320],
+  lamp: [360, 360, 1600],
+  fridge: [700, 680, 1850],
+  stove: [620, 500, 860],
   box: [800, 600, 800]
 }
 
@@ -73,6 +76,9 @@ const familyOf = (f: PlanFurniture): string => {
   if (/toilet|\bwc\b|马桶|坐便/.test(s)) return 'toilet'
   if (/sink|basin|vanity|洗手台|台盆|浴室柜|水槽/.test(s)) return 'sink'
   if (/plant|绿植|盆栽|花艺/.test(s)) return 'plant'
+  if (/lamp|落地灯|台灯/.test(s)) return 'lamp'
+  if (/fridge|refrigerator|冰箱/.test(s)) return 'fridge'
+  if (/stove|灶台|炉灶/.test(s)) return 'stove'
   if (/wardrobe|cabinet|cupboard|shelf|sideboard|dresser|counter|nightstand|柜|橱|书柜|餐边/.test(s)) return 'cabinet'
   if (/bed|床/.test(s)) return 'bed'
   if (/sofa|couch|lounge|armchair|沙发|单椅/.test(s)) return 'sofa'
@@ -132,7 +138,7 @@ export const collectFurnitureGeometries = (
     // 平面 mm → 米；限幅避免脏数据把场景撑爆
     w = Math.min(Math.max(w, 200), 6000) / 1000
     d = Math.min(Math.max(d, 150), 6000) / 1000
-    h = Math.min(Math.max(h, 30), fam === 'rug' ? 60 : 1400) / 1000
+    h = Math.min(Math.max(h, 30), fam === 'rug' ? 60 : 2400) / 1000
 
     const wx = frame.toX((Number(f.x) / 1000) * frame.ppm)
     const wz = frame.toZ((Number(f.y) / 1000) * frame.ppm)
@@ -214,9 +220,21 @@ export const collectFurnitureGeometries = (
         break
       }
       case 'cabinet': {
-        addBox('semi', w, h, d, 0, h / 2, 0, baseColor)
-        addBox('semi', w * 0.92, h * 0.04, 0.02, 0, h * 0.97, d / 2 + 0.005, woodDark)
-        addBox('semi', 0.02, h * 0.9, 0.02, 0, h / 2, d / 2 + 0.006, woodDark)
+        // 柜体 + 踢脚 + 台面 + 对开门缝与拉手，避免单一“纸箱块”
+        const plinth = Math.min(0.08, h * 0.08)
+        addBox('semi', w * 0.96, plinth, d * 0.9, 0, plinth / 2, 0, woodDark)
+        addBox('semi', w, h - plinth, d, 0, plinth + (h - plinth) / 2, 0, baseColor)
+        addBox('semi', w * 1.02, 0.035, d * 1.04, 0, h + 0.008, 0, woodDark)
+        if (h > 0.7) {
+          const doors = w > 1.2 ? 2 : 1
+          for (let i = 0; i < doors; i++) {
+            const dw = (w * 0.92 - 0.02 * (doors - 1)) / doors
+            const cx = -w * 0.46 + dw / 2 + i * (dw + 0.02)
+            addBox('semi', dw, h * 0.82 - plinth, 0.022, cx, plinth + (h * 0.82 - plinth) / 2, d / 2 + 0.011, baseColor)
+            const hx = doors === 2 ? cx + (i === 0 ? dw / 2 - 0.06 : -dw / 2 + 0.06) : cx + dw / 2 - 0.06
+            addBox('metal', 0.022, h * 0.16, 0.028, hx, plinth + (h * 0.82 - plinth) / 2, d / 2 + 0.03, new THREE.Color(PALETTE.metal))
+          }
+        }
         break
       }
       case 'tv': {
@@ -267,6 +285,32 @@ export const collectFurnitureGeometries = (
       case 'appliance':
         addBox('hard', w, h, d, 0, h / 2, 0, new THREE.Color(PALETTE.appliance))
         break
+      case 'fridge': {
+        addBox('hard', w, h, d, 0, h / 2, 0, new THREE.Color(0xd5dbe3))
+        addBox('metal', w * 0.94, 0.02, 0.02, 0, h * 0.62, d / 2 + 0.01, new THREE.Color(0x7c8695))
+        addBox('metal', 0.035, h * 0.3, 0.04, w * 0.34, h * 0.68, d / 2 + 0.02, new THREE.Color(PALETTE.metal))
+        addBox('metal', 0.035, h * 0.24, 0.04, w * 0.34, h * 0.3, d / 2 + 0.02, new THREE.Color(PALETTE.metal))
+        break
+      }
+      case 'stove': {
+        addBox('semi', w, 0.78, d, 0, 0.39, 0, new THREE.Color(0xe4e7eb))
+        addBox('hard', w, 0.05, d, 0, 0.84, 0, new THREE.Color(0x2e3540))
+        for (const sx of [-0.24, 0.24]) {
+          addCylinder('metal', Math.min(w, d) * 0.13, 0.02, sx, 0.875, 0, new THREE.Color(0x4a5360))
+          addCylinder('hard', Math.min(w, d) * 0.07, 0.025, sx, 0.885, 0, new THREE.Color(0x1f2530))
+        }
+        addBox('hard', w * 0.78, 0.3, 0.03, 0, 0.46, d / 2 + 0.016, new THREE.Color(0x3b424d))
+        addBox('metal', w * 0.42, 0.025, 0.035, 0, 0.64, d / 2 + 0.028, new THREE.Color(PALETTE.metal))
+        break
+      }
+      case 'lamp': {
+        const baseR = Math.min(w, d, 0.36) * 0.3
+        addCylinder('metal', baseR, 0.03, 0, 0.015, 0, new THREE.Color(PALETTE.metal))
+        addCylinder('metal', 0.018, h * 0.72, 0, 0.03 + (h * 0.72) / 2, 0, new THREE.Color(PALETTE.metal))
+        addCylinder('soft', Math.min(w, d, 0.38) * 0.42, h * 0.2, 0, h * 0.86, 0, new THREE.Color(0xf4e6c8))
+        addCylinder('soft', Math.min(w, d, 0.38) * 0.24, h * 0.2, 0, h * 0.86, 0, new THREE.Color(0xfff2d8))
+        break
+      }
       default:
         addBox('semi', w, h, d, 0, h / 2, 0, baseColor)
     }

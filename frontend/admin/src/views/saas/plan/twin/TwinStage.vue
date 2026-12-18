@@ -7,7 +7,7 @@
       <div class="twin-brand">
         <span class="twin-brand__logo"><Icon icon="mdi:home-city-outline" :size="18" /></span>
         <div class="twin-brand__text">
-          <b>{{ planName || '方案' }}</b>
+          <b>{{ activePlanName || '方案' }}</b>
           <small>{{ floorName }} · 数字孪生</small>
         </div>
         <span class="twin-chip" :class="`is-${dataSource.key}`" :title="`数据来源：${dataSource.label}`">
@@ -54,6 +54,9 @@
           @click="toggleCutaway"
         >
           <Icon icon="mdi:layers-outline" :size="17" /><span>剖切</span>
+        </button>
+        <button type="button" class="twin-tool" :class="{ 'is-active': sceneOpen }" title="场景风格与内置办公示例" @click="sceneOpen = true">
+          <Icon icon="mdi:office-building-outline" :size="17" /><span>场景</span>
         </button>
         <button type="button" class="twin-tool" title="打开模型导入 / 导出" @click="openModel">
           <Icon icon="mdi:cube-outline" :size="17" /><span>模型</span>
@@ -127,7 +130,7 @@
           type="button"
           class="twin-floors__row"
           :class="{ 'is-active': f.active }"
-          @click="emit('floorChange', f.id)"
+          @click="onFloorPick(f.id)"
         >
           <svg class="twin-floors__thumb" viewBox="0 0 100 70" aria-hidden="true">
             <rect x="4" y="4" width="92" height="62" rx="8" fill="rgba(148,163,184,0.12)" />
@@ -248,6 +251,68 @@
       </div>
     </div>
 
+    <!-- ===== 场景风格 / 内置办公演示 ===== -->
+    <div v-if="sceneOpen" class="twin-modal" @click.self="sceneOpen = false">
+      <div class="twin-model twin-scene" role="dialog" aria-label="场景风格与办公示例">
+        <header class="twin-model__head">
+          <div>
+            <b>场景风格与示例</b>
+            <small>当前：{{ effectiveStyleLabel }}风 · {{ demoMode ? '内置办公演示（本地模拟）' : '当前方案' }}</small>
+          </div>
+          <button type="button" class="tw-close-btn" aria-label="关闭" @click="sceneOpen = false">
+            <Icon icon="mdi:close" :size="16" />
+          </button>
+        </header>
+
+        <div class="twin-model__grid">
+          <section class="twin-model__card">
+            <h4><Icon icon="mdi:palette-swatch-outline" :size="15" /> 场景风格</h4>
+            <p>家居风：自动布置家具家电与木地板；办公风：启用 CC0 办公家具、地毯地面、顶部中央空调风管/水管/桥架/线性灯带及机房机柜。</p>
+            <div class="twin-seg" role="group" aria-label="场景风格">
+              <button type="button" class="twin-seg__btn" :class="{ 'is-active': styleSel === 'auto' }" @click="applyLookLook('auto')">
+                自动识别
+              </button>
+              <button type="button" class="twin-seg__btn" :class="{ 'is-active': styleSel === 'home' }" @click="applyLookLook('home')">
+                家居风
+              </button>
+              <button type="button" class="twin-seg__btn" :class="{ 'is-active': styleSel === 'office' }" @click="applyLookLook('office')">
+                办公风
+              </button>
+            </div>
+            <p class="twin-model__tip">
+              自动识别结果：<b>{{ styleAutoDetected === 'office' ? '办公风' : '家居风' }}</b>
+              <template v-if="styleSel === 'auto'">（已生效）</template>
+            </p>
+            <p class="twin-model__note">{{ kitSummary }}</p>
+          </section>
+
+          <section class="twin-model__card">
+            <h4><Icon icon="mdi:office-building-outline" :size="15" /> 内置办公示例</h4>
+            <p>两层总部办公场景（约 540㎡ + 360㎡）：机房机柜、开放工位、大/小会议室、经理室、前台、茶水间、休闲区与顶部机电。全部本地模拟，不发任何后端请求；点击设备即可体验本地控制预演。</p>
+            <div class="twin-model__row">
+              <button v-if="!demoMode" type="button" class="tw-primary-btn" :disabled="loading" @click="enterDemo">
+                打开办公总部示例
+              </button>
+              <button v-else type="button" class="tw-ghost-btn" @click="exitDemo">返回当前方案</button>
+            </div>
+            <p v-if="demoMode" class="twin-model__tip">演示中：可在右侧楼层卡切换 1F / 2F。</p>
+          </section>
+        </div>
+
+        <section class="twin-model__diag">
+          <h4><Icon icon="mdi:information-outline" :size="15" /> 当前场景</h4>
+          <div class="twin-model__stats">
+            <span>风格 <b>{{ effectiveStyleLabel }}</b></span>
+            <span>顶部机电 <b>{{ stats.hasCeiling ? '已启用' : '未启用' }}</b></span>
+            <span>Draw calls <b>{{ stats.calls }}</b></span>
+            <span>三角形 <b>{{ stats.triangles.toLocaleString() }}</b></span>
+            <span>设备 <b>{{ stats.devices }}</b></span>
+            <span>几何体 <b>{{ stats.geometries }}</b></span>
+          </div>
+        </section>
+      </div>
+    </div>
+
     <!-- ===== 模型导入 / 导出 / 诊断 ===== -->
     <div v-if="modelOpen" class="twin-modal" @click.self="modelOpen = false">
       <div class="twin-model" role="dialog" aria-label="3D 模型与诊断">
@@ -355,6 +420,10 @@ import { validateTwinManifest } from './validate'
 import { TwinScene, type TwinPlanInput } from './scene'
 import { loadThreeKit } from './three'
 import type { TwinDiagnostic, TwinManifest } from './types'
+import { applyLocalControl } from '../viewer/scenePlayer'
+import { detectPlanStyle } from './autoLayout'
+import { loadOfficeKit, officeKitSummary, type OfficeKit } from './officeKit'
+import { buildOfficeDemo, type OfficeDemoPlan } from './officeDemo'
 
 const props = defineProps<{
   planName?: string
@@ -407,32 +476,97 @@ const importing = ref(false)
 const manifestFile = ref<File | null>(null)
 const glbFile = ref<File | null>(null)
 const qualityLocal = ref<'low' | 'medium' | 'high'>(props.quality || 'high')
-const stats = ref({ calls: 0, triangles: 0, geometries: 0, textures: 0, mode: 'procedural', camera: 'orbit', devices: 0, rooms: 0 })
+const stats = ref({
+  calls: 0,
+  triangles: 0,
+  geometries: 0,
+  textures: 0,
+  mode: 'procedural',
+  camera: 'orbit',
+  devices: 0,
+  rooms: 0,
+  style: null as string | null,
+  hasCeiling: false
+})
+// 场景风格 / 办公套件 / 内置演示
+const sceneOpen = ref(false)
+const styleSel = ref<'auto' | 'home' | 'office'>('auto')
+const styleBeforeDemo = ref<'auto' | 'home' | 'office'>('auto')
+const officeKit = ref<OfficeKit | null>(null)
+const kitLoading = ref(false)
+const kitError = ref('')
+const demoMode = ref(false)
+const demoPlanData = ref<OfficeDemoPlan | null>(null)
+const demoFloorIdx = ref(0)
 
 const reducedMotion =
   typeof window !== 'undefined' && typeof window.matchMedia === 'function'
     ? window.matchMedia('(prefers-reduced-motion: reduce)').matches
     : false
 
+// ===== 当前激活数据（演示模式或方案 props） =====
+const activeFloor = computed(() => {
+  const d = demoPlanData.value
+  if (demoMode.value && d) return d.floors[demoFloorIdx.value] || d.floors[0]
+  return null
+})
+const activeFloorplan = computed(() => activeFloor.value?.floorplan || props.floorplan)
+const activeRooms = computed(() => activeFloor.value?.rooms || props.rooms || [])
+const activeItems = computed(() => activeFloor.value?.items || props.items || [])
+const activeWalls = computed(() => activeFloor.value?.walls || props.walls || [])
+const activePlanName = computed(() => (demoMode.value && demoPlanData.value ? demoPlanData.value.planName : props.planName))
+const activeFloors = computed(() =>
+  demoMode.value && demoPlanData.value
+    ? demoPlanData.value.floors.map((f) => ({ id: f.id, name: f.name, floorIndex: f.floorIndex, rooms: f.rooms }))
+    : props.floors || []
+)
+const activeFloorId = computed(() =>
+  demoMode.value && demoPlanData.value ? demoPlanData.value.floors[demoFloorIdx.value]?.id : props.activeFloorId
+)
+const styleAutoDetected = computed<'home' | 'office'>(() =>
+  detectPlanStyle({
+    planName: activePlanName.value || '',
+    rooms: activeRooms.value,
+    items: activeItems.value
+  })
+)
+const effectiveStyle = computed<'home' | 'office' | undefined>(() =>
+  styleSel.value === 'auto' ? undefined : styleSel.value
+)
+const needOfficeKit = computed(() => (styleSel.value === 'auto' ? styleAutoDetected.value : styleSel.value) === 'office')
+const effectiveStyleLabel = computed(() => {
+  const st = effectiveStyle.value || styleAutoDetected.value
+  return st === 'office' ? '办公' : '家居'
+})
+const kitSummary = computed(() => {
+  if (kitLoading.value) return '正在加载办公家具套件…'
+  if (kitError.value) return `套件加载失败：${kitError.value}（已降级为程序化家具）`
+  if (officeKit.value) {
+    const sm = officeKitSummary(officeKit.value)
+    return `办公家具套件：${sm.models} 个 CC0 模型 · ${(sm.bytes / 1024 / 1024).toFixed(2)} MB · ${sm.triangles.toLocaleString()} 三角`
+  }
+  return '办公家具套件按需加载（仅办公风请求静态模型）'
+})
+
 // ===== 方案 → Manifest / 场景输入 =====
 const built = computed(() =>
   buildTwinManifest({
-    planId: props.floorplan?.planId ?? props.floorplan?.id ?? 'local',
-    planName: props.planName,
-    floorplan: props.floorplan,
-    rooms: props.rooms || [],
-    items: props.items || [],
-    walls: props.walls || []
+    planId: activeFloorplan.value?.planId ?? activeFloorplan.value?.id ?? 'local',
+    planName: activePlanName.value,
+    floorplan: activeFloorplan.value,
+    rooms: activeRooms.value,
+    items: activeItems.value,
+    walls: activeWalls.value
   })
 )
 const manifest = computed<TwinManifest>(() => built.value.manifest)
 const planInput = computed<TwinPlanInput | null>(() =>
-  props.floorplan
+  activeFloorplan.value
     ? {
-        floorplan: props.floorplan,
-        rooms: props.rooms || [],
-        items: props.items || [],
-        walls: props.walls || [],
+        floorplan: activeFloorplan.value,
+        rooms: activeRooms.value,
+        items: activeItems.value,
+        walls: activeWalls.value,
         itemRoom: built.value.itemRoom
       }
     : null
@@ -448,7 +582,7 @@ const itemByNode = computed(() => {
 })
 const systems = computed<Record<string, string>>(() => {
   const out: Record<string, string> = {}
-  const itemById = new Map((props.items || []).map((it) => [String(it.id), it]))
+  const itemById = new Map((activeItems.value || []).map((it) => [String(it.id), it]))
   for (const n of manifest.value.nodes) {
     if (n.kind === 'room') continue
     const b = bindingByNode.value.get(n.id)
@@ -459,7 +593,7 @@ const systems = computed<Record<string, string>>(() => {
   return out
 })
 const roomNameById = computed(() => new Map((manifest.value.rooms || []).map((r) => [r.id, r.name])))
-const floorName = computed(() => props.floorplan?.name || '当前楼层')
+const floorName = computed(() => activeFloorplan.value?.name || '当前楼层')
 
 const nodeSubsystem = (nodeId: string) => systems.value[nodeId] || 'control_panel'
 const nodeRoomName = (nodeId: string) => {
@@ -481,7 +615,7 @@ const selectedItem = computed(() => {
   if (!selectedNodeId.value) return null
   const itemId = itemByNode.value.get(selectedNodeId.value)
   if (!itemId) return null
-  return (props.items || []).find((it) => String(it.id) === itemId) || null
+  return (activeItems.value || []).find((it) => String(it.id) === itemId) || null
 })
 const selectedAdapter = computed(() => {
   if (!selectedNodeId.value) return 'switch'
@@ -501,7 +635,7 @@ const pagerState = computed(() => {
 
 const listItems = computed(() => {
   if (!activeSubsystem.value || activeSubsystem.value === 'floor') return []
-  const itemById = new Map((props.items || []).map((it) => [String(it.id), it]))
+  const itemById = new Map((activeItems.value || []).map((it) => [String(it.id), it]))
   return deviceNodes.value
     .filter((n) => nodeSubsystem(n.id) === activeSubsystem.value)
     .map((n) => {
@@ -519,7 +653,8 @@ const listItems = computed(() => {
 })
 
 const dataSource = computed(() => {
-  const list = (props.items || []).filter((i) => i.deviceVisual)
+  if (demoMode.value) return { key: 'demo', label: '演示数据 · 本地模拟' }
+  const list = (activeItems.value || []).filter((i) => i.deviceVisual)
   if (!list.length) return { key: 'demo', label: '演示数据 · 本地模拟' }
   const ha = list.filter((i) => i.deviceVisual.source === 'ha').length
   if (ha === 0) return { key: 'demo', label: '演示数据 · 本地模拟' }
@@ -562,10 +697,10 @@ const floorPolygons = (rooms: any[]): string[] => {
   )
 }
 const floorCards = computed(() =>
-  (props.floors || []).map((f) => ({
+  (activeFloors.value || []).map((f) => ({
     id: f.id,
     name: f.name || `楼层 ${f.floorIndex != null ? f.floorIndex + 1 : ''}`.trim(),
-    active: String(f.id) === String(props.activeFloorId),
+    active: String(f.id) === String(activeFloorId.value),
     polys: floorPolygons(f.rooms || [])
   }))
 )
@@ -577,7 +712,25 @@ let lastFloorId: any = null
 
 const refreshStats = () => {
   if (!scene) return
-  stats.value = scene.getStats()
+  // 等待场景下一帧渲染完成后再读取 renderer.info，避免读到上一帧/上一风格的统计
+  requestAnimationFrame(() => {
+    if (!scene) return
+    stats.value = scene.getStats()
+  })
+}
+
+const ensureOfficeKit = async () => {
+  if (!needOfficeKit.value || officeKit.value || kitLoading.value) return
+  kitLoading.value = true
+  kitError.value = ''
+  try {
+    officeKit.value = await loadOfficeKit()
+  } catch (err: any) {
+    kitError.value = err?.message || '网络异常'
+    officeKit.value = null
+  } finally {
+    kitLoading.value = false
+  }
 }
 
 const startScene = async () => {
@@ -586,6 +739,7 @@ const startScene = async () => {
   errorText.value = ''
   try {
     await loadThreeKit()
+    if (needOfficeKit.value) await ensureOfficeKit()
     if (disposed) return
     if (!canvasHost.value) return
     scene?.dispose()
@@ -596,6 +750,8 @@ const startScene = async () => {
       systems: systems.value,
       quality: qualityLocal.value,
       reducedMotion,
+      style: effectiveStyle.value,
+      officeKit: officeKit.value,
       callbacks: {
         onPick: (nodeId) => selectNode(nodeId),
         onHover: (h) => {
@@ -614,7 +770,7 @@ const startScene = async () => {
       scene = null
       return
     }
-    lastFloorId = props.floorplan?.id
+    lastFloorId = activeFloorplan.value?.id
     loading.value = false
     modelSource.value = 'procedural'
     importedName.value = ''
@@ -739,6 +895,14 @@ const resetView = () => {
 const sendControl = async (service: string, data?: Record<string, any>) => {
   const item = selectedItem.value
   if (!item) return { ok: false, message: '点位不存在' }
+  if (demoMode.value) {
+    // 内置演示：本地预演，不发任何请求
+    const next = applyLocalControl(item, { service, data })
+    if (!next) return { ok: false, message: '演示模式暂不支持该控制项' }
+    scene?.applyStates(activeItems.value)
+    refreshStats()
+    return { ok: true }
+  }
   if (!props.controlRequest) return { ok: false, message: '当前场景不支持设备控制' }
   try {
     const res = await props.controlRequest(item, { service, data })
@@ -930,6 +1094,92 @@ const onQualityChange = () => {
   refreshStats()
 }
 
+// ===== 场景风格 / 内置办公演示 =====
+const applyLookLook = async (style: 'auto' | 'home' | 'office') => {
+  styleSel.value = style
+  sceneOpen.value = true
+  if (style === 'auto' || style === 'office') {
+    if (needOfficeKit.value) await ensureOfficeKit()
+  }
+  if (scene && !loading.value) {
+    scene.applyLook(effectiveStyle.value, officeKit.value)
+    applyFilter()
+    await nextTick()
+    refreshStats()
+  }
+}
+const pickDemoFloor = async (idx: number) => {
+  if (!demoPlanData.value || idx === demoFloorIdx.value) return
+  demoFloorIdx.value = idx
+  if (!scene) return
+  lastFloorId = activeFloorplan.value?.id
+  selectedNodeId.value = null
+  hover.value = null
+  walkMode.value = false
+  if (needOfficeKit.value) await ensureOfficeKit()
+  scene.setLook(effectiveStyle.value, officeKit.value)
+  scene.rebuildPlan(manifest.value, planInput.value, systems.value)
+  applyFilter()
+  await nextTick()
+  refreshStats()
+}
+const enterDemo = async () => {
+  if (!demoPlanData.value) demoPlanData.value = buildOfficeDemo()
+  styleBeforeDemo.value = styleSel.value
+  demoFloorIdx.value = 0
+  demoMode.value = true
+  styleSel.value = 'office'
+  sceneOpen.value = false
+  selectedNodeId.value = null
+  hover.value = null
+  walkMode.value = false
+  searchOpen.value = false
+  if (!scene) return
+  loading.value = true
+  try {
+    if (needOfficeKit.value) await ensureOfficeKit()
+    lastFloorId = activeFloorplan.value?.id
+    scene.setLook(effectiveStyle.value, officeKit.value)
+    scene.rebuildPlan(manifest.value, planInput.value, systems.value)
+    applyFilter()
+  } finally {
+    loading.value = false
+    await nextTick()
+    refreshStats()
+  }
+}
+const exitDemo = async () => {
+  if (!demoMode.value) return
+  demoMode.value = false
+  styleSel.value = styleBeforeDemo.value
+  demoFloorIdx.value = 0
+  selectedNodeId.value = null
+  hover.value = null
+  walkMode.value = false
+  sceneOpen.value = false
+  if (!scene) return
+  loading.value = true
+  try {
+    if (needOfficeKit.value) await ensureOfficeKit()
+    lastFloorId = activeFloorplan.value?.id
+    scene.setLook(effectiveStyle.value, officeKit.value)
+    scene.rebuildPlan(manifest.value, planInput.value, systems.value)
+    applyFilter()
+  } finally {
+    loading.value = false
+    await nextTick()
+    refreshStats()
+  }
+}
+const onFloorPick = (id: any) => {
+  if (demoMode.value && demoPlanData.value) {
+    const idx = demoPlanData.value.floors.findIndex((f) => String(f.id) === String(id))
+    if (idx >= 0) pickDemoFloor(idx)
+    return
+  }
+  emit('floorChange', id)
+}
+
 // ===== 键盘快捷键 =====
 const onKeyDown = (e: KeyboardEvent) => {
   const target = e.target as HTMLElement | null
@@ -944,6 +1194,10 @@ const onKeyDown = (e: KeyboardEvent) => {
   if (e.key === 'Escape') {
     if (searchOpen.value) {
       searchOpen.value = false
+      return
+    }
+    if (sceneOpen.value) {
+      sceneOpen.value = false
       return
     }
     if (modelOpen.value) {
@@ -988,7 +1242,7 @@ const geometrySig = computed(() =>
   })
 )
 watch(geometrySig, () => {
-  if (!scene || loading.value) return
+  if (!scene || loading.value || demoMode.value) return
   const floorId = props.floorplan?.id
   const floorChanged = String(floorId) !== String(lastFloorId)
   lastFloorId = floorId
@@ -1034,7 +1288,7 @@ const stateSig = computed(() =>
   )
 )
 watch(stateSig, () => {
-  if (!scene || loading.value) return
+  if (!scene || loading.value || demoMode.value) return
   scene.applyStates(props.items || [])
   refreshStats()
 })
@@ -2136,5 +2390,40 @@ onBeforeUnmount(() => {
   .twin-spinner {
     animation-duration: 2.4s;
   }
+}
+
+/* ===== 场景风格切换（场景弹窗） ===== */
+.twin-seg {
+  display: inline-flex;
+  gap: 4px;
+  padding: 4px;
+  margin: 10px 0 8px;
+  border-radius: 12px;
+  background: rgba(148, 163, 184, 0.14);
+  border: 1px solid rgba(148, 163, 184, 0.22);
+}
+.twin-seg__btn {
+  min-width: 84px;
+  padding: 7px 14px;
+  border: 0;
+  border-radius: 9px;
+  background: transparent;
+  color: #475569;
+  font-size: 13px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: background 0.16s ease, color 0.16s ease, box-shadow 0.16s ease;
+}
+.twin-seg__btn:hover {
+  color: #1f2a3d;
+  background: rgba(255, 255, 255, 0.6);
+}
+.twin-seg__btn.is-active {
+  background: #ffffff;
+  color: #1d4ed8;
+  box-shadow: 0 2px 8px rgba(47, 124, 246, 0.18);
+}
+.twin-scene .twin-model__card p {
+  line-height: 1.6;
 }
 </style>

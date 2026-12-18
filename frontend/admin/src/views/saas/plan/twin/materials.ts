@@ -147,6 +147,68 @@ const curtainCanvas = () =>
     }
   })
 
+
+/** 办公地毯：灰蓝色方块地毯 500mm 拼块 + 细密织纹 */
+const carpetFloorCanvas = () =>
+  makeCanvas(256, 256, (ctx) => {
+    const rnd = prng(4096)
+    for (let y = 0; y < 2; y++) {
+      for (let x = 0; x < 2; x++) {
+        const base = 172 + Math.floor(rnd() * 12)
+        ctx.fillStyle = `rgb(${base}, ${base + 4}, ${base + 10})`
+        ctx.fillRect(x * 128, y * 128, 128, 128)
+        for (let k = 0; k < 160; k++) {
+          ctx.fillStyle = `rgba(${rnd() > 0.5 ? 255 : 70}, ${rnd() > 0.5 ? 255 : 80}, ${rnd() > 0.5 ? 255 : 95}, 0.06)`
+          ctx.fillRect(x * 128 + rnd() * 128, y * 128 + rnd() * 128, 2, 2)
+        }
+      }
+    }
+    ctx.strokeStyle = 'rgba(110, 120, 135, 0.35)'
+    ctx.lineWidth = 1
+    for (const p of [0, 128, 255]) {
+      ctx.beginPath()
+      ctx.moveTo(0, p)
+      ctx.lineTo(256, p)
+      ctx.stroke()
+      ctx.beginPath()
+      ctx.moveTo(p, 0)
+      ctx.lineTo(p, 256)
+      ctx.stroke()
+    }
+  })
+
+/** 墙面哑光乳胶漆：极轻颗粒，避免大面积纯色死板 */
+const wallPaintCanvas = () =>
+  makeCanvas(128, 128, (ctx) => {
+    const rnd = prng(881)
+    ctx.fillStyle = '#f5f3ee'
+    ctx.fillRect(0, 0, 128, 128)
+    for (let i = 0; i < 520; i++) {
+      const v = 238 + Math.floor(rnd() * 14)
+      ctx.fillStyle = `rgba(${v}, ${v - 2}, ${v - 7}, 0.18)`
+      ctx.fillRect(rnd() * 128, rnd() * 128, 1.5, 1.5)
+    }
+  })
+
+/** 中央空调风管气流指示：流动虚线 + 箭头 */
+const flowCanvas = () =>
+  makeCanvas(64, 16, (ctx) => {
+    ctx.clearRect(0, 0, 64, 16)
+    ctx.fillStyle = 'rgba(255,255,255,0.9)'
+    for (let x = 0; x < 64; x += 32) {
+      ctx.beginPath()
+      ctx.moveTo(x + 4, 8)
+      ctx.lineTo(x + 16, 2)
+      ctx.lineTo(x + 16, 6)
+      ctx.lineTo(x + 26, 6)
+      ctx.lineTo(x + 26, 10)
+      ctx.lineTo(x + 16, 10)
+      ctx.lineTo(x + 16, 14)
+      ctx.closePath()
+      ctx.fill()
+    }
+  })
+
 export const buildTwinMaterials = (): TwinMaterialLib => {
   const textures: any[] = []
   const materials: any[] = []
@@ -170,6 +232,20 @@ export const buildTwinMaterials = (): TwinMaterialLib => {
   curtainMap.repeat.set(3, 2)
   textures.push(curtainMap)
 
+  const carpetTex = canvasTexture(carpetFloorCanvas(), true)
+  carpetTex.repeat.set(1, 1)
+  textures.push(carpetTex)
+
+  const wallTex = canvasTexture(wallPaintCanvas(), true)
+  wallTex.repeat.set(2, 2)
+  textures.push(wallTex)
+
+  const flowMap = canvasTexture(flowCanvas(), true)
+  flowMap.repeat.set(1, 1)
+  flowMap.wrapS = THREE.RepeatWrapping
+  flowMap.wrapT = THREE.ClampToEdgeWrapping
+  textures.push(flowMap)
+
   const mk = (m: any) => {
     materials.push(m)
     return m
@@ -177,9 +253,57 @@ export const buildTwinMaterials = (): TwinMaterialLib => {
 
   const floorWood = mk(new THREE.MeshStandardMaterial({ map: woodTex, color: 0xffffff, roughness: 0.72, metalness: 0.02 }))
   const floorTile = mk(new THREE.MeshStandardMaterial({ map: tileTex, color: 0xffffff, roughness: 0.42, metalness: 0.02 }))
+  const floorCarpet = mk(new THREE.MeshStandardMaterial({ map: carpetTex, color: 0xffffff, roughness: 0.96, metalness: 0 }))
   const slab = mk(new THREE.MeshStandardMaterial({ color: 0xf1efe9, roughness: 0.95, metalness: 0 }))
-  const wall = mk(new THREE.MeshStandardMaterial({ color: 0xf4f1ea, roughness: 0.92, metalness: 0 }))
+  const wall = mk(new THREE.MeshStandardMaterial({ map: wallTex, color: 0xffffff, roughness: 0.94, metalness: 0 }))
   const wallAccent = mk(new THREE.MeshStandardMaterial({ color: 0xe6e1d7, roughness: 0.9, metalness: 0 }))
+  const wallCap = mk(new THREE.MeshStandardMaterial({ color: 0xfdfcf9, roughness: 0.9, metalness: 0 }))
+  const skirting = mk(new THREE.MeshStandardMaterial({ color: 0xd9dde4, roughness: 0.62, metalness: 0.02 }))
+  const ceilingPad = mk(new THREE.MeshStandardMaterial({ color: 0xf3f5f8, roughness: 0.88, metalness: 0 }))
+  const duct = mk(new THREE.MeshStandardMaterial({ color: 0xc9d1db, roughness: 0.38, metalness: 0.55 }))
+  const ductInsulated = mk(new THREE.MeshStandardMaterial({ color: 0xe9edf2, roughness: 0.82, metalness: 0.05 }))
+  const pipeBlue = mk(new THREE.MeshStandardMaterial({ color: 0x3f8fe8, roughness: 0.34, metalness: 0.42 }))
+  const pipeOrange = mk(new THREE.MeshStandardMaterial({ color: 0xf29a4a, roughness: 0.36, metalness: 0.36 }))
+  const pipeRed = mk(new THREE.MeshStandardMaterial({ color: 0xd9534f, roughness: 0.42, metalness: 0.28 }))
+  const cableTray = mk(new THREE.MeshStandardMaterial({ color: 0x7b8492, roughness: 0.55, metalness: 0.5 }))
+  const lightPanel = mk(
+    new THREE.MeshStandardMaterial({ color: 0xfff8e8, emissive: 0xffe2ac, emissiveIntensity: 0.65, roughness: 0.42, metalness: 0 })
+  )
+  const ventDark = mk(new THREE.MeshStandardMaterial({ color: 0x2f3540, roughness: 0.55, metalness: 0.25 }))
+  const ceilingFlow = mk(
+    new THREE.MeshBasicMaterial({
+      map: flowMap,
+      color: 0x6fd2ff,
+      transparent: true,
+      opacity: 0,
+      depthWrite: false,
+      blending: THREE.AdditiveBlending,
+      side: THREE.DoubleSide
+    })
+  )
+  const office: Record<string, any> = {
+    carcass: mk(new THREE.MeshStandardMaterial({ color: 0xe3e1dc, roughness: 0.55, metalness: 0.02 })),
+    surface: mk(new THREE.MeshStandardMaterial({ color: 0xbda184, roughness: 0.52, metalness: 0.02 })),
+    dark: mk(new THREE.MeshStandardMaterial({ color: 0x3b3f47, roughness: 0.55, metalness: 0.08 })),
+    metal: mk(new THREE.MeshStandardMaterial({ color: 0xb7bcc4, roughness: 0.36, metalness: 0.78 })),
+    soft: mk(new THREE.MeshStandardMaterial({ color: 0x7d8798, roughness: 0.93, metalness: 0 })),
+    accent: mk(new THREE.MeshStandardMaterial({ color: 0xd9784a, roughness: 0.7, metalness: 0 })),
+    glass: mk(
+      new THREE.MeshStandardMaterial({
+        color: 0xb7d8e8,
+        roughness: 0.08,
+        metalness: 0.1,
+        transparent: true,
+        opacity: 0.32,
+        side: THREE.DoubleSide,
+        depthWrite: false
+      })
+    )
+  }
+  const serverBody = mk(new THREE.MeshStandardMaterial({ color: 0x232a35, roughness: 0.42, metalness: 0.35 }))
+  const serverPanel = mk(new THREE.MeshStandardMaterial({ color: 0x4a5464, roughness: 0.38, metalness: 0.55 }))
+  const ledBlue = mk(new THREE.MeshBasicMaterial({ color: 0x4dd7ff }))
+  const ledGreen = mk(new THREE.MeshBasicMaterial({ color: 0x4ade80 }))
 
   // 家具：按粗糙档合并 + 顶点色（与项目既有 3D 同样的 draw call 策略）
   const furnSoft = mk(new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.92, metalness: 0 }))
@@ -237,9 +361,28 @@ export const buildTwinMaterials = (): TwinMaterialLib => {
     curtainMap,
     floorWood,
     floorTile,
+    floorCarpet,
     slab,
     wall,
     wallAccent,
+    wallCap,
+    skirting,
+    ceilingPad,
+    duct,
+    ductInsulated,
+    pipeBlue,
+    pipeOrange,
+    pipeRed,
+    cableTray,
+    lightPanel,
+    ventDark,
+    flowMap,
+    ceilingFlow,
+    office,
+    serverBody,
+    serverPanel,
+    ledBlue,
+    ledGreen,
     furnSoft,
     furnSemi,
     furnHard,

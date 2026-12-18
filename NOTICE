@@ -31,7 +31,8 @@ Open Smart Space 自有代码以 **GNU Affero General Public License v3.0（AGPL
 - `frontend/admin/public/social/*.svg` 为本项目自绘的通用图标与卡片占位图。
 - 上游管理端自带的第三方示例图片（动漫头像、真人照片、风景图、客服表情包）已删除或替换为自绘占位图。
 - `frontend/admin/src/assets/` 中的 SVG 图标来自上游 MIT 仓库；其中涉及支付渠道的商标图形仅用于支付方式指示。
-- 3D 数字孪生（`frontend/admin/src/views/saas/plan/twin/`）的贴图、家具、光晕/气流/窗帘效果均为运行时程序化生成（原创，AGPL-3.0）；未使用任何外部 HDR、模型、贴图或字体素材。
+- 3D 数字孪生（`frontend/admin/src/views/saas/plan/twin/`）的贴图、家居家具、顶部机电、光晕/气流/窗帘效果均为运行时程序化生成（原创，AGPL-3.0）；未使用任何外部 HDR、贴图或字体素材。
+- 办公家具 3D 模型：`frontend/admin/public/twin-models/office/`（26 个 GLB，约 2.3 MB），精选自 3dassets.dev "Downtown Office Interiors"（https://3dassets.dev/packs/downtown-office-interiors），许可为 **CC0 1.0 Universal**（公有领域，无需署名；上游标注 AI 辅助生成），随附 `LICENSE-CC0.txt`、`README.md` 与逐模型 `manifest.json`（来源页面与统计）。这些模型仅用于办公风格数字孪生场景，按需懒加载。
 
 ## 运行时依赖
 
