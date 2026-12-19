@@ -6,10 +6,14 @@ import cn.iocoder.yudao.module.saas.controller.admin.stock.vo.StockCapitalRespVO
 import cn.iocoder.yudao.module.saas.controller.admin.stock.vo.StockChangeReqVO;
 import cn.iocoder.yudao.module.saas.controller.admin.stock.vo.StockPageReqVO;
 import cn.iocoder.yudao.module.saas.dal.dataobject.product.ProductDO;
+import cn.iocoder.yudao.module.saas.dal.dataobject.purchase.PurchaseOrderDO;
+import cn.iocoder.yudao.module.saas.dal.dataobject.purchase.PurchaseOrderItemDO;
 import cn.iocoder.yudao.module.saas.dal.dataobject.stock.StockBalanceDO;
 import cn.iocoder.yudao.module.saas.dal.dataobject.stock.StockBatchDO;
 import cn.iocoder.yudao.module.saas.dal.dataobject.stock.StockFlowDO;
 import cn.iocoder.yudao.module.saas.dal.mysql.product.ProductMapper;
+import cn.iocoder.yudao.module.saas.dal.mysql.purchase.PurchaseOrderItemMapper;
+import cn.iocoder.yudao.module.saas.dal.mysql.purchase.PurchaseOrderMapper;
 import cn.iocoder.yudao.module.saas.dal.mysql.stock.StockBalanceMapper;
 import cn.iocoder.yudao.module.saas.dal.mysql.stock.StockBatchMapper;
 import cn.iocoder.yudao.module.saas.dal.mysql.stock.StockFlowMapper;
@@ -29,8 +33,11 @@ import java.util.Collection;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.Objects;
+import java.util.stream.Collectors;
 
 import static cn.iocoder.yudao.framework.common.exception.util.ServiceExceptionUtil.exception;
+import static cn.iocoder.yudao.module.saas.purchase.PurchaseErrorCode.*;
 import static cn.iocoder.yudao.module.saas.stock.StockErrorCode.*;
 
 /**
@@ -54,6 +61,11 @@ public class StockServiceImpl implements StockService {
     /** biz_no 列 varchar(64) */
     private static final int BIZ_NO_MAX_LENGTH = 64;
 
+    /** 采购单状态：3 已审核（待入库）——与 PurchaseOrderServiceImpl 常量保持一致，这里不注入采购 Service 以免循环依赖 */
+    private static final int PURCHASE_STATUS_APPROVED = 3;
+    /** 采购单状态：4 已入库 */
+    private static final int PURCHASE_STATUS_INSTOCK = 4;
+
     @Resource
     private StockBalanceMapper stockBalanceMapper;
     /**
@@ -68,6 +80,11 @@ public class StockServiceImpl implements StockService {
     private WarehouseService warehouseService;
     @Resource
     private ProductMapper productMapper;
+    /** 手工入库回写采购单：直接用 Mapper，不注入 PurchaseOrderServiceImpl，避免采购↔库存循环依赖 */
+    @Resource
+    private PurchaseOrderMapper purchaseOrderMapper;
+    @Resource
+    private PurchaseOrderItemMapper purchaseOrderItemMapper;
 
     // ==================== 查询 ====================
 
@@ -161,9 +178,104 @@ public class StockServiceImpl implements StockService {
         if (reqVO.getCostPrice() != null && reqVO.getCostPrice().compareTo(BigDecimal.ZERO) < 0) {
             throw exception(STOCK_COST_PRICE_NEGATIVE);
         }
+        // 手工入库挂采购单：同一事务内回写明细已收、表头汇总与状态；不带 purchaseOrderId 时行为与原来完全一致
+        String purchaseOrderNo = null;
+        if (reqVO.getPurchaseOrderId() != null) {
+            purchaseOrderNo = applyPurchaseOrderReceipt(reqVO);
+        }
+        String remark = purchaseOrderNo == null ? reqVO.getRemark()
+                : buildRemark(reqVO.getRemark(), "采购入库 " + purchaseOrderNo);
         changeStock(reqVO.getWarehouseId(), reqVO.getProductId(), reqVO.getBatchNo(),
                 reqVO.getQuantity(), reqVO.getCostPrice(), reqVO.getSourceType(),
-                BIZ_TYPE_IN, resolveBizNo(reqVO, BIZ_TYPE_IN), reqVO.getRemark());
+                BIZ_TYPE_IN, resolveBizNo(reqVO, BIZ_TYPE_IN), remark);
+    }
+
+    /**
+     * 手工入库回写采购单（与本次入库在同一个事务里，任何异常整体回滚）
+     *
+     * 校验与回写规则：
+     *  1. 采购单必须存在（租户拦截器保证本租户）；仅允许 status=3 已审核/待入库，4 已入库 / 5 取消等一律报错；
+     *  2. 按 productId 匹配明细中 received_qty &lt; quantity 的行，校验待收总量 &gt;= 本次入库数量，
+     *     防止超订/超收；按明细顺序跨行分摊写入 received_qty；
+     *  3. 明细更新后 SUM(received_qty) 回写表头 pur_order.received_qty；表头 warehouse_id 为空时
+     *     补本次入库仓；全部收满则条件流转 3→4（条件更新失败抛状态变更异常），未收满保持 3（部分收货）；
+     *  4. 不改采购单价格；批次台账、流水仍走库存自身逻辑。
+     *
+     * @return 采购单号，用于流水备注；purchaseOrderId 为空时不会调用本方法
+     */
+    private String applyPurchaseOrderReceipt(StockChangeReqVO reqVO) {
+        Long orderId = reqVO.getPurchaseOrderId();
+        PurchaseOrderDO order = purchaseOrderMapper.selectById(orderId);
+        if (order == null) {
+            throw exception(ORDER_NOT_EXISTS);
+        }
+        if (!Objects.equals(order.getStatus(), PURCHASE_STATUS_APPROVED)) {
+            throw exception(ORDER_INSTOCK_FORBIDDEN, purchaseOrderStatusLabel(order.getStatus()));
+        }
+        List<PurchaseOrderItemDO> items = purchaseOrderItemMapper.selectListByOrderId(orderId);
+        if (items.isEmpty()) {
+            throw exception(ORDER_ITEM_EMPTY);
+        }
+        Long productId = reqVO.getProductId();
+        List<PurchaseOrderItemDO> matched = items.stream()
+                .filter(it -> Objects.equals(it.getProductId(), productId))
+                .filter(it -> nvl(it.getReceivedQty()) < nvl(it.getQuantity()))
+                .collect(Collectors.toList());
+        if (matched.isEmpty()) {
+            throw exception(ORDER_RECEIPT_PRODUCT_NOT_MATCH, order.getOrderNo(), productId);
+        }
+        int pendingTotal = matched.stream()
+                .mapToInt(it -> nvl(it.getQuantity()) - nvl(it.getReceivedQty())).sum();
+        int quantity = nvl(reqVO.getQuantity());
+        if (pendingTotal < quantity) {
+            throw exception(ORDER_RECEIPT_QTY_EXCEED, productId, pendingTotal, quantity);
+        }
+        int remaining = quantity;
+        for (PurchaseOrderItemDO item : matched) {
+            if (remaining <= 0) {
+                break;
+            }
+            int received = nvl(item.getReceivedQty());
+            int pending = nvl(item.getQuantity()) - received;
+            int take = Math.min(pending, remaining);
+            PurchaseOrderItemDO updateObj = new PurchaseOrderItemDO();
+            updateObj.setId(item.getId());
+            updateObj.setReceivedQty(received + take);
+            purchaseOrderItemMapper.updateById(updateObj);
+            item.setReceivedQty(received + take);
+            remaining -= take;
+        }
+
+        // 表头汇总：received_qty = sum(明细 received_qty)，与明细逐行对齐；仓库缺失时补本次入库仓
+        int totalReceived = items.stream().mapToInt(it -> nvl(it.getReceivedQty())).sum();
+        purchaseOrderMapper.updateReceiptSummary(orderId, totalReceived,
+                order.getWarehouseId() == null ? reqVO.getWarehouseId() : null);
+
+        // 全部收满才条件流转 3→4；条件更新影响 0 行说明并发下状态已被别人改掉，抛状态变更异常
+        boolean allFull = items.stream()
+                .allMatch(it -> nvl(it.getReceivedQty()) >= nvl(it.getQuantity()));
+        if (allFull) {
+            int rows = purchaseOrderMapper.updateStatusIfMatch(orderId, PURCHASE_STATUS_APPROVED, PURCHASE_STATUS_INSTOCK);
+            if (rows == 0) {
+                PurchaseOrderDO latest = purchaseOrderMapper.selectById(orderId);
+                throw exception(ORDER_STATUS_CHANGED, purchaseOrderStatusLabel(latest == null ? null : latest.getStatus()));
+            }
+        }
+        return order.getOrderNo();
+    }
+
+    private static String purchaseOrderStatusLabel(Integer status) {
+        if (status == null) {
+            return "未知";
+        }
+        return switch (status) {
+            case 1 -> "草稿";
+            case 2 -> "待审核";
+            case 3 -> "已审核";
+            case 4 -> "已入库";
+            case 5 -> "已取消";
+            default -> "未知(" + status + ")";
+        };
     }
 
     @Override

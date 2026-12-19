@@ -34,6 +34,9 @@
           <div v-for="(m, i) in messages" :key="i" class="kb-msg" :class="'is-' + m.role">
             <div class="kb-bubble">
               <div class="kb-text">{{ m.content }}</div>
+              <div v-if="isKeywordMode(m)" class="kb-mode">
+                <el-tag type="info" size="small" effect="plain">当前为关键词检索模式</el-tag>
+              </div>
               <div v-if="m.refs?.length" class="kb-refs">
                 <div class="kb-refs-title">引用来源 {{ m.refs.length }} 条</div>
                 <div v-for="(r, ri) in m.refs" :key="ri" class="kb-ref">
@@ -86,6 +89,13 @@ interface Msg {
   content: string
   refs?: BrandKbAnswerVO['references']
   costMs?: number
+  retrievalMode?: BrandKbAnswerVO['retrievalMode']
+  retrievalModeLabel?: string
+}
+
+/** 关键词检索：后端明确返回 keyword，或文案里含「关键词」 */
+function isKeywordMode(m: Msg) {
+  return m.retrievalMode === 'keyword' || (!!m.retrievalModeLabel && m.retrievalModeLabel.includes('关键词'))
 }
 
 const route = useRoute()
@@ -185,7 +195,9 @@ async function onAsk() {
       role: 'bot',
       content: res?.answer || '没有拿到回答',
       refs: res?.references,
-      costMs: res?.costMs
+      costMs: res?.costMs,
+      retrievalMode: res?.retrievalMode,
+      retrievalModeLabel: res?.retrievalModeLabel
     })
   } catch (e: any) {
     // 上游连不上时后端会返回业务错误码，这里把消息原样展示，
@@ -309,6 +321,10 @@ onMounted(loadConfigs)
   line-height: 1.7;
   word-break: break-word;
   white-space: pre-wrap;
+}
+
+.kb-mode {
+  margin-top: 8px;
 }
 
 .kb-refs {

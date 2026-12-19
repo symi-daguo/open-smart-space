@@ -266,14 +266,14 @@ public class PurchaseOrderServiceImpl implements PurchaseOrderService {
      * 三件事一起做完，并且都在调用方的事务里：
      *   1. 每行调 {@link StockService#stockIn} —— 加库存余额、按加权平均重算成本、写一条来源为采购的流水；
      *   2. 回写 pur_order_item.received_qty，让「已收 / 订购」对得上；
-     *   3. 采购单状态置为已入库（在调用方做）。
+     *   3. 表头 pur_order.received_qty 汇总为明细已收之和，仓库缺失时补回实际入库仓（在本方法做）。
      *
      * 一致性规则（改这段之前先看清楚）：
      *   - 状态闸门：调用方先用 {@code updateStatusIfMatch(3→4)} 条件更新抢位，抢不到直接抛异常，
-     *     不会进本方法；本方法内的库存入账、批次台账、明细已收数、表头仓库回写全部在同一个事务里，
+     *     不会进本方法；本方法内的库存入账、批次台账、明细已收数、表头汇总与仓库回写全部在同一个事务里，
      *     任一失败整体回滚，不会留下「状态已入库、货没进仓」或「库存加了、单据没记」的半截数据。
      *   - 防超收：每行 pending = 订购数量 - 已收数量，已收满（pending<=0）的行跳过；
-     *     明细 received_qty 是唯一的已收数量台账，表头 pur_order 不冗余汇总已收数量（表里无此列）。
+     *     明细 received_qty 是唯一的已收数量台账，表头 received_qty 只是它的汇总冗余，随明细同步刷新。
      *   - 表头仓库：下单时没指定仓库、按默认仓收货的，入库这一刻把实际入库仓回写到
      *     pur_order.warehouse_id；下单时已指定仓库的以指定仓库为准，不覆盖。
      *
@@ -334,16 +334,15 @@ public class PurchaseOrderServiceImpl implements PurchaseOrderService {
             updateObj.setId(item.getId());
             updateObj.setReceivedQty(received + pending);
             itemMapper.updateById(updateObj);
+            // 本地对象同步成最新已收数，表头汇总直接基于它算，保证表头与明细一致
+            item.setReceivedQty(received + pending);
         }
 
-        // 表头回写实际入库仓：下单时未指定仓库、落到默认仓的，把仓库补到表头；
-        // 已指定仓库的保持不动。与上面的库存入账同事务，失败随事务一起回滚。
-        if (order.getWarehouseId() == null && warehouseId != null) {
-            PurchaseOrderDO headerUpdate = new PurchaseOrderDO();
-            headerUpdate.setId(order.getId());
-            headerUpdate.setWarehouseId(warehouseId);
-            orderMapper.updateById(headerUpdate);
-        }
+        // 表头汇总已收数量：pur_order.received_qty = sum(明细 received_qty)，与明细逐行对齐；
+        // 同事务落库，失败随事务一起回滚。仓库缺失时补实际入库仓，已指定仓库的保持不动。
+        int totalReceived = items.stream().mapToInt(it -> it.getReceivedQty() == null ? 0 : it.getReceivedQty()).sum();
+        orderMapper.updateReceiptSummary(order.getId(), totalReceived,
+                order.getWarehouseId() == null ? warehouseId : null);
     }
 
     /**

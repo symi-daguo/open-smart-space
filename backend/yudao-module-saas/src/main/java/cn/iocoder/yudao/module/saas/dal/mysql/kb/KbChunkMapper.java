@@ -9,7 +9,9 @@ import org.apache.ibatis.annotations.Mapper;
 import org.apache.ibatis.annotations.Param;
 import org.apache.ibatis.annotations.Select;
 
+import java.util.Collection;
 import java.util.List;
+import java.util.Set;
 
 /**
  * 知识库分块 Mapper（向量写入 + 向量检索）
@@ -132,4 +134,18 @@ public interface KbChunkMapper extends BaseMapperX<KbChunkDO> {
      */
     @Select("SELECT count(*) FROM kb_chunk WHERE doc_id = #{docId}")
     long countByDocId(@Param("docId") Long docId);
+
+    /**
+     * 批量查询「存在 embedding 为空分块」的文档 id 集合
+     *
+     * 用于文档列表的「需要重建」标记：embedding 就绪后，此前按关键词模式建的
+     * 就绪文档（分块向量为 NULL）需要补一次重建。调用方需先按状态筛出候选 docId；
+     * docIds 为空时不要调用（foreach 会拼出非法 IN ()）。租户条件由租户拦截器追加。
+     */
+    @Select("<script>"
+            + "SELECT DISTINCT doc_id FROM kb_chunk "
+            + "WHERE embedding IS NULL AND doc_id IN "
+            + "<foreach collection='docIds' item='id' open='(' separator=',' close=')'>#{id}</foreach>"
+            + "</script>")
+    Set<Long> selectDocIdsWithNullEmbedding(@Param("docIds") Collection<Long> docIds);
 }

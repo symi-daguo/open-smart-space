@@ -2,6 +2,20 @@
 
 本项目遵循 [语义化版本](https://semver.org/lang/zh-CN/)。
 
+## 1.0.8 (2026-12-19)
+
+验收剩余 7 项风险闭环（继续 1.0.x 小版本节奏，不新增第三方依赖、不新增库表，全库仍为 217 张）：
+
+- **知识库无 embedding 也可用：关键词模式**：新增 `KbEmbeddingConfigService.isReady()`（配置存在 && enabled=1 && dimensions=1536，不抛异常）；未配置/未启用/维度不符时上传文档跳过向量化，正常解析切块并写 `embedding=NULL`、`status=3`、`errorMsg=null`；已配置但 embedding 服务不可达/超时同样降级关键词索引且不把文档标失败。`KbRetrieveService` 新增中文 2-gram + 英文/数字词（停用词过滤、去重、最多 8 token）的 `keywordSearch`：SQL 词级 OR `ILIKE` 取候选 200 条，Java 按命中词数 → 总出现次数 → id 排序取 topK，`score=null` 不造假分；无向量服务时自动走关键词通道，`BrandKbAskRespVO` 返回 `retrievalMode` / `retrievalModeLabel`，文档列表/问答页展示「关键词检索/需重建」标识；`KbDocumentRespVO` 新增 `needsRebuild`（语义就绪且已就绪文档存在 NULL 向量分块）；「向量化配置」保存 mock 模型后旧文档可一键「重建」补写向量并切回 `vector`。调研对齐业界做法：Dify 经济模式采用 Jieba + 倒排索引；本项目不引入 PostgreSQL 扩展（pg_trgm 3-gram 偏英文、pg_bigm 需额外扩展且仅 GIN/LIKE 支持中文），以中文 2-gram 词级候选 + Java 打分落地。
+- **手工入库回写采购单与表头 `received_qty`**：`pur_order` 新增 `received_qty INT NOT NULL DEFAULT 0`（`03-schema.sql` 同步并回填历史值为明细 SUM）；采购单入库、手工入库共享同一事务回写逻辑：`PurchaseOrderMapper.updateReceiptSummary` 写表头 `received_qty` / `warehouse_id` 且不碰状态；`StockChangeReqVO` 新增可选 `purchaseOrderId`，`StockServiceImpl.stockIn` 校验采购单存在且 `status=3`（否则 `ORDER_INSTOCK_FORBIDDEN`），按 `productId` 跨明细分摊、待收不足拒绝 `ORDER_RECEIPT_QTY_EXCEED`（新增错误码 1100007119，整事务回滚），全满置 `status=4` 否则保持 3；不传 `purchaseOrderId` 的行为不变，内部采购入库不二次回写。ERP 表头 `received_qty = SUM(明细)`、行级明细为唯一收货台账，与 Odoo `purchase_stock` 的 `qty_received` / `receipt_status` 一致。前端入库弹窗新增「关联采购单（可选）」下拉（仅列出已审核待入库单据，可清空为纯手工入库）。
+- **售后联动种子开箱可用 + 告警防刷单**：`04-seed.sql` 与 `1.0.8.sql` 新增演示售后类型 107151「演示·标准售后」、联动规则 107161 `alert.aftersale`（`enabled=true, config={"typeId":107151}`）与 107162 `acceptance.followup`（默认关闭，指向同一演示类型）；`AlertEvaluator` 增加进程内 `activeAlerts` 状态集（key=`ruleId:objectType:objectId`），仅状态首次进入时落事件并触发联动，持续超阈值期间不重复落库/建单，恢复后移除状态；保留 10 分钟 `countRecent` 兜底，重启后首轮只生成 1 条事件 + 1 张工单，后续扫描不增长。
+- **客户池公司名搜索**：`CustomerMapper.selectPoolPage` 的 keyword 条件追加 `OR company_name LIKE kw`，搜索框 placeholder 更新为「名称 / 手机号 / 编号 / 公司名」。
+- **合同演示模板 / 印章合规标识**：合同模板 107001 更名为「演示·智能家居系统安装服务合同模板」，说明显式写明仅用于流程体验、不含真实合同条款、正式使用前替换 PDF 底稿并上传启用正式印章；底稿 PDF 重制为 148316B、带中文「演示模板 DEMO」图像水印；印章 107201 更名「演示·合同专用章」；模板列表顶部增加演示模板说明条、行内展示「演示模板」标签。对齐 Documenso 用 `[TEST]` 标识与占位内容、不内置真实合同/印章的做法。
+- **大屏公开空态与 `/stats/screen/config` 权限**：`04-seed.sql` / `1.0.8.sql` 写入 11 条默认大屏卡片（全开，ID 107301~107311，前端安全整数，后台「大屏配置」可逐项编辑/关闭）；`useScreenData` 登录态自动获取当前租户分享 token 再取公开组件，修复公开接口无 token 401 时 `widgetsLoaded=false` 误显示全套默认卡片的问题；`renderTrend` 独立读取 `--scr-text-dim` 修复 `cDim is not defined` 运行时错误；无卡片时登录态显示「大屏还没有展示卡片」+「去配置大屏卡片」按钮，未登录带 token 显示「请联系管理员在大屏配置中启用展示卡片」，未登录无 token 显示分享链接引导，均隐藏后台入口。把 `saas:screen:config:update` 按钮菜单 902702 及角色授权（role 1 / 900001）、大屏菜单 900336 / 900337 授权补入 1.0.8 迁移与种子，并修复联动规则下拉小整数 `typeId` 未转字符串导致的回显为数字问题。
+- **本地验证数据清理**：新增可审计清理脚本（先盘点再事务删除）并清理本地 DB 验证残留：KB 文档/分块/embedding 配置、测试 LLM 配置与 Agent 知识库配置、测试 API Key/审计/会话、v1.0.7/v1.0.8 回归采购单/库存流水、回归/全景/验收客户与项目任务、测试售后工单与类型、告警回归规则与事件、测试合同；保留系统菜单/角色、FMS、合同演示模板 107001/印章 107201、IoT 演示 107001（设备 107401/107402、规则 107001）、售后类型 107151、联动规则 107161/107162、产品 990001~990013、方案 990001 与 11 张大屏卡片；清理后重启验证开箱 `alert.aftersale` 首轮生成 1 条事件 + 1 张 type=107151 工单，下一轮不增长。
+- **演示数据说明**：`README.md` 新增演示数据与正式部署替换指引；`docs/modules.md`、`docs/development.md`、`deploy/local/README.md` 同步 1.0.8 迁移与种子说明；`VERSION`、Maven `revision`、前端各 `package.json`、`saas.agent.mcp.server-version`、`docs/agent-mcp.md` 统一升至 `1.0.8`。
+- **本地验证**：后端 JDK 25 全量打包通过、前端 `build:prod` 通过；全量新库（init 01~04 + migrations 1.0.4/1.0.6/1.0.7/1.0.8）全 exit=0、217 张表、大屏 11 卡片/演示模板与印章/角色授权/联动种子校验通过；`deploy/local/verify.sh` 全过（schema vs code 0 差异、后端 ERROR 0 行、容器 healthy、MCP `initialize` 返回 `serverInfo.version=1.0.8`）；API E2E 基线 **55/55** + 新增 **36/36**（KB 关键词模式全链路、手工入库部分/收完/已入库拒绝/超收回滚/表头=SUM 明细、客户池公司名、合同演示标识、联动种子与告警 70s 不刷单）；真实 Chrome E2E 基线 **37/37** + 新增 **21/21**（KB 横幅与关键词标签、需重建标签、入库关联采购单下拉、客户池占位、合同演示模板标识、大屏登录/公开三种空态、配置页保存、`/stats/screen/config` 权限、0 pageerror）。
+
 ## 1.0.7 (2026-12-19)
 
 验收回归修复与基础主数据补齐（继续 1.0.x 小版本节奏，不新增第三方依赖、不新增库表，全库仍为 217 张）：

@@ -135,7 +135,12 @@ const typeOptions = ref<any[]>([])
 async function loadLinkage() {
   linkageLoading.value = true
   try {
-    linkageRows.value = (await ModuleApi.getLinkageRuleList()) || []
+    // 下拉 option 的 value 统一为字符串；小整数 id 后端仍按 number 序列化，
+    // 不转字符串会导致 v-model 匹配不到 label，页面直接回显原始数字（如 107151）
+    linkageRows.value = ((await ModuleApi.getLinkageRuleList()) || []).map((r: any) => ({
+      ...r,
+      typeId: r.typeId == null || r.typeId === '' ? r.typeId : String(r.typeId)
+    }))
   } catch (e) {
     ElMessage.error(`读取联动规则失败：${(e as Error).message || '请查看控制台'}`)
   } finally {

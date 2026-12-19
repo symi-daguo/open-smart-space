@@ -70,4 +70,16 @@ public interface PurchaseOrderMapper extends BaseMapperX<PurchaseOrderDO> {
     @Update("UPDATE pur_order SET status = #{to}, update_time = NOW() "
             + "WHERE id = #{id} AND status = #{from} AND deleted = 0")
     int updateStatusIfMatch(@Param("id") Long id, @Param("from") int from, @Param("to") int to);
+
+    /**
+     * 回写表头已收数量汇总（= 明细 received_qty 之和），并在仓库缺失时补入库仓。
+     *
+     * 只动 received_qty / warehouse_id，不碰 status：状态流转仍由 {@link #updateStatusIfMatch}
+     * 条件更新抢位，避免盲写在并发下覆盖别人刚推进的状态。warehouseId 为 null 时保留原仓库。
+     */
+    @Update("UPDATE pur_order SET received_qty = #{receivedQty}, "
+            + "warehouse_id = COALESCE(#{warehouseId}, warehouse_id), update_time = NOW() "
+            + "WHERE id = #{id} AND deleted = 0")
+    int updateReceiptSummary(@Param("id") Long id, @Param("receivedQty") int receivedQty,
+                             @Param("warehouseId") Long warehouseId);
 }

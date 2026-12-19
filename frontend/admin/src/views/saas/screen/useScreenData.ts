@@ -126,6 +126,21 @@ export function useScreenData(projectId?: string | null) {
     const hasLogin = !!localStorage.getItem('ACCESS_TOKEN')
     loggedIn.value = hasLogin
     /*
+     * 登录态预览大屏：公开接口只认分享 token（不认 Authorization），
+     * 不带 token 会 401，widgetsLoaded 保持 false 进而误把全部卡片显示出来。
+     * 因此登录且地址/缓存里没有 token 时，先取（不存在时后端自动生成）当前租户 token。
+     */
+    if (hasLogin && !shareToken.value) {
+      try {
+        const st: any = await request.get({ url: '/saas/screen/config/share-token' })
+        const tok = st?.token || ''
+        if (tok) {
+          shareToken.value = tok
+          localStorage.setItem('SCREEN_SHARE_TOKEN', tok)
+        }
+      } catch { /* 取不到 token 时按原逻辑走，避免阻塞大屏 */ }
+    }
+    /*
      * 公开接口虽然不需要登录，但必须带分享 token 才能取到本租户数据。
      * 两头都没有时直接停下：继续请求只会拿到 401 / 空对象，页面显示一排 0，
      * 电视前的人会以为「系统没数据」，看不出其实是地址少了 ?token=。
@@ -146,8 +161,9 @@ export function useScreenData(projectId?: string | null) {
         widgets.value = w
         enabledKeys.value = new Set(w.map((x: WidgetItem) => x.key))
         applyWidgetConfig(w)
+        // 只有拿到合法配置才置 loaded：请求失败时保持 false，isOn 默认全显，避免误判成空态
+        widgetsLoaded.value = true
       }
-      widgetsLoaded.value = true
 
       // 2) 设备 + 能耗（免登录）
       // URL 上的 projectId 优先（便于临时看某个门店），否则用后台配的范围
@@ -202,7 +218,7 @@ export function useScreenData(projectId?: string | null) {
 
   return {
     loading, failed, updatedAt, loggedIn, needsToken, shareToken,
-    widgets, isOn,
+    widgets, widgetsLoaded, isOn,
     deviceCount, deviceOnline, onlineRate, instanceCount, instanceOnline, domainStats,
     energy, storeName, deviceStatus, cfgProjectId, cfgDomains,
     aftersale, workbench,

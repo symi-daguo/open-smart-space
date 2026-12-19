@@ -5576,7 +5576,8 @@ CREATE TABLE public.pur_order (
     update_time timestamp without time zone DEFAULT CURRENT_TIMESTAMP,
     deleted smallint DEFAULT 0,
     source_no character varying(32),
-    contract_id bigint
+    contract_id bigint,
+    received_qty integer DEFAULT 0 NOT NULL
 );
 
 
@@ -5592,6 +5593,13 @@ COMMENT ON TABLE public.pur_order IS '采购单';
 --
 
 COMMENT ON COLUMN public.pur_order.status IS '1 草稿 2 待审核 3 已审核 4 已入库 5 已取消';
+
+
+--
+-- Name: COLUMN pur_order.received_qty; Type: COMMENT; Schema: public; Owner: -
+--
+
+COMMENT ON COLUMN public.pur_order.received_qty IS '已收数量（表头汇总，= SUM(pur_order_item.received_qty)；行级明细为唯一台账）';
 
 
 --

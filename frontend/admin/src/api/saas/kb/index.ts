@@ -71,6 +71,8 @@ export interface KbDocumentVO {
   errorMsg?: string
   /** 后端是 Boolean：true 参与检索 / false 暂停 */
   enabled?: boolean
+  /** 已配 embedding 但该文档分块无向量 → 需重建后才能进入语义检索 */
+  needsRebuild?: boolean
   createTime?: string
 }
 
@@ -89,6 +91,11 @@ export interface KbEmbeddingConfigVO {
   batchSize?: number
   /** 后端是 smallint：1 启用 / 0 停用 */
   enabled?: number
+  /**
+   * true = 已配置且启用且维度正确，可向量建库；false = 关键词模式。
+   * 后端默认配置（id=null）ready=false；接口失败时前端按 false 兜底，不报错。
+   */
+  ready?: boolean
   remark?: string
   updateTime?: string
 }
@@ -113,6 +120,10 @@ export interface BrandKbAnswerVO {
   costMs?: number
   /** 本轮所属会话 id：首次提问不传、后端创建后回传，后续提问带上它才能续到同一会话 */
   sessionId?: string | number
+  /** 本轮检索方式：vector = 语义向量检索；keyword = 关键词检索（embedding 未就绪或文档未重建） */
+  retrievalMode?: 'vector' | 'keyword'
+  /** 检索方式文案（后端返回，原样展示） */
+  retrievalModeLabel?: string
   references?: {
     title?: string
     content?: string

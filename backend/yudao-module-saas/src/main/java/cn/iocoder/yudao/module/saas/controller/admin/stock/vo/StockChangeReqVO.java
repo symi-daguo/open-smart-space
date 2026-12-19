@@ -54,4 +54,7 @@ public class StockChangeReqVO {
     @Schema(description = "备注")
     private String remark;
 
+    @Schema(description = "关联采购单编号（仅手工入库可选）：传入后同一事务内回写采购单明细已收数量、表头汇总与状态；不传则行为与普通手工入库完全一致")
+    private Long purchaseOrderId;
+
 }

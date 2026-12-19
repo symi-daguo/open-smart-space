@@ -71,6 +71,9 @@ public class KbIndexService {
     private KbEmbeddingClient kbEmbeddingClient;
 
     @Resource
+    private KbEmbeddingConfigService kbEmbeddingConfigService;
+
+    @Resource
     private FileMapper infraFileMapper;
 
     @Resource
@@ -142,38 +145,13 @@ public class KbIndexService {
                 throw exception(KB_DOC_PARSE_FAILED, "没有切出任何分块（正文可能全是空白）");
             }
 
-            // 3) 向量化中
+            // 3) 向量化中：embedding 未就绪 / 调用失败 / 返回数量不符，都降级关键词模式，
+            //    分块正文照写、embedding 置 null，文档仍置为就绪（status=3），不挂错误信息。
             updateDocState(docId, 2, parsed.charCount(), parsed.pageCount(), null);
-
-            List<String> inputs = new ArrayList<>(drafts.size());
-            for (KbTextSplitter.ChunkDraft draft : drafts) {
-                // 章节前缀只进 embedding 输入，content 仍是纯正文（回答时给用户看正文）
-                inputs.add(KbTextSplitter.embeddingInput(draft.headingPath(), draft.content()));
-            }
-            // querySide=false：建库侧，MiniMax 对应 type=db；用成 query 会与检索侧不在同一空间
-            List<float[]> vectors = kbEmbeddingClient.embedBatch(tenantId, inputs, false);
-            if (vectors.size() != drafts.size()) {
-                throw exception(KB_EMBEDDING_FAILED,
-                        "返回数量不符（期望 " + drafts.size() + "，实际 " + vectors.size() + "）");
-            }
+            List<float[]> vectors = embedForIndex(tenantId, docId, drafts);
 
             // 4) 入库
-            List<KbChunkDO> chunks = new ArrayList<>(drafts.size());
-            for (int i = 0; i < drafts.size(); i++) {
-                KbTextSplitter.ChunkDraft draft = drafts.get(i);
-                KbChunkDO chunk = new KbChunkDO();
-                // insertBatch 走的是手写 @Insert，不经过 MP 的主键填充，雪花必须自己给
-                chunk.setId(IdWorker.getId());
-                chunk.setTenantId(tenantId);
-                chunk.setBrandId(doc.getBrandId());
-                chunk.setDocId(docId);
-                chunk.setChunkIndex(draft.chunkIndex());
-                chunk.setContent(draft.content());
-                chunk.setHeadingPath(draft.headingPath());
-                chunk.setCharCount(draft.charCount());
-                chunk.setEmbedding(vectors.get(i));
-                chunks.add(chunk);
-            }
+            List<KbChunkDO> chunks = buildChunks(tenantId, doc, drafts, vectors);
             insertInSlices(chunks);
 
             // 5) 就绪：状态与三个统计一起回写，列表页能直接看出「有没有真的入库」
@@ -220,6 +198,64 @@ public class KbIndexService {
             int to = Math.min(from + INSERT_SLICE, chunks.size());
             kbChunkMapper.insertBatch(chunks.subList(from, to));
         }
+    }
+
+    /**
+     * 建库侧向量化，失败降级关键词模式
+     *
+     * @return 与 drafts 一一对应的向量；返回 null 表示本次不写向量（关键词模式），
+     *         分块 embedding 落库为 NULL，检索侧会走词级匹配
+     */
+    private List<float[]> embedForIndex(Long tenantId, Long docId, List<KbTextSplitter.ChunkDraft> drafts) {
+        if (!kbEmbeddingConfigService.isReady(tenantId)) {
+            // 配置缺失 / 停用 / 维度不符：直接跳过向量化，不打 embedding 请求
+            log.info("[doIndex][embedding 未就绪，关键词模式建库 tenantId({}) docId({}) 块数({})]",
+                    tenantId, docId, drafts.size());
+            return null;
+        }
+        List<String> inputs = new ArrayList<>(drafts.size());
+        for (KbTextSplitter.ChunkDraft draft : drafts) {
+            // 章节前缀只进 embedding 输入，content 仍是纯正文（回答时给用户看正文）
+            inputs.add(KbTextSplitter.embeddingInput(draft.headingPath(), draft.content()));
+        }
+        try {
+            // querySide=false：建库侧，MiniMax 对应 type=db；用成 query 会与检索侧不在同一空间
+            List<float[]> vectors = kbEmbeddingClient.embedBatch(tenantId, inputs, false);
+            if (vectors.size() != drafts.size()) {
+                // 返回数量不符：不把半截向量写进库，整批降级关键词模式
+                log.warn("[doIndex][embedding 返回数量不符 期望 {} 实际 {}，降级关键词模式 tenantId({}) docId({})]",
+                        drafts.size(), vectors.size(), tenantId, docId);
+                return null;
+            }
+            return vectors;
+        } catch (Exception e) {
+            // 服务不可用 / 超时 / Key 失效等：正文已经切好，丢掉整份文档比退化成关键词检索更糟
+            log.warn("[doIndex][embedding 调用失败，降级关键词模式 tenantId({}) docId({}) err({})]",
+                    tenantId, docId, rootMessage(e));
+            return null;
+        }
+    }
+
+    /** 组装分块；向量为 null（关键词模式）时 embedding 落库为 NULL，由 mapper/typehandler 安全绑定 */
+    private List<KbChunkDO> buildChunks(Long tenantId, KbDocumentDO doc, List<KbTextSplitter.ChunkDraft> drafts,
+                                        List<float[]> vectors) {
+        List<KbChunkDO> chunks = new ArrayList<>(drafts.size());
+        for (int i = 0; i < drafts.size(); i++) {
+            KbTextSplitter.ChunkDraft draft = drafts.get(i);
+            KbChunkDO chunk = new KbChunkDO();
+            // insertBatch 走的是手写 @Insert，不经过 MP 的主键填充，雪花必须自己给
+            chunk.setId(IdWorker.getId());
+            chunk.setTenantId(tenantId);
+            chunk.setBrandId(doc.getBrandId());
+            chunk.setDocId(doc.getId());
+            chunk.setChunkIndex(draft.chunkIndex());
+            chunk.setContent(draft.content());
+            chunk.setHeadingPath(draft.headingPath());
+            chunk.setCharCount(draft.charCount());
+            chunk.setEmbedding(vectors == null ? null : vectors.get(i));
+            chunks.add(chunk);
+        }
+        return chunks;
     }
 
     // ==================== 文件读取 ====================

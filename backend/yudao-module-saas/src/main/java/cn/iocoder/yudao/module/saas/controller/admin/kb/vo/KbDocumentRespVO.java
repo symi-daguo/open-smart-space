@@ -58,4 +58,11 @@ public class KbDocumentRespVO {
 
     @Schema(description = "上传时间")
     private LocalDateTime createTime;
+
+    /**
+     * 是否需要重建索引：当前租户 embedding 已就绪、文档状态为就绪（3）、
+     * 且存在 embedding 为空的分块（此前按关键词模式建的库）时为 true。
+     */
+    @Schema(description = "是否需要重建索引（补写向量）")
+    private Boolean needsRebuild;
 }

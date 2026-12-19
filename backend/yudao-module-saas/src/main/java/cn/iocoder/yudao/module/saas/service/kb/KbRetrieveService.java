@@ -16,8 +16,11 @@ import java.util.ArrayList;
 import java.util.LinkedHashMap;
 import java.util.LinkedHashSet;
 import java.util.List;
+import java.util.Locale;
 import java.util.Map;
 import java.util.Set;
+import java.util.regex.Matcher;
+import java.util.regex.Pattern;
 
 /**
  * 检索服务：问题 → topK 分块 → 过滤 → 扩片 → 拼成 context
@@ -47,6 +50,30 @@ public class KbRetrieveService {
 
     /** kb_document.status = 3 就绪。只有就绪文档的向量才是完整的，才允许被召回 */
     private static final int STATUS_READY = 3;
+
+    /** 检索模式：向量语义检索 */
+    private static final String MODE_VECTOR = "vector";
+    /** 检索模式：关键词词级匹配（向量通道不可用或未配置时降级） */
+    private static final String MODE_KEYWORD = "keyword";
+
+    /** 关键词候选上限：词级 OR 命中面大，先在库里限量捞回，Java 侧再排序取 topK，防扫全表 */
+    private static final int KEYWORD_CANDIDATE_LIMIT = 200;
+
+    /** 参与 SQL OR 与打分的 token 上限，避免长问句拼出一长串 OR */
+    private static final int MAX_KEYWORD_TOKENS = 8;
+
+    /** 英文/数字连续词 */
+    private static final Pattern ALNUM_PATTERN = Pattern.compile("[A-Za-z0-9]+");
+
+    /** 中文连续片段 */
+    private static final Pattern CJK_PATTERN = Pattern.compile("[\\u4e00-\\u9fa5]+");
+
+    /** 常见中文停用词：单字与无实义虚词，不进 token 集合（数字词如 35 保留） */
+    private static final Set<String> KEYWORD_STOP_WORDS = Set.of(
+            "的", "了", "和", "是", "在", "我", "你", "他", "她", "它", "我们", "你们", "他们",
+            "这", "那", "这个", "那个", "什么", "怎么", "为什么", "如何", "可以", "请问", "一下",
+            "一个", "没有", "不", "都", "也", "就", "要", "能", "进行", "相关", "关于", "以及",
+            "或者", "但是", "如果", "因为", "所以", "时候", "问题", "里面", "哪些", "多少");
 
     @Resource
     private KbChunkMapper kbChunkMapper;
@@ -84,17 +111,21 @@ public class KbRetrieveService {
         int expand = expandCount();
 
         List<KbChunkHit> hits = vectorSearch(tenantId, brandId, query, k, minScore);
+        String mode;
         if (hits == null) {
             // 只有「向量这条路根本走不通」（没配 embedding / 调用失败 / 库里一条向量都没有）
             // 才降级关键词。注意不含「topK 全被阈值挡掉」——那说明语义上确实不相关，
             // 此时退回 ILIKE 只会捞出一堆字面巧合，反而让模型编答案。
             hits = keywordSearch(tenantId, brandId, query, k);
+            mode = MODE_KEYWORD;
             if (!hits.isEmpty()) {
                 log.info("[retrieve][向量检索不可用，降级关键词命中 {} 条 tenantId({})]", hits.size(), tenantId);
             }
+        } else {
+            mode = MODE_VECTOR;
         }
         if (hits.isEmpty()) {
-            return RetrievalResult.empty();
+            return RetrievalResult.empty(mode);
         }
 
         Map<Long, KbDocumentDO> docs = loadDocs(hits);
@@ -105,13 +136,13 @@ public class KbRetrieveService {
                 .filter(hit -> isEnabled(docs.get(hit.getDocId())))
                 .toList();
         if (hits.isEmpty()) {
-            return RetrievalResult.empty();
+            return RetrievalResult.empty(mode);
         }
 
         Map<Long, String> docNames = toDocNames(docs);
         List<KbChunkHit> withNeighbors = expandNeighbors(tenantId, hits, expand);
         String context = buildContext(withNeighbors, docNames);
-        return new RetrievalResult(context, toViewModel(hits, docNames));
+        return new RetrievalResult(context, toViewModel(hits, docNames), mode);
     }
 
     // ==================== 向量检索 ====================
@@ -156,33 +187,82 @@ public class KbRetrieveService {
     // ==================== 关键词降级 ====================
 
     /**
-     * 关键词兜底：content ILIKE '%query%'
+     * 关键词兜底：分词后词级 OR 匹配，Java 侧按命中词数排序取 topK
      *
-     * 为什么这么粗还留着：知识库刚上线时 embedding 常常还没配好，
-     * 这时候「搜得到但要自己看」远好于「整页报错」。
+     * 为什么不再整句 ILIKE：自然问句（如「灯带每几米要补一次电？」）和手册正文
+     * （「超过 10 米需从两端供电」）整句字符几乎不重叠，整句匹配必然归零。
+     * 切成 2-gram 中文片段 + 英文/数字词后，用 OR 捞回沾边的分块，再在 Java 侧按
+     * 「命中几个不同的词 → 词出现总次数 → id」排序，相关性比单句模糊匹配稳得多。
      *
-     * 不自己拼 SQL，走 MP 的 LambdaQueryWrapper：租户条件、分号转义、
-     * 参数化都在框架里，比手写 @Select 少一个注入面。
-     * 代价是 LIKE 的通配符（% _）必须自己剥掉 —— 用户问「完成率 100% 是多少」时
-     * 那个 % 会变成通配符，把整张表捞出来。
+     * 不自己拼 SQL，走 MP 的 LambdaQueryWrapper：租户条件、参数化都在框架里，
+     * 比手写 @Select 少一个注入面。LIKE 通配符（% _）先剥掉，避免「完成率 100%」
+     * 里的 % 变成通配符把整表捞出来。
      */
     private List<KbChunkHit> keywordSearch(Long tenantId, Long brandId, String query, int topK) {
-        String keyword = query.strip().replace("%", "").replace("_", "");
-        if (keyword.isEmpty()) {
+        List<String> tokens = tokenize(query);
+        if (tokens.isEmpty()) {
             return List.of();
         }
+
         LambdaQueryWrapper<KbChunkDO> wrapper = new LambdaQueryWrapper<KbChunkDO>()
                 .select(KbChunkDO::getId, KbChunkDO::getDocId, KbChunkDO::getChunkIndex,
                         KbChunkDO::getContent, KbChunkDO::getHeadingPath, KbChunkDO::getCharCount)
                 .eq(KbChunkDO::getTenantId, tenantId)
-                .apply("content ILIKE {0}", "%" + keyword + "%")
-                .last("LIMIT " + topK);
+                .and(w -> {
+                    for (int i = 0; i < tokens.size(); i++) {
+                        String like = "%" + escapeLike(tokens.get(i)) + "%";
+                        if (i == 0) {
+                            w.apply("content ILIKE {0}", like);
+                        } else {
+                            w.or().apply("content ILIKE {0}", like);
+                        }
+                    }
+                });
         if (brandId != null) {
             wrapper.and(w -> w.isNull(KbChunkDO::getBrandId).or().eq(KbChunkDO::getBrandId, brandId));
         }
+        // 候选限量：词级 OR 命中面大，捞回 200 条在 Java 侧打分排序，不全表拉内存
+        wrapper.last("LIMIT " + KEYWORD_CANDIDATE_LIMIT);
         List<KbChunkDO> chunks = kbChunkMapper.selectList(wrapper);
-        List<KbChunkHit> hits = new ArrayList<>(chunks.size());
+
+        List<ScoredChunk> scored = new ArrayList<>(chunks.size());
         for (KbChunkDO chunk : chunks) {
+            String content = chunk.getContent();
+            if (StrUtil.isBlank(content)) {
+                continue;
+            }
+            String lower = content.toLowerCase(Locale.ROOT);
+            int matched = 0;
+            int occurrences = 0;
+            for (String token : tokens) {
+                int count = countOccurrences(lower, token.toLowerCase(Locale.ROOT));
+                if (count > 0) {
+                    matched++;
+                    occurrences += count;
+                }
+            }
+            if (matched == 0) {
+                continue;
+            }
+            scored.add(new ScoredChunk(chunk, matched, occurrences));
+        }
+        // 命中词数 desc → 总出现次数 desc → id asc（同分取先入库的，结果稳定可复现）
+        scored.sort((a, b) -> {
+            int c = Integer.compare(b.matched(), a.matched());
+            if (c != 0) {
+                return c;
+            }
+            c = Integer.compare(b.occurrences(), a.occurrences());
+            if (c != 0) {
+                return c;
+            }
+            return Long.compare(a.chunk().getId(), b.chunk().getId());
+        });
+
+        int limit = Math.min(topK, scored.size());
+        List<KbChunkHit> hits = new ArrayList<>(limit);
+        for (int i = 0; i < limit; i++) {
+            KbChunkDO chunk = scored.get(i).chunk();
             KbChunkHit hit = new KbChunkHit();
             hit.setId(chunk.getId());
             hit.setDocId(chunk.getDocId());
@@ -196,6 +276,58 @@ public class KbRetrieveService {
             hits.add(hit);
         }
         return hits;
+    }
+
+    /**
+     * 问句分词：英文/数字按连续词（长度 ≥2），中文按相邻 2-gram；去重后限量返回
+     */
+    private static List<String> tokenize(String query) {
+        String text = StrUtil.nullToEmpty(query).strip();
+        if (text.isEmpty()) {
+            return List.of();
+        }
+        LinkedHashSet<String> tokens = new LinkedHashSet<>();
+        Matcher alnum = ALNUM_PATTERN.matcher(text);
+        while (alnum.find()) {
+            String word = alnum.group().toLowerCase(Locale.ROOT);
+            if (word.length() >= 2 && !KEYWORD_STOP_WORDS.contains(word)) {
+                tokens.add(word);
+            }
+        }
+        Matcher cjk = CJK_PATTERN.matcher(text);
+        while (cjk.find()) {
+            String run = cjk.group();
+            for (int i = 0; i < run.length() - 1; i++) {
+                String gram = run.substring(i, i + 2);
+                if (!KEYWORD_STOP_WORDS.contains(gram)) {
+                    tokens.add(gram);
+                }
+            }
+        }
+        return tokens.stream().limit(MAX_KEYWORD_TOKENS).toList();
+    }
+
+    /** 剥掉 LIKE 通配符，避免 % / _ 被当成匹配模式 */
+    private static String escapeLike(String token) {
+        return token.replace("%", "").replace("_", "");
+    }
+
+    /** 大小写不敏感统计 token 在正文里的出现次数（content 已转小写） */
+    private static int countOccurrences(String lowerContent, String token) {
+        if (token.isEmpty()) {
+            return 0;
+        }
+        int count = 0;
+        int idx = 0;
+        while ((idx = lowerContent.indexOf(token, idx)) >= 0) {
+            count++;
+            idx += token.length();
+        }
+        return count;
+    }
+
+    /** 关键词候选的打分中间结构：命中的不同 token 数 + 这些 token 的总出现次数 */
+    private record ScoredChunk(KbChunkDO chunk, int matched, int occurrences) {
     }
 
     // ==================== 邻居扩展 ====================
@@ -405,11 +537,22 @@ public class KbRetrieveService {
      *
      * @param context 已经拼好、可直接塞进 prompt 的上下文文本；没有命中时为空串
      * @param hits    命中列表（不含扩出来的邻居），对应 BrandKbAskRespVO.Reference
+     * @param mode    实际检索模式：{@link #MODE_VECTOR} 或 {@link #MODE_KEYWORD}；
+     *                无命中时也记录本次走的是哪条通道，便于前端展示与排查
      */
-    public record RetrievalResult(String context, List<Hit> hits) {
+    public record RetrievalResult(String context, List<Hit> hits, String mode) {
+
+        /** 兼容旧调用点：不传模式，mode 留 null */
+        public RetrievalResult(String context, List<Hit> hits) {
+            this(context, hits, null);
+        }
 
         public static RetrievalResult empty() {
-            return new RetrievalResult("", List.of());
+            return new RetrievalResult("", List.of(), null);
+        }
+
+        public static RetrievalResult empty(String mode) {
+            return new RetrievalResult("", List.of(), mode);
         }
 
         public boolean isEmpty() {

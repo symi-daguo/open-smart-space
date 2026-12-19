@@ -78,6 +78,24 @@
         <span class="unit-hint">入库后按加权平均重算库存成本</span>
       </el-form-item>
 
+      <el-form-item v-if="type === 'IN'" label="关联采购单" prop="purchaseOrderId">
+        <el-select
+          v-model="formData.purchaseOrderId"
+          placeholder="不关联采购单（仅手工入库）"
+          clearable
+          filterable
+          class="w-full"
+        >
+          <el-option
+            v-for="o in purchaseOrderList"
+            :key="o.id"
+            :label="`${o.orderNo || ''}${o.supplierName ? ' · ' + o.supplierName : ''}`"
+            :value="String(o.id)"
+          />
+        </el-select>
+        <span class="unit-hint">可选：仅列出已审核、待入库的采购单；不选即为手工入库</span>
+      </el-form-item>
+
       <el-form-item v-if="type === 'PICKOUT'" label="项目编号" prop="projectId">
         <el-input v-model.number="formData.projectId" placeholder="领料归属的项目 ID" class="!w-200px" />
         <span class="unit-hint">流水单据号会记成 PRJ-项目编号</span>
@@ -142,6 +160,7 @@ import {
   STOCK_CHANGE_TYPE,
   type StockChangeReq
 } from '@/api/saas/stock'
+import { getOrderPage } from '@/api/saas/purchase'
 import StockTypeSelect from './StockTypeSelect.vue'
 
 defineOptions({ name: 'StockChangeForm' })
@@ -156,12 +175,16 @@ const formRef = ref()
 
 const warehouseList = ref<any[]>([])
 const productList = ref<any[]>([])
+/** 可关联的采购单：已审核（status=3）、待入库 */
+const purchaseOrderList = ref<any[]>([])
 const availableQty = ref(0)
 const availableLoading = ref(false)
 
 /** 切换类型只重算可用量：另一类单据专有的字段在 submitForm 里已按类型统一剥掉 */
 const onTypeChange = (value: string) => {
   type.value = value as 'IN' | 'OUT' | 'TRANSFER' | 'PICKOUT'
+  // 关联采购单仅入库有效，切到其它单据先清掉，避免脏参数随表单提交
+  if (value !== 'IN') formData.value.purchaseOrderId = undefined
   loadAvailable()
 }
 
@@ -225,8 +248,19 @@ const emptyForm = (): StockChangeReq => ({
   batchNo: '',
   bizNo: '',
   sourceType: undefined,
+  purchaseOrderId: undefined,
   remark: ''
 })
+
+/** 拉取已审核、待入库的采购单供关联；失败留空，不阻塞入库弹窗 */
+async function loadPurchaseOrders() {
+  try {
+    const data = await getOrderPage({ pageNo: 1, pageSize: 50, status: 3 })
+    purchaseOrderList.value = data?.list || []
+  } catch {
+    purchaseOrderList.value = []
+  }
+}
 
 const formData = ref<StockChangeReq>(emptyForm())
 
@@ -298,6 +332,7 @@ const open = async (changeType: 'IN' | 'OUT' | 'TRANSFER' | 'PICKOUT', preset?: 
     const defaultWarehouse = warehouseList.value.find((w) => w.isDefault)
     formData.value.warehouseId = defaultWarehouse?.id || warehouseList.value[0]?.id
   }
+  if (changeType === 'IN') loadPurchaseOrders()
   loadAvailable()
 }
 defineExpose({ open })
@@ -314,6 +349,12 @@ const submitForm = async () => {
     if (type.value !== 'TRANSFER') payload.toWarehouseId = undefined
     if (type.value !== 'PICKOUT') payload.projectId = undefined
     if (type.value !== 'IN') payload.costPrice = undefined
+    // 关联采购单仅入库有效；ID 按原值透传（雪花 ID 不做 Number()），未选则不传
+    if (type.value !== 'IN') {
+      payload.purchaseOrderId = undefined
+    } else if (payload.purchaseOrderId === '' || payload.purchaseOrderId == null) {
+      payload.purchaseOrderId = undefined
+    }
     // 调拨/领料的来源类型由后端按动作写死，前端传了也没用，清掉免得两边不一致
     if (!showSource.value) {
       payload.sourceType = undefined

@@ -21,6 +21,8 @@ public class PurchaseOrderRespVO {
     private Long warehouseId;
     private Integer status;
     private BigDecimal totalAmount;
+    /** 已收数量 = sum(明细 receivedQty)，后端汇总 */
+    private Integer receivedQty;
     private LocalDate expectDate;
     private String remark;
 

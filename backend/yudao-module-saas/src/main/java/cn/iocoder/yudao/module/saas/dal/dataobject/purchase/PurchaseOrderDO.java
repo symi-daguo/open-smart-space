@@ -39,6 +39,8 @@ public class PurchaseOrderDO extends TenantBaseDO {
 
     /** 采购总额 = sum(明细 amount)，后端计算 */
     private BigDecimal totalAmount;
+    /** 已收数量 = sum(明细 received_qty)，收货动作（采购入库/手工入库回写）由后端汇总，前端不可改 */
+    private Integer receivedQty;
     /** 预计到货日期 */
     private LocalDate expectDate;
     private String remark;

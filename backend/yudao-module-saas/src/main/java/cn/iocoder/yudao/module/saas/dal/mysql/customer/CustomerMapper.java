@@ -90,6 +90,7 @@ public interface CustomerMapper extends BaseMapperX<CustomerDO> {
         if (keyword != null && !keyword.isBlank()) {
             String kw = keyword.trim();
             wrapper.and(w -> w.like(CustomerDO::getName, kw)
+                    .or().like(CustomerDO::getCompanyName, kw)
                     .or().like(CustomerDO::getPhone, kw)
                     .or().like(CustomerDO::getCustomerNo, kw)
                     .or().like(CustomerDO::getProjectName, kw));

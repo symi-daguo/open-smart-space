@@ -8,6 +8,18 @@
         </template>
       </el-alert>
 
+      <el-alert
+        v-if="!embeddingReady"
+        type="warning"
+        :closable="false"
+        show-icon
+        class="mb-12px"
+      >
+        <template #title>
+          未配置/未启用 embedding：当前为关键词检索模式（语义检索未启用），可先配置。
+        </template>
+      </el-alert>
+
       <el-form
         ref="formRef"
         v-loading="loading"
@@ -99,6 +111,13 @@
           <el-button :loading="loading" @click="load">重新加载</el-button>
         </el-form-item>
 
+        <!-- 常驻提示：配过/换过模型后，旧文档必须重建才会进向量索引 -->
+        <el-alert type="info" :closable="false" class="mb-12px">
+          <template #title>
+            配置或更换向量模型后，请到『知识库文档』对已有文档点击『重建』，否则旧文档仍为关键词索引。
+          </template>
+        </el-alert>
+
         <!-- 测试结论：后端返回一句中文，原样展示，不二次加工 -->
         <el-form-item v-if="testMsg" label="测试结果">
           <div class="kb-test-result" :class="testFailed ? 'is-fail' : 'is-ok'">
@@ -182,6 +201,8 @@ const saving = ref(false)
 const testing = ref(false)
 const formRef = ref<FormInstance>()
 const testMsg = ref('')
+/** embedding 是否就绪：已配置且启用且维度正确才为 true；未配置/停用/失败按 false 兜底 */
+const embeddingReady = ref(false)
 /** 后端返回的结论里带「失败」就算失败 —— 接口返回的是人话，不是布尔值 */
 const testFailed = computed(() => /失败|错误|异常|无法/.test(testMsg.value))
 
@@ -226,6 +247,7 @@ async function load() {
       // 从未配置过：给一份预设，用户只补 Key 就能用
       onProviderChange('qwen')
     }
+    embeddingReady.value = data?.ready === true
   } finally {
     loading.value = false
   }

@@ -120,7 +120,11 @@
     <div v-if="!loading && !needsToken && isEmpty" class="scr-token-tip">
       <div class="scr-token-box">
         <h2>大屏还没有展示卡片</h2>
-        <p>当前没有启用任何大屏组件。请先在大屏配置里勾选要展示的卡片（设备分布、设备状态、工单、待办等），保存后回到本页即可看到数据。</p>
+        <!-- 登录用户：给后台配置入口；未登录（带分享 token）：只提示联系管理员，不暴露后台入口 -->
+        <p v-if="loggedIn">
+          请先在大屏配置里勾选要展示的卡片（设备分布、设备状态、工单、待办等），保存后回到本页即可看到数据。
+        </p>
+        <p v-else>请联系管理员在大屏配置中启用展示卡片。</p>
         <el-button v-if="loggedIn" type="primary" class="mt-12px" @click="goConfig">去配置大屏卡片</el-button>
       </div>
     </div>
@@ -188,7 +192,7 @@ const {
   deviceCount, deviceOnline, onlineRate, instanceCount, instanceOnline, domainStats,
   workbench, aftersale, energy,
   start,
-  loggedIn, needsToken, isOn, deviceStatus
+  loggedIn, needsToken, widgetsLoaded, isOn, deviceStatus
 } = useScreenData(projectId)
 
 // 时钟（每秒走，与数据刷新解耦）
@@ -244,7 +248,12 @@ const bottomVisible = computed(
   () => (isOn('panel.aftersale') && loggedIn.value) || isOn('panel.todo')
 )
 const isEmpty = computed(
-  () => kpiCards.value.length === 0 && !mainVisible.value && !bottomVisible.value
+  // 配置未加载/请求失败（widgetsLoaded=false）时不判空态，沿用 isOn 默认全显，避免首屏或接口异常误空白
+  () =>
+    !!widgetsLoaded.value &&
+    kpiCards.value.length === 0 &&
+    !mainVisible.value &&
+    !bottomVisible.value
 )
 
 const goConfig = () => {
@@ -407,6 +416,10 @@ function renderTrend() {
   // 后端 trend 每项是 {date, receipt, revenue}，没有 value/count 字段 ——
   // 之前取 value 所以画出来是一条 0 的平线。这里用 revenue（营业额）。
   const ys = raw.map((t: any) => Number(t.revenue ?? 0))
+  // ECharts 画在 canvas 上读不到 CSS 变量，这里单独从计算样式取色；
+  // cDim/cs 只在 renderRing 内定义，renderTrend 直接引用会报 cDim is not defined
+  const cs = getComputedStyle(trendRef.value)
+  const cDim = cs.getPropertyValue('--scr-text-dim').trim() || '#64748b'
   trendChart.setOption({
     grid: { left: 44, right: 20, top: 24, bottom: 34 },
     tooltip: { trigger: 'axis' },

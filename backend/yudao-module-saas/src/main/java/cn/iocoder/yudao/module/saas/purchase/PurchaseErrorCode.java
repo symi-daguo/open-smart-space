@@ -47,4 +47,10 @@ public interface PurchaseErrorCode {
             "产品「{}」启用了批次管理，采购明细必须填写批次号");
     /** 详情/修改/删除/审核都要校验归属门店，避免跨门店改别人的采购单 */
     ErrorCode ORDER_NO_PERMISSION = new ErrorCode(1_100_007_117, "无权操作其他门店的采购单");
+    /** 手工入库挂采购单回写时，单内没有该产品的待收明细 */
+    ErrorCode ORDER_RECEIPT_PRODUCT_NOT_MATCH = new ErrorCode(1_100_007_118,
+            "采购单「{}」中没有产品「{}」的待收明细，不能按此单入库");
+    /** 本次入库数量超过该采购单对应产品的待收总量，防止超订/超收 */
+    ErrorCode ORDER_RECEIPT_QTY_EXCEED = new ErrorCode(1_100_007_119,
+            "入库数量超出采购单待收：产品「{}」待收 {}，本次入库 {}");
 }

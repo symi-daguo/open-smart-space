@@ -21,6 +21,14 @@ public class BrandKbAskRespVO {
     @Schema(description = "对话日志的会话编号；前端下次提问带上它即可续在同一会话")
     private Long sessionId;
 
+    /** 实际检索模式：vector=向量语义检索，keyword=关键词词级匹配 */
+    @Schema(description = "检索模式：vector / keyword")
+    private String retrievalMode;
+
+    /** 检索模式的中文展示名，如「向量检索」「关键词检索」 */
+    @Schema(description = "检索模式中文文案，直接展示")
+    private String retrievalModeLabel;
+
     @Data
     public static class Reference {
         private String title;

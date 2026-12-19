@@ -106,6 +106,16 @@ MCP 服务端把工具按板块归属，授权与开关取交集。完整协议�
 - 迁移脚本：`backend/sql/migrations/1.0.7.sql`（24 条语句，全部 `WHERE NOT EXISTS` / 条件 UPDATE 守卫，可整文件重复重放）；`backend/sql/init/03-schema.sql` 末尾与 `04-seed.sql` 同步新装路径。
 - 已知前置条件：知识库向量化需在「知识库设置」配置 embedding 服务（未配置时文档停在 status=4 并写 `error_msg`，上传本身不 500）；手工入库 `/saas/stock/in` 不回写采购单；客户池 keyword 暂未匹配公司名；`alert.aftersale` 规则默认仍为关闭，需在板块管理开启并选择售后类型。
 
+## 1.0.8 关键词检索与业务闭环
+
+- **知识库关键词模式**：`KbEmbeddingConfigService.isReady()` 判定配置存在、启用且维度 1536；未就绪或 embedding 服务不可达时，`KbIndexService` 仍正常解析切块并写 `embedding=NULL` / `status=3` / `errorMsg=null`。`KbRetrieveService.keywordSearch` 采用中文 2-gram + 英文/数字词（停用词过滤、最多 8 token）生成词级 OR `ILIKE` 候选（LIMIT 200），Java 按命中词数 → 总出现次数 → id 排序，`score=null`；问答响应新增 `retrievalMode` / `retrievalModeLabel`；文档响应新增 `needsRebuild`（语义就绪 + 已就绪文档存在 NULL 向量分块），前端文档/问答/向量化配置页展示关键词模式与需重建提示；配置可用 embedding 后可重建补写向量并切回 `vector`。
+- **采购收货台账**：`pur_order.received_qty` 表头汇总（=明细 SUM），采购单入库与手工入库（可选 `purchaseOrderId`）共用同一事务回写：校验采购单已审核、按产品跨明细分摊、超收拒绝（`ORDER_RECEIPT_QTY_EXCEED` 1100007119）、全满置 status=4；不关联采购单的手工入库行为不变。
+- **售后联动与告警去重**：种子演示售后类型 107151 与联动规则 107161 `alert.aftersale`（启用）/ 107162 `acceptance.followup`（关闭）；`AlertEvaluator` 进程内 `activeAlerts` 状态集防止持续告警重复落事件/建单，恢复后自动移除，保留 10 分钟最近事件兜底。
+- **客户池公司名搜索**：`CustomerMapper.selectPoolPage` keyword 同时匹配 `name / phone / customer_no / company_name`。
+- **合同演示标识**：模板 107001 / 印章 107201 名称与说明显式「演示」，模板 PDF 底稿带中文「演示模板 DEMO」水印，列表展示演示模板说明条与标签；正式使用前替换底稿和印章。
+- **大屏空态与权限**：默认 11 张卡片种子（107301~107311）；登录态 `/screen` 自动取分享 token 调公开接口，空配置显示「大屏还没有展示卡片」+「去配置大屏卡片」；未登录带 token 显示「请联系管理员…」，无 token 显示分享链接引导；补 `saas:screen:config:update` 按钮菜单 902702 与角色授权；修复 `renderTrend` 引用越界 `cDim is not defined`。
+- **演示数据清理**：本地验证残留清理后保留中性种子与演示数据；详细替换/重置指引见 `README.md`「演示数据说明」。
+
 ## 前端保留的上游源码说明
 
 `frontend/admin/src/views` 与 `src/components` 中仍保留少量上游 MIT 源码：

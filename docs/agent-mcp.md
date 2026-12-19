@@ -128,7 +128,7 @@ saas:
   agent:
     mcp:
       server-name: open-smart-space
-      server-version: 1.0.7
+      server-version: 1.0.8
 ```
 
 `server-name` / `server-version` 只影响 `server/discover` 与 `initialize` 返回的 `serverInfo`，修改后重启生效；协议版本能力由代码固定，不能用配置伪造。键位于 `saas.agent.mcp.*`（与 `saas.agent.chat.*`、`saas.agent.finance.*` 同级）；1.0.5 代码里误读成 `saas.mcp.*`，一直在用默认值，1.0.6 已修正。

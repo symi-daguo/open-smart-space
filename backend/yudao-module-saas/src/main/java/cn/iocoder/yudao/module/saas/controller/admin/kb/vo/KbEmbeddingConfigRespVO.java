@@ -48,4 +48,11 @@ public class KbEmbeddingConfigRespVO {
 
     @Schema(description = "最后更新时间")
     private LocalDateTime updateTime;
+
+    /**
+     * 语义检索是否就绪：配置存在 + 已启用 + 维度一致。
+     * false 时后端自动落关键词检索模式，前端可据此提示「当前为关键词模式」。
+     */
+    @Schema(description = "语义检索是否就绪；false 时当前为关键词检索模式")
+    private Boolean ready;
 }

@@ -27,6 +27,12 @@
     </ContentWrap>
 
     <ContentWrap>
+      <el-alert type="warning" :closable="false" class="mb-12px">
+        <template #title>
+          演示模板仅用于体验流程，正式使用请在模板设计器替换 PDF 底稿并到『印章管理』上传启用正式印章。
+        </template>
+      </el-alert>
+
       <el-table v-loading="loading" :data="list" class="saas-table" row-key="id">
         <el-table-column label="模板" min-width="240">
           <template #default="{ row }">
@@ -36,6 +42,7 @@
                 {{ row.name }}
               </el-link>
               <span v-else>{{ row.name }}</span>
+              <el-tag v-if="isDemoTemplate(row)" type="warning" size="small" class="demo-tag">演示模板</el-tag>
             </div>
             <div class="cell-sub">{{ row.description || row.templateNo || '—' }}</div>
           </template>
@@ -154,6 +161,16 @@ const queryParams = reactive({
   name: undefined as string | undefined
 })
 
+/**
+ * 演示模板判定：名称/描述含「演示」、编号 MB-DEMO 开头，或内置演示模板 id=107001。
+ * 命中任一即标「演示模板」，避免被当成正式合同底稿直接使用。
+ */
+const isDemoTemplate = (row: ContractTemplateVO) =>
+  row.id === 107001 ||
+  !!row.name?.includes('演示') ||
+  !!row.description?.includes('演示') ||
+  !!row.templateNo?.startsWith('MB-DEMO')
+
 // 列表拿到的是 JSON 字符串，数一下就知道标注过没有
 const fieldCount = (row: ContractTemplateVO) => parseFields(row.fields).length
 const imageCount = (row: ContractTemplateVO) => Object.keys(parseBaseImages(row.baseImages)).length
@@ -227,5 +244,9 @@ onMounted(getList)
 
 .warn-text {
   color: #d97706;
+}
+
+.demo-tag {
+  margin-left: 8px;
 }
 </style>

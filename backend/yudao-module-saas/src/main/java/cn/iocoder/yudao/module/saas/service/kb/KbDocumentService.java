@@ -21,6 +21,7 @@ import org.springframework.web.multipart.MultipartFile;
 
 import java.util.List;
 import java.util.Locale;
+import java.util.Set;
 import java.util.stream.Collectors;
 
 import static cn.iocoder.yudao.framework.common.exception.util.ServiceExceptionUtil.exception;
@@ -49,6 +50,9 @@ public class KbDocumentService {
     /** 文件统一放这个目录，便于运维按目录做备份/清理 */
     private static final String DIRECTORY = "kb";
 
+    /** 文档就绪状态：与 KbRetrieveService 的 STATUS_READY 一致 */
+    private static final int STATUS_READY = 3;
+
     @Resource
     private KbDocumentMapper kbDocumentMapper;
 
@@ -57,6 +61,9 @@ public class KbDocumentService {
 
     @Resource
     private KbIndexService kbIndexService;
+
+    @Resource
+    private KbEmbeddingConfigService kbEmbeddingConfigService;
 
     @Resource
     private FileApi infraFileApi;
@@ -89,13 +96,23 @@ public class KbDocumentService {
                         .orderByDesc(KbDocumentDO::getCreateTime)
                         .orderByDesc(KbDocumentDO::getId));
 
-        List<KbDocumentRespVO> list = page.getList().stream()
-                .map(KbDocumentService::toRespVO).collect(Collectors.toList());
+        List<KbDocumentDO> docs = page.getList();
+        // 仅在 embedding 就绪时才需要算「待重建」：未就绪时关键词模式是预期状态，不提示重建
+        boolean ready = kbEmbeddingConfigService.isReady(TenantContextHolder.getRequiredTenantId());
+        Set<Long> nullEmbeddingDocIds = ready ? loadNullEmbeddingDocIds(docs) : Set.of();
+        List<KbDocumentRespVO> list = docs.stream()
+                .map(doc -> toRespVO(doc, ready, nullEmbeddingDocIds)).collect(Collectors.toList());
         return new PageResult<>(list, page.getTotal());
     }
 
     public KbDocumentRespVO getDoc(Long id) {
-        return toRespVO(validateExists(id));
+        KbDocumentDO doc = validateExists(id);
+        boolean ready = kbEmbeddingConfigService.isReady(doc.getTenantId());
+        Set<Long> nullEmbeddingDocIds = Set.of();
+        if (ready && Integer.valueOf(STATUS_READY).equals(doc.getStatus())) {
+            nullEmbeddingDocIds = kbChunkMapper.selectDocIdsWithNullEmbedding(List.of(doc.getId()));
+        }
+        return toRespVO(doc, ready, nullEmbeddingDocIds);
     }
 
     /** 详情查询：不存在时抛 KB_DOC_NOT_EXISTS（其它 Service 复用） */
@@ -229,7 +246,7 @@ public class KbDocumentService {
         return dot < 0 ? "" : name.substring(dot + 1);
     }
 
-    /** DO → VO，顺带把状态翻译成中文 */
+    /** DO → VO（基础字段），顺带把状态翻译成中文 */
     static KbDocumentRespVO toRespVO(KbDocumentDO doc) {
         KbDocumentRespVO vo = new KbDocumentRespVO();
         vo.setId(doc.getId());
@@ -248,6 +265,32 @@ public class KbDocumentService {
         vo.setEnabled(!Integer.valueOf(0).equals(doc.getEnabled()));
         vo.setCreateTime(doc.getCreateTime());
         return vo;
+    }
+
+    /**
+     * DO → VO，并补「是否需要重建」标记
+     *
+     * 条件全部满足才为 true：embedding 已就绪 + 文档状态为就绪（3）+ 存在向量为空的分块。
+     * nullEmbeddingDocIds 由调用方按页批量查好，避免逐条查库造成 N+1。
+     */
+    private KbDocumentRespVO toRespVO(KbDocumentDO doc, boolean ready, Set<Long> nullEmbeddingDocIds) {
+        KbDocumentRespVO vo = toRespVO(doc);
+        vo.setNeedsRebuild(ready
+                && Integer.valueOf(STATUS_READY).equals(doc.getStatus())
+                && nullEmbeddingDocIds.contains(doc.getId()));
+        return vo;
+    }
+
+    /** 批量捞回「就绪但存在空向量分块」的文档 id（未就绪或非就绪状态不参与） */
+    private Set<Long> loadNullEmbeddingDocIds(List<KbDocumentDO> docs) {
+        List<Long> docIds = docs.stream()
+                .filter(d -> Integer.valueOf(STATUS_READY).equals(d.getStatus()))
+                .map(KbDocumentDO::getId)
+                .collect(Collectors.toList());
+        if (docIds.isEmpty()) {
+            return Set.of();
+        }
+        return kbChunkMapper.selectDocIdsWithNullEmbedding(docIds);
     }
 
     /**

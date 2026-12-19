@@ -1,5 +1,29 @@
 <template>
   <div class="kb-doc">
+    <!-- 检索模式横幅：embedding 未就绪 → 关键词模式；已就绪但有旧文档未重建 → 提示重建 -->
+    <el-alert
+      v-if="!embeddingReady"
+      type="warning"
+      :closable="false"
+      show-icon
+      class="kb-mode-alert"
+    >
+      <template #title>
+        当前为关键词检索模式：未配置或未启用 embedding 服务，语义检索未启用；上传文档仍可正常解析、切片并用于关键词问答，前往『知识库设置』配置后可为文档『重建』以启用语义检索。
+      </template>
+    </el-alert>
+    <el-alert
+      v-else-if="hasNeedsRebuild"
+      type="info"
+      :closable="false"
+      show-icon
+      class="kb-mode-alert"
+    >
+      <template #title>
+        检测到部分文档为关键词索引，点击对应文档『重建』可启用语义检索。
+      </template>
+    </el-alert>
+
     <!-- 上传区：拖拽为主，导入/导出放同一排，避免散落 -->
     <ContentWrap>
       <el-upload
@@ -81,7 +105,18 @@
       </div>
 
       <el-table v-loading="loading" :data="list" row-key="id" border>
-        <el-table-column label="文件名" prop="name" min-width="220" show-overflow-tooltip />
+        <el-table-column label="文件名" min-width="240" show-overflow-tooltip>
+          <template #default="{ row }">
+            <span>{{ row.name }}</span>
+            <el-tooltip
+              v-if="row.needsRebuild"
+              content="已配置 embedding，但该文档分块缺少向量，点击操作列『重建索引』可启用语义检索"
+              placement="top"
+            >
+              <el-tag type="warning" size="small" class="kb-rebuild-tag">需重建</el-tag>
+            </el-tooltip>
+          </template>
+        </el-table-column>
         <el-table-column label="类型" prop="fileType" width="80">
           <template #default="{ row }">
             <span class="kb-ext">{{ (row.fileType || '').toUpperCase() || '-' }}</span>
@@ -170,7 +205,7 @@
 <script setup lang="ts">
 defineOptions({ name: 'SaasKbDocument' })
 
-import { onMounted, onUnmounted, reactive, ref } from 'vue'
+import { computed, onMounted, onUnmounted, reactive, ref } from 'vue'
 import { ElMessage, ElMessageBox } from 'element-plus'
 import type { UploadRequestOptions } from 'element-plus'
 import { ContentWrap } from '@/components/ContentWrap'
@@ -181,6 +216,7 @@ import {
   deleteKbDoc,
   exportKbDoc,
   getKbDocPage,
+  getKbEmbedding,
   importKbDoc,
   rebuildKbDoc,
   uploadKbDoc,
@@ -204,6 +240,21 @@ const rebuildingId = ref<string | number | null>(null)
 const list = ref<KbDocumentVO[]>([])
 const total = ref(0)
 const uploadRef = ref()
+
+/** embedding 是否就绪：后端默认配置 ready=false；拉取失败按 false 兜底，不阻塞页面 */
+const embeddingReady = ref(false)
+/** 当前列表里是否存在缺向量、需重建的文档 */
+const hasNeedsRebuild = computed(() => list.value.some((d) => d.needsRebuild))
+
+async function loadEmbeddingReady() {
+  try {
+    const data: any = await getKbEmbedding()
+    embeddingReady.value = data?.ready === true
+  } catch {
+    // 配置接口不可用时按关键词模式兜底，不报错、不影响上传与列表
+    embeddingReady.value = false
+  }
+}
 
 const queryParams = reactive({
   pageNo: 1,
@@ -376,6 +427,7 @@ async function onDelete(row: KbDocumentVO) {
 
 onMounted(() => {
   getList()
+  loadEmbeddingReady()
 })
 
 // 必须清定时器：keep-alive 下切走页面组件不销毁，定时器会一直跑
@@ -387,6 +439,14 @@ onUnmounted(() => {
 <style lang="scss" scoped>
 .kb-doc {
   padding: 8px;
+}
+
+.kb-mode-alert {
+  margin-bottom: 12px;
+}
+
+.kb-rebuild-tag {
+  margin-left: 6px;
 }
 
 .kb-upload {

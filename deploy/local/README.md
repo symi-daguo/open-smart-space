@@ -42,9 +42,9 @@ docker compose -f deploy/local/compose.local.yml --env-file deploy/local/.env.lo
 1. `01-upstream.sql`：上游 ruoyi-vue-pro 基线表与系统数据
 2. `02-quartz.sql`：Quartz 表
 3. `03-schema.sql`：业务表结构（157 张表）
-4. `04-seed.sql`：本项目的菜单、角色、租户、中性默认品牌与 1.0.7 基础主数据种子（含演示管理员 `admin / admin123`）
+4. `04-seed.sql`：本项目的菜单、角色、租户、中性默认品牌与 1.0.7/1.0.8 基础主数据种子（含演示管理员 `admin / admin123`、演示售后类型 107151、联动规则 107161/107162、合同演示模板 107001 与演示印章 107201、11 张大屏默认卡片、IoT 中性演示数据）
 
-`backend/sql/migrations/` 下的增量迁移每次启动都会用 `psql -v ON_ERROR_STOP=1` 整文件重放，脚本自身幂等；1.0.7 迁移补齐孤儿菜单父级与超管授权、文件存储主配置（DB 存储 + `@class` 多态 JSON）、合同模板与内置 PDF 底稿 / 演示印章、售后解决方式、FMS 序列 / 账套 / 凭证字 / 标准科目、IoT 中性演示数据（虚拟网关实例 + 严重级告警规则）；全部语句带 `WHERE NOT EXISTS` 或条件 UPDATE 守卫，可安全重复重放。
+`backend/sql/migrations/` 下的增量迁移每次启动都会用 `psql -v ON_ERROR_STOP=1` 整文件重放，脚本自身幂等；1.0.7 迁移补齐孤儿菜单父级与超管授权、文件存储主配置（DB 存储 + `@class` 多态 JSON）、合同模板与内置 PDF 底稿 / 演示印章、售后解决方式、FMS 序列 / 账套 / 凭证字 / 标准科目、IoT 中性演示数据（虚拟网关实例 + 严重级告警规则）；1.0.8 迁移新增 `pur_order.received_qty` 并回填、演示售后类型 107151 与联动规则 107161（启用）/107162（关闭）、合同演示模板更名与中文水印 PDF 底稿（148316B）、演示印章更名、11 张大屏默认卡片（107301~107311）、大屏菜单 900336/900337 与按钮权限 902702 的角色授权；全部语句带 `WHERE NOT EXISTS`、条件 UPDATE 或 `ON CONFLICT DO NOTHING` 守卫，可安全重复重放。
 
 `up.sh` 结束前会执行 `python3 scripts/verify-schema.py` 校验 DO 与库表一致。
 

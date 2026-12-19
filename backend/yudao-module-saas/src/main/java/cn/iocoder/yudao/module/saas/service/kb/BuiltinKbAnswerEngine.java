@@ -89,6 +89,9 @@ public class BuiltinKbAnswerEngine implements KbAnswerEngine {
 
         BrandKbAskRespVO resp = new BrandKbAskRespVO();
         resp.setReferences(toReferences(retrieval.hits()));
+        // 无命中也要带上本次实际走的通道（向量/关键词），前端可据此提示当前检索模式
+        resp.setRetrievalMode(retrieval.mode());
+        resp.setRetrievalModeLabel(modeLabel(retrieval.mode()));
 
         if (retrieval.isEmpty()) {
             resp.setAnswer(NO_CONTEXT_ANSWER);
@@ -168,5 +171,16 @@ public class BuiltinKbAnswerEngine implements KbAnswerEngine {
 
     private Long resolveTenantId(BrandKbConfigDO cfg) {
         return cfg.getTenantId() != null ? cfg.getTenantId() : TenantContextHolder.getRequiredTenantId();
+    }
+
+    /** 检索模式 → 中文展示名；模式为空时返回 null，前端不展示标签 */
+    private static String modeLabel(String mode) {
+        if ("vector".equals(mode)) {
+            return "向量检索";
+        }
+        if ("keyword".equals(mode)) {
+            return "关键词检索";
+        }
+        return null;
     }
 }

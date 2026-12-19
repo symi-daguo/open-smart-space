@@ -14,7 +14,7 @@
         <el-form-item label="关键字" prop="keyword">
           <el-input
             v-model="queryParams.keyword"
-            placeholder="客户姓名 / 电话 / 编号 / 项目"
+            placeholder="名称 / 手机号 / 编号 / 公司名"
             clearable
             class="!w-260px"
             @keyup.enter="handleQuery"

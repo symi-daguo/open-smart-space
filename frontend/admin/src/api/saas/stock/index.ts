@@ -98,6 +98,8 @@ export interface StockChangeReq {
   bizNo?: string
   /** 来源单据类型，见 STOCK_SOURCE_TYPE */
   sourceType?: number
+  /** 关联采购单编号（雪花 ID 字符串透传，不做 Number() 防精度丢失）；不传 = 手工入库 */
+  purchaseOrderId?: string | number
   remark?: string
 }
 

@@ -22,6 +22,8 @@ import java.util.HashSet;
 import java.util.List;
 import java.util.Map;
 import java.util.Set;
+import java.util.concurrent.ConcurrentHashMap;
+import java.util.stream.Collectors;
 
 /**
  * 告警检测引擎（AlertServiceImpl 的「跑一轮」部分）
@@ -46,6 +48,13 @@ import java.util.Set;
  *
  * 4）通知失败不影响事件落库。
  *    先通知、再插入（一次 INSERT 定稿）。没配 webhook 时 notify_status=2，事件照落。
+ *
+ * 5）持续态只告警一次（进程内活跃集合）。
+ *    光靠 10 分钟窗口仍会每 10 分钟落一条事件、可能每 10 分钟建一张售后工单。这里额外维护
+ *    「当前正处于告警条件中」的活跃 key 集合（ruleId:objectType:objectId）：条件首次进入 →
+ *    入集合并走原 raiseAlert 流程；条件持续成立且 key 已在集合中 → 直接返回（不通知、不落事件、
+ *    不触发联动）；条件恢复（阈值不再满足 / 设备在线 / 实例恢复）→ 移除 key，下次再超限重新告警。
+ *    10 分钟 countRecent 兜底保留，防进程重启后短时间内重复落事件。
  */
 @Slf4j
 @Component
@@ -55,6 +64,12 @@ public class AlertEvaluator {
     private static final int DEDUP_MINUTES = 10;
     private static final int LEVEL_DEFAULT = 2;
     private static final int CHANNEL_WECOM = 1;
+
+    /**
+     * 进程内活跃告警状态：key = ruleId + ":" + objectType + ":" + objectId。
+     * 仅记录「当前条件仍成立」的对象；条件恢复即移除。多线程扫描下用 ConcurrentHashMap.newKeySet。
+     */
+    private final Set<String> activeAlerts = ConcurrentHashMap.newKeySet();
 
     @Resource
     private AlertRuleMapper alertRuleMapper;
@@ -83,6 +98,16 @@ public class AlertEvaluator {
         if (rules.isEmpty()) {
             return;
         }
+        // 清理已停用/已删除规则遗留的活跃 key：否则规则重新启用后会被旧状态挡成「持续态」不告警
+        Set<Long> enabledRuleIds = rules.stream().map(AlertRuleDO::getId).collect(Collectors.toSet());
+        activeAlerts.removeIf(key -> {
+            try {
+                int colon = key.indexOf(':');
+                return !enabledRuleIds.contains(Long.valueOf(key.substring(0, colon)));
+            } catch (RuntimeException e) {
+                return false;
+            }
+        });
         // 两个缓存的生命周期 = 本轮检测：同一实例的状态只拉一次、只探活一次
         Map<Long, Map<String, String>> snapshotCache = new HashMap<>();
         Set<Long> snapshotFailed = new HashSet<>();
@@ -114,6 +139,8 @@ public class AlertEvaluator {
             }
             HaClient.TestResult result = pingCache.computeIfAbsent(instance.getId(), key -> ping(instance));
             if (result.isSuccess()) {
+                // 实例恢复在线：清除活跃态，下次再离线才重新告警
+                releaseAlert(rule, AlertEventDO.OBJECT_TYPE_INSTANCE, instance.getId());
                 continue;
             }
             raiseAlert(rule, AlertEventDO.OBJECT_TYPE_INSTANCE, instance.getId(), instance.getName(),
@@ -131,6 +158,8 @@ public class AlertEvaluator {
             }
             String state = snapshot.get(device.getEntityId());
             if (state != null && !"unavailable".equalsIgnoreCase(state.trim())) {
+                // 设备在线：清除活跃态，下次再离线才重新告警
+                releaseAlert(rule, AlertEventDO.OBJECT_TYPE_DEVICE, device.getId());
                 continue;
             }
             String name = deviceName(device);
@@ -150,10 +179,13 @@ public class AlertEvaluator {
             }
             BigDecimal current = decimalOf(snapshot.get(device.getEntityId()));
             if (current == null) {
-                // on / off / unavailable 不是数值：不判，避免把「离线」误报成「数值异常」
+                // on / off / unavailable 不是数值：不判；同时清掉旧活跃态，避免恢复数值后被持续态挡住
+                releaseAlert(rule, AlertEventDO.OBJECT_TYPE_DEVICE, device.getId());
                 continue;
             }
             if (!compare(current, rule.getOperator(), rule.getThreshold())) {
+                // 阈值条件已不再满足：恢复正常，清除活跃态，下次再超限重新告警
+                releaseAlert(rule, AlertEventDO.OBJECT_TYPE_DEVICE, device.getId());
                 continue;
             }
             String name = deviceName(device);
@@ -171,9 +203,18 @@ public class AlertEvaluator {
      *
      * 先通知再 insert：notify_status / notify_error 是事件上的列，
      * 一次 INSERT 就能写全，不需要「先插再改」（那张表按约定不更新）。
+     *
+     * 持续态短路：key 已在活跃集合中说明条件上一轮仍成立，本轮直接返回 —— 不通知、不落事件、
+     * 不触发联动；只有首次进入条件才入集合并往下走。
      */
     private void raiseAlert(AlertRuleDO rule, int objectType, Long objectId, String objectName,
                             String triggerValue, String message) {
+        String activeKey = activeKey(rule.getId(), objectType, objectId);
+        if (!activeAlerts.add(activeKey)) {
+            log.debug("[record][规则({}) 对象({}) 处于持续告警态，本轮跳过通知/落事件/联动]", rule.getId(), objectId);
+            return;
+        }
+
         LocalDateTime now = LocalDateTime.now();
         Long recent = alertEventMapper.countRecent(rule.getId(), objectId, now.minusMinutes(DEDUP_MINUTES));
         if (recent != null && recent > 0) {
@@ -210,6 +251,16 @@ public class AlertEvaluator {
                 + "规则：" + rule.getName() + "\n"
                 + "对象：" + (objectName == null ? "-" : objectName) + "\n"
                 + "详情：" + message;
+    }
+
+    /** 活跃态 key：规则 + 对象类型 + 对象编号唯一确定一个告警条目 */
+    private static String activeKey(Long ruleId, int objectType, Long objectId) {
+        return ruleId + ":" + objectType + ":" + objectId;
+    }
+
+    /** 条件恢复：移除活跃态，允许下次超限重新走一次告警流程 */
+    private void releaseAlert(AlertRuleDO rule, int objectType, Long objectId) {
+        activeAlerts.remove(activeKey(rule.getId(), objectType, objectId));
     }
 
     // ==================== 取数与工具 ====================

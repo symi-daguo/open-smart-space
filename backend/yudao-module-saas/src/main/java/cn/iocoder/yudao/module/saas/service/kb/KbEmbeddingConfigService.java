@@ -83,6 +83,8 @@ public class KbEmbeddingConfigService {
         vo.setEnabled(1);
         vo.setHasApiKey(false);
         vo.setApiKeyMasked("");
+        // 未配置过任何行：语义检索不可用，当前走关键词模式
+        vo.setReady(false);
         return vo;
     }
 
@@ -179,24 +181,44 @@ public class KbEmbeddingConfigService {
     }
 
     /**
-     * 配置就绪检查（不发网络请求）
+     * 配置是否就绪（不发网络请求，不抛异常）
      *
-     * 给 BrandKbServiceImpl 的 builtin 分支用：内置引擎不连外部服务，
-     * 「测试连接」对它来说等价于「embedding 配好了没、维度对不对、启没启用」。
+     * 判定条件与库表向量列对齐：配置行存在、已启用、维度等于 {@link KbEmbeddingClient#COLUMN_DIMENSIONS}。
+     * 索引/检索侧据此决定「走向量通道」还是「降级关键词模式」：
+     * 返回 false 时系统仍可建库、可问答，只是分块不写向量、检索走词级匹配。
+     *
+     * @param tenantId 可空；为空时取当前租户上下文（上下文也缺失时按未就绪处理）
      */
-    public String check(Long tenantId) {
-        KbEmbeddingConfigDO config = kbEmbeddingConfigMapper.selectByTenantId(
-                tenantId != null ? tenantId : TenantContextHolder.getRequiredTenantId());
+    public boolean isReady(Long tenantId) {
+        KbEmbeddingConfigDO config = kbEmbeddingConfigMapper.selectByTenantId(resolveTenantId(tenantId));
         if (config == null) {
-            return "未配置 embedding 服务，内置引擎无法建库与检索，请先在「知识库设置」里填写";
+            return false;
         }
         if (!Integer.valueOf(1).equals(config.getEnabled())) {
-            return "embedding 服务已停用，内置引擎暂时不可用，请先启用";
+            return false;
+        }
+        Integer dims = config.getDimensions();
+        return dims != null && dims == REQUIRED_DIMENSIONS;
+    }
+
+    /**
+     * 配置自检文案（不发网络请求）
+     *
+     * v1.0.8 起为非阻塞提示：未配置/停用/维度不符都不再阻断建库与问答，
+     * 系统自动落到关键词检索模式；文案只说明「当前走哪种模式、怎么切回向量」。
+     */
+    public String check(Long tenantId) {
+        KbEmbeddingConfigDO config = kbEmbeddingConfigMapper.selectByTenantId(resolveTenantId(tenantId));
+        if (config == null) {
+            return "未配置 embedding 服务：当前为关键词检索模式（语义检索未启用），可先在「知识库设置」配置";
+        }
+        if (!Integer.valueOf(1).equals(config.getEnabled())) {
+            return "embedding 服务已停用：当前为关键词检索模式（语义检索未启用），可先在「知识库设置」启用";
         }
         Integer dims = config.getDimensions();
         if (dims == null || dims != REQUIRED_DIMENSIONS) {
-            return "向量维度为 " + dims + "，与库表 vector(" + REQUIRED_DIMENSIONS
-                    + ") 不一致，请改成 " + REQUIRED_DIMENSIONS + " 后重建索引";
+            return "向量维度为 " + dims + "，与库表 vector(" + REQUIRED_DIMENSIONS + ") 不一致，当前走关键词模式，"
+                    + "请改成 " + REQUIRED_DIMENSIONS + " 后重建索引";
         }
         return "内置引擎就绪，向量维度 " + dims + "，模型 " + config.getModel();
     }
@@ -217,6 +239,7 @@ public class KbEmbeddingConfigService {
         boolean hasKey = StrUtil.isNotBlank(config.getApiKey());
         vo.setHasApiKey(hasKey);
         vo.setApiKeyMasked(hasKey ? mask(config.getApiKey()) : "");
+        vo.setReady(isReady(config.getTenantId()));
         return vo;
     }
 
@@ -230,6 +253,11 @@ public class KbEmbeddingConfigService {
 
     private static Long tenantId() {
         return TenantContextHolder.getRequiredTenantId();
+    }
+
+    /** 入参租户为空时回落当前上下文；上下文也缺失则返回 null，由查询侧按未配置处理 */
+    private static Long resolveTenantId(Long tenantId) {
+        return tenantId != null ? tenantId : TenantContextHolder.getTenantId();
     }
 
     private static int valueOr(Integer value, int defaultValue) {
