@@ -43,7 +43,7 @@
         </article>
         <article v-for="(page, index) in pages" :key="page.type" class="sdk__sheet">
           <div class="sdk__frame">
-            <DocPagePreview :page="page" :theme="theme" :index="index" :total="pages.length" />
+            <DocPagePreview :page="page" :theme="theme" :index="index" :total="pages.length" :canvas="!isNarrow" />
           </div>
           <span class="sdk__no">{{ String(index + 1).padStart(2, '0') }}</span>
         </article>
@@ -53,11 +53,32 @@
 </template>
 
 <script setup lang="ts">
-import { computed } from 'vue'
+import { computed, onBeforeUnmount, onMounted, ref } from 'vue'
 import type { DocThemeVO, PlanDocVO } from '@/api/saas/plan/doc'
 import DocPagePreview from '../doc/DocPagePreview.vue'
 
 defineOptions({ name: 'ShareDeck' })
+
+/**
+ * 窄屏（≤860px）不锁 16:9：沿用 CSS 里的流式版式（见下方 @media），
+ * 桌面宽屏交给 DocPagePreview 的 1280×720 设计画布缩放（v1.0.9），
+ * 否则 1152 宽的纸里按原字号排版会把「方案概览」最后一行卡片顶到页脚上。
+ */
+const isNarrow = ref(false)
+let narrowMq: MediaQueryList | null = null
+const onNarrowChange = (e: MediaQueryListEvent) => {
+  isNarrow.value = e.matches
+}
+onMounted(() => {
+  if (typeof window === 'undefined' || !window.matchMedia) return
+  narrowMq = window.matchMedia('(max-width: 860px)')
+  isNarrow.value = narrowMq.matches
+  narrowMq.addEventListener('change', onNarrowChange)
+})
+onBeforeUnmount(() => {
+  narrowMq?.removeEventListener('change', onNarrowChange)
+  narrowMq = null
+})
 
 const props = defineProps<{
   doc?: PlanDocVO | null

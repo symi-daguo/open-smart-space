@@ -2,6 +2,14 @@
 
 本项目遵循 [语义化版本](https://semver.org/lang/zh-CN/)。
 
+## 1.0.9 (2026-12-19)
+
+修复交付册内页在窄容器里溢出 16:9 的问题（局域网演示验收发现；仅前端，无库表与接口变更，全库仍为 217 张）：
+
+- **交付册 16:9 设计画布自适应缩放**：`DocPagePreview` 新增 `canvas` 模式——内层按 1280×720 固定设计尺寸排版，外层 `ResizeObserver` 按容器宽度 `transform: scale()`（与全屏交互 PPT `PlanReader` 的 scale-to-fit 同一思路）。此前页面按流式 px 排版，装进比 1280 窄的容器（分享页交付册 1152、交付册编辑预览约 992）时内容按原字号撑高，10 个空间的「方案概览」最后一行卡片会被页脚压住并裁切。
+- **适用出口**：客户分享页内嵌交付册 `ShareDeck`（桌面宽屏 `>860px` 启用 canvas；窄屏保持原有的单列流式版式与高度自适应）、管理端「方案交付册」预览舞台（同样仅在宽屏启用）。打印页 `/plan/doc-print`、全屏交互 PPT `PlanReader`、手机窄屏均走原路径，不受影响。
+- **本地验证**：前端 `vite build --mode prod` 通过；真实 Chrome 实测 1600×1000 分享页 8 张内嵌页 `main.scrollHeight - clientHeight = 0`（修复前方案概览溢出 77px）、编辑预览 `overflow=0`（修复前 77px）、打印 9 页 `overflow=0`、PlanReader 10 页 3D 交互正常、390×844 手机端仍为流式版式（`canvas=false`、无 transform）、0 console/pageerror；MCP `initialize` 返回 `serverInfo.version=1.0.9`。
+
 ## 1.0.8 (2026-12-19)
 
 验收剩余 7 项风险闭环（继续 1.0.x 小版本节奏，不新增第三方依赖、不新增库表，全库仍为 217 张）：

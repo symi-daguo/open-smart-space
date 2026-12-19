@@ -120,6 +120,7 @@
                 :index="previewIndex"
                 :total="numbering.total"
                 show-narration
+                :canvas="!isNarrow"
               />
             </div>
             <!--
@@ -172,7 +173,7 @@
 </template>
 
 <script setup lang="ts">
-import { computed, onMounted, ref } from 'vue'
+import { computed, onBeforeUnmount, onMounted, ref } from 'vue'
 import { useRoute } from 'vue-router'
 import { useMessage } from '@/hooks/web/useMessage'
 import {
@@ -374,9 +375,28 @@ const onPrint = async () => {
   window.open(`/plan/doc-print?id=${planId.value}`, '_blank')
 }
 
+/**
+ * 预览舞台在桌面端按 1280×720 设计画布缩放（v1.0.9）：
+ * 舞台宽度（约 994px）比设计稿窄，流式排版会把「方案概览」最后一行卡片顶到页脚上。
+ * 窄屏（≤860px）继续走 DocPagePreview 自带的流式版式。
+ */
+const isNarrow = ref(false)
+let narrowMq: MediaQueryList | null = null
+const onNarrowChange = (e: MediaQueryListEvent) => {
+  isNarrow.value = e.matches
+}
 onMounted(async () => {
+  if (typeof window !== 'undefined' && window.matchMedia) {
+    narrowMq = window.matchMedia('(max-width: 860px)')
+    isNarrow.value = narrowMq.matches
+    narrowMq.addEventListener('change', onNarrowChange)
+  }
   await loadThemes()
   await load()
+})
+onBeforeUnmount(() => {
+  narrowMq?.removeEventListener('change', onNarrowChange)
+  narrowMq = null
 })
 </script>
 

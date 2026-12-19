@@ -1,12 +1,12 @@
 # Open Smart Space · 开放智能空间平台
 
-**版本 1.0.8** · 面向智能家居与门店连锁场景的开源一体化运营平台：客户、产品、方案设计与 3D 演示、电子合同、项目施工、库存、采购、财务、售后、设备 IoT、知识库、Agent 授权、教务与活动、数据看板，以及可配置的白标品牌。
+**版本 1.0.9** · 面向智能家居与门店连锁场景的开源一体化运营平台：客户、产品、方案设计与 3D 演示、电子合同、项目施工、库存、采购、财务、售后、设备 IoT、知识库、Agent 授权、教务与活动、数据看板，以及可配置的白标品牌。
 
 > 本仓库是**独立开源版本**：不以任何商业品牌作为默认值，不含第三方商业模块或个人 / 生产数据。
 > 默认品牌为中性占位「智能空间平台 / 平台」，可在后台「平台设置 → 品牌白标」中修改，产品代码不依赖任何品牌字面量。
 
 [![License: AGPL v3](https://img.shields.io/badge/License-AGPL_v3-blue.svg)](LICENSE)
-[![Version](https://img.shields.io/badge/version-1.0.8-informational.svg)](CHANGELOG.md)
+[![Version](https://img.shields.io/badge/version-1.0.9-informational.svg)](CHANGELOG.md)
 
 ## 功能板块
 
@@ -71,7 +71,7 @@ open-smart-space/
 │   ├── 3d-digital-twin.md               3D 数字孪生：技术栈对比、家居/办公双风格、顶部机电、契约、交互与验证
 │   └── ha-digital-twin/                 数字孪生立项规格包（TwinManifest 0.2.0 Schema 与 UI 规格，已脱敏）
 ├── backend/                             后端（Maven 多模块，JDK 25，端口 48080）
-│   ├── pom.xml                          聚合根（revision = 1.0.8）
+│   ├── pom.xml                          聚合根（revision = 1.0.9）
 │   ├── LICENSE                          上游 ruoyi-vue-pro 的 MIT 许可
 │   ├── config/
 │   │   └── application-local.yaml.example   本地配置模板（仅占位，无密钥）

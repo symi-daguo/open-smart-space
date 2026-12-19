@@ -106,6 +106,12 @@ MCP 服务端把工具按板块归属，授权与开关取交集。完整协议�
 - 迁移脚本：`backend/sql/migrations/1.0.7.sql`（24 条语句，全部 `WHERE NOT EXISTS` / 条件 UPDATE 守卫，可整文件重复重放）；`backend/sql/init/03-schema.sql` 末尾与 `04-seed.sql` 同步新装路径。
 - 已知前置条件：知识库向量化需在「知识库设置」配置 embedding 服务（未配置时文档停在 status=4 并写 `error_msg`，上传本身不 500）；手工入库 `/saas/stock/in` 不回写采购单；客户池 keyword 暂未匹配公司名；`alert.aftersale` 规则默认仍为关闭，需在板块管理开启并选择售后类型。
 
+## 1.0.9 交付册 16:9 设计画布自适应缩放
+
+- **问题**：`DocPagePreview` 按 1280×720 固定字号排版，但分享页内嵌交付册（`ShareDeck`，纸面 1152 宽）与管理端交付册编辑预览（约 992 宽）把页面直接放进更窄的 16:9 容器，内容被撑高后「方案概览」第 3 行卡片与页脚重叠并被裁切。
+- **修复**：`DocPagePreview` 新增 `canvas` 属性——外层 `.dp-fit` 吃满容器，内层 `.dp` 锁 1280×720 并用 `ResizeObserver` 计算 `scale(var(--dp-scale))`；`ShareDeck` 与 `doc/index.vue` 在桌面宽屏（`>860px`）传 `:canvas="!isNarrow"`，窄屏与打印、`PlanReader` 维持原流式/固定框路径。
+- **影响面**：`DocPagePreview.vue` / `DocPagePreview.scss`、`ShareDeck.vue`、`doc/index.vue`；无接口、无库表、无迁移脚本。
+
 ## 1.0.8 关键词检索与业务闭环
 
 - **知识库关键词模式**：`KbEmbeddingConfigService.isReady()` 判定配置存在、启用且维度 1536；未就绪或 embedding 服务不可达时，`KbIndexService` 仍正常解析切块并写 `embedding=NULL` / `status=3` / `errorMsg=null`。`KbRetrieveService.keywordSearch` 采用中文 2-gram + 英文/数字词（停用词过滤、最多 8 token）生成词级 OR `ILIKE` 候选（LIMIT 200），Java 按命中词数 → 总出现次数 → id 排序，`score=null`；问答响应新增 `retrievalMode` / `retrievalModeLabel`；文档响应新增 `needsRebuild`（语义就绪 + 已就绪文档存在 NULL 向量分块），前端文档/问答/向量化配置页展示关键词模式与需重建提示；配置可用 embedding 后可重建补写向量并切回 `vector`。

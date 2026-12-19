@@ -238,3 +238,32 @@
     max-width: none;
   }
 }
+
+/* ============ 16:9 设计画布（v1.0.9） ============ */
+/*
+ * 外层占位：始终吃满调用方给的容器（阶段卡、册子纸张、打印页）。
+ * 不开 canvas 时什么都不做，内层 .dp 仍按 height:100% 流式排版（手机 / 打印 / PlanReader 的 1280×720 框）。
+ */
+.dp-fit {
+  position: relative;
+  width: 100%;
+  height: 100%;
+}
+
+/*
+ * 开 canvas 时：内层锁死 1280×720 设计尺寸，按容器宽度整体缩放（scale-to-fit）。
+ * 版式与全屏交互 PPT / PDF 完全一致，内容不会再因为容器变窄而把页脚顶出 16:9 的框。
+ */
+.dp-fit.is-canvas {
+  overflow: hidden;
+}
+
+.dp-fit.is-canvas > .dp {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 1280px;
+  height: 720px;
+  transform-origin: 0 0;
+  transform: scale(var(--dp-scale, 1));
+}
