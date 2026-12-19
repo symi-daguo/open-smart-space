@@ -2,6 +2,37 @@
 
 本项目遵循 [语义化版本](https://semver.org/lang/zh-CN/)。
 
+## 1.0.7 (2026-12-19)
+
+验收回归修复与基础主数据补齐（继续 1.0.x 小版本节奏，不新增第三方依赖、不新增库表，全库仍为 217 张）：
+
+- **P0 公开分享接口无 `tenant-id` 报 500**：`ModuleServiceImpl` 的 `loadSnapshot` / `updateModule` / `resetModules` mapper 查询全部包进 `TenantUtils.execute(tenantId, ...)`；此前板块过滤对无租户上下文的公开请求触发 `getRequiredTenantId()` NPE。兜底租户取 `saas.module.default-tenant-id`（默认 1）。公开方案分享、token 控制、PPTX 下载在未登录/无租户头下均返回 200。
+- **P1 种子与 1.0.7 迁移补齐**：新增 `backend/sql/migrations/1.0.7.sql`（全部 `WHERE NOT EXISTS` / 条件 UPDATE 守卫，整文件可反复重放），`04-seed.sql` 同步新库种子并修正菜单清理把有子菜单的分组一并删掉的缺陷（加子菜单存在守卫）：
+  - 补回 4 个孤儿菜单父级：**租户管理（181）**、**文件管理（193）**、**API 日志（88）**，并补齐超管角色授权（含租户列表 / 文件列表 / 访问日志 / 错误日志子菜单）；
+  - 文件存储主配置 `infra_file_config` id=1：DB 存储（`FileStorageEnum.DB`）、`master=true`、`config` 为带 `@class` 的 `DBFileClientConfig` JSON、domain 指向本地网关；上传、知识库入库、合同 PDF 不再 500；
+  - 电子合同模板 `ele_contract_template` id=107001（MB-DEMO-107001，内置 4 个占位字段 partyA / projectName / contractAmount / signDate）+ **PDF 底稿**与**演示印章**（`ele_seal` id=107201，印章图/底稿随种子以 bytea 写入并落 `infra_file_content`，无需外链），新建合同 → 生成 PDF → 下载 → 签署 → 验签全链路可用；
+  - 售后解决方式 3 条（现场调试完成 / 更换配件 / 远程指导解决，`crm_aftersale_solution` 107101~107103），完工、关单弹窗可正常选择；
+  - FMS 账套 id=107001（小企业会计准则、已初始化）+ 本位币 / 财务参数 / OWNER 成员 / 4 个凭证字（记收付转）+ 12 个标准科目模板与账套内科目；`03-schema.sql` 与迁移补齐 29 个 `fms_*_seq`（PG `INPUT` 主键走 `@KeySequence`），并修复 `YudaoSqlInjector` 未注册 `SelectForUpdateMethod` 导致 `selectOneForUpdate` 语句缺失的问题，凭证可正常录入（返回 id 10000001+）；
+  - IoT 中性演示数据：客户 / 项目 / 空间 / 虚拟网关实例（`virtual://ha-demo`）/ 温湿度与灯设备 / 严重级阈值告警规则（type=3, gt 30, level=3）。同步修复 `DeviceServiceImpl.fetchStateSnapshot`：`virtual://` 实例直接回读本地设备 state 快照（绕开真实 HA 的 token / URL 校验），每 60 秒扫描可产生 level=3 告警事件，并在开启 `alert.aftersale` 联动后自动建售后工单。
+- **P2 采购 → 库存闭环回写**：`PurchaseOrderServiceImpl.receiveIntoStock` 在入库同事务中回写采购单表头 `warehouse_id`（仅未指定仓库时）与明细 `received_qty`；`update-status` 条件闸门防重复入库，重复调用被拒且库存不翻倍。手工入库 `/saas/stock/in` 不回写采购单（避免双写）。
+- **P2 项目子页缺陷**：
+  - 19 位雪花 ID 精度：验收 / 巡检 / 派工等 `Number(route.query.projectId)` 改为字符串透传，大屏 `useScreenData`、`castToHall`、场景模板、个体授权等处的 `String(id)` 统一；列表查询携带的 `projectId` 与数据库原值完全一致；
+  - 巡检校验误报：巡检项「合格 / 不合格」单选布尔被序列化为字符串 `"true"/"false"`，改为本地三态 `'yes' / 'no' / null` 提交时再映射回 Boolean，合格项提交不再报「未填名称或未标记」；
+  - 板块联动售后类型 `typeId` 改用字符串规范化（`normalizeTypeId` + 下拉 `String(id)`），更新与回显不再丢精度。
+- **P2/P3 体验修复**：
+  - `PlanDesignerServiceImpl` 8 处 `ITEM_NOT_EXISTS` 异常补齐参数，不再出现 `{}` 占位报错；
+  - 点位文案占位符：方案编辑器客户选择提示改为「联系人 / 手机号 / 公司名」；
+  - 交互 PPT 控制条：`PlanReader` 根节点 `@pointerdown="wake"` 且控制条 `pointer-events` 恒为可点，静置淡出后可直接点击「下载 PPT」；
+  - 离线演示册 3D 快照预热：未访问过 3D 页就点下载时，plan-deck 主动将懒加载 iframe 置为 eager 并临时点亮所在页、等待 load + 缓冲后经 postMessage 快照桥抓取（每 400ms 重发直到响应或超时），离线 HTML 的 3D 页显示真实快照；深链 `#3` 直接落到对应页；
+  - 数据大屏空态：无已启用卡片时展示「大屏还没有展示卡片」引导 +「去配置大屏卡片」按钮（跳 `/screen/config`，新增静态路由保证不 404）；修复 `isOn` 在配置已拉取为空时仍默认全开的问题；
+  - 客户列表搜索 `name` 条件改为同时匹配 `company_name`（`CustomerMapper.selectPage` 独立 AND 块）；客户池 keyword 暂未扩展；
+  - 方案演示页 `viewer` 底部「分享给客户」按钮常显（`embed=twin` 嵌入模式隐藏）；
+  - 方案列表「更多」下拉与方案设计器顶栏新增「演示册」入口，`openPlanDeck.ts` 复用有效分享链接或自动创建 7 天演示分享后打开 `/plan-deck/`。
+- **JVM 内存参数**：本地 compose 的 `JAVA_OPTS` 调整为 `-Xms256m -Xmx640m -XX:MaxMetaspaceSize=192m -XX:ReservedCodeCacheSize=96m -XX:MaxDirectMemorySize=128m -XX:+UseG1GC -XX:+ExitOnOutOfMemoryError`，容器 `mem_limit` 保持 2g；重启后空闲约 1.09 GiB，全量 Chrome E2E 期间峰值约 1.38 GiB / 2 GiB。
+- **文档**：`README.md` 版本 / 徽章 / revision / 迁移列表更新；`docs/modules.md` 增加 1.0.7 修复与基础主数据说明；`docs/development.md` 迁移约定补充 1.0.7；`deploy/local/README.md` 补充 1.0.7 迁移覆盖范围与幂等说明；`docs/agent-mcp.md`、`application.yaml` 与 `AgentMcpService` 默认版本更新为 1.0.7。
+- **本地验证**：后端 JDK 25 全量打包通过、前端 `build:prod` 通过；`deploy/local/up.sh` 与 `verify.sh` 全过（217 张表、schema vs code 0 差异、ERROR 0 行）；1.0.7 迁移整文件重放 2 次幂等通过；API E2E **54/54**（P0 公开分享无租户头 9 次全 200、文件 / 知识库上传不再 500、合同生成 PDF→下载→签署→验签、售后完工关单、FMS 录凭证、采购入库回写 `warehouseId` / `receivedQty` / 库存流水且重复入库被拒、公司名搜索、虚拟网关 level=3 告警 + 联动建单）；真实 Chrome E2E **37/37**（4 个孤儿菜单页与侧栏分组、19 位 projectId 精确查询、巡检合格提交、联动 typeId 字符串回显、方案列表演示册入口、编辑器客户搜索、viewer 分享按钮、PPT 控制条淡出后可点、离线演示册 3D 快照预热、大屏空态与跳转配置页；0 pageerror / 0 console.error）。
+- **版本统一**：`VERSION`、Maven `revision`、前端各 `package.json`、`saas.agent.mcp.server-version` 统一升至 `1.0.7`。
+
 ## 1.0.6 (2026-12-18)
 
 跨模块聚合与板块联动（继续 1.0.x 小版本节奏，不新增任何第三方依赖）：

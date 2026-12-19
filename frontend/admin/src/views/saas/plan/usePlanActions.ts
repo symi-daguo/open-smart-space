@@ -2,6 +2,7 @@ import { ref } from 'vue'
 import { useRouter } from 'vue-router'
 import { useMessage } from '@/hooks/web/useMessage'
 import { deletePlan } from '@/api/saas/plan'
+import { openPlanDeck } from './openPlanDeck'
 
 /**
  * 方案列表的动作集合
@@ -119,6 +120,9 @@ export const usePlanActions = () => {
         break
       case 'export':
         goExport(row.planId)
+        break
+      case 'deck':
+        openPlanDeck(row.planId)
         break
       case 'delete':
         return await handleDelete(row.planId, row.name || row.planName)

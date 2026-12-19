@@ -318,6 +318,16 @@
             <el-button class="pv-view-quality" size="small" @click="cycleTier">{{ tierButtonText }}</el-button>
           </el-tooltip>
         </template>
+        <!--
+          「分享给客户」常显入口：原来只放在收起的侧栏底部，侧栏收起后看不到。
+          管理端演示态（无 shareToken）挂在视角切换条末尾；?token= 分享态与 embed 嵌入态不显示，保持只读/嵌入干净。
+        -->
+        <template v-if="!shareToken">
+          <i class="pv-view-sep"></i>
+          <el-button type="primary" size="small" class="pv-view-share" @click="shareVisible = true">
+            <Icon icon="mdi:share-variant-outline" :size="14" /><span>分享给客户</span>
+          </el-button>
+        </template>
       </div>
 
       <!-- 楼层切换（复用设计器那套，语义一致：ALL = 叠墙段） -->
@@ -725,7 +735,7 @@ async function onCast() {
   try {
     const sceneName = scenePlay.activeName.value || '本方案'
     const r: any = await castToHall({
-      planId: Number(planId.value),
+      planId: planId.value,
       ttsText: `现在为您演示${sceneName}`
     })
     const parts = [r?.tvOk ? '电视已切到演示页' : `电视未切换：${r?.tvMessage || '未知原因'}`]
@@ -1914,9 +1924,17 @@ onMounted(async () => {
   }
 
   .pv-view-reset,
-  .pv-view-quality {
+  .pv-view-quality,
+  .pv-view-share {
     height: 32px;
     padding: 0 12px;
+  }
+
+  .pv-view-share {
+    display: inline-flex;
+    gap: 6px;
+    align-items: center;
+    white-space: nowrap;
   }
 }
 

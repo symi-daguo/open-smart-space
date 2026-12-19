@@ -227,7 +227,7 @@ const route = useRoute()
 const router = useRouter()
 
 const loading = ref(false)
-const projectId = ref<number>()
+const projectId = ref<string | number | undefined>(undefined)
 const projectOptions = ref<ProjectVO[]>([])
 const dashboard = ref<DashboardProjectVO>()
 
@@ -354,8 +354,9 @@ onMounted(async () => {
   try {
     await loadProjects()
     // 支持从别处带 ?projectId= 直接进来；没有就选第一个项目，别让页面一进来是空的
-    const fromQuery = Number(route.query.projectId)
-    const exists = projectOptions.value.some((item) => item.id === fromQuery)
+    // 雪花 id 是 19 位，超过 JS 安全整数，必须原样透传字符串，不能 Number()
+    const fromQuery = route.query.projectId == null ? undefined : String(route.query.projectId)
+    const exists = !!fromQuery && projectOptions.value.some((item) => String(item.id) === fromQuery)
     projectId.value = exists ? fromQuery : projectOptions.value[0]?.id
   } finally {
     loading.value = false

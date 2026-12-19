@@ -33,7 +33,7 @@ cd deploy/local && bash verify.sh
 ## 数据库变更
 
 - 结构变更直接更新 `backend/sql/init/03-schema.sql`（开发库可用本地 PostgreSQL 导出的 schema 对齐）。
-- 已发布版本的增量变更另写一份幂等脚本 `backend/sql/migrations/<版本>.sql`（如 `1.0.6.sql` 建 `saas_linkage_rule`：`CREATE TABLE IF NOT EXISTS` + `DO $$ ... pg_constraint` 兜底约束），`deploy/local/up.sh` 每次启动按文件名顺序执行，新装与老库升级走同一份脚本。
+- 已发布版本的增量变更另写一份幂等脚本 `backend/sql/migrations/<版本>.sql`（如 `1.0.6.sql` 建 `saas_linkage_rule`：`CREATE TABLE IF NOT EXISTS` + `DO $$ ... pg_constraint` 兜底约束；`1.0.7.sql` 补菜单 / 文件存储 / 合同模板与底稿印章 / 售后解决方式 / FMS 序列与账套科目 / IoT 演示数据，全部 `WHERE NOT EXISTS` 或条件 UPDATE 守卫，整文件可反复重放），`deploy/local/up.sh` 每次启动按文件名顺序执行，新装与老库升级走同一份脚本。新增 PostgreSQL 序列（如 FMS 的 `fms_*_seq`）需同时写入 `03-schema.sql`（`CREATE SEQUENCE IF NOT EXISTS`）与对应迁移。
 - 菜单 / 角色 / 默认品牌属于种子数据，维护在 `backend/sql/init/04-seed.sql`。
 - 不要提交只适用于某一台服务器的临时修复 SQL 或个人账号数据。
 

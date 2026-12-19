@@ -148,6 +148,11 @@ async function loadTypes() {
   typeOptions.value = (await getTypeList().catch(() => [])) || []
 }
 
+/** 雪花 id 是 19 位，超过 JS 安全整数，提交前统一转字符串，不能 Number()/隐式转数字 */
+function normalizeTypeId(row: LinkageRuleVO): string | undefined {
+  return row.typeId == null || row.typeId === '' ? undefined : String(row.typeId)
+}
+
 /** 切换开关：开启前必须已有售后类型 */
 async function toggleLinkage(row: LinkageRuleVO) {
   const next = !row.enabled
@@ -157,7 +162,7 @@ async function toggleLinkage(row: LinkageRuleVO) {
   }
   savingLinkage.value = row.code
   try {
-    await ModuleApi.updateLinkageRule({ code: row.code, enabled: next, typeId: row.typeId })
+    await ModuleApi.updateLinkageRule({ code: row.code, enabled: next, typeId: normalizeTypeId(row) })
     ElMessage.success(`「${row.name}」已${next ? '开启' : '关闭'}`)
     await loadLinkage()
   } catch (e) {
@@ -172,7 +177,7 @@ async function toggleLinkage(row: LinkageRuleVO) {
 async function changeLinkageType(row: LinkageRuleVO) {
   savingLinkage.value = row.code
   try {
-    await ModuleApi.updateLinkageRule({ code: row.code, enabled: row.enabled, typeId: row.typeId })
+    await ModuleApi.updateLinkageRule({ code: row.code, enabled: row.enabled, typeId: normalizeTypeId(row) })
     ElMessage.success('已保存自动建单使用的售后类型')
     await loadLinkage()
   } catch (e) {
@@ -352,7 +357,7 @@ onMounted(() => {
                 v-for="t in typeOptions"
                 :key="t.id"
                 :label="t.status === 1 ? `${t.name}（已停用）` : t.name"
-                :value="t.id"
+                :value="String(t.id)"
               />
             </el-select>
             <div v-if="row.typeName && !row.typeId" class="code">

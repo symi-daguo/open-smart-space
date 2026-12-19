@@ -30,8 +30,8 @@ export interface LinkageRuleVO {
   description: string
   triggerDesc: string
   enabled: boolean
-  /** 自动建单使用的售后类型编号 */
-  typeId?: number
+  /** 自动建单使用的售后类型编号（雪花 id，字符串透传，禁止 Number 转换） */
+  typeId?: string | number
   typeName?: string
   triggerCount: number
   lastTriggerTime?: string
@@ -45,5 +45,5 @@ export interface LinkageRuleVO {
 export const getLinkageRuleList = () => request.get<LinkageRuleVO[]>({ url: '/saas/module/linkage/list' })
 
 /** 修改联动规则开关 / 自动建单售后类型 */
-export const updateLinkageRule = (data: { code: string; enabled: boolean; typeId?: number }) =>
+export const updateLinkageRule = (data: { code: string; enabled: boolean; typeId?: string | number }) =>
   request.put({ url: '/saas/module/linkage/update', data })

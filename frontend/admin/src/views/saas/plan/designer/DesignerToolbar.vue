@@ -139,6 +139,10 @@
       <el-button title="只读演示视图：视角可切、点设备就地控制" @click="emit('open-viewer')">
         <Icon icon="ep:view" class="mr-4px" />演示
       </el-button>
+      <!-- 演示册（HTML 静态页）：自动取/建分享 token 后新窗口打开 -->
+      <el-button title="打开 HTML 演示册（含 3D 快照，可下载离线版）" @click="emit('open-deck')">
+        <Icon icon="ep:reading" class="mr-4px" />演示册
+      </el-button>
       <!--
         3D 户型设计器（独立静态页 public/plan-studio/index.html）
         上游开源项目 house-plan-designer（MIT），本仓库只做品牌主色适配；
@@ -400,6 +404,7 @@ const emit = defineEmits<{
   /** 进入标定比例尺模式（画布上拉线） */
   (e: 'start-calibrate'): void
   (e: 'open-viewer'): void
+  (e: 'open-deck'): void
   (e: 'update:wallMaterial', v: string): void
   (e: 'update:wallThickness', v: number): void
   /** 导入外部设计器 JSON 成功，父组件需重拉方案数据 */

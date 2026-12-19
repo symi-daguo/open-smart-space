@@ -14,7 +14,7 @@
         <el-input v-model="form.name" placeholder="方案名称，例如：翡翠湾三居全屋智能" class="grow" />
         <el-select
           v-model="form.customerId"
-          placeholder="选择客户"
+          placeholder="联系人 / 手机号 / 公司名"
           filterable
           remote
           :remote-method="searchCustomer"

@@ -36,6 +36,7 @@
       @toggle-wall-mode="toggleWallMode"
       @start-calibrate="startCalibrate"
       @open-viewer="openViewer"
+      @open-deck="openDeck"
     />
 
     <div class="designer-body">
@@ -147,6 +148,7 @@ import {
   saveWall
 } from '@/api/saas/plan/designer'
 import PlanRequiredGuide from '../PlanRequiredGuide.vue'
+import { openPlanDeck } from '../openPlanDeck'
 import { useDesigner } from './useDesigner'
 import { useDesignerEdit } from './useDesignerEdit'
 
@@ -362,6 +364,9 @@ const openViewer = () => {
   }
   router.push({ path: '/plan/viewer', query: { id } })
 }
+
+/** 打开 HTML 演示册：自动取/建分享 token 后新窗口打开 */
+const openDeck = () => openPlanDeck(data.value?.planId || planId.value)
 
 /** 无 id 时的唯一出口：把用户送到能选方案的地方 */
 

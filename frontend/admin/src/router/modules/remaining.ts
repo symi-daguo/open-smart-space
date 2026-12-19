@@ -44,6 +44,14 @@ const remainingRouter: AppRouteRecordRaw[] = [
     meta: { hidden: true, title: '数据大屏', noCache: true }
   },
   {
+    // 大屏配置：与 /screen 一样放静态路由，保证任何已登录用户（含仅被授予配置入口的场景）
+    // 从大屏空态「去配置大屏卡片」跳转时不会落到 404；接口层仍按 saas:screen:config 权限校验
+    path: '/screen/config',
+    name: 'SaasScreenConfig',
+    component: () => import('@/views/saas/screen/config/index.vue'),
+    meta: { hidden: true, title: '大屏配置', noCache: true }
+  },
+  {
     // 交付册打印页：不套 Layout。
     // 编辑页 /plan/doc 在 Layout 里，打印会连顶栏页签一起印，且外壳
     // height:100% + overflow:hidden 会把第二页以后整段裁掉（客户版 PDF 踩过）

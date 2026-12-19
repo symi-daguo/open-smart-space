@@ -101,7 +101,12 @@ services:
       SPRING_DATA_REDIS_PORT: 6379
       SPRING_DATA_REDIS_PASSWORD: ${REDIS_PASSWORD}
       SPRING_BOOT_ADMIN_CLIENT_ENABLED: "false"
-      JAVA_OPTS: "-Xms256m -Xmx768m -XX:MaxMetaspaceSize=256m -XX:+UseG1GC -XX:+ExitOnOutOfMemoryError"
+      # JVM 内存预算（容器 mem_limit=2g 保持不变）：
+      # 堆 640m + 元空间 192m + 代码缓存 96m + 直接内存 128m，线程栈与 JVM/native 开销另约 150m，
+      # 峰值 RSS 估算约 1.18 GiB，留约 800m 给页缓存与瞬时高峰。
+      # 直接内存必须显式封顶：HotSpot 未设 MaxDirectMemorySize 时默认等于 Xmx，
+      # Netty/NIO 可把原生内存吃到该上限，是上一版 RSS 冲到 1.47 GiB 的主因之一。
+      JAVA_OPTS: "-Xms256m -Xmx640m -XX:MaxMetaspaceSize=192m -XX:ReservedCodeCacheSize=96m -XX:MaxDirectMemorySize=128m -XX:+UseG1GC -XX:+ExitOnOutOfMemoryError"
     volumes:
       - ../../backend/yudao-server/target/yudao-server.jar:/app/app.jar:ro
       - ./config:/app/config:ro

@@ -89,6 +89,23 @@ MCP 服务端把工具按板块归属，授权与开关取交集。完整协议�
 - 事务边界：联动建单在 `LinkageTicketCreator` 的 `REQUIRES_NEW` 独立事务中执行，失败只回滚联动自身、不影响验收 / 告警主流程，也不累计成功次数。
 - 自动建单的售后工单与其他工单走同一套流转（待派单 → 派单 → 接收 → 服务中 → 已完成），备注写明触发规则与来源单号，可追溯到验收单 / 告警规则。
 
+## 1.0.7 修复与基础主数据
+
+| 范围 | 变更 | 验证要点 |
+| --- | --- | --- |
+| 板块过滤（P0） | `ModuleServiceImpl` 的 `loadSnapshot / updateModule / resetModules` 查询在 `TenantUtils.execute(tenantId, ...)` 内执行，兜底租户 `saas.module.default-tenant-id` 默认 1 | 公开方案分享 / token 控制 / PPTX 下载无 `tenant-id` 头返回 200 |
+| 孤儿菜单 | 迁移补回 181 租户管理、193 文件管理、88 API 日志及其子菜单授权；`04-seed.sql` 清理块加「无子菜单」守卫 | 侧栏分组可见、4 个菜单路由可打开且非 404 |
+| 文件存储 | `infra_file_config` id=1：DB 存储、`master=true`、`config` 带 `@class` 的 `DBFileClientConfig` | 上传、知识库入库、合同底稿/印章读取不 500 |
+| 电子合同 | 模板 107001（4 个占位字段）+ 内置 PDF 底稿 + 印章 107201（随种子写入 `infra_file_content`） | 新建 → 生成 PDF → 下载 → 签署 → 验签通过 |
+| 售后解决方式 | `crm_aftersale_solution` 107101~107103 | 完工 / 关单弹窗可选择 |
+| FMS | 账套 107001 + 币种 / 参数 / OWNER 成员 / 凭证字 / 12 个标准科目；补 29 个 `fms_*_seq`；`YudaoSqlInjector` 注册 `SelectForUpdateMethod` | 科目可查、凭证可录 |
+| IoT 演示与告警 | 中性演示客户 / 项目 / 空间 / 虚拟网关实例（`virtual://ha-demo`）/ 设备 / 严重级阈值规则；`DeviceServiceImpl.fetchStateSnapshot` 对虚拟实例回读本地 state 影子表 | 每 60 秒扫描产生 level=3 事件；开启 `alert.aftersale` 且配售后类型后自动建工单 |
+| 采购 → 库存 | 采购入库同事务回写表头 `warehouse_id`（仅为空时）与明细 `received_qty`；状态条件闸门防重复入库 | 入库后表头/明细/库存/流水一致；重复入库被拒且不翻倍 |
+| 项目子页与前端 | 雪花 ID 字符串透传；巡检项三态单选；联动 `typeId` 字符串；客户公司名搜索；演示册入口与 3D 快照预热；大屏空态与 `/screen/config` 静态路由；viewer 分享按钮常显 | Chrome E2E 37/37 |
+
+- 迁移脚本：`backend/sql/migrations/1.0.7.sql`（24 条语句，全部 `WHERE NOT EXISTS` / 条件 UPDATE 守卫，可整文件重复重放）；`backend/sql/init/03-schema.sql` 末尾与 `04-seed.sql` 同步新装路径。
+- 已知前置条件：知识库向量化需在「知识库设置」配置 embedding 服务（未配置时文档停在 status=4 并写 `error_msg`，上传本身不 500）；手工入库 `/saas/stock/in` 不回写采购单；客户池 keyword 暂未匹配公司名；`alert.aftersale` 规则默认仍为关闭，需在板块管理开启并选择售后类型。
+
 ## 前端保留的上游源码说明
 
 `frontend/admin/src/views` 与 `src/components` 中仍保留少量上游 MIT 源码：

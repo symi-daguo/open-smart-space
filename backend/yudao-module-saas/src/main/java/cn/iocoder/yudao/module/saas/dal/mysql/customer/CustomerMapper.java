@@ -11,6 +11,7 @@ import com.baomidou.mybatisplus.core.conditions.query.QueryWrapper;
 import org.apache.ibatis.annotations.Mapper;
 import org.apache.ibatis.annotations.Param;
 import org.apache.ibatis.annotations.Select;
+import org.springframework.util.StringUtils;
 
 import java.time.LocalDateTime;
 import java.util.ArrayList;
@@ -46,15 +47,18 @@ public interface CustomerMapper extends BaseMapperX<CustomerDO> {
     List<CustomerDO> selectByIdsIncludeDeleted(@Param("ids") java.util.Collection<Long> ids);
 
     default PageResult<CustomerDO> selectPage(CustomerPageReqVO reqVO) {
-        LambdaQueryWrapperX<CustomerDO> wrapper = new LambdaQueryWrapperX<CustomerDO>()
-                .likeIfPresent(CustomerDO::getName, reqVO.getName())
-                .likeIfPresent(CustomerDO::getPhone, reqVO.getPhone())
-                .likeIfPresent(CustomerDO::getProjectName, reqVO.getProjectName())
-                .eqIfPresent(CustomerDO::getStatus, reqVO.getStatus())
-                .eqIfPresent(CustomerDO::getOwnerId, reqVO.getOwnerId())
-                .eqIfPresent(CustomerDO::getPoolStatus, reqVO.getPoolStatus())
-                .geIfPresent(CustomerDO::getNextFollowTime, reqVO.getFollowTimeBegin())
-                .leIfPresent(CustomerDO::getNextFollowTime, reqVO.getFollowTimeEnd());
+        LambdaQueryWrapperX<CustomerDO> wrapper = new LambdaQueryWrapperX<CustomerDO>();
+        // name 关键字同时匹配联系人姓名与公司名（方案新建弹窗输公司名也要能查到）；
+        // 包成独立 AND 块，否则 OR 会把后面 phone / status / 部门范围等条件一起短路掉。
+        wrapper.and(StringUtils.hasText(reqVO.getName()), w -> w.like(CustomerDO::getName, reqVO.getName())
+                .or().like(CustomerDO::getCompanyName, reqVO.getName()));
+        wrapper.likeIfPresent(CustomerDO::getPhone, reqVO.getPhone());
+        wrapper.likeIfPresent(CustomerDO::getProjectName, reqVO.getProjectName());
+        wrapper.eqIfPresent(CustomerDO::getStatus, reqVO.getStatus());
+        wrapper.eqIfPresent(CustomerDO::getOwnerId, reqVO.getOwnerId());
+        wrapper.eqIfPresent(CustomerDO::getPoolStatus, reqVO.getPoolStatus());
+        wrapper.geIfPresent(CustomerDO::getNextFollowTime, reqVO.getFollowTimeBegin());
+        wrapper.leIfPresent(CustomerDO::getNextFollowTime, reqVO.getFollowTimeEnd());
         // 「搜索字段」配置页开出来的筛选维度（crm_search_field.fieldKey 与这些字段同名）。
         // 每条都是 ifPresent 语义：业务员没填的维度不参与 SQL，不会把结果集意外收窄成空。
         // 面积用区间：客户填的是「100 ㎡左右」这种量级判断，精确等值没人用得上。

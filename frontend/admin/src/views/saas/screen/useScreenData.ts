@@ -72,7 +72,7 @@ export function useScreenData(projectId?: string | null) {
   }
 
   /** 卡片配置解析出来的取数参数 */
-  const cfgProjectId = ref<number | null>(null)
+  const cfgProjectId = ref<string | null>(null)
   const cfgDomains = ref<string[]>([])
 
   /**
@@ -83,13 +83,14 @@ export function useScreenData(projectId?: string | null) {
    * 得把接口拆成按卡片调用，那会把一个请求变成五六个，4核4G 上不划算。
    */
   function applyWidgetConfig(list: WidgetItem[]) {
-    let pid: number | null = null
+    let pid: string | null = null
     let domains: string[] = []
     for (const w of list) {
       if (!w.configJson) continue
       try {
         const cfg = JSON.parse(w.configJson)
-        if (pid == null && cfg.projectId) pid = Number(cfg.projectId)
+        // 雪花 id 是 19 位，超过 JS 安全整数，保留字符串透传，不能 Number()
+        if (pid == null && cfg.projectId) pid = String(cfg.projectId)
         if (!domains.length && Array.isArray(cfg.domains)) domains = cfg.domains
       } catch { /* 配错了就当没配，不影响其他卡片 */ }
     }
@@ -97,9 +98,10 @@ export function useScreenData(projectId?: string | null) {
     cfgDomains.value = domains
   }
 
-  /** 组件是否要显示；配置还没拉到时默认显示（避免首屏空白） */
+  /** 配置是否已拉到；未拉到前默认全显（避免首屏空白），拉到空配置则全部关闭以展示空状态引导 */
+  const widgetsLoaded = ref(false)
   function isOn(key: string) {
-    if (!enabledKeys.value.size) return true
+    if (!widgetsLoaded.value) return true
     return enabledKeys.value.has(key)
   }
 
@@ -145,6 +147,7 @@ export function useScreenData(projectId?: string | null) {
         enabledKeys.value = new Set(w.map((x: WidgetItem) => x.key))
         applyWidgetConfig(w)
       }
+      widgetsLoaded.value = true
 
       // 2) 设备 + 能耗（免登录）
       // URL 上的 projectId 优先（便于临时看某个门店），否则用后台配的范围

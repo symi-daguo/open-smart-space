@@ -136,7 +136,7 @@ import { getProjectPage } from '@/api/saas/project'
 defineOptions({ name: 'SceneTemplateDialog' })
 
 const visible = defineModel<boolean>({ default: false })
-const emit = defineEmits<{ (e: 'applied', sceneId: number): void }>()
+const emit = defineEmits<{ (e: 'applied', sceneId: string | number): void }>()
 
 const message = useMessage()
 
@@ -197,7 +197,7 @@ const doApply = async () => {
     const sceneId = await applySceneTemplate(active.value.id, projectId.value)
     message.success('已生成草稿场景，确认绑定关系后再发布')
     visible.value = false
-    emit('applied', Number(sceneId))
+    emit('applied', sceneId)
   } catch (e: any) {
     message.error(e?.message || '应用失败')
   } finally {

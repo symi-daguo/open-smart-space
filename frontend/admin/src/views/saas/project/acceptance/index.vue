@@ -144,7 +144,7 @@ const queryParams = reactive({
   pageNo: 1,
   pageSize: 20,
   acceptanceNo: undefined as string | undefined,
-  projectId: undefined as number | undefined,
+  projectId: undefined as string | undefined,
   status: undefined as number | undefined
 })
 
@@ -186,7 +186,8 @@ const handleCancel = async (row: AcceptanceVO) => {
 
 onMounted(async () => {
   // 从项目列表「单据 → 验收单」跳过来时带 projectId，直接按项目过滤
-  const pid = Number(route.query.projectId)
+  // 雪花 id 是 19 位，超过 JS 安全整数，必须原样透传字符串，不能 Number()
+  const pid = route.query.projectId == null ? undefined : String(route.query.projectId)
   if (pid) queryParams.projectId = pid
   await getList()
   // 项目下拉一次性拉取（门店级数据量，100 条够用；搜索框仍可 filterable 本地过滤）

@@ -37,6 +37,6 @@ export const saveHallConfig = async (data: HallConfigVO) => {
 }
 
 /** 让电视打开方案演示页并播讲解词 */
-export const castToHall = async (data: { planId: number; ttsText?: string; instanceId?: number }) => {
+export const castToHall = async (data: { planId: string | number; ttsText?: string; instanceId?: number }) => {
   return await request.post<HallCastResult>({ url: '/saas/iot/hall/cast', data })
 }

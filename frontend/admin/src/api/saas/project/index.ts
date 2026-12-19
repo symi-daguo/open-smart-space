@@ -431,9 +431,9 @@ export interface InspectionItemVO {
 }
 
 export interface InspectionIssueVO {
-  id: number
-  inspectionId: number
-  projectId: number
+  id: string | number
+  inspectionId: string | number
+  projectId: string | number
   description: string
   dueDate?: string
   status: number
@@ -444,9 +444,9 @@ export interface InspectionIssueVO {
 }
 
 export interface InspectionVO {
-  id: number
+  id: string | number
   inspectionNo: string
-  projectId: number
+  projectId: string | number
   projectName?: string
   type: number
   typeLabel?: string
@@ -466,27 +466,27 @@ export interface InspectionVO {
 export const getInspectionPage = async (params: any) =>
   await request.get({ url: '/saas/project/inspection/page', params })
 
-export const getInspection = async (id: number): Promise<InspectionVO> =>
+export const getInspection = async (id: string | number): Promise<InspectionVO> =>
   await request.get({ url: '/saas/project/inspection/get', params: { id } })
 
-export const createInspection = async (data: { projectId: number; type: number; remark?: string }) =>
+export const createInspection = async (data: { projectId: string | number; type: number; remark?: string }) =>
   await request.post({ url: '/saas/project/inspection/create', data })
 
-export const updateInspection = async (data: { id: number; projectId: number; type: number; remark?: string }) =>
+export const updateInspection = async (data: { id: string | number; projectId: string | number; type: number; remark?: string }) =>
   await request.put({ url: '/saas/project/inspection/update', data })
 
 /** 提交巡检结果：不合格项由服务端自动生成整改项 */
 export const submitInspection = async (data: {
-  id: number
-  inspectorId?: number
+  id: string | number
+  inspectorId?: string | number
   inspectorName?: string
   inspectTime?: string
   conclusion?: string
   items: InspectionItemVO[]
 }) => await request.put({ url: '/saas/project/inspection/submit', data })
 
-export const updateInspectionIssue = async (issueId: number, status: number, recheckNo?: string, remark?: string) =>
+export const updateInspectionIssue = async (issueId: string | number, status: number, recheckNo?: string, remark?: string) =>
   await request.put({ url: '/saas/project/inspection/issue/update-status', params: { issueId, status, recheckNo, remark } })
 
-export const cancelInspection = async (id: number, reason?: string) =>
+export const cancelInspection = async (id: string | number, reason?: string) =>
   await request.put({ url: '/saas/project/inspection/cancel', params: { id, reason } })

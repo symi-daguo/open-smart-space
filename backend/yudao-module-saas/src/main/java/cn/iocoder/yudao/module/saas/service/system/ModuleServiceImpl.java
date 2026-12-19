@@ -1,6 +1,7 @@
 package cn.iocoder.yudao.module.saas.service.system;
 
 import cn.iocoder.yudao.framework.tenant.core.context.TenantContextHolder;
+import cn.iocoder.yudao.framework.tenant.core.util.TenantUtils;
 import cn.iocoder.yudao.module.saas.controller.admin.system.vo.ModuleRespVO;
 import cn.iocoder.yudao.module.saas.controller.admin.system.vo.ModuleUpdateReqVO;
 import cn.iocoder.yudao.module.saas.dal.dataobject.system.ModuleSettingDO;
@@ -97,31 +98,36 @@ public class ModuleServiceImpl implements ModuleService {
             throw exception0(400, "「" + definition.name() + "」是核心板块，不能关闭");
         }
         Long tenantId = resolveTenantId();
-        ModuleSettingDO existing = moduleSettingMapper.selectByTenantIdAndCode(tenantId, reqVO.getCode());
-        if (existing == null) {
-            ModuleSettingDO row = new ModuleSettingDO();
-            row.setTenantId(tenantId);
-            row.setModuleCode(reqVO.getCode());
-            row.setEnabled(reqVO.getEnabled());
-            row.setSort(reqVO.getSort());
-            try {
-                moduleSettingMapper.insert(row);
-            } catch (DuplicateKeyException e) {
-                // 并发下两个请求同时插入，唯一索引兜底，退化为更新
-                existing = moduleSettingMapper.selectByTenantIdAndCode(tenantId, reqVO.getCode());
-                if (existing == null) {
-                    throw e;
+        // 无租户上下文（公开分享页等）时，租户拦截器要求上下文非空；这里临时把上下文绑到解析出的租户上，
+        // 查询/写入结束后由 TenantUtils 在 finally 恢复外层上下文，外层已有租户不受影响。
+        TenantUtils.execute(tenantId, () -> {
+            ModuleSettingDO existing = moduleSettingMapper.selectByTenantIdAndCode(tenantId, reqVO.getCode());
+            if (existing == null) {
+                ModuleSettingDO row = new ModuleSettingDO();
+                row.setTenantId(tenantId);
+                row.setModuleCode(reqVO.getCode());
+                row.setEnabled(reqVO.getEnabled());
+                row.setSort(reqVO.getSort());
+                try {
+                    moduleSettingMapper.insert(row);
+                } catch (DuplicateKeyException e) {
+                    // 并发下两个请求同时插入，唯一索引兜底，退化为更新
+                    existing = moduleSettingMapper.selectByTenantIdAndCode(tenantId, reqVO.getCode());
+                    if (existing == null) {
+                        throw e;
+                    }
                 }
             }
-        }
-        if (existing != null) {
-            existing.setEnabled(reqVO.getEnabled());
-            if (reqVO.getSort() != null) {
-                existing.setSort(reqVO.getSort());
+            if (existing != null) {
+                existing.setEnabled(reqVO.getEnabled());
+                if (reqVO.getSort() != null) {
+                    existing.setSort(reqVO.getSort());
+                }
+                moduleSettingMapper.updateById(existing);
             }
-            moduleSettingMapper.updateById(existing);
-        }
-        invalidate(tenantId);
+            invalidate(tenantId);
+            return null;
+        });
         log.info("[module] 租户 {} 板块 {} -> enabled={}, sort={}", tenantId, reqVO.getCode(),
                 reqVO.getEnabled(), reqVO.getSort());
     }
@@ -130,8 +136,11 @@ public class ModuleServiceImpl implements ModuleService {
     @Transactional(rollbackFor = Exception.class)
     public void resetModules() {
         Long tenantId = resolveTenantId();
-        moduleSettingMapper.deleteByTenantId(tenantId);
-        invalidate(tenantId);
+        TenantUtils.execute(tenantId, () -> {
+            moduleSettingMapper.deleteByTenantId(tenantId);
+            invalidate(tenantId);
+            return null;
+        });
         log.info("[module] 租户 {} 板块开关已恢复默认", tenantId);
     }
 
@@ -210,7 +219,11 @@ public class ModuleServiceImpl implements ModuleService {
             enabled.put(definition.code(), definition.core() || definition.defaultEnabled());
             sort.put(definition.code(), definition.defaultSort());
         }
-        List<ModuleSettingDO> rows = moduleSettingMapper.selectListByTenantId(tenantId);
+        // 公开分享页（/admin-api/saas/plan/share/public/**）不带 tenant-id 头，进来时上下文为空；
+        // 缓存 30s 过期后的首个公开请求直接打 mapper，租户拦截器会因上下文为空抛 NPE（500）。
+        // 这里用 TenantUtils 把上下文临时绑到解析出的租户上执行查询，结束后恢复外层上下文。
+        List<ModuleSettingDO> rows = TenantUtils.execute(tenantId,
+                () -> moduleSettingMapper.selectListByTenantId(tenantId));
         for (ModuleSettingDO row : rows) {
             ModuleDefinition definition = ModuleRegistry.get(row.getModuleCode());
             if (definition == null) {

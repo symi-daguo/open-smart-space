@@ -16,7 +16,7 @@ import static cn.iocoder.yudao.framework.common.util.date.DateUtils.FORMAT_YEAR_
 @EqualsAndHashCode(callSuper = true)
 public class CustomerPageReqVO extends PageParam {
 
-    @Schema(description = "客户姓名（模糊）", example = "张")
+    @Schema(description = "客户姓名 / 公司名（模糊，同时匹配联系人姓名与公司主体）", example = "张")
     private String name;
 
     @Schema(description = "联系电话（模糊）", example = "138")

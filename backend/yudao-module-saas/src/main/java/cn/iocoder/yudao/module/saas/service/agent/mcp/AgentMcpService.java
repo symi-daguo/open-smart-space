@@ -68,7 +68,7 @@ public class AgentMcpService {
     @Value("${saas.agent.mcp.server-name:open-smart-space}")
     private String serverName;
 
-    @Value("${saas.agent.mcp.server-version:1.0.6}")
+    @Value("${saas.agent.mcp.server-version:1.0.7}")
     private String serverVersion;
 
     @Resource

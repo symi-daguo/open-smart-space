@@ -116,6 +116,15 @@
       </div>
     </section>
 
+    <!-- 无已配置卡片：主体全空白时给明确引导，避免看起来像页面崩了 -->
+    <div v-if="!loading && !needsToken && isEmpty" class="scr-token-tip">
+      <div class="scr-token-box">
+        <h2>大屏还没有展示卡片</h2>
+        <p>当前没有启用任何大屏组件。请先在大屏配置里勾选要展示的卡片（设备分布、设备状态、工单、待办等），保存后回到本页即可看到数据。</p>
+        <el-button v-if="loggedIn" type="primary" class="mt-12px" @click="goConfig">去配置大屏卡片</el-button>
+      </div>
+    </div>
+
     <!-- 未登录且地址没带 ?token=：不要把一排 0 当成「没数据」给电视看 -->
     <div v-if="needsToken" class="scr-token-tip">
       <div class="scr-token-box">
@@ -141,12 +150,15 @@
  * 数据每 60 秒自动拉一次。单接口失败不影响其他卡片（见 useScreenData）。
  */
 import { computed, ref, onMounted, onUnmounted } from 'vue'
+import { useRouter } from 'vue-router'
 import * as echarts from 'echarts'
 import { CountTo } from '@/components/CountTo'
 import { formatDate } from '@/utils/formatTime'
 import { useScreenData } from './useScreenData'
 
 defineOptions({ name: 'SaasScreen' })
+
+const router = useRouter()
 
 const route = window.location
 const params = new URLSearchParams(route.search)
@@ -223,6 +235,21 @@ function onDrop(targetKey: string) {
 
 /* 底部只剩一个面板时铺满 */
 const bottomSingle = computed(() => !(isOn('panel.aftersale') && loggedIn.value))
+
+/* 主体 / 底区是否有可见面板：与模板里 v-if 条件保持一致，用来判断「无卡片」空状态 */
+const mainVisible = computed(
+  () => isOn('chart.domain') || (isOn('chart.trend') && loggedIn.value) || isOn('panel.devices')
+)
+const bottomVisible = computed(
+  () => (isOn('panel.aftersale') && loggedIn.value) || isOn('panel.todo')
+)
+const isEmpty = computed(
+  () => kpiCards.value.length === 0 && !mainVisible.value && !bottomVisible.value
+)
+
+const goConfig = () => {
+  router.push({ path: '/screen/config' })
+}
 
 const kpiCards = computed(() => rawKpiCards.value.filter((k: any) => {
   // 组件开关（后台可改）

@@ -10254,3 +10254,36 @@ ALTER TABLE ONLY public.saas_linkage_rule
 
 CREATE UNIQUE INDEX IF NOT EXISTS uk_saas_linkage_rule_tenant_code
     ON public.saas_linkage_rule USING btree (tenant_id, rule_code) WHERE (deleted = 0);
+
+-- 4.5) FMS 主键序列（DO 使用 @KeySequence；PostgreSQL 下 id-type=NONE 会自动适配为 INPUT 走序列）
+--      起始值避开 1.0.7 种子内置的小号 id（107xxx），后续新建账套/科目/凭证不会撞主键
+CREATE SEQUENCE IF NOT EXISTS public.fms_account_set_seq START WITH 10000001;
+CREATE SEQUENCE IF NOT EXISTS public.fms_account_user_seq START WITH 10000001;
+CREATE SEQUENCE IF NOT EXISTS public.fms_assist_combination_seq START WITH 10000001;
+CREATE SEQUENCE IF NOT EXISTS public.fms_auxiliary_item_seq START WITH 10000001;
+CREATE SEQUENCE IF NOT EXISTS public.fms_auxiliary_type_seq START WITH 10000001;
+CREATE SEQUENCE IF NOT EXISTS public.fms_balance_sheet_config_seq START WITH 10000001;
+CREATE SEQUENCE IF NOT EXISTS public.fms_balance_sheet_report_seq START WITH 10000001;
+CREATE SEQUENCE IF NOT EXISTS public.fms_cash_flow_extend_config_seq START WITH 10000001;
+CREATE SEQUENCE IF NOT EXISTS public.fms_cash_flow_extend_data_seq START WITH 10000001;
+CREATE SEQUENCE IF NOT EXISTS public.fms_cash_flow_statement_config_seq START WITH 10000001;
+CREATE SEQUENCE IF NOT EXISTS public.fms_cash_flow_statement_report_seq START WITH 10000001;
+CREATE SEQUENCE IF NOT EXISTS public.fms_closing_period_seq START WITH 10000001;
+CREATE SEQUENCE IF NOT EXISTS public.fms_closing_seq START WITH 10000001;
+CREATE SEQUENCE IF NOT EXISTS public.fms_closing_template_seq START WITH 10000001;
+CREATE SEQUENCE IF NOT EXISTS public.fms_closing_voucher_seq START WITH 10000001;
+CREATE SEQUENCE IF NOT EXISTS public.fms_currency_seq START WITH 10000001;
+CREATE SEQUENCE IF NOT EXISTS public.fms_digest_seq START WITH 10000001;
+CREATE SEQUENCE IF NOT EXISTS public.fms_finance_indicator_seq START WITH 10000001;
+CREATE SEQUENCE IF NOT EXISTS public.fms_finance_parameter_seq START WITH 10000001;
+CREATE SEQUENCE IF NOT EXISTS public.fms_income_statement_config_seq START WITH 10000001;
+CREATE SEQUENCE IF NOT EXISTS public.fms_income_statement_report_seq START WITH 10000001;
+CREATE SEQUENCE IF NOT EXISTS public.fms_initial_balance_seq START WITH 10000001;
+CREATE SEQUENCE IF NOT EXISTS public.fms_report_template_seq START WITH 10000001;
+CREATE SEQUENCE IF NOT EXISTS public.fms_subject_seq START WITH 10000001;
+CREATE SEQUENCE IF NOT EXISTS public.fms_subject_template_seq START WITH 10000001;
+CREATE SEQUENCE IF NOT EXISTS public.fms_voucher_entry_seq START WITH 10000001;
+CREATE SEQUENCE IF NOT EXISTS public.fms_voucher_seq START WITH 10000001;
+CREATE SEQUENCE IF NOT EXISTS public.fms_voucher_template_category_seq START WITH 10000001;
+CREATE SEQUENCE IF NOT EXISTS public.fms_voucher_template_seq START WITH 10000001;
+CREATE SEQUENCE IF NOT EXISTS public.fms_voucher_word_seq START WITH 10000001;

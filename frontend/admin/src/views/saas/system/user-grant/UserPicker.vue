@@ -50,7 +50,7 @@ defineOptions({ name: 'SaasUserGrantUserPicker' })
 
 const props = defineProps<{
   /** 从用户管理页跳过来时带的员工编号 */
-  initialId?: number
+  initialId?: string | number
 }>()
 
 const emit = defineEmits(['select'])
@@ -58,7 +58,7 @@ const emit = defineEmits(['select'])
 const users = ref<UserOptionVO[]>([])
 const loading = ref(false)
 const keyword = ref('')
-const selectedId = ref<number | undefined>(undefined)
+const selectedId = ref<string | number | undefined>(undefined)
 
 const load = async () => {
   loading.value = true
@@ -72,7 +72,7 @@ const load = async () => {
 
 /** 选中的员工不在列表里时补一条占位，否则左侧一个高亮项都没有，看起来像没选中 */
 const ensureSelectedVisible = () => {
-  if (!selectedId.value || users.value.some((user) => user.id === selectedId.value)) {
+  if (!selectedId.value || users.value.some((user) => String(user.id) === String(selectedId.value))) {
     return
   }
   const placeholder: UserOptionVO = {
@@ -91,7 +91,7 @@ const select = (user: UserOptionVO) => {
 onMounted(async () => {
   selectedId.value = props.initialId
   await load()
-  const initial = users.value.find((user) => user.id === selectedId.value)
+  const initial = users.value.find((user) => String(user.id) === String(selectedId.value))
   if (initial) {
     emit('select', initial)
   }

@@ -16,6 +16,7 @@
     aria-modal="true"
     :aria-label="`方案交互 PPT，第 ${index + 1} 页，共 ${total} 页`"
     @mousemove="wake"
+    @pointerdown="wake"
     @touchstart.passive="onRootTouchStart"
     @touchend.passive="onTouchEnd"
   >
@@ -285,10 +286,16 @@ const notify = (msg: string) => {
   }, 2800)
 }
 
-/** 控制条：静止 2.5s 淡出；减少动效时不做淡入淡出，只瞬时切换 */
+/**
+ * 控制条：静止 2.5s 淡出；减少动效时不做淡入淡出，只瞬时切换。
+ *
+ * 指针事件始终保持 auto：淡出只是视觉透明，不阻断按钮点击。否则静止后第一次
+ * 点「下载 PPT / 关闭 / 翻页」会被 pointer-events:none 吞掉，必须先晃一下鼠标才生效。
+ * 顶/底条与中间舞台是兄弟节点，互不重叠，不会挡到 3D 舞台交互。
+ */
 const chromeStyle = computed(() => ({
   opacity: chrome.value ? 1 : 0,
-  pointerEvents: (chrome.value ? 'auto' : 'none') as 'auto' | 'none',
+  pointerEvents: 'auto' as const,
   transition: reduceMotion.value ? 'none' : 'opacity 220ms ease'
 }))
 const dotStyle = computed(() => (reduceMotion.value ? { transition: 'none' } : {}))

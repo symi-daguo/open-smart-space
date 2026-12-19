@@ -149,7 +149,8 @@ const formGrantType = ref(1)
 /** 从用户管理页的行操作跳过来时带 ?userId= */
 const initialUserId = computed(() => {
   const value = route.query.userId
-  return value ? Number(value) : undefined
+  // 雪花 id 是 19 位，超过 JS 安全整数，保留字符串透传，不能 Number()
+  return value == null ? undefined : String(value)
 })
 
 /** 树拍平：只有按钮权限点（type=3）参与统计 */

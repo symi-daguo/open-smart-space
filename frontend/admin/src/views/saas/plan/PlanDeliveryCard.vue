@@ -84,6 +84,7 @@
           </el-button>
           <template #dropdown>
             <el-dropdown-menu>
+              <el-dropdown-item command="deck">演示册（HTML）</el-dropdown-item>
               <el-dropdown-item command="doc">方案交付册</el-dropdown-item>
               <el-dropdown-item command="export">导出清单</el-dropdown-item>
               <el-dropdown-item command="cost">成本核算</el-dropdown-item>

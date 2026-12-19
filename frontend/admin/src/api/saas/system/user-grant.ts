@@ -4,7 +4,7 @@ import request from '@/config/axios'
 
 /** 员工下拉项（GET /saas/system/user-grant/user-options） */
 export interface UserOptionVO {
-  id: number
+  id: string | number
   username: string
   nickname?: string
   mobile?: string
@@ -79,11 +79,11 @@ export const getUserOptions = async (keyword?: string) => {
   return await request.get({ url: '/saas/system/user-grant/user-options', params: { keyword } })
 }
 
-export const getUserGrantList = async (userId: number) => {
+export const getUserGrantList = async (userId: string | number) => {
   return await request.get({ url: '/saas/system/user-grant/list', params: { userId } })
 }
 
-export const getGrantCandidates = async (userId: number) => {
+export const getGrantCandidates = async (userId: string | number) => {
   return await request.get({ url: '/saas/system/user-grant/candidates', params: { userId } })
 }
 
@@ -91,13 +91,13 @@ export const grantUserPermission = async (data: GrantSaveVO) => {
   return await request.post({ url: '/saas/system/user-grant/grant', data })
 }
 
-export const revokeUserGrant = async (userId: number, menuId: number) => {
+export const revokeUserGrant = async (userId: string | number, menuId: string | number) => {
   return await request.delete({
     url: '/saas/system/user-grant/revoke',
     params: { userId, menuId }
   })
 }
 
-export const getEffectivePermissions = async (userId: number) => {
+export const getEffectivePermissions = async (userId: string | number) => {
   return await request.get({ url: '/saas/system/user-grant/effective', params: { userId } })
 }

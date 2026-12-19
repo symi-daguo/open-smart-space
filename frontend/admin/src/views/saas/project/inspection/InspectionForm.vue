@@ -52,11 +52,11 @@
           <div class="item-head">
             <el-input v-model="item.name" maxlength="64" placeholder="巡检项名称，如「线管固定间距」" class="!w-260px" />
             <el-radio-group v-model="item.qualified">
-              <el-radio :value="true">合格</el-radio>
-              <el-radio :value="false">不合格</el-radio>
+              <el-radio value="yes">合格</el-radio>
+              <el-radio value="no">不合格</el-radio>
             </el-radio-group>
             <el-date-picker
-              v-if="item.qualified === false"
+              v-if="item.qualified === 'no'"
               v-model="item.dueDate"
               type="date"
               value-format="YYYY-MM-DD"
@@ -166,7 +166,7 @@ const mode = ref<'create' | 'edit' | 'view'>('create')
 const detail = ref<InspectionVO | null>(null)
 const formRef = ref()
 
-const form = ref<{ id?: number; projectId?: number; type: number; remark: string }>({
+const form = ref<{ id?: string | number; projectId?: string | number; type: number; remark: string }>({
   projectId: undefined,
   type: 1,
   remark: ''
@@ -182,8 +182,13 @@ const rules = {
  *
  * 不用 InspectionItemVO 直接当表单模型：它的 photos / remark 是可选的，
  * 而 UploadImgs 的 v-model 要 string[]、el-input 要 string，undefined 过不了类型检查。
+ *
+ * qualified 本地用三态字符串（yes / no / null），不直接绑布尔：el-radio 的原生 input
+ * 会把布尔 value 序列化成字符串 "true"/"false" 再回写 v-model，typeof 就不再是 boolean，
+ * 提交前再统一映射成真正的 Boolean 给后端。
  */
-type ItemRow = { name: string; qualified: boolean | null; remark: string; photos: string[]; dueDate?: string }
+type QualifiedChoice = 'yes' | 'no' | null
+type ItemRow = { name: string; qualified: QualifiedChoice; remark: string; photos: string[]; dueDate?: string }
 
 const items = ref<ItemRow[]>([])
 const submitForm = ref<{ inspectorName: string; inspectTime?: string; conclusion: string }>({
@@ -205,7 +210,7 @@ const removeItem = (index: number) => {
   items.value.splice(index, 1)
 }
 
-const open = async (m: 'create' | 'edit' | 'view', id?: number) => {
+const open = async (m: 'create' | 'edit' | 'view', id?: string | number) => {
   mode.value = m
   visible.value = true
   detail.value = null
@@ -218,7 +223,7 @@ const open = async (m: 'create' | 'edit' | 'view', id?: number) => {
   }
   loading.value = true
   try {
-    const data = await getInspection(id as number)
+    const data = await getInspection(id as string | number)
     detail.value = data
     form.value = { id: data.id, projectId: data.projectId, type: data.type, remark: data.remark || '' }
     submitForm.value = {
@@ -229,7 +234,7 @@ const open = async (m: 'create' | 'edit' | 'view', id?: number) => {
       // 待巡检的单子：把已存的项铺进编辑器（可能是上次没提交就关掉的草稿）
       items.value = (data.items || []).map((item) => ({
         name: item.name || '',
-        qualified: item.qualified ?? null,
+        qualified: item.qualified == null ? null : item.qualified ? 'yes' : 'no',
         remark: item.remark || '',
         photos: item.photos || [],
         dueDate: item.dueDate
@@ -250,7 +255,7 @@ const saveForm = async () => {
   saving.value = true
   try {
     const payload = {
-      projectId: form.value.projectId as number,
+      projectId: form.value.projectId as string | number,
       type: form.value.type,
       remark: form.value.remark || undefined
     }
@@ -260,9 +265,9 @@ const saveForm = async () => {
       visible.value = false
       emit('success')
       // 创建后直接进详情录入，省一次点击（与盘点单「建完进录入」同一套）
-      await open('view', id as number)
+      await open('view', id as string | number)
     } else {
-      await updateInspection({ id: form.value.id as number, ...payload })
+      await updateInspection({ id: form.value.id as string | number, ...payload })
       message.success('已保存')
       visible.value = false
       emit('success')
@@ -275,7 +280,7 @@ const saveForm = async () => {
 const handleSubmit = async () => {
   if (!detail.value) return
   // 「填了名称 + 标了合格/不合格」才算一条有效巡检项；有遗漏直接拒绝，不让后端返回第几个错了
-  const valid = items.value.filter((item) => item.name.trim() && typeof item.qualified === 'boolean')
+  const valid = items.value.filter((item) => item.name.trim() && item.qualified !== null)
   if (valid.length === 0) {
     message.error('至少录入一个巡检项，并标记是否合格')
     return
@@ -284,6 +289,14 @@ const handleSubmit = async () => {
     message.error('有巡检项未填名称或未标记是否合格')
     return
   }
+  // 本地三态字符串 → 后端真正的 Boolean；不合格项才带整改期限
+  const payloadItems = valid.map((item) => ({
+    name: item.name.trim(),
+    qualified: item.qualified === 'yes',
+    remark: item.remark || undefined,
+    photos: item.photos || [],
+    dueDate: item.qualified === 'no' ? item.dueDate : undefined
+  }))
   await message.confirm('提交巡检结果？提交后巡检项不可修改，不合格项会自动生成整改项。', '提交巡检')
   saving.value = true
   try {
@@ -292,7 +305,7 @@ const handleSubmit = async () => {
       inspectorName: submitForm.value.inspectorName || undefined,
       inspectTime: submitForm.value.inspectTime || undefined,
       conclusion: submitForm.value.conclusion || undefined,
-      items: valid
+      items: payloadItems
     })
     message.success('巡检结果已提交')
     visible.value = false

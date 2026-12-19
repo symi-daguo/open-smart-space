@@ -331,7 +331,34 @@ public class DeviceServiceImpl implements DeviceService {
 
     @Override
     public Map<String, String> fetchStateSnapshot(Long instanceId) {
-        HaInstanceDO instance = getInstanceRequired(instanceId);
+        if (instanceId == null) {
+            throw exception(DEVICE_INSTANCE_REQUIRED);
+        }
+        HaInstanceDO instance = haInstanceService.validateInstanceExists(instanceId);
+        /*
+         * 虚拟实例（virtual://）没有 HA 可回读、也不需要长期访问令牌：设备状态在控制时由
+         * HaVirtualDeviceService 直接写入 iot_device.state，这里直接以本地影子表作为快照。
+         * 必须先于令牌校验（getInstanceRequired 会因虚拟实例没有 access_token 直接抛错），
+         * 否则告警评估（AlertEvaluator.snapshotOf）整轮跳过设备规则，严重告警无法触发联动建单。
+         */
+        if (haVirtualDeviceService.isVirtual(instance.effectiveUrl())) {
+            List<DeviceDO> devices = deviceMapper.selectListByInstanceId(instanceId);
+            Map<String, String> snapshot = new HashMap<>(devices.size());
+            for (DeviceDO device : devices) {
+                if (StringUtils.hasText(device.getEntityId())) {
+                    snapshot.put(device.getEntityId(), device.getState());
+                }
+            }
+            log.debug("[fetchStateSnapshot] 实例 {} 是虚拟实例，使用本地状态 {} 个实体", instanceId, snapshot.size());
+            return snapshot;
+        }
+        // 真实 HA：沿用原来的令牌 / 地址校验
+        if (!StringUtils.hasText(instance.getAccessToken())) {
+            throw exception(DEVICE_TOKEN_MISSING);
+        }
+        if (!StringUtils.hasText(instance.effectiveUrl())) {
+            throw exception(DEVICE_SYNC_FAILED, "实例地址为空，请先到「HA 实例」里配置地址");
+        }
         List<JSONObject> states = fetchStateList(instance);
         Map<String, String> snapshot = new HashMap<>(states.size());
         for (JSONObject item : states) {

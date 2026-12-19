@@ -58,7 +58,7 @@ export const getSceneTemplateList = async (): Promise<SceneTemplateVO[]> => {
  *
  * 存在的意义是「先看再点」：不然用户点完应用才发现一半动作找不到设备。
  */
-export const previewSceneTemplate = async (templateId: number, projectId: number) => {
+export const previewSceneTemplate = async (templateId: string | number, projectId: string | number) => {
   return await request.get({
     url: '/saas/iot/scene-template/preview',
     params: { templateId, projectId }
@@ -66,7 +66,7 @@ export const previewSceneTemplate = async (templateId: number, projectId: number
 }
 
 /** 应用模板，返回生成的场景编号（草稿态） */
-export const applySceneTemplate = async (templateId: number, projectId: number) => {
+export const applySceneTemplate = async (templateId: string | number, projectId: string | number) => {
   return await request.post({
     url: '/saas/iot/scene-template/apply',
     data: { templateId, projectId }

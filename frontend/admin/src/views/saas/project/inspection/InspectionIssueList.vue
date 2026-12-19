@@ -59,7 +59,7 @@ defineProps<{ issues: InspectionIssueVO[] }>()
 const emit = defineEmits(['done'])
 const message = useMessage()
 
-const advance = async (issueId: number, status: number) => {
+const advance = async (issueId: string | number, status: number) => {
   await message.confirm(status === 2 ? '确认该整改项已整改？' : '确认该整改项已复检通过？', '整改项推进')
   await updateInspectionIssue(issueId, status)
   message.success('已更新')

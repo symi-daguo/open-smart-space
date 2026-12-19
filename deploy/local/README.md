@@ -42,7 +42,9 @@ docker compose -f deploy/local/compose.local.yml --env-file deploy/local/.env.lo
 1. `01-upstream.sql`：上游 ruoyi-vue-pro 基线表与系统数据
 2. `02-quartz.sql`：Quartz 表
 3. `03-schema.sql`：业务表结构（157 张表）
-4. `04-seed.sql`：本项目的菜单、角色、租户与中性默认品牌种子（含演示管理员 `admin / admin123`）
+4. `04-seed.sql`：本项目的菜单、角色、租户、中性默认品牌与 1.0.7 基础主数据种子（含演示管理员 `admin / admin123`）
+
+`backend/sql/migrations/` 下的增量迁移每次启动都会用 `psql -v ON_ERROR_STOP=1` 整文件重放，脚本自身幂等；1.0.7 迁移补齐孤儿菜单父级与超管授权、文件存储主配置（DB 存储 + `@class` 多态 JSON）、合同模板与内置 PDF 底稿 / 演示印章、售后解决方式、FMS 序列 / 账套 / 凭证字 / 标准科目、IoT 中性演示数据（虚拟网关实例 + 严重级告警规则）；全部语句带 `WHERE NOT EXISTS` 或条件 UPDATE 守卫，可安全重复重放。
 
 `up.sh` 结束前会执行 `python3 scripts/verify-schema.py` 校验 DO 与库表一致。
 

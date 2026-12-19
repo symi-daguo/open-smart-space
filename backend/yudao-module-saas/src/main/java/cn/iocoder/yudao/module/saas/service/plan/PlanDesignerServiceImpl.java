@@ -580,7 +580,7 @@ public class PlanDesignerServiceImpl implements PlanDesignerService {
         validatePosition(reqVO.getX(), reqVO.getY());
         PlanItemDO exists = planDesignerItemMapper.selectById(reqVO.getItemId());
         if (exists == null) {
-            throw exception(ITEM_NOT_EXISTS);
+            throw exception(ITEM_NOT_EXISTS, reqVO.getItemId());
         }
         validatePlanAccess(exists.getPlanId());
         updatePosition(reqVO.getItemId(), reqVO.getX(), reqVO.getY(), reqVO.getRotation(), reqVO.getIconKey());
@@ -720,7 +720,7 @@ public class PlanDesignerServiceImpl implements PlanDesignerService {
     public PlanItemControlRespVO controlItem(PlanItemControlReqVO reqVO) {
         PlanItemDO item = planDesignerItemMapper.selectById(reqVO.getItemId());
         if (item == null) {
-            throw exception(ITEM_NOT_EXISTS);
+            throw exception(ITEM_NOT_EXISTS, reqVO.getItemId());
         }
         validatePlanAccess(item.getPlanId());
         return doControl(item, reqVO, false, false);
@@ -742,11 +742,11 @@ public class PlanDesignerServiceImpl implements PlanDesignerService {
     public PlanItemControlRespVO controlItemForShare(Long planId, PlanItemControlReqVO reqVO, boolean demoOnly) {
         PlanItemDO item = planDesignerItemMapper.selectById(reqVO.getItemId());
         if (item == null) {
-            throw exception(ITEM_NOT_EXISTS);
+            throw exception(ITEM_NOT_EXISTS, reqVO.getItemId());
         }
         // token 是「允许看这一份」，不是「允许看这个租户」—— 点位必须属于这份方案
         if (!java.util.Objects.equals(item.getPlanId(), planId)) {
-            throw exception(ITEM_NOT_EXISTS);
+            throw exception(ITEM_NOT_EXISTS, reqVO.getItemId());
         }
         // 演示模式（mode=1）只让画面动，不下发真机
         return doControl(item, reqVO, true, demoOnly);
@@ -1062,7 +1062,7 @@ public class PlanDesignerServiceImpl implements PlanDesignerService {
     public void saveItemStyle(Long itemId, String iconKey, Integer pointSize) {
         PlanItemDO exists = planDesignerItemMapper.selectById(itemId);
         if (exists == null) {
-            throw exception(ITEM_NOT_EXISTS);
+            throw exception(ITEM_NOT_EXISTS, itemId);
         }
         validatePlanAccess(exists.getPlanId());
 
@@ -1090,7 +1090,7 @@ public class PlanDesignerServiceImpl implements PlanDesignerService {
     public void bindItemDevice(Long itemId, Long deviceId) {
         PlanItemDO exists = planDesignerItemMapper.selectById(itemId);
         if (exists == null) {
-            throw exception(ITEM_NOT_EXISTS);
+            throw exception(ITEM_NOT_EXISTS, itemId);
         }
         validatePlanAccess(exists.getPlanId());
 
@@ -1520,7 +1520,7 @@ public class PlanDesignerServiceImpl implements PlanDesignerService {
     public void deleteItem(Long id) {
         PlanItemDO exists = id == null ? null : planDesignerItemMapper.selectById(id);
         if (exists == null) {
-            throw exception(ITEM_NOT_EXISTS);
+            throw exception(ITEM_NOT_EXISTS, id);
         }
         validatePlanAccess(exists.getPlanId());
         // 物理删除，与 PlanService.deletePlan 里删明细的口径一致（明细表没有 deleted 列）

@@ -1589,7 +1589,9 @@
       b.dataset.go = String(i);
       dots.appendChild(b);
     }
-    state.idx = 0;
+    /* 支持 #3 这类深链直接落到对应页；越界回退到首页 */
+    var deep = parseInt((location.hash || '').replace('#', ''), 10);
+    state.idx = (deep >= 1 && deep <= totalPages()) ? deep - 1 : 0;
     paint();
   }
 
@@ -1712,12 +1714,57 @@
   }
 
   /* ================= 3D 快照桥（同源 iframe） ================= */
+
+  /**
+   * 确保 3D 页 iframe 已真正加载（含场景首帧就绪缓冲）。
+   *
+   * iframe 是翻到第 3 页时才懒加载的；若用户没翻过 3D 页就直接点「下载离线版」，
+   * 此时 `.three-live` 还没有 src，快照桥拿不到画面，离线 HTML 里就只剩兜底 SVG。
+   * 这里在下载前主动把 data-src 挂上、等 load 事件 + 一段首帧缓冲，再交给快照桥抓取。
+   * 超时/失败都 resolve(false)，不阻断离线下载。
+   */
+  function ensure3dFrameLoaded(timeout){
+    return new Promise(function(resolve){
+      var frame = document.querySelector('.three-live');
+      if(!frame){ resolve(false); return; }
+      if(frame.getAttribute('src')){ resolve(true); return; }
+      var dataSrc = frame.getAttribute('data-src');
+      if(!dataSrc){ resolve(false); return; }
+      var done = false;
+      var timer = setTimeout(function(){ finish(false); }, timeout || 5000);
+      function finish(ok){
+        if(done) return;
+        done = true;
+        clearTimeout(timer);
+        frame.removeEventListener('load', onLoad);
+        resolve(ok);
+      }
+      function onLoad(){
+        /* WebGL 上下文 / 场景首帧需要一点时间才稳定可抓，load 后再缓冲 1.2s */
+        setTimeout(function(){ finish(true); }, 1200);
+      }
+      /* iframe 带 loading="lazy" 且所在页 display:none 时不会发起请求：
+         先改为 eager 并临时点亮该页，保证可加载、可渲染、可抓取；下载结束后 paint() 复原 */
+      frame.setAttribute('loading', 'eager');
+      var slide = frame.closest ? frame.closest('.slide') : null;
+      if(slide && !slide.classList.contains('active')) slide.classList.add('active');
+      frame.addEventListener('load', onLoad);
+      frame.setAttribute('src', dataSrc);
+    });
+  }
+
   function requestFrameSnapshot(timeout){
     return new Promise(function(resolve){
       var frame = document.querySelector('.three-live');
       if(!frame || !frame.getAttribute('src') || !frame.contentWindow || location.protocol === 'file:'){ resolve(null); return; }
       var id = 'snap-' + Date.now() + '-' + Math.floor(Math.random() * 1e6);
       var done = false;
+      /* 宿主（viewer）的 message 监听是在数据加载完的 onMounted 里才挂上的：
+         冷启动/慢网时 iframe load 事件可能早于监听挂载，单次 postMessage 会石沉大海。
+         这里每 400ms 重发一次（同一 id，重复回复由 done 忽略），直到收到结果或超时。 */
+      var retry = setInterval(function(){
+        try{ frame.contentWindow && frame.contentWindow.postMessage({type:'twin-capture-request', id:id}, location.origin); }catch(err){}
+      }, 400);
       var timer = setTimeout(function(){ finish(null); }, timeout || 1800);
       function onMsg(e){
         if(e.origin !== location.origin) return;
@@ -1728,6 +1775,7 @@
       function finish(v){
         if(done) return;
         done = true;
+        clearInterval(retry);
         clearTimeout(timer);
         window.removeEventListener('message', onMsg);
         resolve(v && /^data:image\/(jpeg|png);base64,/.test(v) ? v : null);
@@ -1783,9 +1831,13 @@
     if(!state.raw) return;
     var btn = document.getElementById('btnDownload');
     if(btn){ btn.disabled = true; }
-    /* 若 3D 页已加载，先抓取实时 3D 画面固化进离线版；未加载/失败则退回方案渲染图 */
+    /* 先确保 3D iframe 已加载（没翻过 3D 页时主动拉起），再抓实时画面固化进离线版；
+       加载/抓取超时或失败都退回方案渲染图，不阻断下载。快照桥内部最多等约 6.5s 场景就绪 */
     var snapshot = null;
-    try { snapshot = await requestFrameSnapshot(2200); } catch(e){ snapshot = null; }
+    try {
+      await ensure3dFrameLoaded(12000);
+      snapshot = await requestFrameSnapshot(12000);
+    } catch(e){ snapshot = null; }
     var rawClone = JSON.parse(JSON.stringify(state.raw || {}));
     if(snapshot) rawClone._deck3dSnapshot = snapshot;
     var clone = document.documentElement.cloneNode(true);
@@ -1821,6 +1873,7 @@
     document.body.removeChild(a);
     setTimeout(function(){ URL.revokeObjectURL(url); }, 4000);
     if(btn){ btn.disabled = false; }
+    paint();
   }
 
   /* ================= 启动 ================= */
