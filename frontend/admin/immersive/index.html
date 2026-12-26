@@ -1,0 +1,178 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+<meta name="theme-color" content="#070a0e" />
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Crect width='24' height='24' rx='6' fill='%230b1016'/%3E%3Cpath d='M5 11 12 5l7 6v8a1 1 0 0 1-1 1h-4v-5h-4v5H6a1 1 0 0 1-1-1z' fill='none' stroke='%23ffc87a' stroke-width='1.6' stroke-linejoin='round'/%3E%3C/svg%3E" />
+
+<title>智能空间平台 HomePlan · 智能家居空间控制</title>
+<link rel="stylesheet" href="./src/styles.css" />
+</head>
+<body>
+<div class="app" id="app">
+  <header class="topbar">
+    <button class="rail-toggle" id="railToggle" aria-label="收起侧栏" aria-expanded="true" title="收起/展开侧栏（[）">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">
+        <rect x="3.5" y="4.5" width="17" height="15" rx="2.6"/>
+        <path d="M9.5 4.5v15"/>
+      </svg>
+    </button>
+
+    <div class="brand">
+      <span class="brand-mark" aria-hidden="true">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6">
+          <path d="M4 10.5 12 4l8 6.5V20a1 1 0 0 1-1 1h-4v-6H9v6H5a1 1 0 0 1-1-1z" stroke-linejoin="round"/>
+        </svg>
+      </span>
+      <div class="brand-text"><strong>智能空间平台</strong><span>HomePlan</span></div>
+    </div>
+
+    <div class="plan-title">
+      <h1 id="planName">大锅样板间</h1>
+      <p id="planMeta">三室两厅 · 138㎡ · 1F</p>
+    </div>
+
+    <div class="topbar-right">
+      <button class="top-icon" id="bgTop" title="上传装修平面图" aria-label="上传装修平面图">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">
+          <rect x="3.4" y="4.6" width="17.2" height="14.8" rx="2.4"/>
+          <path d="M3.4 15.2l4.6-4.2 3.6 3.2 3.2-2.8 4.8 4.4"/>
+          <circle cx="8.4" cy="9.2" r="1.3"/>
+        </svg>
+      </button>
+      <button class="top-icon" id="haTop" title="接入 Home Assistant" aria-label="接入 Home Assistant">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M4 12.4 12 5l8 7.4"/>
+          <path d="M6.4 11v8.2h11.2V11"/>
+          <circle cx="12" cy="15" r="1.5"/>
+        </svg>
+      </button>
+      <button class="top-icon" id="visualTop" title="画面 · 底图暗度 / 图标亮度" aria-label="画面设置" aria-expanded="false" aria-controls="visualPop">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M4 7h9M17 7h3M4 17h3M11 17h9"/>
+          <circle cx="15" cy="7" r="2.2"/>
+          <circle cx="9" cy="17" r="2.2"/>
+        </svg>
+      </button>
+      <span class="link-badge" id="linkBadge" data-state="connecting" title="数据通道">连接中</span>
+      <div class="env-readout">
+        <div class="env-item"><b id="outdoorTemp">21.4°</b><small>室外</small></div>
+        <div class="env-item"><b id="indoorTemp">23.8°</b><small>室内</small></div>
+        <div class="env-item"><b id="humidityVal">48%</b><small>湿度</small></div>
+        <div class="env-item weather"><b id="weatherText">多云</b><small id="clockText">19:08</small></div>
+      </div>
+      <div class="seg" id="viewSeg" role="tablist" aria-label="视图模式">
+        <button data-view="plan" class="active" role="tab">平面</button>
+        <button data-view="light" role="tab">灯光</button>
+        <button data-view="climate" role="tab">温感</button>
+      </div>
+    </div>
+  </header>
+
+  <aside class="rail" id="rail">
+    <div class="rail-block">
+      <div class="rail-head"><span>楼层</span><em>FLOOR</em></div>
+      <div class="floor-switch">
+        <button class="floor is-active" data-floor="1">1F<span>起居层</span></button>
+        <button class="floor is-locked" data-floor="2" title="P1 阶段支持多楼层">2F<span>锁定</span></button>
+      </div>
+    </div>
+
+    <div class="rail-block rail-rooms">
+      <div class="rail-head"><span>房间</span><em id="roomCount">9</em></div>
+      <ul class="room-list" id="roomList"></ul>
+    </div>
+
+    <div class="rail-block rail-env">
+      <div class="rail-head"><span>环境时间</span><em id="clockBig">19:08</em></div>
+      <input type="range" id="clockRange" class="time-range" min="0" max="24" step="0.05" value="19.13" aria-label="环境时间" />
+      <div class="time-scale"><span>06:00</span><span>12:00</span><span>18:00</span><span>24:00</span></div>
+      <p class="env-note" id="envNote">日落后 · 室内灯光自动接管</p>
+    </div>
+
+    <div class="rail-block rail-bg">
+      <div class="rail-head"><span>户型底图</span><em id="bgState">未上传</em></div>
+      <button class="bg-upload" id="bgUpload">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">
+          <rect x="3.4" y="4.6" width="17.2" height="14.8" rx="2.4"/>
+          <path d="M3.4 15.2l4.6-4.2 3.6 3.2 3.2-2.8 4.8 4.4"/>
+          <circle cx="8.4" cy="9.2" r="1.3"/>
+        </svg>
+        <span>上传装修平面图</span>
+      </button>
+      <div class="bg-actions" id="bgActions" hidden>
+        <button data-bg="calibrate">重新对齐</button>
+        <button data-bg="toggle" id="bgToggle">隐藏</button>
+        <button data-bg="remove">移除</button>
+      </div>
+      <p class="bg-hint" id="bgHint">JPG / PNG，也可直接拖到画布</p>
+    </div>
+  </aside>
+
+  <button class="rail-tab" id="railTab" aria-label="展开侧栏" hidden>
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M9 5.5 15.5 12 9 18.5"/></svg>
+  </button>
+
+  <main class="stage" id="stage">
+    <div class="stage-glow" aria-hidden="true"></div>
+    <svg id="plan" class="plan" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="智能家居平面图"></svg>
+    <div class="mobile-rooms" id="mobileRooms"></div>
+    <div class="stage-hint"><kbd>拖动</kbd> 平移 <i></i><kbd>滚轮</kbd> 缩放 <i></i><kbd>点击</kbd> 设备控制</div>
+    <div class="scene-bar" id="sceneBar"></div>
+  </main>
+
+  <aside class="sheet" id="sheet" aria-live="polite"></aside>
+
+  <div class="ha-modal" id="haModal" hidden></div>
+  <div class="toast" id="toast"></div>
+</div>
+
+<div class="calib-bar" id="calibBar" hidden>
+  <div class="calib-top">
+    <div class="calib-title"><b>对齐底图</b><span>拖动图片，让房间与户型框重合</span></div>
+    <div class="calib-tools">
+      <button data-cal="fit">自动贴合</button>
+      <button data-cal="rotate">旋转 90°</button>
+      <button data-cal="zoomout" aria-label="缩小">−</button>
+      <button data-cal="zoomin" aria-label="放大">+</button>
+    </div>
+  </div>
+  <div class="calib-body">
+    <label class="calib-field"><span>亮度</span><input type="range" id="calDim" min="30" max="110" value="82" /></label>
+    <div class="calib-field"><span>风格</span>
+      <div class="calib-seg" id="calMode">
+        <button data-mode="auto" class="active">自动</button>
+        <button data-mode="dark">深色</button>
+        <button data-mode="none">原图</button>
+      </div>
+    </div>
+    <div class="calib-field calib-vec" id="calVector"><span>矢量层</span>
+      <label class="calib-check"><input type="checkbox" data-vec="structure" />结构</label>
+      <label class="calib-check"><input type="checkbox" data-vec="furniture" />家具</label>
+      <label class="calib-check"><input type="checkbox" data-vec="labels" checked />标签</label>
+    </div>
+  </div>
+  <div class="calib-foot">
+    <button class="btn-ghost" data-cal="cancel">取消</button>
+    <button class="btn-primary" data-cal="done">完成</button>
+  </div>
+</div>
+<div class="visual-pop" id="visualPop" hidden>
+  <h2>画面</h2>
+  <p class="visual-sub">仅作用于户型底图与设备图标，不影响界面</p>
+  <div class="visual-row">
+    <div class="ctl-head"><span>底图暗度</span><b id="visualDimVal">38%</b></div>
+    <input type="range" id="visualDim" class="slider" min="0" max="0.75" step="0.01" value="0.38" aria-label="底图暗度" />
+  </div>
+  <div class="visual-row">
+    <div class="ctl-head"><span>图标亮度</span><b id="visualGlowVal">90%</b></div>
+    <input type="range" id="visualGlow" class="slider" min="0" max="1" step="0.01" value="0.9" aria-label="图标亮度" />
+  </div>
+  <button class="btn-ghost visual-reset" id="visualReset">恢复最佳</button>
+</div>
+<input type="file" id="bgFile" accept="image/*" hidden />
+
+<script type="module" src="./src/main.js"></script>
+</body>
+</html>

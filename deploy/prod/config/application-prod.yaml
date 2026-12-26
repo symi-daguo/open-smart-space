@@ -1,0 +1,119 @@
+# 生产环境配置（包外配置，不含任何明文口令，只引用环境变量）。
+# 用法：随 deploy/prod/docker-compose.yml 只读挂载到容器 /app/config/，
+# 启动参数 --spring.profiles.active=prod --spring.config.additional-location=file:/app/config/。
+# 与内置 application.yaml 按 key 合并；口令全部由 deploy/prod/.env 注入。
+
+# 接口文档（SpringDoc / Swagger UI / Knife4j）生产环境一律关闭；仅 prod 覆盖，不动内置 application.yaml。
+springdoc:
+  api-docs:
+    enabled: false
+  swagger-ui:
+    enabled: false
+
+knife4j:
+  enable: false
+
+# Actuator 监控端点：仅暴露 health，且不返回任何明细（不泄露数据库 / 磁盘 / 组件信息）。
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health
+  endpoint:
+    health:
+      show-details: never
+
+spring:
+  servlet:
+    multipart:
+      max-file-size: 64MB
+      max-request-size: 128MB
+  datasource:
+    dynamic:
+      primary: master
+      datasource:
+        master:
+          type: com.zaxxer.hikari.HikariDataSource
+          driver-class-name: org.postgresql.Driver
+          url: jdbc:postgresql://postgres:5432/${PG_DATABASE:saas}
+          username: ${PG_USERNAME:saas}
+          password: ${PG_PASSWORD:}
+      hikari:
+        minimum-idle: 4
+        maximum-pool-size: 30
+        connection-timeout: 30000
+        idle-timeout: 600000
+        max-lifetime: 1800000
+        connection-test-query: SELECT 1
+  data:
+    redis:
+      host: redis
+      port: 6379
+      database: 0
+      password: ${REDIS_PASSWORD:}
+  redis:
+    redisson:
+      config: |
+        singleServerConfig:
+          address: "redis://redis:6379"
+          database: 0
+          connectionMinimumIdleSize: 8
+          connectionPoolSize: 32
+          timeout: 3000
+          connectTimeout: 10000
+        password: "${REDIS_PASSWORD:}"
+        threads: 4
+        nettyThreads: 4
+  quartz:
+    auto-startup: true
+    job-store-type: jdbc
+    wait-for-jobs-to-complete-on-shutdown: true
+    jdbc:
+      initialize-schema: NEVER
+
+# 微信公众号 / 小程序（wx-java 必然实例化 WxMpService，缺 appid 会启动失败；未接入时留空即可）
+wx:
+  mp:
+    app-id: ${WX_MP_APP_ID:}
+    secret: ${WX_MP_SECRET:}
+    config-storage:
+      type: RedisTemplate
+      key-prefix: wx
+      http-client-type: HttpComponents
+  miniapp:
+    appid: ${WX_MINIAPP_APP_ID:}
+    secret: ${WX_MINIAPP_SECRET:}
+    config-storage:
+      type: RedisTemplate
+      key-prefix: wa
+      http-client-type: HttpComponents
+
+# 字段落库加密器的最后兜底密钥（fail-closed 默认空）：业务加密优先使用 SAAS_SECRET_KEY → HA_TOKEN_KEY → 本项，
+# 通常无需单独配置；三者都为空时加密字段无法加解密。轮换影响：更换实际使用的密钥后，此前用旧密钥加密落库的字段
+# 必须先用旧密钥导出、再用新密钥重写，否则无法解密。
+mybatis-plus:
+  encryptor:
+    password: ${MYBATIS_ENCRYPTOR_PASSWORD:}
+
+yudao:
+  captcha:
+    # 图形验证码默认关闭；公网开启须后端 CAPTCHA_ENABLE=true 且前端构建 VITE_APP_CAPTCHA_ENABLE=true，前后端同时验证登录。
+    enable: ${CAPTCHA_ENABLE:false}
+  api-encrypt:
+    # 接口报文加解密默认关闭；启用时 AES 密钥必须经环境变量注入，且前后端 / 客户端需同步约定算法与密钥。
+    enable: ${API_ENCRYPT_ENABLE:false}
+    request-key: ${API_ENCRYPT_REQUEST_KEY:}
+    response-key: ${API_ENCRYPT_RESPONSE_KEY:}
+  security:
+    mock-enable: false
+    permit-all-urls:
+      - /admin-api/saas/brand/get
+      - /admin-api/mp/open/**
+  access-log:
+    enable: true
+    sample-urls: "/admin-api/system/tenant/,/admin-api/system/user/,/admin-api/system/role/,/admin-api/system/permission/,/admin-api/infra/file/,/admin-api/saas/agent/,/admin-api/saas/iot/instance/,/admin-api/saas/iot/grant/,/admin-api/saas/iot/scene/"
+
+saas:
+  iot:
+    space-package:
+      storage-root: /app/data/space-packages

@@ -1,0 +1,66 @@
+/*
+ * SYMI 品牌视觉底座 token
+ *
+ * 全局 CSS 变量与通用 utility class。B/C 模块与新组件统一用 var() 引用，
+ * 不写死色值；深色主题下在 .dark 块回退到 Element Plus 暗色变量，保证可读性。
+ */
+
+:root {
+  /* 品牌与表面层级（视觉契约） */
+  --symi-brand: #2157ac;
+  --symi-bg: #f5f2ec;
+  --symi-surface: #fffdf9;
+  --symi-surface-2: #faf7f1;
+  --symi-border: #e6dfd3;
+  --symi-ink: #1f2937;
+  --symi-muted: #6b7280;
+  --symi-radius: 14px;
+  --symi-shadow: 0 8px 24px rgba(31, 41, 55, 0.08);
+
+  /* 品牌主色浅底（选中 / 悬停 pill 用） */
+  --symi-brand-light: color-mix(in srgb, var(--symi-brand) 10%, transparent);
+}
+
+.dark {
+  --symi-surface: var(--el-bg-color, #141414);
+  --symi-surface-2: var(--el-fill-color, #1d1e1f);
+  --symi-border: var(--el-border-color, #2c2c2c);
+  --symi-ink: var(--el-text-color-primary, #e5e7eb);
+  --symi-muted: var(--el-text-color-secondary, #9ca3af);
+  --symi-shadow: 0 8px 24px rgba(0, 0, 0, 0.45);
+  --symi-brand-light: color-mix(in srgb, var(--symi-brand) 22%, transparent);
+}
+
+/* 通用 utility：卡片表面 */
+.symi-surface-card {
+  background: var(--symi-surface);
+  border: 1px solid var(--symi-border);
+  border-radius: var(--symi-radius);
+  box-shadow: var(--symi-shadow);
+}
+
+/* 通用 utility：hero 数字（统计主数值） */
+.symi-hero-number {
+  color: var(--symi-ink);
+  font-size: 28px;
+  font-weight: 700;
+  line-height: 1.2;
+  font-variant-numeric: tabular-nums;
+}
+
+/* 通用 utility：安静辅助文案 */
+.symi-muted-text {
+  color: var(--symi-muted);
+}
+
+/* 减弱动效：尊重系统「减少动态效果」偏好，不影响必要的状态反馈 */
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}

@@ -1,0 +1,11 @@
+# GitHub 语言统计：上游底座与第三方前端产物不计入本项目语言分布；自研 frontend/admin/src 与 views/saas 正常计入。
+# 只做元数据标记，不设 eol —— 给已有 13k+ 文件加行尾归一化会触发全仓重写，违反低写盘红线。
+backend/vendor/** linguist-vendored
+frontend/admin/public/plan-studio/** linguist-vendored
+frontend/admin/public/twin-models/** linguist-vendored
+
+# 二进制资源不做文本 diff
+*.png binary
+*.jpg binary
+*.ttf binary
+*.jar binary

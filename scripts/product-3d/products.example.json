@@ -1,0 +1,118 @@
+{
+  "_说明": [
+    "产品 3D 模型批量生成清单 —— 把这份文件复制成 products.json 后填你自己的产品。",
+    "每个产品：name/model/size 必填；views 里给出你实际有的视角图片路径（相对本文件目录）。",
+    "size 单位统一用 mm（和数据库 plan_floorplan.furniture_json 的约定一致），脚本会自动换算成米。",
+    "shape 决定用哪种参数化模型：",
+    "  panel    面板类（开关/插座/温控/网关/中继器）—— 正面矩形面板 + 微弱倒角 + 指示灯/按键",
+    "  downlight 射灯/筒灯 —— 圆柱筒体 + 发光面",
+    "  strip    灯带 —— 长条带状体（用 size 的 w 当长度）",
+    "  motor    窗帘电机/轨道 —— 圆柱电机 + 长导轨",
+    "  box      通用方盒（不在上述分类的兜底）",
+    "先只填 1~2 个产品跑通，确认效果后再批量填全部 18 个。",
+    "views 的图片当前只用于人工比对外观（脚本会打印每张图是否存在）；几何由 size + shape 精确生成，不靠 AI 猜。",
+    "【字段语义】size: w=宽(面板横向), h=高(面板纵向), d=厚(垂直墙面方向)。例通用 86 型开关=宽86×高86×厚34.7mm。",
+    "【坐标约定】glTF 为 Y-up：导出后 (x,y,z)=(宽,高,厚)。校验器 --expect 顺序也是 宽,高,厚。"
+  ],
+  "products": [
+    {
+      "name": "86 型智能开关三开（POC 真实尺寸）",
+      "model": "OSS-86-SW3",
+      "category": "智能开关",
+      "size": {
+        "w": 86,
+        "h": 86,
+        "d": 34.7
+      },
+      "shape": "panel",
+      "color": "#F7F7F7",
+      "views": {
+        "front": "images/OSS-86-SW3-front.jpg",
+        "side": "images/OSS-86-SW3-side.jpg",
+        "back": "images/OSS-86-SW3-back.jpg"
+      },
+      "detail": {
+        "keys": 3,
+        "indicator": true,
+        "source": "公开资料：86×86×34.7mm, 面板7.9mm, 入墙21.2mm, 复合有机玻璃, 白色"
+      }
+    },
+    {
+      "name": "智能开关面板 三开",
+      "model": "OSS-001",
+      "category": "智能开关",
+      "size": {
+        "w": 86,
+        "d": 86,
+        "h": 12
+      },
+      "shape": "panel",
+      "color": "#F5F6F8",
+      "views": {
+        "front": "images/OSS-001-front.jpg",
+        "back": "images/OSS-001-back.jpg",
+        "left": "images/OSS-001-left.jpg",
+        "right": "images/OSS-001-right.jpg"
+      },
+      "detail": {
+        "keys": 3,
+        "indicator": true
+      }
+    },
+    {
+      "name": "嵌入式射灯 7W 3000K",
+      "model": "OSS-004",
+      "category": "智能照明",
+      "size": {
+        "w": 90,
+        "d": 90,
+        "h": 60
+      },
+      "shape": "downlight",
+      "color": "#FFFFFF",
+      "views": {
+        "front": "images/OSS-004-front.jpg",
+        "back": "images/OSS-004-back.jpg",
+        "left": "images/OSS-004-left.jpg"
+      },
+      "detail": {
+        "emissive": "#FFE0B2"
+      }
+    },
+    {
+      "name": "24V 双色温灯带 5米",
+      "model": "OSS-003",
+      "category": "智能照明",
+      "size": {
+        "w": 5000,
+        "d": 12,
+        "h": 8
+      },
+      "shape": "strip",
+      "color": "#FFF8E1",
+      "views": {
+        "front": "images/OSS-003-front.jpg"
+      },
+      "detail": {
+        "emissive": "#FFF3C4"
+      }
+    },
+    {
+      "name": "电动窗帘电机 静音",
+      "model": "OSS-005",
+      "category": "智能窗帘",
+      "size": {
+        "w": 260,
+        "d": 60,
+        "h": 60
+      },
+      "shape": "motor",
+      "color": "#E8EAED",
+      "views": {
+        "front": "images/OSS-005-front.jpg",
+        "side": "images/OSS-005-side.jpg"
+      },
+      "detail": {}
+    }
+  ]
+}

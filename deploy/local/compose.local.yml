@@ -1,0 +1,148 @@
+# 本地开发 / 验证编排（隔离、低内存、不刷日志、不反复写盘）
+#
+# 与生产编排的红线差异 —— 严禁反向复制到生产：
+#   archive_mode=off / wal_level=minimal / fsync=off / synchronous_commit=off
+#   / full_page_writes=off 只用于本机开发验证，断电会丢数据。
+#   Redis --appendonly no --save "" 同理。
+#   日志 driver=local + 10m x 2 有硬上限，不会撑满宿主盘。
+#
+# 项目名 open-smart-space-local / 卷 oss-* / 端口全部绑 127.0.0.1 高位端口，
+# 避免和本机其它开发栈冲突。
+
+name: open-smart-space-local
+
+x-logging: &default-logging
+  driver: local
+  options:
+    max-size: "10m"
+    max-file: "2"
+
+services:
+  postgres:
+    image: pgvector/pgvector:pg18
+    container_name: oss-local-postgres
+    restart: "no"
+    mem_limit: 512m
+    environment:
+      POSTGRES_DB: saas
+      POSTGRES_USER: saas
+      POSTGRES_PASSWORD: ${PG_PASSWORD:?required}
+      TZ: Asia/Shanghai
+      POSTGRES_INITDB_ARGS: "--data-checksums"
+    command: >
+      postgres
+      -c shared_buffers=128MB
+      -c effective_cache_size=512MB
+      -c work_mem=4MB
+      -c maintenance_work_mem=32MB
+      -c max_connections=20
+      -c wal_level=minimal
+      -c max_wal_senders=0
+      -c archive_mode=off
+      -c fsync=off
+      -c synchronous_commit=off
+      -c full_page_writes=off
+      -c checkpoint_timeout=30min
+    ports:
+      - "127.0.0.1:25432:5432"
+    volumes:
+      - oss-pg-data:/var/lib/postgresql
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U saas -d saas"]
+      interval: 5s
+      timeout: 3s
+      retries: 20
+    logging: *default-logging
+
+  redis:
+    image: redis:8.2-alpine
+    container_name: oss-local-redis
+    restart: "no"
+    mem_limit: 192m
+    command: >
+      redis-server
+      --requirepass ${REDIS_PASSWORD:?required}
+      --appendonly no
+      --save ""
+      --maxmemory 128mb
+      --maxmemory-policy allkeys-lru
+    ports:
+      - "127.0.0.1:26379:6379"
+    volumes:
+      - oss-redis-data:/data
+    healthcheck:
+      test: ["CMD", "redis-cli", "-a", "${REDIS_PASSWORD}", "--no-auth-warning", "ping"]
+      interval: 5s
+      timeout: 3s
+      retries: 20
+    logging: *default-logging
+
+  saas-server:
+    image: eclipse-temurin:25-jre
+    container_name: oss-local-server
+    restart: "no"
+    mem_limit: 2g
+    working_dir: /app
+    depends_on:
+      postgres:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+    environment:
+      TZ: Asia/Shanghai
+      SPRING_PROFILES_ACTIVE: local
+      DB_PASSWORD: ${PG_PASSWORD}
+      REDIS_PASSWORD: ${REDIS_PASSWORD}
+      MONGO_PASSWORD: ${REDIS_PASSWORD}
+      SPRING_DATASOURCE_DYNAMIC_DATASOURCE_MASTER_URL: jdbc:postgresql://postgres:5432/saas
+      SPRING_DATASOURCE_DYNAMIC_DATASOURCE_MASTER_USERNAME: saas
+      SPRING_DATASOURCE_DYNAMIC_DATASOURCE_MASTER_PASSWORD: ${PG_PASSWORD}
+      SPRING_DATA_REDIS_HOST: redis
+      SPRING_DATA_REDIS_PORT: 6379
+      SPRING_DATA_REDIS_PASSWORD: ${REDIS_PASSWORD}
+      SPRING_BOOT_ADMIN_CLIENT_ENABLED: "false"
+      # JVM 内存预算（容器 mem_limit=2g 保持不变）：
+      # 堆 640m + 元空间 192m + 代码缓存 96m + 直接内存 128m，线程栈与 JVM/native 开销另约 150m，
+      # 峰值 RSS 估算约 1.18 GiB，留约 800m 给页缓存与瞬时高峰。
+      # 直接内存必须显式封顶：HotSpot 未设 MaxDirectMemorySize 时默认等于 Xmx，
+      # Netty/NIO 可把原生内存吃到该上限，是上一版 RSS 冲到 1.47 GiB 的主因之一。
+      JAVA_OPTS: "-Xms256m -Xmx640m -XX:MaxMetaspaceSize=192m -XX:ReservedCodeCacheSize=96m -XX:MaxDirectMemorySize=128m -XX:+UseG1GC -XX:+ExitOnOutOfMemoryError"
+    volumes:
+      - ../../backend/yudao-server/target/yudao-server.jar:/app/app.jar:ro
+      - ./config:/app/config:ro
+      # 3D 空间包落盘目录（{root}/{tenantId}/{packageDbId}/）；绑定本地目录，不随容器重建丢失
+      - ./data/space-packages:/app/data/space-packages
+    command:
+      - bash
+      - -c
+      - exec java $${JAVA_OPTS} -jar /app/app.jar --spring.profiles.active=local --spring.config.additional-location=file:/app/config/ --server.port=48080
+    ports:
+      - "127.0.0.1:28080:48080"
+    healthcheck:
+      test: ["CMD", "bash", "-c", "exec 3<>/dev/tcp/127.0.0.1/48080"]
+      interval: 10s
+      timeout: 5s
+      retries: 20
+      start_period: 120s
+    logging: *default-logging
+
+  nginx:
+    image: nginx:1.29-alpine
+    container_name: oss-local-nginx
+    restart: "no"
+    mem_limit: 64m
+    depends_on:
+      - saas-server
+    ports:
+      - "127.0.0.1:28081:80"
+    volumes:
+      - ./nginx.local.conf:/etc/nginx/conf.d/default.conf:ro
+      # 构建产物只读挂载；不跑 Vite dev / HMR
+      - ../../frontend/admin/dist-prod:/usr/share/nginx/html:ro
+      - ../../frontend/apps/diagnosis/dist:/srv/diagnosis:ro
+      - ../../frontend/apps/promo:/srv/promo:ro
+    logging: *default-logging
+
+volumes:
+  oss-pg-data:
+  oss-redis-data:

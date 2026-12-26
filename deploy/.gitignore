@@ -1,0 +1,8 @@
+.env
+nginx/certs/
+*.log
+
+# 生产部署模板的运行期目录（证书 / 数据库与上传数据 / 备份）
+prod/certs/
+prod/data/
+prod/backups/

@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+  本地验证专用：只保留 ConsoleAppender。
+  jar 内置 logback-spring.xml 有 FILE + ASYNC RollingFileAppender（10MB x 7 天 / 300MB 上限），
+  会持续写容器文件系统。这里去掉文件落盘，日志全部交给 Docker 的 local 日志驱动，
+  由 compose 的 max-size=10m / max-file=2 做硬上限。
+-->
+<configuration>
+    <appender name="STDOUT" class="ch.qos.logback.core.ConsoleAppender">
+        <encoder>
+            <pattern>%d{yyyy-MM-dd HH:mm:ss.SSS} [%thread] %-5level %logger{50}:%L - %msg%n</pattern>
+        </encoder>
+    </appender>
+
+    <root level="INFO">
+        <appender-ref ref="STDOUT"/>
+    </root>
+</configuration>

@@ -1,0 +1,18 @@
+{
+  "name": "@saas/diagnosis",
+  "version": "1.1.7",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "vite",
+    "build": "vite build"
+  },
+  "dependencies": {
+    "vue": "3.5.44"
+  },
+  "devDependencies": {
+    "@vitejs/plugin-vue": "^6.0.0",
+    "vite": "^8.3.5"
+  },
+  "license": "AGPL-3.0-only"
+}

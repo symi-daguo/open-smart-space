@@ -1,0 +1,242 @@
+// ★ 运行时引导优先：smart-space 分享页带 token 进来时，用真实点位/场景覆盖内置演示数据。
+const __boot = typeof window !== 'undefined' ? window.__homeplanBoot : null;
+export const ICONS = {
+  light: '<path d="M12 3.2a5.9 5.9 0 0 0-3.4 10.7c.5.4.8 1 .8 1.6v.9h5.2v-.9c0-.6.3-1.2.8-1.6A5.9 5.9 0 0 0 12 3.2Z"/><path d="M9.8 19.4h4.4M10.6 21.4h2.8"/>',
+  cover: '<path d="M3.5 4.5h17M6.5 4.5v15M17.5 4.5v15"/><path d="M6.5 4.5c3.2 2.2 3.2 12.6 0 15M17.5 4.5c-3.2 2.2-3.2 12.6 0 15"/>',
+  climate: '<rect x="3.5" y="4.5" width="17" height="8.5" rx="2"/><path d="M7.5 9h9M7.2 16.6c.9-1.4 2.4-1.4 3.3 0M13.5 16.6c.9-1.4 2.4-1.4 3.3 0"/>',
+  camera: '<path d="M3.6 8.4 15.8 5.6l1.5 5.5L5.1 13.9z"/><path d="M6.2 14h12.2v5.6H6.2z"/><circle cx="17.4" cy="9.4" r="1.1"/>',
+  sensor: '<circle cx="12" cy="12" r="1.1" fill="currentColor" stroke="none"/><path d="M8.6 8.6a4.8 4.8 0 0 0 0 6.8M15.4 8.6a4.8 4.8 0 0 1 0 6.8"/><path d="M5.9 5.9a8.6 8.6 0 0 0 0 12.2M18.1 5.9a8.6 8.6 0 0 1 0 12.2"/>',
+  lock: '<path d="M7.2 10.6V8.2a4.8 4.8 0 0 1 9.6 0v2.4"/><rect x="4.8" y="10.6" width="14.4" height="10" rx="2.2"/><circle cx="12" cy="15.4" r="1.2" fill="currentColor" stroke="none"/>',
+  motion: '<circle cx="13.4" cy="4.6" r="1.7"/><path d="M11.6 8.4 9.4 13.6l3.2 1.7V21M11.6 8.4l4 2 1.8 4.4M9.4 21l1.9-5.4"/>',
+  media: '<rect x="3.6" y="4.6" width="16.8" height="14.8" rx="2.4"/><path d="M10.4 9.4 14.8 12l-4.4 2.6z"/>',
+  fan: '<circle cx="12" cy="12" r="1.6"/><path d="M12 10.4c0-3 .6-5.4 2.6-5.4 1.6 0 2.2 2.6-.4 4.6M13.6 12c3 0 5.4.6 5.4 2.6 0 1.6-2.6 2.2-4.6-.4M10.4 12c-3 0-5.4-.6-5.4-2.6 0-1.6 2.6-2.2 4.6.4M12 13.6c0 3-.6 5.4-2.6 5.4-1.6 0-2.2-2.6.4-4.6"/>',
+  switch: '<rect x="3.6" y="3.6" width="7.4" height="16.8" rx="2.4"/><rect x="13" y="3.6" width="7.4" height="16.8" rx="2.4"/><path d="M6.2 8.4h2.2M6.2 12h2.2M15.6 8.4h2.2M15.6 12h2.2"/>',
+  heat: '<path d="M12 20.4c3.4 0 6-2.5 6-5.7 0-4.2-4.2-6.4-6-10.7-1.8 4.3-6 6.5-6 10.7 0 3.2 2.6 5.7 6 5.7Z"/><path d="M12 16.8c1.3 0 2.3-1 2.3-2.2 0-1.6-1.6-2.5-2.3-4.2-.7 1.7-2.3 2.6-2.3 4.2 0 1.2 1 2.2 2.3 2.2Z"/>',
+  fresh: '<circle cx="12" cy="12" r="8.4"/><path d="M8.2 12c1.3-1.2 2.8-1.2 4.1 0s2.8 1.2 4.1 0"/><path d="M8.2 9.2c1.3-1.2 2.8-1.2 4.1 0s2.8 1.2 4.1 0M8.2 14.8c1.3-1.2 2.8-1.2 4.1 0s2.8 1.2 4.1 0"/>',
+};
+
+/**
+ * 灯：light.mode 决定面板与光色
+ *   single 单色（只有亮度）  cct 双色温  rgb 彩色  rgbcw 双色温 + 彩色
+ * 开关：switch.gangs 是键位名称数组，长度即键数（1/2/3/4/6/8）
+ * 窗帘：cover.kind = open（开合帘，左右对开）| roller（上下帘，卷动升降）
+ * 温控：climate.kind = ac（空调）| fresh（新风）| heat（地暖）
+ */
+export const DEVICES = __boot?.DEVICES || [
+  /* ---------------- 客厅 ---------------- */
+  { id: 'living.main', entityId: 'light.living_ceiling', name: '客厅主灯', room: 'living', type: 'light', x: 352, y: 612,
+    light: { mode: 'cct', cct: [2700, 6500] },
+    initial: { on: true, brightness: 72, temp: 3000, colorMode: 'white' } },
+  { id: 'living.floor', entityId: 'light.living_floor_lamp', name: '落地灯', room: 'living', type: 'light', x: 486, y: 748,
+    light: { mode: 'rgbcw', cct: [2200, 6500] },
+    initial: { on: true, brightness: 38, temp: 2600, color: '#ff9a4d', colorMode: 'color' } },
+  { id: 'living.strip', entityId: 'light.tv_wall_strip', name: '电视墙灯带', room: 'living', type: 'light', x: 330, y: 864,
+    light: { mode: 'rgb' },
+    initial: { on: true, brightness: 26, color: '#ff6b4a', colorMode: 'color' } },
+  { id: 'living.ac', entityId: 'climate.living_ac', name: '客厅空调', room: 'living', type: 'climate', x: 604, y: 508,
+    climate: { kind: 'ac' },
+    initial: { on: true, target: 25, mode: 'cool', fan: 'auto', current: 23.8 } },
+  { id: 'living.fresh', entityId: 'fan.living_fresh_air', name: '客厅新风', room: 'living', type: 'climate', x: 470, y: 900,
+    climate: { kind: 'fresh' },
+    initial: { on: true, fan: 'medium', co2: 612, pm25: 18, filter: 82 } },
+  { id: 'living.curtain', entityId: 'cover.living_curtain', name: '客厅窗帘', room: 'living', type: 'cover', x: 96, y: 752,
+    cover: { kind: 'open', axis: 'v', at: 60, from: 620, to: 880 },
+    initial: { position: 100 } },
+  { id: 'living.camera', entityId: 'camera.living_entry', name: '客厅摄像头', room: 'living', type: 'camera', x: 600, y: 892,
+    initial: { on: true, recording: false } },
+  { id: 'living.sensor', entityId: 'sensor.living_th', name: '温湿度', room: 'living', type: 'sensor', x: 92, y: 556,
+    initial: { temperature: 23.8, humidity: 48, battery: 86 } },
+  { id: 'living.switch4', entityId: 'switch.living_4gang', name: '客厅四键', room: 'living', type: 'switch', x: 116, y: 900,
+    switch: { gangs: ['主灯', '灯带', '氛围', '换气'] },
+    initial: { on: true, gangs: [true, true, false, false] } },
+  { id: 'living.speaker', entityId: 'media_player.voice_assistant_living', name: '智能音箱', room: 'living', type: 'media', x: 250, y: 530,
+    media: { kind: 'voice' },
+    initial: { on: true, volume: 35, listening: false, lastCmd: '', lastReply: '' } },
+
+  /* ---------------- 餐厅 ---------------- */
+  { id: 'dining.pendant', entityId: 'light.dining_pendant', name: '餐厅吊灯', room: 'dining', type: 'light', x: 495, y: 326,
+    light: { mode: 'cct', cct: [2200, 4000] },
+    initial: { on: true, brightness: 62, temp: 3000, colorMode: 'white' } },
+  { id: 'dining.switch2', entityId: 'switch.dining_2gang', name: '餐厅双键', room: 'dining', type: 'switch', x: 606, y: 440,
+    switch: { gangs: ['吊灯', '酒柜'] },
+    initial: { on: true, gangs: [true, false] } },
+
+  /* ---------------- 厨房 ---------------- */
+  { id: 'kitchen.light', entityId: 'light.kitchen_counter', name: '橱柜灯', room: 'kitchen', type: 'light', x: 196, y: 214,
+    light: { mode: 'single', tone: '#ffe3bd' },
+    initial: { on: true, brightness: 55, temp: 4000, colorMode: 'white' } },
+  { id: 'kitchen.switch1', entityId: 'switch.kitchen_1gang', name: '厨房单键', room: 'kitchen', type: 'switch', x: 308, y: 440,
+    switch: { gangs: ['厨房灯'] },
+    initial: { on: true, gangs: [true] } },
+
+  /* ---------------- 主卧 ---------------- */
+  { id: 'master.main', entityId: 'light.master_ceiling', name: '主卧吸顶灯', room: 'master', type: 'light', x: 818, y: 306,
+    light: { mode: 'cct', cct: [2700, 6500] },
+    initial: { on: false, brightness: 0, temp: 3000, colorMode: 'white' } },
+  { id: 'master.bedside', entityId: 'light.master_bedside', name: '床头灯', room: 'master', type: 'light', x: 700, y: 256,
+    light: { mode: 'rgbcw', cct: [2200, 6500] },
+    initial: { on: false, brightness: 0, temp: 2400, color: '#ffb066', colorMode: 'color' } },
+  { id: 'master.ac', entityId: 'climate.master_ac', name: '主卧空调', room: 'master', type: 'climate', x: 960, y: 204,
+    climate: { kind: 'ac' },
+    initial: { on: false, target: 26, mode: 'cool', fan: 'low', current: 24.1 } },
+  { id: 'master.heat', entityId: 'climate.master_floor_heat', name: '主卧地暖', room: 'master', type: 'climate', x: 930, y: 440,
+    climate: { kind: 'heat' },
+    initial: { on: false, target: 28, current: 21.4, mode: 'heat' } },
+  { id: 'master.curtain', entityId: 'cover.master_curtain', name: '主卧窗帘', room: 'master', type: 'cover', x: 818, y: 182,
+    cover: { kind: 'open', axis: 'h', at: 170, from: 700, to: 940 },
+    initial: { position: 20 } },
+  { id: 'master.switch3', entityId: 'switch.master_3gang', name: '主卧三键', room: 'master', type: 'switch', x: 666, y: 440,
+    switch: { gangs: ['主灯', '床头', '窗帘'] },
+    initial: { on: false, gangs: [false, false, true] } },
+
+  /* ---------------- 主卫 ---------------- */
+  { id: 'bath.light', entityId: 'light.master_bath_mirror', name: '镜前灯', room: 'masterBath', type: 'light', x: 1278, y: 244,
+    light: { mode: 'single', tone: '#fff2dc' },
+    initial: { on: false, brightness: 0, temp: 4000, colorMode: 'white' } },
+  { id: 'bath.heat', entityId: 'switch.master_bath_heat', name: '浴霸', room: 'masterBath', type: 'switch', x: 1088, y: 422,
+    switch: { gangs: ['取暖', '换气', '照明', '吹风'] },
+    initial: { on: false, gangs: [false, false, false, false] } },
+
+  /* ---------------- 次卧 ---------------- */
+  { id: 'bed2.main', entityId: 'light.bed2_ceiling', name: '次卧吸顶灯', room: 'bed2', type: 'light', x: 772, y: 726,
+    light: { mode: 'cct', cct: [2700, 6500] },
+    initial: { on: false, brightness: 0, temp: 3500, colorMode: 'white' } },
+  { id: 'bed2.desk', entityId: 'light.bed2_desk', name: '书桌灯', room: 'bed2', type: 'light', x: 762, y: 900,
+    light: { mode: 'cct', cct: [2700, 6500] },
+    initial: { on: true, brightness: 45, temp: 4500, colorMode: 'white' } },
+  { id: 'bed2.curtain', entityId: 'cover.bed2_roller', name: '次卧卷帘', room: 'bed2', type: 'cover', x: 700, y: 916,
+    cover: { kind: 'roller', axis: 'h', at: 940, from: 720, to: 920 },
+    initial: { position: 100 } },
+
+  /* ---------------- 书房 ---------------- */
+  { id: 'study.lamp', entityId: 'light.study_desk', name: '书房台灯', room: 'study', type: 'light', x: 1228, y: 792,
+    light: { mode: 'cct', cct: [2700, 5500] },
+    initial: { on: true, brightness: 48, temp: 3600, colorMode: 'white' } },
+  { id: 'study.curtain', entityId: 'cover.study_roller', name: '书房卷帘', room: 'study', type: 'cover', x: 1340, y: 640,
+    cover: { kind: 'roller', axis: 'v', at: 1380, from: 620, to: 880 },
+    initial: { position: 60 } },
+
+  /* ---------------- 走廊 ---------------- */
+  { id: 'hall.downlight', entityId: 'light.corridor_spot', name: '走廊筒灯', room: 'corridor', type: 'light', x: 900, y: 520,
+    light: { mode: 'cct', cct: [2700, 5000] },
+    initial: { on: true, brightness: 58, temp: 3000, colorMode: 'white' } },
+  { id: 'hall.switch6', entityId: 'switch.corridor_6gang', name: '走廊六键', room: 'corridor', type: 'switch', x: 1200, y: 520,
+    switch: { gangs: ['筒灯', '玄关', '阳台', '过道', '夜灯', '总控'] },
+    initial: { on: true, gangs: [true, false, false, false, false, false] } },
+  { id: 'hall.scene8', entityId: 'switch.scene_8gang', name: '八键场景面板', room: 'corridor', type: 'switch', x: 1040, y: 520,
+    switch: { gangs: ['回家', '离家', '观影', '就餐', '就寝', '全关', '会客', '阅读'] },
+    initial: { on: false, gangs: [false, false, false, false, false, false, false, false] } },
+  { id: 'hall.lock', entityId: 'lock.entry_door', name: '入户门锁', room: 'corridor', type: 'lock', x: 1362, y: 520,
+    initial: { locked: true } },
+  { id: 'hall.motion', entityId: 'binary_sensor.corridor_motion', name: '人体感应', room: 'corridor', type: 'motion', x: 704, y: 520,
+    initial: { detected: false, battery: 74 } },
+];
+
+export const SCENES = __boot?.SCENES || [
+  {
+    id: 'home', name: '回家', icon: '<path d="M3.5 11 12 4.2 20.5 11v9.3H3.5z"/><path d="M9.6 20.3v-5.4h4.8v5.4"/>',
+    desc: '门锁开启 · 玄关与客厅渐次亮起 · 空调预冷 · 新风开启',
+    steps: [
+      { id: 'hall.lock', s: { locked: false }, t: 0 },
+      { id: 'hall.downlight', s: { on: true, brightness: 90 }, t: 260 },
+      { id: 'living.main', s: { on: true, brightness: 78, temp: 3000 }, t: 520 },
+      { id: 'dining.pendant', s: { on: true, brightness: 66 }, t: 700 },
+      { id: 'living.curtain', s: { position: 100 }, t: 620 },
+      { id: 'living.ac', s: { on: true, target: 25, mode: 'cool' }, t: 900 },
+      { id: 'living.fresh', s: { on: true, fan: 'medium' }, t: 960 },
+      { id: 'living.strip', s: { on: true, brightness: 22, colorMode: 'color', color: '#ff6b4a' }, t: 760 },
+    ],
+  },
+  {
+    id: 'away', name: '离家', icon: '<path d="M14 4.2H5.5v15.6H14"/><path d="M11 12h9M17 8.6 20.4 12 17 15.4"/>',
+    desc: '全屋电器关闭 · 窗帘闭合 · 门锁上锁 · 摄像头布防',
+    steps: [
+      { id: 'living.main', s: { on: false }, t: 0 },
+      { id: 'living.floor', s: { on: false }, t: 70 },
+      { id: 'living.strip', s: { on: false }, t: 90 },
+      { id: 'dining.pendant', s: { on: false }, t: 140 },
+      { id: 'kitchen.light', s: { on: false }, t: 190 },
+      { id: 'study.lamp', s: { on: false }, t: 240 },
+      { id: 'hall.downlight', s: { on: false }, t: 300 },
+      { id: 'master.main', s: { on: false }, t: 330 },
+      { id: 'bed2.desk', s: { on: false }, t: 360 },
+      { id: 'living.ac', s: { on: false }, t: 400 },
+      { id: 'master.ac', s: { on: false }, t: 430 },
+      { id: 'master.heat', s: { on: false }, t: 440 },
+      { id: 'living.fresh', s: { on: false }, t: 450 },
+      { id: 'living.curtain', s: { position: 0 }, t: 480 },
+      { id: 'master.curtain', s: { position: 0 }, t: 520 },
+      { id: 'bed2.curtain', s: { position: 0 }, t: 540 },
+      { id: 'study.curtain', s: { position: 0 }, t: 560 },
+      { id: 'living.camera', s: { recording: true }, t: 640 },
+      { id: 'hall.lock', s: { locked: true }, t: 760 },
+    ],
+  },
+  {
+    id: 'movie', name: '观影', icon: '<rect x="3.5" y="5.5" width="17" height="13" rx="2"/><path d="M10.4 9.6 14.6 12l-4.2 2.4z"/>',
+    desc: '主灯压暗至 10% · 灯带转氛围红 · 窗帘全闭合',
+    steps: [
+      { id: 'living.main', s: { on: true, brightness: 10, temp: 2700, colorMode: 'white' }, t: 0 },
+      { id: 'living.floor', s: { on: true, brightness: 34, color: '#ff8a3d', colorMode: 'color' }, t: 180 },
+      { id: 'living.strip', s: { on: true, brightness: 20, color: '#ff4130', colorMode: 'color' }, t: 220 },
+      { id: 'study.lamp', s: { on: false }, t: 240 },
+      { id: 'bed2.desk', s: { on: false }, t: 260 },
+      { id: 'bath.light', s: { on: false }, t: 280 },
+      { id: 'dining.pendant', s: { on: false }, t: 300 },
+      { id: 'kitchen.light', s: { on: false }, t: 320 },
+      { id: 'hall.downlight', s: { on: true, brightness: 12 }, t: 340 },
+      { id: 'living.curtain', s: { position: 0 }, t: 380 },
+      { id: 'living.ac', s: { on: true, target: 24, fan: 'low' }, t: 520 },
+      { id: 'living.camera', s: { recording: false }, t: 560 },
+    ],
+  },
+  {
+    id: 'dinner', name: '就餐', icon: '<path d="M7 3.5v7.2M9.6 3.5v7.2M7 10.7c0 1.4.6 2.4 1.3 2.4s1.3-1 1.3-2.4M8.3 13.1v7.4"/><path d="M16.4 3.5c1.7 0 2.6 1.8 2.6 4s-.9 3.6-2.6 3.6v9.4"/>',
+    desc: '餐厅吊灯 85% · 厨房补光 · 客厅保留过渡光',
+    steps: [
+      { id: 'dining.pendant', s: { on: true, brightness: 85, temp: 3000 }, t: 0 },
+      { id: 'kitchen.light', s: { on: true, brightness: 62 }, t: 120 },
+      { id: 'living.main', s: { on: true, brightness: 42 }, t: 260 },
+      { id: 'living.floor', s: { on: true, brightness: 30 }, t: 320 },
+      { id: 'hall.downlight', s: { on: true, brightness: 45 }, t: 400 },
+      { id: 'living.curtain', s: { position: 100 }, t: 440 },
+    ],
+  },
+  {
+    id: 'sleep', name: '就寝', icon: '<path d="M20 14.4A8.4 8.4 0 0 1 9.6 4 8.6 8.6 0 1 0 20 14.4Z"/>',
+    desc: '客厅全关 · 主卧夜灯 5% · 门锁上锁 · 空调 26℃ · 地暖待机',
+    steps: [
+      { id: 'living.main', s: { on: false }, t: 0 },
+      { id: 'living.floor', s: { on: false }, t: 80 },
+      { id: 'living.strip', s: { on: false }, t: 100 },
+      { id: 'dining.pendant', s: { on: false }, t: 150 },
+      { id: 'kitchen.light', s: { on: false }, t: 200 },
+      { id: 'study.lamp', s: { on: false }, t: 240 },
+      { id: 'bed2.desk', s: { on: false }, t: 280 },
+      { id: 'master.main', s: { on: true, brightness: 5, temp: 2400 }, t: 340 },
+      { id: 'master.bedside', s: { on: true, brightness: 16, color: '#ff9a5c', colorMode: 'color' }, t: 420 },
+      { id: 'hall.downlight', s: { on: true, brightness: 8 }, t: 480 },
+      { id: 'master.curtain', s: { position: 0 }, t: 520 },
+      { id: 'bed2.curtain', s: { position: 0 }, t: 560 },
+      { id: 'living.ac', s: { on: false }, t: 600 },
+      { id: 'living.fresh', s: { on: false }, t: 620 },
+      { id: 'master.ac', s: { on: true, target: 26, fan: 'low' }, t: 660 },
+      { id: 'master.heat', s: { on: true, target: 28 }, t: 700 },
+      { id: 'hall.lock', s: { locked: true }, t: 780 },
+    ],
+  },
+  {
+    id: 'alloff', name: '全关', icon: '<path d="M12 3.6v8.2"/><path d="M17.6 6.4a7.8 7.8 0 1 1-11.2 0"/>',
+    desc: '一键关闭全部灯光与电器',
+    steps: [
+      ...['living.main', 'living.floor', 'living.strip', 'dining.pendant', 'kitchen.light', 'master.main', 'master.bedside', 'bath.light', 'bath.heat', 'bed2.main', 'bed2.desk', 'study.lamp', 'hall.downlight']
+        .map((id, i) => ({ id, s: { on: false }, t: i * 45 })),
+      { id: 'living.ac', s: { on: false }, t: 560 },
+      { id: 'master.ac', s: { on: false }, t: 600 },
+      { id: 'master.heat', s: { on: false }, t: 620 },
+      { id: 'living.fresh', s: { on: false }, t: 640 },
+    ],
+  },
+];
+
+export const WEATHER = { text: '多云', outdoor: 21.4 };

@@ -1,0 +1,124 @@
+.crop-sel {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.crop-sel__stage {
+  position: relative;
+  width: 100%;
+  overflow: hidden;
+  user-select: none;
+  background: var(--surface-subtle);
+  border: 1px solid var(--border-base);
+  border-radius: 8px;
+  cursor: crosshair;
+}
+
+.crop-sel__img {
+  display: block;
+  width: 100%;
+  max-width: 100%;
+  pointer-events: none;
+}
+
+.crop-sel__empty {
+  padding: 60px 0;
+  font-size: 13px;
+  color: var(--text-secondary);
+  text-align: center;
+}
+
+/* 框外压暗：让「裁掉的部分」一眼可见 */
+.crop-sel__mask {
+  position: absolute;
+  background: rgb(0 0 0 / 45%);
+  pointer-events: none;
+}
+
+.crop-sel__box {
+  position: absolute;
+  cursor: move;
+  border: 1px solid var(--el-color-primary);
+  box-shadow: 0 0 0 1px rgb(255 255 255 / 60%) inset;
+}
+
+/* 三分线：对位参考 */
+.crop-sel__grid {
+  position: absolute;
+  background: rgb(255 255 255 / 35%);
+  pointer-events: none;
+}
+.crop-sel__grid--v1 {
+  top: 0;
+  bottom: 0;
+  left: 33.33%;
+  width: 1px;
+}
+.crop-sel__grid--v2 {
+  top: 0;
+  bottom: 0;
+  left: 66.66%;
+  width: 1px;
+}
+.crop-sel__grid--h1 {
+  left: 0;
+  right: 0;
+  top: 33.33%;
+  height: 1px;
+}
+.crop-sel__grid--h2 {
+  left: 0;
+  right: 0;
+  top: 66.66%;
+  height: 1px;
+}
+
+.crop-sel__handle {
+  position: absolute;
+  /* z-index 必须高于框本身：框填满整张图时，右下角手柄的中心刚好压在框的边线上，
+     没有层级保证时 mousedown 会被框的「移动」处理器抢走，表现为「拖右下角没反应」 */
+  z-index: 2;
+  width: 12px;
+  height: 12px;
+  background: var(--el-color-primary);
+  border: 1px solid #fff;
+  border-radius: 2px;
+}
+
+/*
+ * 手柄必须**内嵌**在框里，不能外移。
+ *
+ * 原因（实测）：.crop-sel__stage 是 overflow:hidden，而框几乎铺满 stage
+ * （stage 788×526，框 786×524，只差 1px）。手柄一旦用负偏移外移，
+ * 必然超出 stage 被裁掉 —— elementFromPoint 显示中心命中的是 stage 而不是手柄，
+ * 表现就是「拖左上角、右下角完全没反应」，而拖四边中间是好的（那里不出界）。
+ *
+ * 内嵌到框内 0：手柄一定可点，且不同缩放下不会跑出可视区。
+ */
+.is-nw { top: 0; left: 0; cursor: nwse-resize; }
+.is-ne { top: 0; right: 0; cursor: nesw-resize; }
+.is-sw { bottom: 0; left: 0; cursor: nesw-resize; }
+.is-se { bottom: 0; right: 0; cursor: nwse-resize; }
+.is-n { top: 0; left: 50%; margin-left: -6px; cursor: ns-resize; }
+.is-s { bottom: 0; left: 50%; margin-left: -6px; cursor: ns-resize; }
+.is-w { left: 0; top: 50%; margin-top: -6px; cursor: ew-resize; }
+.is-e { right: 0; top: 50%; margin-top: -6px; cursor: ew-resize; }
+
+.crop-sel__bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.crop-sel__size {
+  font-size: 12px;
+  color: var(--text-secondary);
+}
+
+.crop-sel__ops {
+  display: flex;
+  gap: 6px;
+}

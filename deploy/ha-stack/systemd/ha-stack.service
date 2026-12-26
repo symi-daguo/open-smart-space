@@ -1,0 +1,20 @@
+[Unit]
+Description=Open Smart Space HA stack: Home Assistant + Mosquitto + Node-RED + Matter Hub (Docker)
+After=network-online.target docker.service
+Wants=network-online.target
+# Docker 版与可选轻量引擎版 unit 不能同时运行：它们启动同一批容器、
+# 绑定同一批宿主端口，先起来的一方拿到端口，另一方 crash-loop。
+# 启用一方时禁用另一方，避免同一台机器两个都启用。
+Conflicts=ha-stack-kiri.service
+
+[Service]
+Type=oneshot
+RemainAfterExit=yes
+WorkingDirectory=/opt/ha-stack
+Environment=STACK_DIR=/opt/ha-stack
+ExecStart=/usr/bin/docker compose up -d --no-build
+ExecStop=/usr/bin/docker compose down
+TimeoutStartSec=600
+
+[Install]
+WantedBy=default.target

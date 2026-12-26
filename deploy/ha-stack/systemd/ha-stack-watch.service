@@ -1,0 +1,18 @@
+[Unit]
+Description=Open Smart Space HA stack health watch (auto-fallback to Docker)
+
+[Service]
+Type=simple
+# 脚本通过 STACK_DIR 定位栈目录。安装时会改写 ExecStart 路径，
+# 但环境变量必须单独设置——否则脚本回退到内置默认 /opt/ha-stack，
+# 栈装在别处时会监控错目录。
+Environment=STACK_DIR=/opt/ha-stack
+ExecStart=/bin/bash /opt/ha-stack/scripts/watch.sh
+Restart=always
+RestartSec=30
+# 给脚本时间写出最后一行日志再被停止。
+KillSignal=SIGTERM
+TimeoutStopSec=20
+
+[Install]
+WantedBy=default.target

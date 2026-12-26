@@ -1,0 +1,881 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <meta name="referrer" content="no-referrer" />
+  <title>接待语音采集</title>
+  <style>
+    :root {
+      --bg: #f4f6f9;
+      --card: #ffffff;
+      --text: #1f2733;
+      --text-sub: #64748b;
+      --border: #e3e8ef;
+      --primary: #2563eb;
+      --primary-soft: #e8f0fe;
+      --danger: #dc2626;
+      --warning: #d97706;
+      --success: #16a34a;
+      --radius: 14px;
+      --safe-top: env(safe-area-inset-top, 0px);
+      --safe-bottom: env(safe-area-inset-bottom, 0px);
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    html, body { height: 100%; }
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC",
+        "Hiragino Sans GB", "Microsoft YaHei", sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      font-size: 15px;
+      line-height: 1.55;
+      -webkit-text-size-adjust: 100%;
+    }
+    .page {
+      max-width: 375px;
+      margin: 0 auto;
+      padding: calc(var(--safe-top) + 12px) 14px calc(var(--safe-bottom) + 16px);
+    }
+    .card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 16px;
+      margin-bottom: 14px;
+      box-shadow: 0 1px 2px rgba(16, 24, 40, 0.06);
+    }
+    .card h2 {
+      font-size: 15px;
+      font-weight: 600;
+      margin-bottom: 12px;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+    .meta {
+      font-size: 12px;
+      color: var(--text-sub);
+      word-break: break-all;
+    }
+    .field { margin-bottom: 12px; }
+    .field label {
+      display: block;
+      font-size: 13px;
+      color: var(--text-sub);
+      margin-bottom: 6px;
+    }
+    .field input[type="text"],
+    .field input[type="password"],
+    .field input[type="tel"],
+    .field textarea,
+    .field select {
+      width: 100%;
+      min-height: 44px;
+      padding: 10px 12px;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      background: #fbfcfe;
+      font-size: 15px;
+      color: var(--text);
+      outline: none;
+      -webkit-appearance: none;
+      appearance: none;
+    }
+    .field textarea { min-height: 88px; resize: vertical; line-height: 1.6; }
+    .field input:focus, .field textarea:focus { border-color: var(--primary); background: #fff; }
+    .row { display: flex; gap: 10px; }
+    .row .field { flex: 1; }
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      min-height: 44px;
+      padding: 0 18px;
+      border: 1px solid transparent;
+      border-radius: 10px;
+      font-size: 15px;
+      font-weight: 500;
+      cursor: pointer;
+      width: 100%;
+    }
+    .btn-primary { background: var(--primary); color: #fff; }
+    .btn-primary:disabled { background: #9db8ee; cursor: not-allowed; }
+    .btn-ghost { background: #fff; border-color: var(--border); color: var(--text); }
+    .btn-danger { background: #fef2f2; border-color: #fecaca; color: var(--danger); }
+    .btn-lg { min-height: 48px; font-size: 16px; }
+    .btn-sm { min-height: 36px; padding: 0 12px; font-size: 13px; width: auto; }
+    .hint { font-size: 12px; color: var(--text-sub); margin-top: 6px; }
+    .alert {
+      border-radius: 10px;
+      padding: 10px 12px;
+      font-size: 13px;
+      margin-bottom: 10px;
+    }
+    .alert-error { background: #fef2f2; color: #b91c1c; border: 1px solid #fecaca; }
+    .alert-warn { background: #fffbeb; color: #92400e; border: 1px solid #fde68a; }
+    .alert-info { background: #eff6ff; color: #1e40af; border: 1px solid #bfdbfe; }
+    .tag {
+      display: inline-flex;
+      align-items: center;
+      height: 24px;
+      padding: 0 10px;
+      border-radius: 999px;
+      font-size: 12px;
+      background: var(--primary-soft);
+      color: var(--primary);
+    }
+    .tag-warn { background: #fffbeb; color: var(--warning); }
+    .tag-ok { background: #f0fdf4; color: var(--success); }
+    .tag-err { background: #fef2f2; color: var(--danger); }
+    .rec-list { list-style: none; }
+    .rec-list li {
+      padding: 12px 0;
+      border-bottom: 1px solid var(--border);
+    }
+    .rec-list li:last-child { border-bottom: none; }
+    .rec-item { cursor: pointer; }
+    .rec-item .rec-name { font-weight: 500; margin-bottom: 2px; }
+    .rec-item .rec-sub { font-size: 12px; color: var(--text-sub); }
+    .empty { text-align: center; color: var(--text-sub); font-size: 13px; padding: 18px 0; }
+    .record-box {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 12px;
+      padding: 8px 0;
+    }
+    .record-dot {
+      width: 76px;
+      height: 76px;
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      background: var(--primary-soft);
+      color: var(--primary);
+      border: 1px solid #c7d7fb;
+    }
+    .record-dot.recording { background: #fef2f2; color: var(--danger); border-color: #fecaca; }
+    .record-time { font-size: 18px; font-variant-numeric: tabular-nums; color: var(--text); }
+    .file-pick {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      min-height: 44px;
+      border: 1px dashed var(--border);
+      border-radius: 10px;
+      color: var(--text-sub);
+      font-size: 14px;
+      cursor: pointer;
+      background: #fbfcfe;
+    }
+    .hidden { display: none !important; }
+    .summary-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px 12px;
+      margin-top: 8px;
+    }
+    .summary-grid .kv .k { font-size: 12px; color: var(--text-sub); }
+    .summary-grid .kv .v { font-size: 14px; word-break: break-all; }
+    .footer-note {
+      font-size: 12px;
+      color: var(--text-sub);
+      text-align: center;
+      padding: 4px 8px 10px;
+      line-height: 1.7;
+    }
+    .link-btn {
+      background: none;
+      border: none;
+      color: var(--primary);
+      font-size: 13px;
+      cursor: pointer;
+      padding: 4px 0;
+    }
+    .spacer { height: 6px; }
+  </style>
+</head>
+<body>
+  <div class="page">
+    <!-- 顶部：服务地址 + 已选接待 -->
+    <header class="card" id="topCard">
+      <div class="meta" id="serviceOrigin">服务地址：-</div>
+      <div id="selectedBox" class="hidden">
+        <div class="spacer"></div>
+        <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;">
+          <span class="tag" id="selTag">已选接待</span>
+          <span id="selName" style="font-weight:600;"></span>
+        </div>
+        <div class="summary-grid">
+          <div class="kv"><div class="k">接待单号</div><div class="v" id="selNo">-</div></div>
+          <div class="kv"><div class="k">联系电话</div><div class="v" id="selMobile">-</div></div>
+          <div class="kv"><div class="k">匹配客户ID</div><div class="v" id="selCustomerId">-</div></div>
+          <div class="kv"><div class="k">关联项目</div><div class="v" id="selProject">-</div></div>
+        </div>
+      </div>
+    </header>
+
+    <!-- 登录 -->
+    <section class="card" id="loginCard">
+      <h2>
+        <svg width="16" height="16" viewBox="0 0 16 16" fill="none" aria-hidden="true">
+          <path d="M2 8h8m0 0L7 5m3 3-3 3M10 3h3a1 1 0 0 1 1 1v8a1 1 0 0 1-1 1h-3" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"/>
+        </svg>
+        登录门店工作台
+      </h2>
+      <div id="loginAlert"></div>
+      <div class="field">
+        <label>租户号（一般无需修改）</label>
+        <input type="text" id="tenantInput" value="1" inputmode="numeric" />
+      </div>
+      <div class="field">
+        <label>账号</label>
+        <input type="text" id="usernameInput" autocomplete="username" placeholder="请输入账号" />
+      </div>
+      <div class="field">
+        <label>密码</label>
+        <input type="password" id="passwordInput" autocomplete="current-password" placeholder="请输入密码" />
+      </div>
+      <button class="btn btn-primary btn-lg" id="loginBtn">登录</button>
+    </section>
+
+    <!-- 选择接待 -->
+    <section class="card hidden" id="selectCard">
+      <h2>
+        <svg width="16" height="16" viewBox="0 0 16 16" fill="none" aria-hidden="true">
+          <circle cx="7" cy="7" r="4" stroke="currentColor" stroke-width="1.4"/>
+          <path d="m10.5 10.5 3 3" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"/>
+        </svg>
+        选择接待记录
+      </h2>
+      <div id="selectAlert"></div>
+      <div class="field">
+        <input type="text" id="keywordInput" placeholder="搜索客户姓名 / 电话 / 接待单号" />
+      </div>
+      <button class="btn btn-ghost" id="searchBtn">搜索</button>
+      <div id="recListBox" class="mt-12px">
+        <div class="empty">请先搜索或下方新建接待</div>
+      </div>
+
+      <div class="spacer"></div>
+      <div style="display:flex;align-items:center;gap:8px;">
+        <span style="flex:1;height:1px;background:var(--border);"></span>
+        <span class="meta">或快捷新建接待</span>
+        <span style="flex:1;height:1px;background:var(--border);"></span>
+      </div>
+      <div class="spacer"></div>
+      <div class="row">
+        <div class="field">
+          <label>客户姓名（必填）</label>
+          <input type="text" id="newName" placeholder="客户姓名" />
+        </div>
+        <div class="field">
+          <label>手机号</label>
+          <input type="tel" id="newMobile" placeholder="13800138000" />
+        </div>
+      </div>
+      <button class="btn btn-ghost" id="createBtn">新建并选中接待</button>
+    </section>
+
+    <!-- 录音 / 选文件 -->
+    <section class="card hidden" id="captureCard">
+      <h2>
+        <svg width="16" height="16" viewBox="0 0 16 16" fill="none" aria-hidden="true">
+          <rect x="6" y="1.5" width="4" height="8" rx="2" stroke="currentColor" stroke-width="1.4"/>
+          <path d="M3.5 7a4.5 4.5 0 0 0 9 0M8 11.5V14" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"/>
+        </svg>
+        采集录音
+      </h2>
+      <div id="captureAlert"></div>
+      <div class="record-box">
+        <div class="record-dot" id="recordDot" role="button" aria-label="开始或停止录音">
+          <svg width="30" height="30" viewBox="0 0 30 30" fill="none" aria-hidden="true">
+            <rect x="11" y="3" width="8" height="14" rx="4" stroke="currentColor" stroke-width="2"/>
+            <path d="M6 12a9 9 0 0 0 18 0M15 21v4" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>
+          </svg>
+        </div>
+        <div class="record-time" id="recordTime">00:00</div>
+        <div class="meta" id="recordState">点击麦克风开始录音</div>
+      </div>
+      <div class="spacer"></div>
+      <label class="file-pick" for="fileInput">
+        <svg width="18" height="18" viewBox="0 0 18 18" fill="none" aria-hidden="true">
+          <path d="M9 11V3m0 0L6 6m3-3 3 3" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+          <path d="M3 13v1.5A1.5 1.5 0 0 0 4.5 16h9a1.5 1.5 0 0 0 1.5-1.5V13" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/>
+        </svg>
+        <span id="fileLabel">选择本地音频文件</span>
+      </label>
+      <input type="file" id="fileInput" accept="audio/*" capture class="hidden" />
+      <div class="spacer"></div>
+      <div class="field">
+        <label>录音名称（可选）</label>
+        <input type="text" id="audioNameInput" placeholder="例如 到店客户需求沟通" />
+      </div>
+      <button class="btn btn-primary btn-lg" id="uploadBtn" disabled>上传并转写</button>
+      <div class="hint">转写过程约需数十秒，最长等待 120 秒；超时后可重新上传。</div>
+    </section>
+
+    <!-- 转写校对 -->
+    <section class="card hidden" id="transcriptCard">
+      <h2>
+        <svg width="16" height="16" viewBox="0 0 16 16" fill="none" aria-hidden="true">
+          <path d="M2 4h12M2 8h12M2 12h8" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"/>
+        </svg>
+        转写内容校对
+      </h2>
+      <div id="transcriptAlert"></div>
+      <div style="display:flex;align-items:center;gap:8px;margin-bottom:10px;">
+        <span id="transcriptTag" class="tag">待校对</span>
+        <span class="meta" id="transcriptMeta"></span>
+      </div>
+      <div class="field">
+        <label>转写文本（可直接修改）</label>
+        <textarea id="transcriptText" rows="8" placeholder="转写结果将显示在这里，校对后保存"></textarea>
+      </div>
+      <div style="display:flex;gap:10px;">
+        <button class="btn btn-primary" id="saveTranscriptBtn">保存校对</button>
+        <button class="btn btn-ghost" id="restartBtn">重新采集</button>
+      </div>
+    </section>
+
+    <div class="footer-note">
+      本页数据仅用于当前接待记录的转写归档；原始录音在服务端内存中转写后不落盘保存。
+    </div>
+  </div>
+
+  <script>
+  (function () {
+    'use strict';
+
+    var API = '/admin-api';
+    var TENANT_DEFAULT = '1';
+    var UPLOAD_TIMEOUT = 120000;
+
+    // ---------- 状态 ----------
+    var state = {
+      token: sessionStorage.getItem('capture_token') || '',
+      tenant: sessionStorage.getItem('capture_tenant') || TENANT_DEFAULT,
+      reception: null, // {id, receptionNo, customerName, mobile, customerId, projectName, demand, source}
+      record: {
+        recorder: null,
+        chunks: [],
+        blob: null,
+        fileName: '',
+        mimeType: '',
+        timer: null,
+        seconds: 0,
+        started: false
+      },
+      transcript: { id: '', editedTranscript: '' },
+      uploading: false
+    };
+
+    // ---------- 元素 ----------
+    function $(id) { return document.getElementById(id); }
+    var el = {
+      origin: $('serviceOrigin'),
+      topCard: $('topCard'),
+      selectedBox: $('selectedBox'),
+      selName: $('selName'),
+      selNo: $('selNo'),
+      selMobile: $('selMobile'),
+      selCustomerId: $('selCustomerId'),
+      selProject: $('selProject'),
+
+      loginCard: $('loginCard'),
+      loginAlert: $('loginAlert'),
+      tenantInput: $('tenantInput'),
+      usernameInput: $('usernameInput'),
+      passwordInput: $('passwordInput'),
+      loginBtn: $('loginBtn'),
+
+      selectCard: $('selectCard'),
+      selectAlert: $('selectAlert'),
+      keywordInput: $('keywordInput'),
+      searchBtn: $('searchBtn'),
+      recListBox: $('recListBox'),
+      newName: $('newName'),
+      newMobile: $('newMobile'),
+      createBtn: $('createBtn'),
+
+      captureCard: $('captureCard'),
+      captureAlert: $('captureAlert'),
+      recordDot: $('recordDot'),
+      recordTime: $('recordTime'),
+      recordState: $('recordState'),
+      fileInput: $('fileInput'),
+      fileLabel: $('fileLabel'),
+      audioNameInput: $('audioNameInput'),
+      uploadBtn: $('uploadBtn'),
+
+      transcriptCard: $('transcriptCard'),
+      transcriptAlert: $('transcriptAlert'),
+      transcriptTag: $('transcriptTag'),
+      transcriptMeta: $('transcriptMeta'),
+      transcriptText: $('transcriptText'),
+      saveTranscriptBtn: $('saveTranscriptBtn'),
+      restartBtn: $('restartBtn')
+    };
+
+    el.origin.textContent = '服务地址：' + location.origin;
+    el.tenantInput.value = state.tenant;
+
+    // ---------- 提示 ----------
+    function showAlert(box, kind, text) {
+      if (!text) { box.innerHTML = ''; return; }
+      var cls = kind === 'error' ? 'alert-error' : kind === 'warn' ? 'alert-warn' : 'alert-info';
+      box.innerHTML = '<div class="alert ' + cls + '"></div>';
+      box.querySelector('.alert').textContent = text;
+    }
+
+    function isHttpOk(status) { return status >= 200 && status < 300; }
+
+    // ---------- 基础请求 ----------
+    function request(method, path, options) {
+      options = options || {};
+      var headers = { 'tenant-id': state.tenant || TENANT_DEFAULT };
+      if (state.token) headers['Authorization'] = 'Bearer ' + state.token;
+
+      var init = { method: method, headers: headers };
+      if (options.json !== undefined) {
+        headers['Content-Type'] = 'application/json';
+        init.body = JSON.stringify(options.json);
+      } else if (options.form) {
+        init.body = options.form;
+      }
+      if (options.signal) init.signal = options.signal;
+
+      return fetch(API + path, init).then(function (resp) {
+        if (resp.status === 404) {
+          var err404 = new Error('接口不存在（404），请联系管理员确认后端版本');
+          err404.code = 404;
+          throw err404;
+        }
+        return resp.text().then(function (raw) {
+          var data = null;
+          try { data = raw ? JSON.parse(raw) : null; } catch (e) { data = null; }
+          if (!isHttpOk(resp.status)) {
+            var msg = (data && data.msg) || ('网络异常（HTTP ' + resp.status + '）');
+            var err = new Error(msg);
+            err.code = resp.status;
+            throw err;
+          }
+          if (data && data.code !== 0 && data.code !== 200) {
+            var err2 = new Error(data.msg || '请求失败');
+            err2.code = data.code;
+            throw err2;
+          }
+          return data ? data.data : null;
+        });
+      }).catch(function (e) {
+        if (e && e.name === 'AbortError') {
+          var te = new Error('请求超时（120 秒），可稍后重试');
+          te.code = 'timeout';
+          throw te;
+        }
+        if (e && (e.message === 'Failed to fetch' || e.message === 'Network Error')) {
+          var ne = new Error('网络异常，无法连接服务，请检查网络后重试');
+          ne.code = 'network';
+          throw ne;
+        }
+        throw e;
+      });
+    }
+
+    // ---------- 登录 ----------
+    function doLogin() {
+      var username = el.usernameInput.value.trim();
+      var password = el.passwordInput.value;
+      var tenant = el.tenantInput.value.trim() || TENANT_DEFAULT;
+      if (!username || !password) {
+        showAlert(el.loginAlert, 'warn', '请填写账号和密码');
+        return;
+      }
+      el.loginBtn.disabled = true;
+      showAlert(el.loginAlert, 'info', '正在登录…');
+      request('POST', '/system/auth/login', { json: { username: username, password: password } })
+        .then(function (data) {
+          var token = data && (data.accessToken || data.token);
+          if (!token) throw new Error('登录返回缺少访问凭证');
+          state.token = token;
+          state.tenant = tenant;
+          sessionStorage.setItem('capture_token', token);
+          sessionStorage.setItem('capture_tenant', tenant);
+          showAlert(el.loginAlert, '', '');
+          enterSelection();
+        })
+        .catch(function (e) {
+          showAlert(el.loginAlert, 'error', e.message || '登录失败');
+        })
+        .then(function () {
+          el.loginBtn.disabled = false;
+        });
+    }
+
+    // ---------- 接待选择 ----------
+    function enterSelection() {
+      el.loginCard.classList.add('hidden');
+      el.captureCard.classList.add('hidden');
+      el.transcriptCard.classList.add('hidden');
+      el.selectCard.classList.remove('hidden');
+      searchReceptions('');
+    }
+
+    function renderReceptions(list) {
+      if (!list || !list.length) {
+        el.recListBox.innerHTML = '<div class="empty">没有匹配的接待记录</div>';
+        return;
+      }
+      var html = '<ul class="rec-list">';
+      list.forEach(function (r) {
+        var sub = [r.mobile || '', r.source || '', r.statusLabel || ''].filter(Boolean).join(' · ');
+        html += '<li class="rec-item" data-id="' + encodeURIComponent(r.id) + '">' +
+          '<div class="rec-name">' + escapeHtml(r.customerName || '未命名') + '</div>' +
+          '<div class="rec-sub">' + escapeHtml(r.receptionNo || '') + (sub ? ' · ' + escapeHtml(sub) : '') + '</div>' +
+          (r.demand ? '<div class="rec-sub">需求：' + escapeHtml(r.demand) + '</div>' : '') +
+          '</li>';
+      });
+      html += '</ul>';
+      el.recListBox.innerHTML = html;
+      var items = el.recListBox.querySelectorAll('.rec-item');
+      items.forEach(function (item) {
+        item.addEventListener('click', function () {
+          var id = decodeURIComponent(item.getAttribute('data-id'));
+          var found = list.find(function (x) { return String(x.id) === id; });
+          if (found) selectReception(found);
+        });
+      });
+    }
+
+    function searchReceptions(keyword) {
+      showAlert(el.selectAlert, '', '');
+      el.recListBox.innerHTML = '<div class="empty">加载中…</div>';
+      request('GET', '/saas/customer/reception/page?pageNo=1&pageSize=20&keyword=' + encodeURIComponent(keyword || ''))
+        .then(function (data) {
+          renderReceptions((data && data.list) || []);
+        })
+        .catch(function (e) {
+          el.recListBox.innerHTML = '<div class="empty">加载失败</div>';
+          showAlert(el.selectAlert, 'error', e.message);
+        });
+    }
+
+    function selectReception(rec) {
+      state.reception = {
+        id: rec.id,
+        receptionNo: rec.receptionNo,
+        customerName: rec.customerName,
+        mobile: rec.mobile,
+        customerId: rec.customerId,
+        projectName: rec.projectName,
+        demand: rec.demand,
+        source: rec.source
+      };
+      refreshSelected();
+      el.selectCard.classList.add('hidden');
+      resetCapture();
+      el.captureCard.classList.remove('hidden');
+    }
+
+    function refreshSelected() {
+      var r = state.reception;
+      if (!r) { el.selectedBox.classList.add('hidden'); return; }
+      el.selectedBox.classList.remove('hidden');
+      el.selName.textContent = r.customerName || '-';
+      el.selNo.textContent = r.receptionNo || '-';
+      el.selMobile.textContent = r.mobile || '-';
+      el.selCustomerId.textContent = r.customerId ? String(r.customerId) : '-';
+      el.selProject.textContent = r.projectName || '-';
+    }
+
+    function createReception() {
+      var name = el.newName.value.trim();
+      var mobile = el.newMobile.value.trim();
+      if (!name) {
+        showAlert(el.selectAlert, 'warn', '客户姓名为必填项');
+        return;
+      }
+      el.createBtn.disabled = true;
+      showAlert(el.selectAlert, 'info', '正在创建接待…');
+      request('POST', '/saas/customer/reception/create', {
+        json: { customerName: name, mobile: mobile, source: '手机采集' }
+      })
+        .then(function (newId) {
+          var id = newId;
+          return request('GET', '/saas/customer/reception/get?id=' + encodeURIComponent(id)).then(function (detail) {
+            if (!detail) throw new Error('接待记录回读失败');
+            selectReception({
+              id: detail.id,
+              receptionNo: detail.receptionNo,
+              customerName: detail.customerName,
+              mobile: detail.mobile,
+              customerId: detail.customerId,
+              projectName: detail.projectName,
+              demand: detail.demand,
+              source: detail.source
+            });
+            showAlert(el.selectAlert, '', '');
+          });
+        })
+        .catch(function (e) {
+          showAlert(el.selectAlert, 'error', e.message);
+        })
+        .then(function () {
+          el.createBtn.disabled = false;
+        });
+    }
+
+    // ---------- 录音 ----------
+    function resetCapture() {
+      stopRecording();
+      state.record.blob = null;
+      state.record.fileName = '';
+      state.record.mimeType = '';
+      el.fileInput.value = '';
+      el.fileLabel.textContent = '选择本地音频文件';
+      el.audioNameInput.value = '';
+      el.uploadBtn.disabled = true;
+      showAlert(el.captureAlert, '', '');
+      setRecordTime(0);
+      el.recordState.textContent = '点击麦克风开始录音';
+    }
+
+    function mediaSupported() {
+      return !!(navigator.mediaDevices && navigator.mediaDevices.getUserMedia && window.MediaRecorder);
+    }
+
+    function preferredMimeType() {
+      var candidates = ['audio/webm;codecs=opus', 'audio/mp4', ''];
+      for (var i = 0; i < candidates.length; i++) {
+        if (!candidates[i] || (window.MediaRecorder && MediaRecorder.isTypeSupported(candidates[i]))) {
+          return candidates[i];
+        }
+      }
+      return '';
+    }
+
+    function setRecordTime(sec) {
+      var m = Math.floor(sec / 60);
+      var s = sec % 60;
+      el.recordTime.textContent = (m < 10 ? '0' : '') + m + ':' + (s < 10 ? '0' : '') + s;
+    }
+
+    function startRecording() {
+      if (!mediaSupported()) {
+        showAlert(
+          el.captureAlert, 'warn',
+          '当前页面非 HTTPS，浏览器禁止网页调用麦克风，请改用「选择音频文件」或让管理员用 HTTPS 访问'
+        );
+        return;
+      }
+      var stream;
+      navigator.mediaDevices.getUserMedia({ audio: true }).then(function (s) {
+        stream = s;
+        var mime = preferredMimeType();
+        var options = mime ? { mimeType: mime } : {};
+        var recorder = new MediaRecorder(stream, options);
+        state.record.recorder = recorder;
+        state.record.chunks = [];
+        recorder.ondataavailable = function (ev) {
+          if (ev.data && ev.data.size) state.record.chunks.push(ev.data);
+        };
+        recorder.onstop = function () {
+          stream.getTracks().forEach(function (t) { t.stop(); });
+          var blob = new Blob(state.record.chunks, { type: recorder.mimeType || 'audio/webm' });
+          state.record.blob = blob;
+          state.record.mimeType = recorder.mimeType || blob.type;
+          var ext = extFromMime(state.record.mimeType);
+          state.record.fileName = 'recording-' + Date.now() + '.' + ext;
+          el.fileLabel.textContent = '已录：' + state.record.fileName;
+          el.uploadBtn.disabled = false;
+          el.recordState.textContent = '录音完成，可上传或重新录制';
+        };
+        recorder.start();
+        state.record.started = true;
+        state.record.seconds = 0;
+        setRecordTime(0);
+        el.recordDot.classList.add('recording');
+        el.recordState.textContent = '正在录音…再次点击停止';
+        state.record.timer = setInterval(function () {
+          state.record.seconds += 1;
+          setRecordTime(state.record.seconds);
+        }, 1000);
+      }).catch(function () {
+        showAlert(
+          el.captureAlert, 'warn',
+          '无法获取麦克风权限，请检查浏览器授权；或改用「选择音频文件」上传'
+        );
+      });
+    }
+
+    function stopRecording() {
+      var rec = state.record.recorder;
+      if (state.record.timer) { clearInterval(state.record.timer); state.record.timer = null; }
+      el.recordDot.classList.remove('recording');
+      if (rec && rec.state !== 'inactive') {
+        try { rec.stop(); } catch (e) { /* 忽略重复停止 */ }
+      }
+      state.record.recorder = null;
+      state.record.started = false;
+    }
+
+    function extFromMime(mime) {
+      if (!mime) return 'webm';
+      if (mime.indexOf('mp4') !== -1) return 'm4a';
+      if (mime.indexOf('wav') !== -1) return 'wav';
+      if (mime.indexOf('mpeg') !== -1) return 'mp3';
+      return 'webm';
+    }
+
+    function pickFile(file) {
+      if (!file) return;
+      state.record.blob = file;
+      state.record.fileName = file.name || 'audio';
+      state.record.mimeType = file.type || '';
+      el.fileLabel.textContent = '已选：' + file.name;
+      el.uploadBtn.disabled = false;
+      showAlert(el.captureAlert, '', '');
+    }
+
+    // ---------- 上传转写 ----------
+    function uploadTranscript() {
+      if (!state.reception) { showAlert(el.captureAlert, 'warn', '请先选择接待记录'); return; }
+      if (!state.record.blob) { showAlert(el.captureAlert, 'warn', '请先录音或选择音频文件'); return; }
+      if (state.uploading) return;
+
+      var ext = extFromMime(state.record.mimeType);
+      var baseName = (state.record.fileName || 'audio').replace(/\.[^.]+$/, '');
+      var file = new File([state.record.blob], baseName + '.' + ext, { type: state.record.mimeType || 'audio/webm' });
+
+      var form = new FormData();
+      form.append('receptionId', String(state.reception.id));
+      form.append('file', file, file.name);
+      var audioName = el.audioNameInput.value.trim();
+      if (audioName) form.append('audioName', audioName);
+
+      var controller = new AbortController();
+      var timer = setTimeout(function () { controller.abort(); }, UPLOAD_TIMEOUT);
+
+      state.uploading = true;
+      el.uploadBtn.disabled = true;
+      showAlert(el.captureAlert, 'info', '正在上传并转写，请稍候…');
+
+      request('POST', '/saas/customer/reception/transcribe/upload', { form: form, signal: controller.signal })
+        .then(function (data) {
+          clearTimeout(timer);
+          state.uploading = false;
+          if (!data) throw new Error('转写结果为空');
+          renderTranscript(data);
+        })
+        .catch(function (e) {
+          clearTimeout(timer);
+          state.uploading = false;
+          el.uploadBtn.disabled = false;
+          showAlert(el.captureAlert, 'error', e.message);
+        });
+    }
+
+    function renderTranscript(data) {
+      var status = data.status;
+      var tag = el.transcriptTag;
+      tag.className = 'tag';
+      var text = '';
+      if (status === 2) {
+        tag.classList.add('tag-err');
+        tag.textContent = '转写失败';
+        el.transcriptText.value = '';
+        showAlert(el.transcriptAlert, 'error', data.errorMsg || '转写失败，请更换录音重试');
+        el.saveTranscriptBtn.disabled = true;
+      } else if (status === 1) {
+        tag.classList.add('tag-ok');
+        tag.textContent = '已校对';
+        text = data.editedTranscript || data.transcript || '';
+        el.transcriptText.value = text;
+        showAlert(el.transcriptAlert, '', '');
+        el.saveTranscriptBtn.disabled = false;
+      } else {
+        tag.classList.add('tag-warn');
+        tag.textContent = '待校对';
+        text = data.transcript || '';
+        el.transcriptText.value = text;
+        showAlert(el.transcriptAlert, '', '');
+        el.saveTranscriptBtn.disabled = false;
+      }
+      state.transcript.id = data.id || '';
+      state.transcript.editedTranscript = text;
+      el.transcriptMeta.textContent = data.audioName || '';
+      el.captureCard.classList.add('hidden');
+      el.transcriptCard.classList.remove('hidden');
+    }
+
+    function saveTranscript() {
+      var edited = el.transcriptText.value.trim();
+      if (!state.transcript.id) { showAlert(el.transcriptAlert, 'warn', '当前记录缺少编号，无法保存'); return; }
+      if (!edited) { showAlert(el.transcriptAlert, 'warn', '校对内容不能为空'); return; }
+      el.saveTranscriptBtn.disabled = true;
+      showAlert(el.transcriptAlert, 'info', '正在保存…');
+      request('PUT', '/saas/customer/reception/transcript/update', {
+        json: { id: state.transcript.id, editedTranscript: edited }
+      })
+        .then(function () {
+          showAlert(el.transcriptAlert, 'info', '校对内容已保存');
+          el.saveTranscriptBtn.disabled = false;
+        })
+        .catch(function (e) {
+          showAlert(el.transcriptAlert, 'error', e.message);
+          el.saveTranscriptBtn.disabled = false;
+        });
+    }
+
+    function restart() {
+      state.transcript = { id: '', editedTranscript: '' };
+      resetCapture();
+      el.transcriptCard.classList.add('hidden');
+      el.captureCard.classList.remove('hidden');
+    }
+
+    function escapeHtml(str) {
+      return String(str == null ? '' : str)
+        .replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;').replace(/'/g, '&#39;');
+    }
+
+    // ---------- 事件绑定 ----------
+    el.loginBtn.addEventListener('click', doLogin);
+    el.passwordInput.addEventListener('keydown', function (ev) {
+      if (ev.key === 'Enter') doLogin();
+    });
+    el.searchBtn.addEventListener('click', function () { searchReceptions(el.keywordInput.value.trim()); });
+    el.keywordInput.addEventListener('keydown', function (ev) {
+      if (ev.key === 'Enter') searchReceptions(el.keywordInput.value.trim());
+    });
+    el.createBtn.addEventListener('click', createReception);
+
+    el.recordDot.addEventListener('click', function () {
+      if (state.record.started) stopRecording();
+      else startRecording();
+    });
+    el.fileInput.addEventListener('change', function () {
+      pickFile(el.fileInput.files && el.fileInput.files[0]);
+    });
+    el.uploadBtn.addEventListener('click', uploadTranscript);
+    el.saveTranscriptBtn.addEventListener('click', saveTranscript);
+    el.restartBtn.addEventListener('click', restart);
+
+    // ---------- 初始化 ----------
+    if (state.token) {
+      // 已有凭证：直接进入选择接待（凭证失效时接口会返回登录错误，页面提示后可重新登录）
+      enterSelection();
+    } else {
+      el.selectCard.classList.add('hidden');
+      el.captureCard.classList.add('hidden');
+      el.transcriptCard.classList.add('hidden');
+    }
+  })();
+  </script>
+</body>
+</html>

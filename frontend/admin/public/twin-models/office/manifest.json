@@ -1,0 +1,376 @@
+{
+  "name": "open-smart-space office furniture kit",
+  "source": "Downtown Office Interiors (3dassets.dev)",
+  "sourceUrl": "https://3dassets.dev/packs/downtown-office-interiors",
+  "license": "CC0-1.0",
+  "licenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+  "note": "Curated subset of 26 CC0 1.0 models; meshes are merged and re-materialized at runtime by the digital twin. Upstream pack marks assets as AI-assisted.",
+  "units": "m",
+  "upAxis": "Y",
+  "models": {
+    "desk_1600": {
+      "title": "Office desk 1600 with panel ends",
+      "file": "desk_1600.glb",
+      "bytes": 55292,
+      "triangles": 1084,
+      "sizeMeters": [
+        1.6,
+        0.735,
+        0.8
+      ],
+      "sourceSlug": "downtown-office-interiors-desk-1600-panel-end-9c79542d",
+      "sourceUrl": "https://3dassets.dev/assets/downtown-office-interiors-desk-1600-panel-end-9c79542d",
+      "license": "CC0-1.0"
+    },
+    "desk_1800": {
+      "title": "Office desk 1800 on A-frame legs",
+      "file": "desk_1800.glb",
+      "bytes": 92888,
+      "triangles": 1868,
+      "sizeMeters": [
+        1.8,
+        0.735,
+        0.8
+      ],
+      "sourceSlug": "downtown-office-interiors-desk-1800-a-frame-d1e4ccc7",
+      "sourceUrl": "https://3dassets.dev/assets/downtown-office-interiors-desk-1800-a-frame-d1e4ccc7",
+      "license": "CC0-1.0"
+    },
+    "desk_corner": {
+      "title": "Corner desk with left return",
+      "file": "desk_corner.glb",
+      "bytes": 73772,
+      "triangles": 1468,
+      "sizeMeters": [
+        1.6,
+        0.735,
+        1.2
+      ],
+      "sourceSlug": "downtown-office-interiors-desk-corner-return-22d5a449",
+      "sourceUrl": "https://3dassets.dev/assets/downtown-office-interiors-desk-corner-return-22d5a449",
+      "license": "CC0-1.0"
+    },
+    "desk_exec": {
+      "title": "Executive desk with modesty panel",
+      "file": "desk_exec.glb",
+      "bytes": 42820,
+      "triangles": 1004,
+      "sizeMeters": [
+        2,
+        0.735,
+        0.9
+      ],
+      "sourceSlug": "downtown-office-interiors-desk-executive-6ef42aca",
+      "sourceUrl": "https://3dassets.dev/assets/downtown-office-interiors-desk-executive-6ef42aca",
+      "license": "CC0-1.0"
+    },
+    "bench6": {
+      "title": "Bench desk, six positions with cable spine",
+      "file": "bench6.glb",
+      "bytes": 299400,
+      "triangles": 6184,
+      "sizeMeters": [
+        4.207,
+        0.735,
+        1.596
+      ],
+      "sourceSlug": "downtown-office-interiors-bench-desk-6-position-spine-63ac96a0",
+      "sourceUrl": "https://3dassets.dev/assets/downtown-office-interiors-bench-desk-6-position-spine-63ac96a0",
+      "license": "CC0-1.0"
+    },
+    "chair_task": {
+      "title": "Task chair with mesh back",
+      "file": "chair_task.glb",
+      "bytes": 176828,
+      "triangles": 3616,
+      "sizeMeters": [
+        0.632,
+        1.214,
+        0.71
+      ],
+      "sourceSlug": "downtown-office-interiors-task-chair-mesh-b69df323",
+      "sourceUrl": "https://3dassets.dev/assets/downtown-office-interiors-task-chair-mesh-b69df323",
+      "license": "CC0-1.0"
+    },
+    "chair_exec": {
+      "title": "Executive chair with headrest",
+      "file": "chair_exec.glb",
+      "bytes": 181860,
+      "triangles": 3720,
+      "sizeMeters": [
+        0.704,
+        1.458,
+        0.793
+      ],
+      "sourceSlug": "downtown-office-interiors-executive-chair-9801b58f",
+      "sourceUrl": "https://3dassets.dev/assets/downtown-office-interiors-executive-chair-9801b58f",
+      "license": "CC0-1.0"
+    },
+    "chair_meeting": {
+      "title": "Meeting chair on castors",
+      "file": "chair_meeting.glb",
+      "bytes": 94640,
+      "triangles": 1888,
+      "sizeMeters": [
+        0.488,
+        0.809,
+        0.569
+      ],
+      "sourceSlug": "downtown-office-interiors-meeting-chair-castors-16920d96",
+      "sourceUrl": "https://3dassets.dev/assets/downtown-office-interiors-meeting-chair-castors-16920d96",
+      "license": "CC0-1.0"
+    },
+    "armchair": {
+      "title": "Soft lounge armchair",
+      "file": "armchair.glb",
+      "bytes": 113892,
+      "triangles": 2320,
+      "sizeMeters": [
+        0.827,
+        0.881,
+        0.8
+      ],
+      "sourceSlug": "downtown-office-interiors-lounge-armchair-f30911e6",
+      "sourceUrl": "https://3dassets.dev/assets/downtown-office-interiors-lounge-armchair-f30911e6",
+      "license": "CC0-1.0"
+    },
+    "sofa2": {
+      "title": "Two-seat soft sofa",
+      "file": "sofa2.glb",
+      "bytes": 170208,
+      "triangles": 3480,
+      "sizeMeters": [
+        1.626,
+        0.847,
+        0.82
+      ],
+      "sourceSlug": "downtown-office-interiors-sofa-two-seat-692d1b57",
+      "sourceUrl": "https://3dassets.dev/assets/downtown-office-interiors-sofa-two-seat-692d1b57",
+      "license": "CC0-1.0"
+    },
+    "credenza": {
+      "title": "Two-door office credenza",
+      "file": "credenza.glb",
+      "bytes": 38512,
+      "triangles": 824,
+      "sizeMeters": [
+        1.62,
+        0.776,
+        0.464
+      ],
+      "sourceSlug": "downtown-office-interiors-credenza-2-door-018b4a86",
+      "sourceUrl": "https://3dassets.dev/assets/downtown-office-interiors-credenza-2-door-018b4a86",
+      "license": "CC0-1.0"
+    },
+    "bookcase": {
+      "title": "Open office bookcase",
+      "file": "bookcase.glb",
+      "bytes": 124132,
+      "triangles": 2520,
+      "sizeMeters": [
+        0.814,
+        1.822,
+        0.362
+      ],
+      "sourceSlug": "downtown-office-interiors-bookcase-open-899a72be",
+      "sourceUrl": "https://3dassets.dev/assets/downtown-office-interiors-bookcase-open-899a72be",
+      "license": "CC0-1.0"
+    },
+    "table_round4": {
+      "title": "Round meeting table, four person",
+      "file": "table_round4.glb",
+      "bytes": 38996,
+      "triangles": 760,
+      "sizeMeters": [
+        1.1,
+        0.735,
+        1.092
+      ],
+      "sourceSlug": "downtown-office-interiors-meeting-table-round-4-f0e7c30f",
+      "sourceUrl": "https://3dassets.dev/assets/downtown-office-interiors-meeting-table-round-4-f0e7c30f",
+      "license": "CC0-1.0"
+    },
+    "table_board8": {
+      "title": "Boardroom table, eight person",
+      "file": "table_board8.glb",
+      "bytes": 100608,
+      "triangles": 1984,
+      "sizeMeters": [
+        2.4,
+        0.752,
+        1.2
+      ],
+      "sourceSlug": "downtown-office-interiors-boardroom-table-8-7fca1c34",
+      "sourceUrl": "https://3dassets.dev/assets/downtown-office-interiors-boardroom-table-8-7fca1c34",
+      "license": "CC0-1.0"
+    },
+    "booth": {
+      "title": "Acoustic phone booth",
+      "file": "booth.glb",
+      "bytes": 159652,
+      "triangles": 3168,
+      "sizeMeters": [
+        1.05,
+        2.262,
+        1.059
+      ],
+      "sourceSlug": "downtown-office-interiors-phone-booth-acoustic-3530e845",
+      "sourceUrl": "https://3dassets.dev/assets/downtown-office-interiors-phone-booth-acoustic-3530e845",
+      "license": "CC0-1.0"
+    },
+    "screen_wall": {
+      "title": "Meeting room wall screen",
+      "file": "screen_wall.glb",
+      "bytes": 20176,
+      "triangles": 352,
+      "sizeMeters": [
+        1.5,
+        0.96,
+        0.133
+      ],
+      "sourceSlug": "downtown-office-interiors-meeting-room-wall-screen-35a8f4c3",
+      "sourceUrl": "https://3dassets.dev/assets/downtown-office-interiors-meeting-room-wall-screen-35a8f4c3",
+      "license": "CC0-1.0"
+    },
+    "projector": {
+      "title": "Ceiling-mount projector",
+      "file": "projector.glb",
+      "bytes": 58620,
+      "triangles": 1152,
+      "sizeMeters": [
+        0.34,
+        0.664,
+        0.336
+      ],
+      "sourceSlug": "downtown-office-interiors-projector-ceiling-mount-73d3f7cc",
+      "sourceUrl": "https://3dassets.dev/assets/downtown-office-interiors-projector-ceiling-mount-73d3f7cc",
+      "license": "CC0-1.0"
+    },
+    "monitor24": {
+      "title": "24 inch desktop monitor",
+      "file": "monitor24.glb",
+      "bytes": 27540,
+      "triangles": 506,
+      "sizeMeters": [
+        0.54,
+        0.48,
+        0.18
+      ],
+      "sourceSlug": "downtown-office-interiors-monitor-24-inch-cd110e8d",
+      "sourceUrl": "https://3dassets.dev/assets/downtown-office-interiors-monitor-24-inch-cd110e8d",
+      "license": "CC0-1.0"
+    },
+    "laptop": {
+      "title": "Laptop and docking station",
+      "file": "laptop.glb",
+      "bytes": 83956,
+      "triangles": 1696,
+      "sizeMeters": [
+        0.515,
+        0.229,
+        0.24
+      ],
+      "sourceSlug": "downtown-office-interiors-laptop-and-dock-fb4e56e2",
+      "sourceUrl": "https://3dassets.dev/assets/downtown-office-interiors-laptop-and-dock-fb4e56e2",
+      "license": "CC0-1.0"
+    },
+    "desk_light": {
+      "title": "Desk task light",
+      "file": "desk_light.glb",
+      "bytes": 24828,
+      "triangles": 450,
+      "sizeMeters": [
+        0.36,
+        0.516,
+        0.35
+      ],
+      "sourceSlug": "downtown-office-interiors-task-light-be52ec64",
+      "sourceUrl": "https://3dassets.dev/assets/downtown-office-interiors-task-light-be52ec64",
+      "license": "CC0-1.0"
+    },
+    "printer": {
+      "title": "Multifunction printer",
+      "file": "printer.glb",
+      "bytes": 54824,
+      "triangles": 1338,
+      "sizeMeters": [
+        0.58,
+        0.95,
+        0.654
+      ],
+      "sourceSlug": "downtown-office-interiors-printer-multifunction-0b3b5d41",
+      "sourceUrl": "https://3dassets.dev/assets/downtown-office-interiors-printer-multifunction-0b3b5d41",
+      "license": "CC0-1.0"
+    },
+    "divider_slat": {
+      "title": "Slatted timber divider",
+      "file": "divider_slat.glb",
+      "bytes": 58956,
+      "triangles": 1176,
+      "sizeMeters": [
+        1.2,
+        1.8,
+        0.36
+      ],
+      "sourceSlug": "downtown-office-interiors-slatted-timber-divider-a423443c",
+      "sourceUrl": "https://3dassets.dev/assets/downtown-office-interiors-slatted-timber-divider-a423443c",
+      "license": "CC0-1.0"
+    },
+    "partition_glass": {
+      "title": "Glazed partition module, 1.2 m",
+      "file": "partition_glass.glb",
+      "bytes": 30296,
+      "triangles": 564,
+      "sizeMeters": [
+        1.2,
+        2.6,
+        0.08
+      ],
+      "sourceSlug": "downtown-office-interiors-glazed-partition-module-0a8e7f14",
+      "sourceUrl": "https://3dassets.dev/assets/downtown-office-interiors-glazed-partition-module-0a8e7f14",
+      "license": "CC0-1.0"
+    },
+    "planter": {
+      "title": "Large floor planter",
+      "file": "planter.glb",
+      "bytes": 34708,
+      "triangles": 672,
+      "sizeMeters": [
+        0.576,
+        0.62,
+        0.576
+      ],
+      "sourceSlug": "downtown-office-interiors-floor-planter-large-8b6e3c88",
+      "sourceUrl": "https://3dassets.dev/assets/downtown-office-interiors-floor-planter-large-8b6e3c88",
+      "license": "CC0-1.0"
+    },
+    "wall_art": {
+      "title": "Wall art panel",
+      "file": "wall_art.glb",
+      "bytes": 29320,
+      "triangles": 544,
+      "sizeMeters": [
+        0.9,
+        0.7,
+        0.098
+      ],
+      "sourceSlug": "downtown-office-interiors-wall-art-panel-dfc87972",
+      "sourceUrl": "https://3dassets.dev/assets/downtown-office-interiors-wall-art-panel-dfc87972",
+      "license": "CC0-1.0"
+    },
+    "chair_task_armless": {
+      "title": "Task chair with mesh back, armless (Downtown Office Interiors)",
+      "file": "chair_task_armless.glb",
+      "bytes": 130828,
+      "triangles": 2656,
+      "sizeMeters": [
+        0.623,
+        1.214,
+        0.71
+      ],
+      "sourceSlug": "downtown-office-interiors-task-chair-mesh-armless-c4818d2e",
+      "sourceUrl": "https://3dassets.dev/assets/downtown-office-interiors-task-chair-mesh-armless-c4818d2e",
+      "license": "CC0-1.0"
+    }
+  }
+}

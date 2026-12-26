@@ -1,0 +1,1981 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex,nofollow,noarchive">
+<link rel="icon" href="data:,">
+<title>方案演示册 · 智能空间平台</title>
+<style>
+  /* ===== 设计 token：语义色板（默认 = 商务蓝） =====
+     一套 token 驱动 9 页所有底色/描边/文字/阴影；?theme= 可切换 4 套预设。
+     参考版的两级阴影原值：CARD_SHADOW / CARD_SHADOW_SOFT。 */
+  :root{
+    --brand:#2157AC;
+    --brand-deep:#163C7C;
+    --brand-mid:#2f74d8;
+    --brand-soft:#e8f0fb;
+    --accent:#0FA99A;
+    --accent-deep:#0b7d72;
+    --accent-soft:#e3f7f3;
+    --ink:#16202e;
+    --ink-2:#243349;
+    --muted:#5b6b80;
+    --muted-soft:#8b9ab0;
+    --line:#e4eaf4;
+    --line-2:#e9eff8;
+    --track:#eef3fb;
+    --bg:#f5f7fb;
+    --card:#ffffff;
+    --surface-2:#fbfdff;
+    --radius:22px;
+    --shadow:0 6px 18px rgba(30,22,14,.10),0 1px 3px rgba(30,22,14,.06);
+    --shadow-soft:0 3px 10px rgba(30,22,14,.07);
+    --shadow-lift:0 26px 70px rgba(21,60,124,.10),0 3px 10px rgba(21,60,124,.05);
+    --cover-mask:linear-gradient(90deg,rgba(255,255,255,.92) 0%,rgba(255,255,255,.35) 26%,rgba(255,255,255,0) 60%);
+    --grad-cover:linear-gradient(120deg,#ffffff 0%,#f6f9ff 52%,#eef6ff 100%);
+    --grad-panel:linear-gradient(180deg,#fbfdff,#f4f8ff);
+    --grad-scene:linear-gradient(160deg,#ffffff,#f8fbff);
+    --grad-quote:linear-gradient(150deg,#f7faff 0%,#eef5ff 100%);
+    --grad-back:linear-gradient(160deg,#ffffff 0%,#f4f8ff 58%,#eef7f5 100%);
+    --grad-three:linear-gradient(150deg,#eff6ff 0%,#e8f5ff 52%,#e6f7f4 100%);
+    --glass-bg:rgba(255,255,255,.72);
+    --glass-bd:rgba(15,169,154,.28);
+  }
+  /* 暖咖咨询 */
+  html[data-theme="warm"]{
+    --brand:#B07A4A;--brand-deep:#6E4B33;--brand-mid:#C9996B;--brand-soft:#F4E9DC;
+    --accent:#A85E3C;--accent-deep:#8A4A2E;--accent-soft:#F8EBE1;
+    --ink:#3A2E26;--ink-2:#4A3B30;--muted:#8A786A;--muted-soft:#A69586;
+    --line:#E8DCCB;--line-2:#EFE4D6;--track:#F1E7DA;
+    --bg:#F5EFE8;--card:#FFFDFB;--surface-2:#FBF6EF;
+    --cover-mask:linear-gradient(90deg,rgba(255,253,251,.94) 0%,rgba(255,253,251,.4) 26%,transparent 60%);
+    --grad-cover:linear-gradient(120deg,#fffdfb,#f8efe4 52%,#f3e4d3);
+    --grad-panel:linear-gradient(180deg,#fffdfb,#f7eee2);
+    --grad-scene:linear-gradient(160deg,#fffdfb,#faf3ea);
+    --grad-quote:linear-gradient(150deg,#fffdfb,#f4e7d7);
+    --grad-back:linear-gradient(160deg,#fffdfb 0%,#f7eee2 58%,#f6e9dc 100%);
+    --grad-three:linear-gradient(150deg,#f7eee2,#f3e4d3 52%,#f8ebdf);
+    --glass-bg:rgba(255,253,251,.74);--glass-bd:rgba(168,94,60,.30);
+  }
+  /* 轻奢暗金（深色）：浅色主题里的深色文字 token 在暗色下翻成浅金，保证可读 */
+  html[data-theme="dark-gold"]{
+    --brand:#C9A15E;--brand-deep:#E8C98A;--brand-mid:#A8803C;--brand-soft:#3A3024;
+    --accent:#E3C07A;--accent-deep:#E8C98A;--accent-soft:#3A3126;
+    --ink:#EFE6D8;--ink-2:#DCCFBB;--muted:#A79680;--muted-soft:#8C7C68;
+    --line:#4A3A28;--line-2:#433424;--track:#3A2E22;
+    --bg:#241B16;--card:#2E241E;--surface-2:#342920;
+    --shadow:0 6px 18px rgba(0,0,0,.34),0 1px 3px rgba(0,0,0,.24);
+    --shadow-soft:0 3px 10px rgba(0,0,0,.26);
+    --shadow-lift:0 26px 70px rgba(0,0,0,.36),0 3px 10px rgba(0,0,0,.2);
+    --cover-mask:linear-gradient(90deg,rgba(20,14,9,.82) 0%,rgba(20,14,9,.35) 30%,transparent 64%);
+    --grad-cover:linear-gradient(120deg,#2E241E 0%,#352A20 52%,#3A2E22 100%);
+    --grad-panel:linear-gradient(180deg,#342920,#2E241E);
+    --grad-scene:linear-gradient(160deg,#322720,#2E241E);
+    --grad-quote:linear-gradient(150deg,#3A2E22 0%,#342920 100%);
+    --grad-back:linear-gradient(160deg,#2E241E 0%,#342920 58%,#3A2E22 100%);
+    --grad-three:linear-gradient(150deg,#3A2E22 0%,#342920 52%,#2E241E 100%);
+    --glass-bg:rgba(52,41,32,.78);--glass-bd:rgba(227,192,122,.30);
+  }
+  /* 祖母绿 */
+  html[data-theme="emerald"]{
+    --brand:#2E6B4F;--brand-deep:#1C4A35;--brand-mid:#3E7D5C;--brand-soft:#E4EFE8;
+    --accent:#B4863E;--accent-deep:#8A6428;--accent-soft:#F4EAD8;
+    --ink:#1F3A2D;--ink-2:#2A4A39;--muted:#6E8577;--muted-soft:#94A79A;
+    --line:#D3E2D6;--line-2:#DEEAE0;--track:#E7F0E9;
+    --bg:#EAF0EB;--card:#FBFDFB;--surface-2:#F4F8F4;
+    --cover-mask:linear-gradient(90deg,rgba(251,253,251,.94),rgba(251,253,251,.4) 26%,transparent 60%);
+    --grad-cover:linear-gradient(120deg,#fbfdfb,#edf5ee 52%,#e4efe8);
+    --grad-panel:linear-gradient(180deg,#f4f8f4,#eaf0eb);
+    --grad-scene:linear-gradient(160deg,#fbfdfb,#f0f6f1);
+    --grad-quote:linear-gradient(150deg,#f4f8f4,#e4efe8);
+    --grad-back:linear-gradient(160deg,#fbfdfb 0%,#edf5ee 58%,#e8f2ea 100%);
+    --grad-three:linear-gradient(150deg,#e4efe8,#edf5ee 52%,#f4ead8 100%);
+    --glass-bg:rgba(251,253,251,.74);--glass-bd:rgba(180,134,62,.30);
+  }
+  *{margin:0;padding:0;box-sizing:border-box}
+  html,body{background:var(--bg);color:var(--ink);
+    font-family:-apple-system,BlinkMacSystemFont,"PingFang SC","Hiragino Sans GB","Microsoft YaHei",sans-serif;
+    font-size:15px;line-height:1.55;-webkit-font-smoothing:antialiased;text-rendering:optimizeLegibility}
+  body{background:
+    radial-gradient(1200px 600px at 8% -10%,var(--brand-soft) 0%,transparent 62%),
+    radial-gradient(900px 520px at 100% 110%,var(--accent-soft) 0%,transparent 60%),
+    var(--bg)}
+  button{font-family:inherit;cursor:pointer}
+  a{color:var(--brand);text-decoration:none}
+
+  /* ---------- 顶栏 ---------- */
+  #topbar{position:fixed;top:0;left:0;right:0;height:62px;z-index:40;display:flex;align-items:center;
+    justify-content:space-between;padding:0 24px;background:var(--glass-bg);
+    border-bottom:1px solid var(--line);backdrop-filter:blur(14px)}
+  .brand{display:flex;align-items:center;gap:10px;font-size:15px;color:var(--brand-deep);font-weight:600;letter-spacing:.2px}
+  .brand .mark{width:30px;height:30px;border-radius:9px;display:grid;place-items:center;color:#fff;font-size:13px;font-weight:700;
+    background:linear-gradient(135deg,var(--brand) 0%,#2f74d8 58%,var(--accent) 100%);box-shadow:0 4px 12px rgba(33,87,172,.28)}
+  .brand .sub{font-weight:400;color:var(--muted);font-size:13px;margin-left:2px}
+  .top-actions{display:flex;align-items:center;gap:10px}
+  /* 主题切换：?theme= 的可见入口；打印时随顶栏一起隐藏 */
+  .theme-pick{display:inline-flex;align-items:center;gap:5px;height:36px;padding:0 8px;border-radius:10px;
+    border:1px solid var(--line);background:var(--card);color:var(--muted);font-size:12px}
+  .theme-pick select{border:0;background:transparent;color:var(--brand-deep);font:inherit;font-size:13px;
+    font-weight:600;outline:none;cursor:pointer;padding:2px}
+  .theme-pick select option{color:#16202e}
+  .btn{display:inline-flex;align-items:center;gap:6px;height:36px;padding:0 14px;border-radius:10px;font-size:14px;
+    border:1px solid var(--line);background:var(--card);color:var(--brand-deep);transition:.18s}
+  .btn:hover{border-color:var(--brand-mid);box-shadow:var(--shadow-soft)}
+  .btn.primary{background:var(--brand);border-color:var(--brand);color:#fff}
+  .btn.primary:hover{background:var(--brand-mid);border-color:var(--brand-mid);box-shadow:var(--shadow)}
+  .btn svg{width:16px;height:16px}
+
+  /* ---------- 幻灯片 ---------- */
+  #deck{padding:0}
+  .slide{min-height:100vh;display:none;align-items:center;justify-content:center;padding:86px 32px 108px}
+  .slide.active{display:flex}
+  .card{position:relative;width:min(1280px, calc((100vh - 170px) * 16 / 9), 100%);aspect-ratio:16/9;max-height:calc(100vh - 170px);
+    background:var(--card);border:1px solid var(--line-2);border-radius:var(--radius);overflow:hidden;
+    padding:52px 60px 58px;display:flex;flex-direction:column;
+    box-shadow:var(--shadow-lift)}
+  .card::before{content:"智能空间平台 · 方案演示册";position:absolute;left:60px;bottom:24px;font-size:12px;color:var(--muted-soft);letter-spacing:.4px;z-index:3}
+  .card::after{content:attr(data-page);position:absolute;right:60px;bottom:24px;font-size:12px;color:var(--muted-soft);letter-spacing:1px;z-index:3}
+
+  /* 页眉标识 = 页码 + 竖线 + 页型中文标签（对齐参考版 Folio 的层级） */
+  .kicker{display:inline-flex;align-items:center;gap:9px;font-size:13px;font-weight:800;letter-spacing:.6px}
+  .kicker .k-no{color:var(--accent);font-weight:800;font-variant-numeric:tabular-nums}
+  .kicker .k-bar{width:2px;height:14px;border-radius:1px;background:var(--accent)}
+  .kicker .k-label{color:var(--ink);font-weight:800;letter-spacing:.8px}
+  h2.page-title{font-size:clamp(26px,2.5vw,34px);line-height:1.25;margin:10px 0 6px;letter-spacing:-.4px;color:var(--ink)}
+  h2.page-title::after{content:"";display:block;width:42px;height:3px;border-radius:2px;margin-top:8px;
+    background:linear-gradient(90deg,var(--accent),var(--brand))}
+  p.page-sub{font-size:15px;color:var(--muted);margin-bottom:12px}
+  .body-area{flex:1;min-height:0;display:flex;flex-direction:column;gap:10px}
+
+  /* 通用实景横幅：页头氛围图 + 底部渐变 + label，页型节奏用 */
+  .page-banner{position:relative;flex:none;height:64px;border-radius:12px;overflow:hidden;
+    box-shadow:var(--shadow);border:1px solid var(--line-2);background:var(--surface-2)}
+  .page-banner img{width:100%;height:100%;object-fit:cover;object-position:center;display:block}
+  .page-banner::after{content:"";position:absolute;inset:0;pointer-events:none;
+    background:linear-gradient(90deg,rgba(12,10,6,.60) 0%,rgba(12,10,6,.16) 52%,rgba(12,10,6,.04) 100%)}
+  .page-banner .bl{position:absolute;left:20px;top:50%;transform:translateY(-50%);z-index:2;color:#fff;
+    font-size:17px;font-weight:800;letter-spacing:.5px;text-shadow:0 2px 10px rgba(0,0,0,.45)}
+  .page-banner .bl small{display:block;font-size:11px;font-weight:600;letter-spacing:2px;opacity:.82;margin-bottom:3px}
+  .page-banner .badge{position:absolute;right:14px;bottom:12px;z-index:2;font-size:11px;color:#fff;
+    background:rgba(12,10,6,.42);backdrop-filter:blur(3px);border-radius:999px;padding:3px 10px;letter-spacing:.5px}
+  /* 引言收束条（QuoteBar） */
+  .quote-bar{display:flex;align-items:center;gap:10px;flex:none;background:var(--surface-2);
+    border-left:4px solid var(--accent);border-radius:0 10px 10px 0;padding:9px 14px;
+    box-shadow:var(--shadow-soft);font-size:13px;font-style:italic;font-weight:600;color:var(--ink)}
+  .quote-bar .qm{font-size:22px;line-height:1;color:var(--accent);font-weight:800}
+
+  /* ---------- 封面：左主张 + 右满高实景 ---------- */
+  .cover{background:var(--grad-cover)}
+  .cover .grid-bg{position:absolute;inset:0;pointer-events:none;opacity:.45;
+    background-image:linear-gradient(rgba(33,87,172,.055) 1px,transparent 1px),linear-gradient(90deg,rgba(33,87,172,.055) 1px,transparent 1px);
+    background-size:44px 44px;mask-image:radial-gradient(120% 100% at 78% 32%,#000 22%,transparent 72%)}
+  /* 右侧满高实景大图，左侧渐变遮罩过渡（对齐参考版 CoverSlide） */
+  .cover-photo{position:absolute;right:0;top:0;width:42%;height:100%;z-index:1;overflow:hidden}
+  .cover-photo img{width:100%;height:100%;object-fit:cover;object-position:center;display:block}
+  .cover-photo .veil{position:absolute;inset:0;pointer-events:none;background:var(--cover-mask)}
+  .cover-inner{position:relative;z-index:2;display:flex;flex-direction:column;height:100%;justify-content:center;max-width:56%;padding-bottom:46px}
+  .cover-brand{display:flex;align-items:center;gap:12px;margin-bottom:30px}
+  .cover-brand .mark{width:44px;height:44px;border-radius:13px;display:grid;place-items:center;color:#fff;font-weight:700;font-size:17px;
+    background:linear-gradient(135deg,var(--brand) 0%,var(--brand-mid) 60%,var(--accent) 100%);box-shadow:0 10px 24px var(--shadow)}
+  .cover-brand .name{font-size:16px;font-weight:600;color:var(--brand-deep);line-height:1.2}
+  .cover-brand .name span{display:block;font-size:12px;font-weight:400;color:var(--muted);letter-spacing:1.6px;margin-top:2px}
+  .cover h1{font-size:clamp(34px,3.9vw,52px);line-height:1.16;letter-spacing:-1.2px;color:var(--ink);margin-bottom:16px}
+  .cover h1 em{font-style:normal;color:var(--brand)}
+  .cover-meta{display:flex;flex-wrap:wrap;align-items:center;gap:10px 22px;font-size:15px;color:var(--muted)}
+  .cover-meta b{color:var(--ink);font-weight:600}
+  /* 价值卡：编号圆点 + 毛玻璃 + 两级阴影 */
+  .cover-tags{display:flex;flex-direction:column;gap:10px;margin-top:22px;max-width:400px}
+  .vcard{display:flex;align-items:center;gap:12px;padding:11px 14px;border-radius:12px;
+    background:var(--glass-bg);backdrop-filter:blur(6px);border:1px solid var(--glass-bd);box-shadow:var(--shadow)}
+  .vcard .vno{width:28px;height:28px;flex:none;border-radius:50%;display:grid;place-items:center;
+    background:linear-gradient(135deg,var(--accent),var(--brand));color:#fff;font-size:11px;font-weight:800;
+    box-shadow:0 2px 7px rgba(30,22,14,.20);letter-spacing:0}
+  .vcard .vtxt{font-size:14px;color:var(--ink);font-weight:600;letter-spacing:.2px}
+  .vcard .vtxt b{color:var(--accent-deep);font-size:20px;font-weight:800;margin-right:4px;font-variant-numeric:tabular-nums}
+  .cover-rule{width:74px;height:4px;border-radius:3px;margin:22px 0 14px;
+    background:linear-gradient(90deg,var(--brand),var(--accent))}
+  .cover-date{font-size:14px;color:var(--muted)}
+  /* 实景取不到时回退的等距立方体 SVG（有图时内联 style 隐藏） */
+  .cover-art{position:absolute;right:-26px;top:46%;transform:translateY(-50%);width:56%;max-width:660px;z-index:1}
+  .cover-toc{position:absolute;left:60px;right:44%;bottom:66px;display:flex;flex-wrap:wrap;gap:8px 26px;
+    padding-top:16px;border-top:1px solid var(--line-2);z-index:2}
+  .cover-toc span{font-size:13px;color:var(--muted-soft);letter-spacing:.3px}
+  .cover-toc span b{color:var(--brand);font-weight:600;margin-right:5px;font-variant-numeric:tabular-nums}
+  /* 封底右下页码压在实景图上，改成白字+投影保证可读 */
+  .cover::after{color:#fff;text-shadow:0 1px 6px rgba(0,0,0,.55)}
+
+  /* ---------- 户型 ---------- */
+  .plan-layout{display:grid;grid-template-columns:1.6fr 1fr;gap:26px;flex:1;min-height:0}
+  .plan-left{display:flex;flex-direction:column;gap:12px;min-height:0}
+  .plan-canvas-box{position:relative;flex:1;min-height:0;border-radius:16px;border:1px solid var(--line-2);
+    background:var(--grad-panel);padding:8px;overflow:hidden}
+  .plan-canvas{position:relative;width:100%;height:100%;display:grid;place-items:center}
+  .plan-svg{width:100%;height:100%;display:block}
+  .floor-caption{font-size:12px;color:var(--muted);letter-spacing:.6px;text-align:center}
+  .plan-right{display:flex;flex-direction:column;gap:14px;min-height:0}
+  .stat-grid{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+  .stat{border:1px solid var(--line-2);border-radius:14px;padding:14px 16px;background:var(--surface-2);box-shadow:var(--shadow)}
+  .stat span{display:block;font-size:12px;color:var(--muted);letter-spacing:.4px;margin-bottom:4px}
+  .stat b{font-size:26px;line-height:1.1;color:var(--brand-deep);font-weight:650;letter-spacing:-.5px}
+  .stat b small{font-size:13px;font-weight:500;color:var(--muted);margin-left:2px}
+  .area-list{border:1px solid var(--line-2);border-radius:14px;padding:12px 14px;background:var(--card);overflow:hidden;box-shadow:var(--shadow-soft)}
+  .area-list h4{font-size:13px;color:var(--muted);font-weight:500;margin-bottom:8px;letter-spacing:.4px}
+  .area-row{display:flex;align-items:center;gap:10px;margin-bottom:7px;font-size:13px}
+  .area-row:last-child{margin-bottom:0}
+  .area-row .nm{width:66px;flex:none;color:var(--ink-2);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .area-row .bar{flex:1;height:6px;border-radius:4px;background:var(--track);overflow:hidden}
+  .area-row .bar i{display:block;height:100%;border-radius:4px;background:linear-gradient(90deg,var(--brand),var(--brand-mid))}
+  .area-row .vl{width:62px;text-align:right;color:var(--muted);font-size:12px;flex:none}
+  .hint{font-size:12px;color:var(--muted);line-height:1.5}
+
+  /* ---------- 3D ---------- */
+  .three-wrap{flex:1;display:grid;grid-template-columns:1.15fr 1fr;gap:28px;min-height:0;align-items:stretch}
+  .three-visual{position:relative;border-radius:18px;overflow:hidden;border:1px solid var(--line-2);
+    background:var(--grad-three);display:grid;place-items:center;padding:18px;box-shadow:var(--shadow-soft)}
+  .three-visual svg{width:100%;height:100%;max-height:100%}
+  .three-visual.is-live{padding:0;background:#e7edf4}
+  .three-visual.is-live .three-fallback{position:absolute;inset:18px;display:grid;place-items:center;opacity:.9}
+  .three-live{position:absolute;inset:0;border:0;width:100%;height:100%;background:#e7edf4;border-radius:17px}
+  .three-open{position:absolute;right:12px;bottom:12px;z-index:2;display:inline-flex;align-items:center;gap:4px;
+    height:30px;padding:0 11px;border-radius:999px;font-size:12px;font-weight:600;color:#fff;text-decoration:none;
+    background:rgba(11,23,40,.72);border:1px solid rgba(255,255,255,.24);backdrop-filter:blur(10px)}
+  .three-open:hover{background:rgba(11,23,40,.9)}
+  .three-shot{width:100%;height:100%;object-fit:cover;border-radius:14px;display:block}
+  .three-shot-alt{position:absolute;inset:18px;display:none;place-items:center}
+  .three-shot-tag{position:absolute;left:12px;top:12px;padding:3px 9px;border-radius:999px;font-size:11px;
+    color:#fff;background:rgba(11,23,40,.62);border:1px solid rgba(255,255,255,.2);backdrop-filter:blur(8px)}
+  .three-copy{display:flex;flex-direction:column;justify-content:center;gap:16px}
+  .three-copy h3{font-size:24px;line-height:1.3;letter-spacing:-.3px}
+  .three-copy p{font-size:15px;color:var(--muted)}
+  .three-actions{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin-top:2px}
+  .feature-row{display:flex;flex-wrap:wrap;gap:8px}
+  .feature-row span{font-size:13px;color:var(--ink-2);background:var(--surface-2);border:1px solid var(--line-2);border-radius:8px;padding:3px 10px}
+  .btn-lg{height:46px;padding:0 22px;border-radius:12px;font-size:15px;font-weight:600}
+  .note-box{border-left:3px solid var(--accent);background:var(--accent-soft);border-radius:0 10px 10px 0;
+    padding:10px 14px;font-size:13px;color:var(--accent-deep);line-height:1.6}
+
+  /* ---------- 表格 ---------- */
+  .room-table{width:100%;border-collapse:collapse;font-size:15px}
+  .room-table th{font-size:13px;font-weight:500;color:var(--muted);text-align:left;padding:9px 12px;
+    background:var(--surface-2);border-bottom:1px solid var(--line);letter-spacing:.3px;white-space:nowrap}
+  .room-table th:first-child{border-radius:8px 0 0 0}
+  .room-table th:last-child{border-radius:0 8px 0 0}
+  .room-table td{padding:9px 12px;border-bottom:1px solid var(--line-2);color:var(--ink-2)}
+  .room-table tr:last-child td{border-bottom:0}
+  .room-table td.num{font-variant-numeric:tabular-nums}
+  .room-table .rname{font-weight:600;color:var(--ink)}
+  .room-table .muted{color:var(--muted-soft)}
+  .pill{display:inline-flex;align-items:center;height:22px;padding:0 8px;border-radius:6px;font-size:12px;
+    background:var(--brand-soft);color:var(--brand-deep)}
+  .pill.zero{background:var(--surface-2);color:var(--muted-soft)}
+  .pill.g{background:var(--accent-soft);color:var(--accent-deep)}
+  .table-wrap{flex:1;min-height:0;overflow:hidden;border:1px solid var(--line-2);border-radius:14px;padding:4px 6px 2px;background:var(--card);box-shadow:var(--shadow-soft)}
+  .legend-line{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}
+
+  /* ---------- 设备 ---------- */
+  .dev-head{display:flex;flex-wrap:wrap;align-items:center;gap:8px}
+  .dev-head .big{font-size:15px;font-weight:600;color:var(--ink-2)}
+  .dev-head .big b{font-size:20px;color:var(--brand);font-weight:700;margin:0 2px}
+  .dev-cols{flex:1;min-height:0;column-count:3;column-gap:20px;column-fill:balance;overflow:hidden}
+  .dev-group{break-inside:avoid;page-break-inside:avoid;margin:0 0 12px}
+  .dev-group .gt{display:flex;align-items:baseline;justify-content:space-between;gap:8px;
+    font-size:14px;font-weight:600;color:var(--ink-2);padding-bottom:4px;margin-bottom:4px;border-bottom:1px solid var(--line-2)}
+  .dev-group .gt span{font-size:12px;font-weight:400;color:var(--muted-soft)}
+  .grow{display:flex;align-items:baseline;gap:6px;font-size:14px;line-height:2;color:var(--ink-2)}
+  .grow em{font-style:normal;font-size:12px;color:var(--brand);flex:none;width:40px}
+  .grow em.d-light{color:#9a7a10}
+  .grow em.d-cover{color:var(--accent-deep)}
+  .grow em.d-climate{color:#0f7b8a}
+  .grow em.d-sensor{color:#7a4ea8}
+  .grow .gname{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  .grow .gqty{flex:none;font-size:12px;color:var(--muted-soft)}
+  /* 设备清单被行数上限截断时的提示行（打印必须保留，否则就是静默丢设备） */
+  .dev-more{flex:none;font-size:12px;line-height:1.5;color:var(--muted-soft);padding-top:2px}
+
+  /* ---------- 场景：编号圆点 + 分层阴影卡 ---------- */
+  .scene-grid{flex:1;min-height:0;display:grid;grid-template-columns:repeat(auto-fit,minmax(226px,1fr));grid-auto-rows:1fr;gap:12px;overflow:hidden}
+  .scene{border:1px solid var(--line-2);border-radius:14px;padding:12px 14px;background:var(--grad-scene);
+    display:flex;flex-direction:column;gap:6px;min-height:0;box-shadow:var(--shadow)}
+  .scene .nm{font-size:15px;font-weight:600;color:var(--ink);display:flex;align-items:center;gap:8px}
+  .scene .nm .nm-t{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  .scene .nm i{font-style:normal;font-size:12px;font-weight:500;color:var(--accent-deep);background:var(--accent-soft);
+    border-radius:6px;padding:1px 7px;flex:none}
+  /* 圆形编号点：01 / 02 … 与 PointCard 同口径 */
+  .dot-num{width:24px;height:24px;flex:none;border-radius:50%;display:inline-grid;place-items:center;
+    background:linear-gradient(135deg,var(--accent),var(--brand));color:#fff;font-size:11px;font-weight:800;
+    letter-spacing:0;box-shadow:0 2px 6px rgba(30,22,14,.20)}
+  .scene .ds{font-size:13px;color:var(--ink-2);line-height:1.55}
+  .scene .ds2{font-size:12px;color:var(--muted);line-height:1.5}
+  .scene .ft{margin-top:auto;font-size:12px;color:var(--muted-soft);letter-spacing:.2px}
+
+  /* ---------- 页头 ---------- */
+  .ph-head{display:flex;align-items:flex-start;justify-content:space-between;gap:16px}
+  .ph-head .ph-copy{min-width:0}
+  .plan-photo{position:absolute;inset:8px;width:calc(100% - 16px);height:calc(100% - 16px);
+    object-fit:contain;background:var(--card);border-radius:10px;z-index:2}
+
+  /* ---------- 分区场景 ---------- */
+  .rs-grid{flex:1;min-height:0;display:grid;grid-template-columns:repeat(2,1fr);
+    grid-template-rows:repeat(4,minmax(0,1fr));gap:9px;overflow:hidden}
+  .rs-room{border:1px solid var(--line-2);border-radius:12px;background:var(--grad-scene);
+    padding:8px 11px;display:flex;flex-direction:column;gap:3px;min-height:0;overflow:hidden;break-inside:avoid;box-shadow:var(--shadow-soft)}
+  .rs-room .rh{display:flex;align-items:baseline;gap:7px;flex:none}
+  .rs-room .rh b{font-size:14px;color:var(--ink)}
+  .rs-room .rh .ar{font-size:11px;color:var(--muted)}
+  .rs-room .rh .cnt{margin-left:auto;font-size:10.5px;color:var(--accent-deep);background:var(--accent-soft);
+    border-radius:5px;padding:1px 6px;white-space:nowrap}
+  .rs-room .prod{font-size:11px;color:var(--muted);line-height:1.4;white-space:nowrap;
+    overflow:hidden;text-overflow:ellipsis;flex:none}
+  .rs-room .slist{margin-top:1px;display:flex;flex-direction:column;gap:2px;min-height:0;overflow:hidden}
+  .rs-line{font-size:11px;line-height:1.45;color:var(--ink-2);white-space:nowrap;
+    overflow:hidden;text-overflow:ellipsis}
+  .rs-line b{color:var(--brand-deep);font-weight:600}
+  .rs-line.more{color:var(--muted-soft);font-size:10.5px}
+  .rs-line.zero{color:var(--muted-soft)}
+
+  /* ---------- 报价 ---------- */
+  .quote-wrap{flex:1;min-height:0;display:grid;grid-template-columns:1.05fr 1fr;gap:22px;align-items:stretch}
+  .quote-main{border:1px solid var(--line-2);border-radius:16px;
+    background:var(--grad-quote);padding:24px 28px;
+    display:flex;flex-direction:column;justify-content:center;gap:12px;position:relative;overflow:hidden;box-shadow:var(--shadow)}
+  .quote-main::after{content:"";position:absolute;right:-46px;top:-46px;width:200px;height:200px;
+    border-radius:50%;background:radial-gradient(circle,var(--brand-soft),transparent 70%)}
+  .quote-main .ql{font-size:13px;color:var(--muted);letter-spacing:.8px}
+  .quote-main .qv{font-size:clamp(38px,4.6vw,60px);line-height:1;color:var(--brand-deep);
+    font-weight:700;letter-spacing:-1.5px;font-variant-numeric:tabular-nums}
+  .quote-main .qv small{font-size:22px;margin-right:2px;font-weight:600}
+  .quote-main .qsub{font-size:13px;color:var(--ink-2);line-height:1.7;max-width:94%}
+  .quote-main .qnote{font-size:12.5px;color:var(--muted);line-height:1.6;max-width:94%;
+    border-top:1px dashed var(--line);padding-top:10px;margin-top:2px}
+  .quote-rows{display:flex;flex-direction:column;gap:10px;justify-content:center;min-height:0}
+  .qrow{display:flex;align-items:baseline;justify-content:space-between;gap:12px;
+    padding:11px 16px;border:1px solid var(--line-2);border-radius:12px;background:var(--card);font-size:14px;box-shadow:var(--shadow-soft)}
+  .qrow span{color:var(--muted);font-size:13px}
+  .qrow b{color:var(--ink);font-weight:600;font-size:16px;font-variant-numeric:tabular-nums}
+  .qrow.discount b{color:var(--accent-deep)}
+  .qrow.total{background:linear-gradient(100deg,var(--brand),var(--brand-mid));border-color:transparent;box-shadow:var(--shadow)}
+  .qrow.total span,.qrow.total b{color:#fff}
+  .qrow.total b{font-size:20px}
+
+  /* ---------- 封底 ---------- */
+  .back{align-items:center;justify-content:center;text-align:center;background:var(--grad-back)}
+  .back-inner{display:flex;flex-direction:column;align-items:center;gap:16px;max-width:760px}
+  .back-inner h2{font-size:clamp(28px,3vw,40px);letter-spacing:-.6px;color:var(--ink)}
+  .back-inner .lead{font-size:15px;color:var(--muted)}
+  .contact{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;width:100%;margin-top:6px}
+  .contact div{border:1px solid var(--line-2);border-radius:14px;padding:14px 16px;background:var(--glass-bg);text-align:left;box-shadow:var(--shadow-soft)}
+  .contact span{display:block;font-size:12px;color:var(--muted);margin-bottom:4px}
+  .contact b{font-size:14px;font-weight:600;color:var(--ink);letter-spacing:.4px}
+  .back-foot{font-size:13px;color:var(--muted-soft);margin-top:4px}
+
+  /* ---------- 空态 ---------- */
+  .empty-note{flex:1;min-height:120px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;
+    border:1px dashed var(--line);border-radius:14px;background:var(--surface-2);color:var(--muted);font-size:14px;text-align:center;padding:18px}
+  .empty-note b{color:var(--ink-2);font-size:15px;font-weight:600}
+
+  /* ---------- 底部控制 ---------- */
+  #controls{position:fixed;left:50%;bottom:20px;transform:translateX(-50%);z-index:40;
+    display:flex;align-items:center;gap:14px;padding:8px 12px;border-radius:999px;
+    background:var(--glass-bg);border:1px solid var(--line);box-shadow:var(--shadow);backdrop-filter:blur(12px)}
+  .nav-btn{width:34px;height:34px;border-radius:50%;border:1px solid var(--line);background:var(--card);color:var(--brand-deep);
+    display:grid;place-items:center;font-size:15px;line-height:1;transition:.16s}
+  .nav-btn:hover:not(:disabled){border-color:var(--brand-mid);background:var(--surface-2)}
+  .nav-btn:disabled{opacity:.4;cursor:default}
+  #dots{display:flex;align-items:center;gap:7px}
+  .dot{width:8px;height:8px;padding:0;border-radius:50%;border:0;background:var(--line);transition:.18s}
+  .dot.on{width:22px;border-radius:5px;background:var(--brand)}
+  #counter{font-size:13px;color:var(--muted);font-variant-numeric:tabular-nums;min-width:52px;text-align:center}
+
+  /* ---------- 启动 / 错误 ---------- */
+  #boot{position:fixed;inset:0;z-index:60;display:grid;place-items:center;background:var(--bg)}
+  .boot-card{display:flex;flex-direction:column;align-items:center;gap:14px;color:var(--muted);font-size:14px}
+  .spinner{width:34px;height:34px;border-radius:50%;border:3px solid #dbe6f6;border-top-color:var(--brand);
+    animation:spin .9s linear infinite}
+  @keyframes spin{to{transform:rotate(360deg)}}
+  #fatal{position:fixed;inset:0;z-index:70;display:none;place-items:center;background:var(--bg);padding:24px}
+  #fatal.show{display:grid}
+  .fatal-card{width:100%;max-width:560px;background:var(--card);border:1px solid var(--line-2);border-radius:18px;
+    padding:34px 32px;text-align:center;box-shadow:var(--shadow-lift)}
+  .fatal-card .ic{width:46px;height:46px;margin:0 auto 14px;border-radius:50%;display:grid;place-items:center;
+    background:#fdecec;color:#c0392b;font-size:22px;font-weight:700}
+  .fatal-card h3{font-size:19px;margin-bottom:8px;color:var(--ink)}
+  .fatal-card p{font-size:14px;color:var(--muted);line-height:1.7}
+  .fatal-card code{display:inline-block;margin-top:10px;font-size:13px;color:var(--brand);background:var(--surface-2);
+    border:1px solid var(--line-2);border-radius:8px;padding:7px 12px;word-break:break-all}
+
+  /* 响应式规则仅作用于屏幕：打印-layout 宽度可能落到 1100px 以下，
+     若不限定 screen，A4 横向 PDF 会误触「窄屏隐藏封面大图/目录」规则 */
+  @media screen and (max-width:1100px){
+    .card{padding:38px 40px 52px;max-height:none;aspect-ratio:auto;min-height:calc(100vh - 190px)}
+    .card::before{left:40px}
+    .card::after{right:40px}
+    .plan-layout,.three-wrap{grid-template-columns:1fr}
+    .scene-grid{grid-template-columns:repeat(2,1fr)}
+    .dev-cols{column-count:2}
+    .cover-inner{max-width:100%}
+    /* 窄屏取消右侧大图，避免与主张文字重叠；回退到纯文字版式 */
+    .cover-photo,.cover-art,.cover-toc{display:none}
+    .page-banner{height:60px}
+  }
+  @media screen and (max-width:720px){
+    .slide{padding:74px 14px 96px}
+    .card{padding:26px 20px 46px;border-radius:16px;min-height:auto}
+    .card::before{left:20px;bottom:16px}
+    .card::after{right:20px;bottom:16px}
+    .contact{grid-template-columns:1fr}
+    .scene-grid{grid-template-columns:1fr}
+    .dev-cols{column-count:1}
+    .stat-grid{grid-template-columns:1fr 1fr}
+    .brand{font-size:13px;min-width:0}
+    .brand>span:last-child{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+    .brand .sub{display:none}
+    #topbar{padding:0 12px;height:56px;gap:8px}
+    #topbar .btn{font-size:0;padding:0 10px;height:32px;gap:0}
+    #topbar .btn svg{width:17px;height:17px}
+    .top-actions{gap:6px;flex:none}
+    .theme-pick{display:none}
+    .page-banner{height:56px}
+    .page-banner .bl{font-size:14px;left:14px}
+    .page-banner .badge{display:none}
+    .cover-tags{max-width:none}
+  }
+
+  /* ---------- 打印 / 导出 PDF ---------- */
+  /* 矮屏（如 1366×768）压缩版式，保证 7 页内容不裁切 */
+  @media screen and (min-width:1101px) and (max-height:860px){
+    .slide{padding:78px 24px 96px}
+    .card{padding:34px 40px 46px}
+    .card::before{left:40px;bottom:18px}
+    .card::after{right:40px;bottom:18px}
+    h2.page-title{font-size:26px;margin:8px 0 4px}
+    p.page-sub{font-size:14px;margin-bottom:12px}
+    .body-area{gap:12px}
+    .kicker{font-size:12px}
+    .stat{padding:10px 13px}
+    .stat b{font-size:22px}
+    .area-list{padding:9px 12px}
+    .area-row{margin-bottom:5px}
+    .room-table th{padding:7px 10px}
+    .room-table td{padding:6px 10px;font-size:14px}
+    .grow{font-size:13px;line-height:1.7}
+    .dev-group{margin-bottom:9px}
+    .dev-group .gt{font-size:13px}
+    .dev-head .big{font-size:14px}
+    .dev-head .big b{font-size:18px}
+    .scene{padding:9px 11px;gap:4px}
+    .scene .nm{font-size:14px}
+    .scene .ft{display:none}
+    .cover h1{font-size:clamp(30px,3.3vw,44px)}
+    .cover-toc{bottom:50px;padding-top:12px}
+    .three-visual{padding:12px}
+    .three-copy h3{font-size:21px}
+    .three-copy p{font-size:14px}
+    .empty-note{min-height:100px;font-size:13px}
+    .rs-grid{gap:7px}
+    .rs-room{padding:7px 10px;gap:3px}
+    .rs-room .rh b{font-size:13px}
+    .rs-line{font-size:10.5px}
+    .quote-main{padding:18px 22px;gap:9px}
+    .quote-main .qv{font-size:clamp(32px,4vw,46px)}
+    .quote-main .qnote{font-size:11.5px}
+    .qrow{padding:8px 13px}
+    /* 矮屏压缩横幅与引言条，保证 9 页内容不被裁切 */
+    .page-banner{height:54px}
+    .page-banner .bl{font-size:15px}
+    .quote-bar{padding:7px 12px;font-size:12px}
+  }
+
+  /* ---------- 客户反馈区 ---------- */
+  .feedback{
+    margin: 22px auto 0; padding: 16px 18px; max-width: 620px;
+    background: var(--surface-2); border: 1px solid var(--line);
+    border-radius: 14px; text-align: left;
+  }
+  .fb-title{ font-size: 14px; font-weight: 600; color: var(--ink); }
+  .fb-sub{ font-size: 12px; color: var(--muted); margin: 3px 0 10px; }
+  .fb-input{
+    width: 100%; min-height: 60px; resize: vertical; box-sizing: border-box;
+    padding: 9px 11px; font: inherit; font-size: 13px; line-height: 1.6;
+    border: 1px solid var(--line); border-radius: 9px;
+    background: var(--card); color: var(--ink);
+  }
+  .fb-actions{ display: flex; align-items: center; gap: 10px; margin-top: 9px; }
+  .fb-btn{
+    padding: 7px 14px; font-size: 13px; border-radius: 8px; cursor: pointer;
+    border: 1px solid var(--line); background: var(--card); color: var(--ink);
+  }
+  .fb-btn.primary{ background: var(--brand, #2157ac); border-color: var(--brand, #2157ac); color: #fff; }
+  .fb-btn.primary:hover{ opacity: .9; }
+  .fb-hint{ font-size: 12px; color: #0f7a55; }
+
+  @media print{
+    .feedback{ display: none !important; }
+    @page{size:A4 landscape;margin:0}
+    html,body{background:#fff}
+    #topbar,#controls,#boot,#fatal{display:none !important}
+    .slide{display:flex !important;height:209mm;min-height:0;padding:0;overflow:hidden;
+      page-break-after:always;break-after:page}
+    .slide:last-child{page-break-after:auto;break-after:auto}
+    .card{width:100%;max-width:none;height:209mm;max-height:none;aspect-ratio:auto;
+      border:0;border-radius:0;box-shadow:none;padding:14mm 16mm 16mm;break-inside:avoid}
+    .card::before{left:16mm;bottom:8mm}
+    .card::after{right:16mm;bottom:8mm}
+    .empty-note{border-color:var(--line)}
+    .scene,.stat,.dev-group,.contact div,.rs-room,.qrow{break-inside:avoid}
+    .rs-grid{gap:7px}
+    .rs-room{padding:7px 10px}
+    .quote-main,.quote-rows{gap:8px}
+    /* 打印：横幅/引言条保留但压缩高度，图片不被裁切且 9 页节奏不变 */
+    .page-banner{height:17mm;break-inside:avoid;box-shadow:none}
+    .page-banner .bl{font-size:14px}
+    .quote-bar{padding:7px 12px;font-size:12px;box-shadow:none;break-inside:avoid}
+    .cover-photo img{object-fit:cover}
+    .vcard,.scene,.stat,.quote-main,.qrow{box-shadow:none}
+  }
+  @media (prefers-reduced-motion:reduce){*{animation:none !important;transition:none !important}}
+</style>
+</head>
+<body>
+
+<div id="boot"><div class="boot-card"><div class="spinner"></div><div id="boot-text">正在生成方案演示册…</div></div></div>
+
+<header id="topbar" hidden>
+  <div class="brand">
+    <span class="mark">智</span>
+    <span>智能空间平台<span class="sub">· 方案演示册</span></span>
+  </div>
+  <div class="top-actions">
+    <label class="theme-pick" title="切换方案视觉风格（不影响打印与导出）">
+      <span>风格</span>
+      <select id="themeSel" aria-label="主题风格">
+        <option value="">商务蓝</option>
+        <option value="warm">暖咖</option>
+        <option value="dark-gold">暗金</option>
+        <option value="emerald">祖母绿</option>
+      </select>
+    </label>
+    <button class="btn" type="button" id="btnPptx" data-deck-pptx title="下载可编辑的 PowerPoint（7 页）">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M12 4v11m0 0 4-4m-4 4-4-4M5 19h14"/></svg>
+      下载 PPT
+    </button>
+    <button class="btn" type="button" id="btnPrint" data-deck-print title="打印或另存为 PDF">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><path d="M7 8V4h10v4M7 17H5a1 1 0 0 1-1-1v-5a2 2 0 0 1 2-2h12a2 2 0 0 1 2 2v5a1 1 0 0 1-1 1h-2"/><rect x="7" y="14" width="10" height="6" rx="1"/></svg>
+      打印 / 存 PDF
+    </button>
+    <button class="btn primary" type="button" id="btnDownload" data-deck-download title="下载可离线打开的单文件版本">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M12 4v11m0 0 4-4m-4 4-4-4M5 19h14"/></svg>
+      下载离线版
+    </button>
+  </div>
+</header>
+
+<main id="deck" hidden></main>
+
+<nav id="controls" hidden aria-label="翻页">
+  <button class="nav-btn" type="button" id="prev" aria-label="上一页">‹</button>
+  <div id="dots"></div>
+  <span id="counter">1 / 7</span>
+  <button class="nav-btn" type="button" id="next" aria-label="下一页">›</button>
+</nav>
+
+<div id="fatal"><div class="fatal-card">
+  <div class="ic">!</div>
+  <h3 id="fatal-title">演示册暂时无法打开</h3>
+  <p id="fatal-desc"></p>
+  <code id="fatal-code"></code>
+</div></div>
+
+<script>
+(function(){
+  'use strict';
+
+  var API_PREFIX = '/admin-api';
+  /*
+   * 客户演示册的站点域名。
+   *
+   * <p>为什么需要：3D 按钮指向 /plan/viewer（相对路径）。
+   *   在线版打开时相对路径正常；但客户下载「离线版」后是 file:// 协议，
+   *   相对路径 /plan/viewer 会被解析成 file:///plan/viewer —— 点开是本地文件路径，
+   *   客户会以为「点进去跳到别的地方/进后台了」。实测已复现。
+   *
+   * <p>离线版仍保持零外部依赖：只有点击 3D 按钮时才拼这个域名去联网打开，
+   *   演示册本身（7/9 页内容、离线下载、打印）完全不依赖它。
+   */
+  var SITE_ORIGIN = 'https://smart-space.example.com';
+  var TENANT_ID = '1';
+  var BRAND = '智能空间平台';
+  var OFFLINE = document.documentElement.getAttribute('data-offline') === '1';
+  /* file:// 离线版、以及本地 ?data= 调试（localhost）都必须把 /admin-api 配图拼成绝对地址：
+     file:// 下相对路径会变成 file:///admin-api/... 而加载失败；localhost 下同源也没有后端。 */
+  var NEED_ABS = OFFLINE || /^(localhost|127\.0\.0\.1)$/i.test(location.hostname);
+  /**
+   * 把分享响应里的 imageUrl 规范化为浏览器可加载的地址。
+   * - http(s):// 原样返回；
+   * - /admin-api 开头且离线/本地调试时拼 SITE_ORIGIN（https 绝对）；
+   * - 其他相对路径原样返回（在线生产同源直连）。
+   */
+  function imgUrl(path){
+    if(typeof path !== 'string') return '';
+    path = path.trim();
+    if(!path) return '';
+    if(/^https?:\/\//i.test(path)) return path;
+    if(/^\/\//.test(path)) return NEED_ABS ? 'https:' + path : path;
+    if(path.charAt(0) === '/' && NEED_ABS && path.indexOf('/admin-api') === 0) return SITE_ORIGIN + path;
+    return path;
+  }
+
+  var state = { raw: null, m: null, idx: 0, total: 7, wheelLock: 0, token: '' };
+  function totalPages(){ return state.total || 7; }
+
+  /* 4 套主题：?theme= 与顶栏下拉共用；未知值回落到默认商务蓝 */
+  var THEME_ALIAS = {blue:'', business:'', warm:'warm', coffee:'warm', gold:'dark-gold',
+    'dark-gold':'dark-gold', dark:'dark-gold', emerald:'emerald', green:'emerald'};
+  function applyTheme(key){
+    var k = THEME_ALIAS[String(key == null ? '' : key).toLowerCase()] || '';
+    if(k) document.documentElement.setAttribute('data-theme', k);
+    else document.documentElement.removeAttribute('data-theme');
+    var sel = document.getElementById('themeSel');
+    if(sel) sel.value = k;
+  }
+
+  /* ================= 工具 ================= */
+  function esc(v){
+    return String(v == null ? '' : v).replace(/[&<>"']/g, function(c){
+      return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c];
+    });
+  }
+  function safeParse(v){
+    if(v == null) return null;
+    if(typeof v === 'object') return v;
+    if(typeof v !== 'string' || !v.trim()) return null;
+    try { return JSON.parse(v); } catch(e){ return null; }
+  }
+  function num(v){
+    var n = typeof v === 'number' ? v : parseFloat(v);
+    return isFinite(n) ? n : null;
+  }
+  function round2(n){ return Math.round(n * 100) / 100; }
+  function areaText(a){
+    if(a == null) return '—';
+    return (Math.abs(a - Math.round(a)) < 0.05 ? String(Math.round(a)) : a.toFixed(2).replace(/0$/,'')) + ' ㎡';
+  }
+  function pad2(n){ return n < 10 ? '0' + n : String(n); }
+  function todayText(){
+    var d = new Date();
+    return d.getFullYear() + ' 年 ' + (d.getMonth() + 1) + ' 月 ' + d.getDate() + ' 日';
+  }
+  function nowText(){
+    var d = new Date();
+    return d.getFullYear() + '-' + pad2(d.getMonth()+1) + '-' + pad2(d.getDate()) + ' ' + pad2(d.getHours()) + ':' + pad2(d.getMinutes());
+  }
+  function domainLabel(d){
+    var map = {light:'灯光', switch:'开关', cover:'窗帘', climate:'空调', media_player:'影音', sensor:'传感器',
+      binary_sensor:'传感器', fan:'新风', lock:'门锁', camera:'摄像', vacuum:'扫地机', humidifier:'加湿', water_heater:'热水器'};
+    return map[d] || (d ? String(d) : '其他');
+  }
+  /* 只接受可直接在浏览器里加载的地址，剔除 designer-import:// 等伪协议 */
+  function validImgUrl(u){
+    if(typeof u !== 'string') return '';
+    u = u.trim();
+    if(!u) return '';
+    if(/^(https?:)?\/\//i.test(u) || u.charAt(0) === '/') return u;
+    return '';
+  }
+  function pctOf(v){
+    var n = num(v);
+    if(n == null) return '';
+    var p = n <= 1 ? Math.round(n * 100) : (n <= 255 ? Math.round(n / 255 * 100) : Math.round(n));
+    return Math.max(0, Math.min(100, p)) + '%';
+  }
+  /* 把一个动作压成中文短语，如「灯光调至20%」「窗帘关闭」 */
+  function actionPhrase(a){
+    if(!a) return '';
+    var d = a.domain || '', svc = a.service || '', dt = a.data || {};
+    if(d === 'light'){
+      if(svc === 'turn_off') return '关灯';
+      if(svc === 'turn_on'){
+        var p = pctOf(dt.brightness);
+        var ct = num(dt.color_temp_kelvin);
+        if(p && ct != null) return '灯光' + p + ' / ' + Math.round(ct) + 'K';
+        if(p) return '灯光' + p;
+        if(ct != null) return '灯光 ' + Math.round(ct) + 'K';
+        return '开灯';
+      }
+      if(svc === 'set_brightness') return '灯光' + pctOf(dt.brightness);
+      return '调灯光';
+    }
+    if(d === 'cover'){
+      if(svc === 'close_cover') return '窗帘关闭';
+      if(svc === 'open_cover') return '窗帘打开';
+      if(svc === 'stop_cover') return '窗帘暂停';
+      var cp = pctOf(dt.position != null ? dt.position : dt.cover_position);
+      return cp ? '窗帘' + cp : '调窗帘';
+    }
+    if(d === 'climate'){
+      var t = num(dt.temperature);
+      if(svc === 'turn_off') return '空调关闭';
+      if(t != null) return '空调' + Math.round(t) + '℃';
+      if(dt.hvac_mode) return '空调' + dt.hvac_mode;
+      return '调空调';
+    }
+    if(d === 'media_player') return svc === 'media_pause' ? '暂停影音' : '播放影音';
+    if(d === 'switch') return svc === 'turn_off' ? '关闭设备' : '开启设备';
+    if(d === 'lock') return svc === 'lock' ? '上锁' : '开锁';
+    if(d === 'fan') return '调新风';
+    if(d === 'sensor' || d === 'binary_sensor') return '';
+    return domainLabel(d) + (svc ? '·' + svc : '');
+  }
+
+  /* ================= 几何 ================= */
+  function roomBBox(r){
+    if(r.polygon && r.polygon.length >= 3){
+      var xs = r.polygon.map(function(p){ return p[0]; });
+      var ys = r.polygon.map(function(p){ return p[1]; });
+      return [Math.min.apply(null,xs), Math.min.apply(null,ys), Math.max.apply(null,xs), Math.max.apply(null,ys)];
+    }
+    return [r.rect[0], r.rect[1], r.rect[0] + r.rect[2], r.rect[1] + r.rect[3]];
+  }
+  function inPoly(x, y, poly){
+    var inside = false;
+    for(var i = 0, j = poly.length - 1; i < poly.length; j = i++){
+      var xi = poly[i][0], yi = poly[i][1], xj = poly[j][0], yj = poly[j][1];
+      if(((yi > y) !== (yj > y)) && (x < (xj - xi) * (y - yi) / (yj - yi) + xi)) inside = !inside;
+    }
+    return inside;
+  }
+  function inRoom(x, y, r){
+    if(r.polygon && r.polygon.length >= 3) return inPoly(x, y, r.polygon);
+    return x >= r.rect[0] && x <= r.rect[0] + r.rect[2] && y >= r.rect[1] && y <= r.rect[1] + r.rect[3];
+  }
+  function normPoly(p){
+    if(!Array.isArray(p)) return null;
+    var out = [];
+    for(var i = 0; i < p.length; i++){
+      var it = p[i];
+      if(Array.isArray(it) && it.length >= 2){ out.push([num(it[0]), num(it[1])]); }
+      else if(it && typeof it === 'object'){
+        var px = num(it.x != null ? it.x : it.px), py = num(it.y != null ? it.y : it.py);
+        if(px != null && py != null) out.push([px, py]);
+      }
+    }
+    out = out.filter(function(pt){ return pt[0] != null && pt[1] != null; });
+    return out.length >= 3 ? out : null;
+  }
+
+  /* ================= 数据建模 ================= */
+  function buildModel(data){
+    var plan = data.plan || {};
+    var doc = data.doc || {};
+    var docPages = Array.isArray(doc.pages) ? doc.pages : [];
+    var fps = Array.isArray(plan.floorplans) ? plan.floorplans.slice() : [];
+    fps.sort(function(a, b){ return (num(a.sort) || 0) - (num(b.sort) || 0) || (num(a.floorIndex) || 0) - (num(b.floorIndex) || 0); });
+
+    var floors = [];
+    var roomIndex = {};        /* roomId -> roomName */
+    var roomNames = [];        /* 有序房间名 */
+    var furnitureTotal = 0;
+    var unassignedFurniture = 0;
+    var areaTotal = 0;
+    var areaEstimated = false;
+    var roomsWithArea = 0;
+
+    fps.forEach(function(fp, fi){
+      var fpName = fp.name || ('楼层 ' + (num(fp.floorIndex) || (fi + 1)));
+      var scale = num(fp.scaleRatio) || 0;
+      var rooms = [];
+
+      (Array.isArray(fp.rooms) ? fp.rooms : []).forEach(function(r){
+        var rect = [num(r.rectX) || 0, num(r.rectY) || 0, num(r.rectW) || 0, num(r.rectH) || 0];
+        var area = num(r.areaSqm);
+        if(area == null && scale > 0 && rect[2] > 0 && rect[3] > 0){
+          area = rect[2] * rect[3] / (scale * scale);
+          areaEstimated = true;
+        }
+        var room = {
+          id: r.id == null ? '' : String(r.id),
+          name: r.name || '未命名空间',
+          rect: rect,
+          polygon: normPoly(r.polygon),
+          area: area,
+          floor: fpName,
+          furn: 0,
+          devices: 0
+        };
+        if(area != null && area > 0){ areaTotal += area; roomsWithArea++; }
+        if(room.id) roomIndex[room.id] = room.name;
+        rooms.push(room);
+      });
+
+      var dj = safeParse(fp.designerJson) || {};
+      var walls = [];
+      if(Array.isArray(dj.walls) && Array.isArray(dj.nodes) && scale > 0){
+        var nodeMap = {};
+        dj.nodes.forEach(function(n){
+          var nx = num(n.x), ny = num(n.y);
+          if(n && n.id != null && nx != null && ny != null) nodeMap[n.id] = [nx * scale / 1000, ny * scale / 1000];
+        });
+        dj.walls.forEach(function(w){
+          var a = w ? nodeMap[w.a] : null, b = w ? nodeMap[w.b] : null;
+          if(!a || !b) return;
+          walls.push({x1: a[0], y1: a[1], x2: b[0], y2: b[1], t: Math.max(2, (num(w.t) || 200) * scale / 1000)});
+        });
+      }
+
+      var furniture = safeParse(fp.furnitureJson);
+      if(!Array.isArray(furniture)){
+        furniture = Array.isArray(dj.furniture) ? dj.furniture : [];
+      }
+      furnitureTotal += furniture.length;
+
+      furniture.forEach(function(f){
+        var fx = num(f.x), fy = num(f.y);
+        var owner = null;
+        if(fx != null && fy != null && scale > 0 && rooms.length){
+          var px = fx * scale / 1000, py = fy * scale / 1000;
+          for(var i = 0; i < rooms.length; i++){
+            if(inRoom(px, py, rooms[i])){ owner = rooms[i]; break; }
+          }
+        }
+        if(owner) owner.furn++;
+        else unassignedFurniture++;
+      });
+
+      rooms.forEach(function(r){
+        if(!r.bbox) r.bbox = roomBBox(r);
+        roomNames.push({ name: r.name, floor: fpName });
+      });
+
+      floors.push({ name: fpName, index: fi, rooms: rooms, scale: scale, walls: walls, items: Array.isArray(fp.items) ? fp.items : [] });
+    });
+
+    /* 同名空间加序号，避免清单里出现多个同名行 */
+    var nameCount = {}, nameSeen = {};
+    floors.forEach(function(fl){ fl.rooms.forEach(function(r){ nameCount[r.name] = (nameCount[r.name] || 0) + 1; }); });
+    floors.forEach(function(fl){
+      fl.rooms.forEach(function(r){
+        if(nameCount[r.name] > 1){
+          nameSeen[r.name] = (nameSeen[r.name] || 0) + 1;
+          r.label = r.name + '（' + nameSeen[r.name] + '）';
+        }else{
+          r.label = r.name;
+        }
+      });
+    });
+
+    /* 设备清单：优先按方案清单条目（含房间归属），doc.devices 作为补充来源 */
+    var deviceRows = [];
+    floors.forEach(function(fl){
+      fl.items.forEach(function(it){
+        var name = it.productName || it.productModel || '未命名设备';
+        var roomId = it.roomId == null ? '' : String(it.roomId);
+        var roomName = roomIndex[roomId] || '未分配空间';
+        deviceRows.push({
+          name: name,
+          type: domainLabel(it.deviceDomain),
+          domain: it.deviceDomain || '',
+          room: roomName,
+          qty: num(it.quantity) || 1,
+          entityBound: !!it.deviceId
+        });
+      });
+    });
+
+    if(!deviceRows.length){
+      docPages.forEach(function(p){
+        if(p.type !== 'devices' || !Array.isArray(p.devices)) return;
+        p.devices.forEach(function(g){
+          (Array.isArray(g.rows) ? g.rows : []).forEach(function(r){
+            deviceRows.push({
+              name: r.name || '未命名设备',
+              type: g.label || domainLabel(g.domain),
+              domain: g.domain || '',
+              room: r.roomName || '未分配空间',
+              qty: 1,
+              entityBound: true
+            });
+          });
+        });
+      });
+    }
+
+    /* 回填每间房设备数 */
+    var roomByName = {};
+    floors.forEach(function(fl){ fl.rooms.forEach(function(r){ roomByName[r.name] = roomByName[r.name] || r; }); });
+    deviceRows.forEach(function(d){
+      var target = roomByName[d.room];
+      if(target) target.devices++;
+    });
+
+    var boundCount = data.entityItemMap && typeof data.entityItemMap === 'object' ? Object.keys(data.entityItemMap).length : 0;
+
+    /* 场景 */
+    var svcLabel = {turn_on:'开启', turn_off:'关闭', toggle:'切换', set_brightness:'调亮度', set_color_temp:'调色温',
+      set_color:'调色', set_position:'调开合', set_cover_position:'调开合', open_cover:'打开窗帘', close_cover:'关闭窗帘',
+      stop_cover:'暂停窗帘', set_temperature:'设温度', set_hvac_mode:'切模式', set_fan_mode:'调风速',
+      media_play:'播放', media_pause:'暂停', lock:'上锁', unlock:'开锁', press:'触发'};
+    var scenes = (Array.isArray(data.scenes) ? data.scenes : []).map(function(s, i){
+      var acts = Array.isArray(s.actions) ? s.actions : [];
+      var byDomain = {}, bySvc = {};
+      acts.forEach(function(a){
+        var key = a && a.domain ? a.domain : 'other';
+        byDomain[key] = (byDomain[key] || 0) + 1;
+        var sk = a && a.service ? a.service : '';
+        if(sk) bySvc[sk] = (bySvc[sk] || 0) + 1;
+      });
+      var parts = Object.keys(byDomain).sort(function(a, b){ return byDomain[b] - byDomain[a]; })
+        .map(function(k){ return domainLabel(k) + ' ' + byDomain[k]; });
+      var ops = Object.keys(bySvc).sort(function(a, b){ return bySvc[b] - bySvc[a]; })
+        .slice(0, 3).map(function(k){ return (svcLabel[k] || k.replace(/_/g, ' ')) + (bySvc[k] > 1 ? ' ' + bySvc[k] : ''); });
+      return {
+        name: s.name || ('场景 ' + (i + 1)),
+        count: acts.length,
+        summary: acts.length ? parts.slice(0, 3).join(' · ') : '暂无动作明细',
+        ops: ops.length ? '执行：' + ops.join(' · ') : ''
+      };
+    });
+
+    /* 区域场景说明：spaces[] 给「配了什么」，scenes[] 经 item 映射到房间给「能做什么」 */
+    var spaces = [];
+    docPages.forEach(function(p){
+      if(p.type === 'spaces' && Array.isArray(p.spaces) && p.spaces.length) spaces = p.spaces;
+    });
+    var itemRoomName = {};
+    floors.forEach(function(fl){
+      fl.items.forEach(function(it){
+        var iid = it.id == null ? '' : String(it.id);
+        if(!iid) return;
+        var rid = it.roomId == null ? '' : String(it.roomId);
+        itemRoomName[iid] = roomIndex[rid] || '';
+      });
+    });
+    var eim = (data.entityItemMap && typeof data.entityItemMap === 'object') ? data.entityItemMap : {};
+    var roomScenes = {};   /* roomName -> [{name,description,count,phrases}] */
+    (Array.isArray(data.scenes) ? data.scenes : []).forEach(function(s){
+      var sname = s.name || '场景';
+      var acts = Array.isArray(s.actions) ? s.actions : [];
+      var totalActs = num(s.totalActions) || acts.length || 1;
+      var hits = {};
+      acts.forEach(function(a){
+        var iid = a && a.entityId != null ? eim[a.entityId] : null;
+        if(iid == null) return;
+        var rname = itemRoomName[String(iid)];
+        if(!rname) return;
+        if(!hits[rname]) hits[rname] = { count: 0, phrases: [] };
+        hits[rname].count++;
+        var ph = actionPhrase(a);
+        if(ph && hits[rname].phrases.indexOf(ph) < 0) hits[rname].phrases.push(ph);
+      });
+      Object.keys(hits).forEach(function(rname){
+        if(!roomScenes[rname]) roomScenes[rname] = [];
+        roomScenes[rname].push({
+          name: sname,
+          description: s.description || '',
+          count: hits[rname].count,
+          total: totalActs,
+          phrases: hits[rname].phrases.slice(0, 4)
+        });
+      });
+    });
+
+    /* 报价：仅 allowPrice===true、quoteData 未被剥离且 finalAmount 有效时才可用 */
+    var quote = null;
+    if(data.allowPrice === true){
+      for(var qi = 0; qi < docPages.length; qi++){
+        var qp = docPages[qi];
+        if(qp.type !== 'quote' || !qp.quoteData || typeof qp.quoteData !== 'object') continue;
+        var qd = qp.quoteData;
+        var finalAmt = num(qd.finalAmount);
+        if(finalAmt == null || qd.stripped === true) break;
+        quote = {
+          totalAmount: num(qd.totalAmount),
+          discount: num(qd.discount),
+          discountAmount: num(qd.discountAmount),
+          finalAmount: finalAmt,
+          itemCount: num(qd.itemCount),
+          installFee: num(qd.installFee),
+          debugFee: num(qd.debugFee),
+          note: qd.note || '',
+          installFeeLabel: qd.installFeeLabel || '',
+          debugFeeLabel: qd.debugFeeLabel || ''
+        };
+        break;
+      }
+    }
+
+    /* 配图：页面图 + 户型渲染图（伪协议/无效地址一律丢弃） */
+    var pageImages = {};
+    docPages.forEach(function(p){
+      var u = validImgUrl(p.imageUrl);
+      if(u && p.type) pageImages[p.type] = u;
+    });
+    var planImage = '';
+    for(var fi = 0; fi < fps.length && !planImage; fi++){
+      planImage = validImgUrl(fps[fi].renderImageLight) || validImgUrl(fps[fi].renderImageDark) ||
+                  validImgUrl(fps[fi].imageUrl);
+    }
+
+    var customer = plan.customerName || '';
+    if(!customer){
+      docPages.forEach(function(p){
+        if(!customer && p.type === 'cover' && p.subtitle) customer = p.subtitle;
+      });
+    }
+
+    return {
+      planName: plan.planName || '全屋智能方案',
+      planNo: plan.planNo || '',
+      customer: customer || '尊敬的客户',
+      planId: plan.planId == null ? '' : String(plan.planId),
+      token: data.token || '',
+      floors: floors,
+      roomNames: roomNames,
+      roomCount: roomNames.length,
+      furnitureTotal: furnitureTotal,
+      unassignedFurniture: unassignedFurniture,
+      areaTotal: roomsWithArea ? areaTotal : null,
+      areaEstimated: areaEstimated,
+      devices: deviceRows,
+      boundCount: boundCount,
+      scenes: scenes,
+      spaces: spaces,
+      roomScenes: roomScenes,
+      quote: quote,
+      pageImages: pageImages,
+      planImage: planImage,
+      snapshot: typeof data._deck3dSnapshot === 'string' ? data._deck3dSnapshot : '',
+      allowDevice: !!data.allowDevice
+    };
+  }
+
+  /* ================= 页面片段 ================= */
+  /* 页眉实景横幅：取代原来的小缩略图，形成「图示页大图 / 分析页横幅+卡片 / 报价页横幅+表格」的页型节奏 */
+  function pageBanner(url, label, tag){
+    var u = imgUrl(url);
+    if(!u) return '';
+    return '<div class="page-banner"><img src="' + esc(u) + '" alt="实景氛围" onerror="this.style.display=\'none\'">' +
+      '<div class="bl"><small>SMART HOME SCENE</small>' + esc(label) + '</div>' +
+      '<div class="badge">实景参考 · ' + esc(tag) + '</div></div>';
+  }
+  /* 页眉标识：页码 + 竖线 + 页型中文标签 */
+  function folio(no, label){
+    return '<div class="kicker"><span class="k-no">' + esc(no) + '</span><span class="k-bar"></span>' +
+      '<span class="k-label">' + esc(label) + '</span></div>';
+  }
+  function pageCover(m){
+    /* 3 个核心价值卡：空间 / 设备 / 场景，带编号圆点（对齐 CoverSlide 的价值卡） */
+    var vals = [];
+    if(m.roomCount) vals.push({n:m.roomCount, t:'个空间'});
+    if(m.devices.length) vals.push({n:m.devices.length, t:'项设备'});
+    if(m.scenes.length) vals.push({n:m.scenes.length, t:'个场景'});
+    if(!vals.length && m.furnitureTotal) vals.push({n:m.furnitureTotal, t:'件家具'});
+    var tagHtml = vals.map(function(v, i){
+      return '<div class="vcard"><span class="vno">' + pad2(i + 1) + '</span>' +
+        '<span class="vtxt"><b>' + v.n + '</b>' + v.t + '</span></div>';
+    }).join('');
+    var toc = [
+      '<span><b>01</b>户型总览</span><span><b>02</b>3D 视角</span><span><b>03</b>空间清单</span>',
+      '<span><b>04</b>设备清单</span><span><b>05</b>场景演示</span><span><b>06</b>分区场景</span>'
+    ];
+    if(m.quote) toc.push('<span><b>07</b>投资报价</span>');
+
+    /* 右侧满高实景：取 cover 的 imageUrl；加载失败 onerror 隐藏大图并回退等距立方体 SVG，不空白 */
+    var coverUrl = imgUrl(m.pageImages.cover);
+    var errAttr = " onerror=\"var p=this.parentNode;if(p)p.style.display='none';var c=this.closest('.card');var a=c&&c.querySelector('.cover-art');if(a)a.style.display='block';\"";
+    var photo = coverUrl
+      ? '<div class="cover-photo"><img src="' + esc(coverUrl) + '" alt="方案实景"' + errAttr + '><div class="veil"></div></div>'
+      : '';
+    var artStyle = coverUrl ? ' style="display:none"' : '';
+
+    return '<section class="slide" data-idx="0"><div class="card plain cover" data-page="01 / 07">' +
+      '<div class="grid-bg"></div>' + photo +
+      '<svg class="cover-art"' + artStyle + ' viewBox="0 0 520 420" aria-hidden="true">' +
+        '<defs><linearGradient id="cvA" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#2157AC" stop-opacity=".14"/><stop offset="1" stop-color="#0FA99A" stop-opacity=".12"/></linearGradient>' +
+        '<linearGradient id="cvB" x1="0" y1="1" x2="1" y2="0"><stop offset="0" stop-color="#2157AC" stop-opacity=".30"/><stop offset="1" stop-color="#4b8ae8" stop-opacity=".16"/></linearGradient></defs>' +
+        '<g transform="translate(60,52)">' +
+          '<path d="M120 0 300 78 180 132 0 54Z" fill="url(#cvA)" stroke="#2157AC" stroke-opacity=".18"/>' +
+          '<path d="M0 54 180 132v150L0 204Z" fill="url(#cvB)" stroke="#2157AC" stroke-opacity=".2"/>' +
+          '<path d="M180 132 300 78v150l-120 54Z" fill="#0FA99A" fill-opacity=".12" stroke="#0FA99A" stroke-opacity=".25"/>' +
+          '<g stroke="#2157AC" stroke-opacity=".22" fill="none" stroke-width="1.5">' +
+            '<path d="M40 96 120 130v56L40 152Z"/><path d="M132 142 212 176v56l-80-34Z"/><path d="M40 160 120 194v56L40 216Z"/>' +
+          '</g>' +
+          '<g fill="#2157AC" fill-opacity=".5"><circle cx="72" cy="126" r="4"/><circle cx="164" cy="172" r="4"/><circle cx="72" cy="190" r="4"/></g>' +
+          '<g fill="#0FA99A" fill-opacity=".65"><circle cx="236" cy="208" r="4.5"/><circle cx="200" cy="238" r="3"/></g>' +
+        '</g>' +
+      '</svg>' +
+      '<div class="cover-inner">' +
+        '<div class="cover-brand"><span class="mark">智</span><span class="name">' + BRAND + '<span>SMART HOME SOLUTION</span></span></div>' +
+        '<h1>' + esc(m.planName) + '</h1>' +
+        '<div class="cover-meta">' +
+          '<span>致 <b>' + esc(m.customer) + '</b></span>' +
+          (m.planNo ? '<span>方案编号 <b>' + esc(m.planNo) + '</b></span>' : '') +
+        '</div>' +
+        '<div class="cover-rule"></div>' +
+        '<div class="cover-tags">' + tagHtml + '</div>' +
+        '<div class="cover-date" style="margin-top:18px">生成日期：' + todayText() + '</div>' +
+      '</div>' +
+      '<div class="cover-toc">' + toc.join('') + '</div>' +
+    '</div></section>';
+  }
+
+  function planSvg(floor){
+    var rooms = floor.rooms;
+    if(!rooms.length) return null;
+    var minX = Infinity, minY = Infinity, maxX = -Infinity, maxY = -Infinity;
+    rooms.forEach(function(r){
+      var b = r.bbox;
+      if(b[0] < minX) minX = b[0];
+      if(b[1] < minY) minY = b[1];
+      if(b[2] > maxX) maxX = b[2];
+      if(b[3] > maxY) maxY = b[3];
+    });
+    (floor.walls || []).forEach(function(w){
+      minX = Math.min(minX, w.x1, w.x2); maxX = Math.max(maxX, w.x1, w.x2);
+      minY = Math.min(minY, w.y1, w.y2); maxY = Math.max(maxY, w.y1, w.y2);
+    });
+    var w = Math.max(maxX - minX, 1), h = Math.max(maxY - minY, 1);
+    var pad = Math.max(w, h) * 0.035;
+    minX -= pad; minY -= pad; w += pad * 2; h += pad * 2;
+
+    var palette = ['#e8f0fb', '#e3f7f3', '#eef2ff', '#fdf4e8', '#e9f4fd', '#f0edfb', '#eaf6e6', '#fdeef1'];
+    var fs = Math.max(24, w / 48);
+    var wallShapes = '', roomShapes = '', labels = '';
+
+    (floor.walls || []).forEach(function(wl){
+      wallShapes += '<line x1="' + (wl.x1 - minX).toFixed(1) + '" y1="' + (wl.y1 - minY).toFixed(1) + '" x2="' +
+        (wl.x2 - minX).toFixed(1) + '" y2="' + (wl.y2 - minY).toFixed(1) + '" stroke="#dfe8f5" stroke-width="' +
+        wl.t.toFixed(1) + '" stroke-linecap="butt"/>';
+    });
+
+    rooms.forEach(function(r, i){
+      var fill = palette[i % palette.length];
+      if(r.polygon){
+        var pts = r.polygon.map(function(p){ return (p[0] - minX).toFixed(1) + ',' + (p[1] - minY).toFixed(1); }).join(' ');
+        roomShapes += '<polygon points="' + pts + '" fill="' + fill + '" fill-opacity=".82" stroke="#2157AC" stroke-opacity=".26" stroke-width="1.4" stroke-linejoin="round"><title>' + esc(r.label) + ' ' + areaText(r.area) + '</title></polygon>';
+      }else{
+        roomShapes += '<rect x="' + (r.rect[0] - minX).toFixed(1) + '" y="' + (r.rect[1] - minY).toFixed(1) + '" width="' + r.rect[2].toFixed(1) + '" height="' + r.rect[3].toFixed(1) + '" rx="4" fill="' + fill + '" fill-opacity=".82" stroke="#2157AC" stroke-opacity=".26" stroke-width="1.4"><title>' + esc(r.label) + ' ' + areaText(r.area) + '</title></rect>';
+      }
+      var b = r.bbox;
+      var cx = (b[0] + b[2]) / 2 - minX, cy = (b[1] + b[3]) / 2 - minY;
+      labels += '<text class="plan-txt" x="' + cx.toFixed(1) + '" y="' + cy.toFixed(1) + '" font-size="' + fs.toFixed(1) + '" text-anchor="middle" dominant-baseline="middle">' +
+        '<tspan font-weight="600" fill="#22344c">' + esc(r.label) + '</tspan>' +
+        '<tspan dx="' + (fs * 0.18).toFixed(1) + '" font-size="' + (fs * 0.86).toFixed(1) + '" fill="#61758f">' + areaText(r.area) + '</tspan>' +
+        '</text>';
+    });
+
+    return '<div class="plan-canvas">' +
+      '<svg class="plan-svg" viewBox="0 0 ' + w.toFixed(1) + ' ' + h.toFixed(1) + '" preserveAspectRatio="xMidYMid meet" role="img" aria-label="户型平面示意图">' +
+        '<rect x="0" y="0" width="' + w.toFixed(1) + '" height="' + h.toFixed(1) + '" fill="none" stroke="#dbe7f6" stroke-width="1.2" stroke-dasharray="6 5"/>' +
+        wallShapes + roomShapes + labels +
+      '</svg></div>';
+  }
+  function pagePlan(m){
+    var floors = m.floors.filter(function(f){ return f.rooms.length; });
+    var left;
+    if(!floors.length){
+      left = '<div class="empty-note"><b>该方案暂无户型数据</b><span>方案中没有可用的房间区域，户型示意图暂不展示</span></div>';
+    }else{
+      left = '<div class="plan-left">' + floors.map(function(f, i){
+        var svg = planSvg(f);
+        var multi = floors.length > 1 && f.rooms.length;
+        /* 有渲染图时覆盖在 SVG 之上；加载失败 onerror 隐藏，SVG 兜底不空白 */
+        var photoUrl = imgUrl(m.planImage);
+        var photo = (i === 0 && photoUrl)
+          ? '<img class="plan-photo" src="' + esc(photoUrl) + '" alt="户型渲染图" onerror="this.style.display=\'none\'">'
+          : '';
+        return '<div class="plan-canvas-box">' + svg + photo + '</div>' + (multi ? '<div class="floor-caption">' + esc(f.name) + '</div>' : '');
+      }).join('') + '</div>';
+    }
+
+    var sorted = [];
+    m.floors.forEach(function(f){ f.rooms.forEach(function(r){ sorted.push(r); }); });
+    sorted.sort(function(a, b){ return (b.area || 0) - (a.area || 0); });
+    var maxArea = sorted.length ? (sorted[0].area || 1) : 1;
+    var bars = sorted.slice(0, 6).map(function(r){
+      var pct = Math.max(6, Math.round(((r.area || 0) / maxArea) * 100));
+      return '<div class="area-row"><span class="nm" title="' + esc(r.label) + '">' + esc(r.label) + '</span>' +
+        '<span class="bar"><i style="width:' + pct + '%"></i></span>' +
+        '<span class="vl">' + areaText(r.area) + '</span></div>';
+    }).join('');
+
+    var hasWalls = floors.some(function(f){ return f.walls && f.walls.length; });
+    var stats = '<div class="stat-grid">' +
+      '<div class="stat"><span>空间数量</span><b>' + m.roomCount + '<small>个</small></b></div>' +
+      '<div class="stat"><span>家具件数</span><b>' + m.furnitureTotal + '<small>件</small></b></div>' +
+      '<div class="stat"><span>套内净面积</span><b>' + (m.areaTotal == null ? '—' : round2(m.areaTotal)) + '<small>㎡</small></b></div>' +
+      '<div class="stat"><span>楼层数量</span><b>' + (floors.length || 1) + '<small>层</small></b></div>' +
+    '</div>';
+
+    var notes = [];
+    if(m.areaEstimated) notes.push('面积为按比例估算');
+    if(hasWalls) notes.push('浅灰线为方案墙体轮廓');
+    if(m.unassignedFurniture > 0) notes.push(m.unassignedFurniture + ' 件家具未落在已标注空间内，未计入分间统计');
+    var hint = notes.length ? '<div class="hint">' + notes.join(' · ') + '</div>' : (m.roomCount ? '<div class="hint">面积取自方案房间数据</div>' : '');
+
+    return '<section class="slide" data-idx="1"><div class="card" data-page="02 / 07">' +
+      folio('02', '户型与空间规划') + '<h2 class="page-title">户型总览</h2>' +
+      '<p class="page-sub">按方案房间区域绘制，标注空间名称与面积</p>' +
+      '<div class="body-area"><div class="plan-layout">' + left +
+        '<div class="plan-right">' + stats + (bars ? '<div class="area-list"><h4>面积前六的空间</h4>' + bars + '</div>' : '') + hint + '</div>' +
+      '</div></div>' +
+    '</div></section>';
+  }
+
+  function page3d(m){
+    var viewerPath = '/plan/viewer?id=' + encodeURIComponent(m.planId) + '&token=' + encodeURIComponent(m.token);
+    var embedPath = viewerPath + '&embed=twin';
+    // 在线用相对路径（同源、便于换域名部署）；离线版必须拼绝对域名，
+    // 否则 file:// 下 /plan/viewer 被解析成 file:///plan/viewer（客户会以为跳错地方）。
+    var link = location.protocol === 'file:' ? (SITE_ORIGIN + viewerPath) : viewerPath;
+    var staticSvg =
+      '<svg viewBox="0 0 440 300" aria-hidden="true">' +
+        '<defs><linearGradient id="t3a" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#ffffff"/><stop offset="1" stop-color="#dcebfd"/></linearGradient>' +
+          '<linearGradient id="t3b" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#c9dcf6"/><stop offset="1" stop-color="#aac7ec"/></linearGradient>' +
+          '<linearGradient id="t3c" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#2f74d8"/><stop offset="1" stop-color="#2157AC"/></linearGradient></defs>' +
+        '<ellipse cx="220" cy="262" rx="150" ry="18" fill="#2157AC" fill-opacity=".10"/>' +
+        '<g transform="translate(220,150)">' +
+          '<polygon points="0,-96 132,-34 0,28 -132,-34" fill="url(#t3a)" stroke="#2157AC" stroke-opacity=".22"/>' +
+          '<polygon points="-132,-34 0,28 0,118 -132,56" fill="url(#t3b)" stroke="#2157AC" stroke-opacity=".16"/>' +
+          '<polygon points="132,-34 0,28 0,118 132,56" fill="url(#t3c)" fill-opacity=".22" stroke="#2157AC" stroke-opacity=".18"/>' +
+          '<g stroke="#fff" stroke-opacity=".85" stroke-width="1.6" fill="none">' +
+            '<path d="M-66 0 -66 58 0 90 66 58 66 0"/><path d="M-66 0 0 32 66 0"/><path d="M0 32 0 90"/>' +
+          '</g>' +
+          '<g fill="#0FA99A"><circle cx="-38" cy="-42" r="6"/><circle cx="44" cy="-52" r="4.5"/></g>' +
+          '<g fill="#2157AC" fill-opacity=".45"><circle cx="-96" cy="12" r="4"/><circle cx="100" cy="24" r="4"/></g>' +
+        '</g>' +
+        '<g stroke="#0FA99A" stroke-opacity=".55" stroke-width="2" fill="none"><path d="M56 78c-18 6-30 22-30 40"/><path d="M40 108l-4 14 15-2"/></g>' +
+      '</svg>';
+
+    var isOffline = OFFLINE || location.protocol === 'file:';
+    var visual;
+    var copyNote;
+    var cta;
+    if(!isOffline && m.planId && m.token){
+      // 在线版：实时 3D 孪生（与交互 PPT 同一套引擎）嵌入第 3 页；
+      // iframe 延迟到翻到本页时再加载，避免首屏就下载 3D 资源与建立 WebGL 上下文。
+      visual = '<div class="three-visual is-live">' +
+        '<div class="three-fallback">' + staticSvg + '</div>' +
+        '<iframe class="three-live" title="3D 实景交互" data-src="' + esc(embedPath) + '" allow="fullscreen" loading="lazy"></iframe>' +
+        '<a class="three-open" href="' + esc(link) + '" target="_blank" rel="noopener">打开全屏 3D ↗</a>' +
+      '</div>';
+      cta = '<div class="three-actions"><a class="btn primary btn-lg" href="' + esc(link) + '" target="_blank" rel="noopener">打开完整 3D 演示 →</a></div>';
+      copyNote = '<div class="note-box">本页为实时 3D 交互预览：可直接拖拽旋转、缩放查看空间。接入 Home Assistant 时联动真实设备；未接入时以本地虚拟演示呈现同样效果；点击下方按钮进入完整 3D 演示可切换楼层与设备控制。</div>';
+    } else {
+      // 离线版 / 无 token：用下载时抓取的实时 3D 画面快照（或方案效果图）做静态展示
+      var shot = m.snapshot || imgUrl(m.planImage || '');
+      visual = '<div class="three-visual">' +
+        (shot
+          ? '<img class="three-shot" src="' + esc(shot) + '" alt="3D 视角静态快照" onerror="this.style.display=\'none\';var a=this.parentNode.querySelector(\'.three-shot-alt\');if(a)a.style.display=\'grid\'">' +
+            '<span class="three-shot-tag">3D 静态快照</span>' +
+            '<div class="three-shot-alt">' + staticSvg + '</div>'
+          : staticSvg) +
+      '</div>';
+      cta = '<div class="three-actions"><a class="btn primary btn-lg" href="' + esc(link) + '" target="_blank" rel="noopener">打开 3D 交互演示 →</a></div>';
+      copyNote = '<div class="note-box">离线版为 3D 静态快照（下载时自动抓取）；带交互的实时 3D 演示需联网后点击按钮打开。</div>';
+    }
+
+    return '<section class="slide" data-idx="2" data-deck-3d="1"><div class="card" data-page="03 / 07">' +
+      folio('03', '沉浸式 3D 体验') + '<h2 class="page-title">3D 视角</h2>' +
+      '<p class="page-sub">在三维场景里查看空间关系、家具摆放与灯光效果</p>' +
+      '<div class="body-area"><div class="three-wrap">' +
+        visual +
+        '<div class="three-copy">' +
+          '<h3>实时 3D 实景交互</h3>' +
+          '<p>预览画面支持拖拽旋转与缩放；打开完整 3D 演示可切换楼层、控制设备，灯光亮灭调光、窗帘开合、空调气流与开关指示灯都会同步响应。</p>' +
+          '<div class="feature-row"><span>实时 3D</span><span>楼层切换</span><span>设备控制</span><span>场景预览</span></div>' +
+          cta + copyNote +
+        '</div>' +
+      '</div></div>' +
+    '</div></section>';
+  }
+
+  function pageRooms(m){
+    var rows = '';
+    m.floors.forEach(function(f){
+      f.rooms.forEach(function(r){
+        rows += '<tr><td class="rname">' + esc(r.label) + '</td>' +
+          '<td class="num">' + areaText(r.area) + '</td>' +
+          '<td class="num">' + r.furn + ' 件</td>' +
+          '<td class="num">' + (r.devices ? '<span class="pill g">' + r.devices + ' 项</span>' : '<span class="pill zero">未配置</span>') + '</td>' +
+          '<td class="muted">' + esc(f.name) + '</td></tr>';
+      });
+    });
+
+    if(m.unassignedFurniture > 0){
+      rows += '<tr><td class="rname" style="color:#7c8ba0">未标注空间</td><td class="num muted">—</td>' +
+        '<td class="num">' + m.unassignedFurniture + ' 件</td><td class="num"><span class="pill zero">—</span></td><td class="muted">未落在已标注区域内</td></tr>';
+    }
+
+    var body;
+    if(!m.roomCount){
+      body = '<div class="empty-note"><b>该方案暂无空间数据</b><span>房间信息未配置，空间清单暂不展示</span></div>';
+    }else{
+      body = '<div class="table-wrap"><table class="room-table"><thead><tr>' +
+        '<th style="width:26%">空间</th><th style="width:16%">面积</th><th style="width:18%">家具</th><th style="width:18%">设备</th><th>标注楼层</th>' +
+        '</tr></thead><tbody>' + rows + '</tbody></table></div>';
+    }
+
+    var legend = m.roomCount ? '<div class="legend-line">' +
+      '<span class="pill">共 ' + m.roomCount + ' 个空间</span>' +
+      '<span class="pill">家具合计 ' + m.furnitureTotal + ' 件</span>' +
+      '<span class="pill' + (m.devices.length ? ' g' : ' zero') + '">设备 ' + m.devices.length + ' 项</span>' +
+      '<span class="hint" style="margin-left:2px">家具按户型区域包含关系统计，设备按方案清单条目计</span></div>' : '';
+
+    return '<section class="slide" data-idx="3"><div class="card" data-page="04 / 07">' +
+      '<div class="ph-head"><div class="ph-copy">' +
+      folio('04', '空间配置清单') + '<h2 class="page-title">空间清单</h2>' +
+      '<p class="page-sub">逐间核对面积、家具与设备配置</p></div></div>' +
+      '<div class="body-area">' + pageBanner(m.pageImages.spaces, '让每个空间各得其所', '空间清单') + body + legend + '</div>' +
+    '</div></section>';
+  }
+
+  function pageDevices(m){
+    if(!m.devices.length){
+      return '<section class="slide" data-idx="4"><div class="card" data-page="05 / 07">' +
+        folio('05', '设备点位清单') + '<h2 class="page-title">设备清单</h2>' +
+        '<p class="page-sub">按空间分组的智能设备与点位</p>' +
+        '<div class="body-area"><div class="empty-note">' +
+          '<b>该方案暂未配置智能设备</b>' +
+          '<span>本方案只包含户型与家具布置，设备点位与场景联动可在确认后补充</span>' +
+        '</div></div>' +
+      '</div></section>';
+    }
+
+    var order = [];
+    var groups = {};
+    m.devices.forEach(function(d){
+      if(!groups[d.room]){ groups[d.room] = []; order.push(d.room); }
+      groups[d.room].push(d);
+    });
+    if(groups['未分配空间']){
+      order = order.filter(function(k){ return k !== '未分配空间'; }).concat(['未分配空间']);
+    }
+
+    var typeCount = {};
+    m.devices.forEach(function(d){ typeCount[d.type] = (typeCount[d.type] || 0) + 1; });
+    var typeChips = Object.keys(typeCount).sort(function(a, b){ return typeCount[b] - typeCount[a]; })
+      .map(function(k){ return '<span class="pill">' + esc(k) + ' ' + typeCount[k] + '</span>'; }).join('');
+
+    /*
+     * 打印硬约束：每页 .card 固定 209mm 且 overflow:hidden —— 行数超了会多排出一栏
+     * 被直接裁掉（PDF 还是 9 页、不报错，只是少了几台设备）。
+     * 这里按「栏高 - 组标题」预算算行数上限，末尾补一行「另 N 项」，宁可少列也不静默丢。
+     * 常量取自打印媒体查询实测：3 栏 × 每栏约 470px，行高 28px，组标题 39px。
+     */
+    var COL_COUNT = 3;
+    var COL_H = 470;
+    var ROW_H = 28;
+    var GROUP_H = 39;
+    var groupsPerCol = Math.ceil(order.length / COL_COUNT);
+    var ROW_CAP = Math.max(9, Math.floor((COL_H - groupsPerCol * GROUP_H) / ROW_H) * COL_COUNT);
+    var hiddenRows = Math.max(0, m.devices.length - ROW_CAP);
+    var budget = ROW_CAP;
+
+    var groupsHtml = order.map(function(room){
+      var list = groups[room];
+      if(budget <= 0) return '';
+      // 超出上限的组整组不渲染，剩余预算在组内再截
+      var shown = list.length > budget ? list.slice(0, budget) : list;
+      budget -= shown.length;
+      var rows = shown.map(function(d){
+        return '<div class="grow"><em class="' + (d.domain ? 'd-' + (d.domain === 'binary_sensor' ? 'sensor' : d.domain) : '') + '">' +
+          esc(d.type) + '</em><span class="gname" title="' + esc(d.name) + '">' + esc(d.name) + '</span>' +
+          (d.qty > 1 ? '<span class="gqty">×' + d.qty + '</span>' : '') + '</div>';
+      }).join('');
+      return '<div class="dev-group"><div class="gt">' + esc(room) + '<span>' + list.length + ' 项</span></div>' + rows + '</div>';
+    }).join('');
+
+    var head = '<div class="dev-head">' +
+      '<span class="big">共 <b>' + m.devices.length + '</b> 项设备点位</span>' +
+      (m.boundCount ? '<span class="pill g">已接入 HA ' + m.boundCount + ' 台</span>' : '') +
+      '<span class="pill">覆盖 ' + order.length + ' 个空间</span>' + typeChips +
+    '</div>';
+
+    var more = hiddenRows > 0
+      ? '<div class="dev-more">另 ' + hiddenRows + ' 项未在页内列出，可向顾问索取完整明细</div>'
+      : '';
+
+    return '<section class="slide" data-idx="4"><div class="card" data-page="05 / 07">' +
+      folio('05', '设备点位清单') + '<h2 class="page-title">设备清单</h2>' +
+      '<p class="page-sub">按空间分组的智能设备与点位</p>' +
+      '<div class="body-area">' + head + '<div class="dev-cols">' + groupsHtml + '</div>' + more + '</div>' +
+    '</div></section>';
+  }
+
+  function pageScenes(m){
+    if(!m.scenes.length){
+      return '<section class="slide" data-idx="5"><div class="card" data-page="06 / 07">' +
+        '<div class="ph-head"><div class="ph-copy">' +
+        folio('06', '联动场景演示') + '<h2 class="page-title">场景演示</h2>' +
+        '<p class="page-sub">一键切换灯光、窗帘与空调的联动效果</p></div></div>' +
+        '<div class="body-area">' + pageBanner(m.pageImages.scenes, '光影之间，生活随手而来', '核心场景') +
+        '<div class="empty-note">' +
+          '<b>该方案暂未配置场景</b>' +
+          '<span>场景联动可在设备点位确认后，按生活习惯定制（如回家、离家、观影、睡眠）</span>' +
+        '</div></div>' +
+      '</div></section>';
+    }
+
+    var cards = m.scenes.map(function(s, si){
+      return '<div class="scene"><div class="nm"><span class="dot-num">' + pad2(si + 1) + '</span>' +
+        '<span class="nm-t">' + esc(s.name) + '</span><i>' + s.count + ' 动作</i></div>' +
+        '<div class="ds">' + esc(s.summary) + '</div>' +
+        (s.ops ? '<div class="ds2">' + esc(s.ops) + '</div>' : '') +
+        (s.count ? '<div class="ft">顺序执行 · 一键触发</div>' : '') + '</div>';
+    }).join('');
+
+    return '<section class="slide" data-idx="5"><div class="card" data-page="06 / 07">' +
+      '<div class="ph-head"><div class="ph-copy">' +
+      folio('06', '联动场景演示') + '<h2 class="page-title">场景演示</h2>' +
+      '<p class="page-sub">共 ' + m.scenes.length + ' 个场景，点击面板即可一键切换</p></div></div>' +
+      '<div class="body-area">' + pageBanner(m.pageImages.scenes, '光影之间，生活随手而来', '核心场景') +
+      '<div class="scene-grid">' + cards + '</div></div>' +
+    '</div></section>';
+  }
+
+  /* 分区场景：每个区域配了什么、能做什么 */
+  function pageRoomScenes(m){
+    var linked = Object.keys(m.roomScenes).length;
+    var sub = linked
+      ? '共 ' + m.spaces.length + ' 个区域，' + linked + ' 个区域已关联场景联动'
+      : '共 ' + m.spaces.length + ' 个区域，该方案暂未配置场景';
+    var head = '<div class="ph-head"><div class="ph-copy">' +
+      folio('07', '分区场景解读') + '<h2 class="page-title">分区智能场景</h2>' +
+      '<p class="page-sub">' + sub + '</p></div></div>' +
+      pageBanner(m.pageImages.scenes || m.pageImages.overview, '分区联动，按区定制', '分区场景');
+
+    if(!m.spaces.length){
+      return '<section class="slide" data-idx="6"><div class="card" data-page="07 / 07">' + head +
+        '<div class="body-area"><div class="empty-note">' +
+          '<b>该方案暂未配置场景</b>' +
+          '<span>空间与场景联动信息未随方案提供，可在设备点位确认后按生活习惯定制</span>' +
+        '</div></div>' +
+      '</div></section>';
+    }
+
+    var cards = m.spaces.map(function(sp){
+      var name = sp.roomName || '未命名空间';
+      var scenes = (m.roomScenes[name] || []).slice().sort(function(a, b){
+        return (b.count / (b.total || 1)) - (a.count / (a.total || 1));
+      });
+      var prods = Array.isArray(sp.products) ? sp.products.slice(0, 4).join(' · ') : '';
+      if(Array.isArray(sp.products) && sp.products.length > 4) prods += ' 等';
+      var slist;
+      if(!scenes.length){
+        slist = '<div class="rs-line zero">该方案暂未配置场景</div>';
+      }else{
+        slist = scenes.slice(0, 2).map(function(sc){
+          var txt = sc.phrases.length ? sc.phrases.join(' · ') : (sc.description || '联动执行');
+          var tip = sc.description ? esc(sc.description) + '（本区 ' + sc.count + ' 个动作）' : '本区 ' + sc.count + ' 个动作';
+          return '<div class="rs-line" title="' + tip + '"><b>' + esc(sc.name) + '</b>：' + esc(txt) + '</div>';
+        }).join('') + (scenes.length > 2 ? '<div class="rs-line more">另有 ' + (scenes.length - 2) + ' 个场景适用于本区</div>' : '');
+      }
+      return '<div class="rs-room"><div class="rh"><b>' + esc(name) + '</b>' +
+        '<span class="ar">' + areaText(sp.areaSqm) + '</span>' +
+        '<span class="cnt">' + (num(sp.itemCount) || 0) + ' 项设备</span></div>' +
+        (prods ? '<div class="prod" title="' + esc(prods) + '">' + esc(prods) + '</div>' : '') +
+        '<div class="slist">' + slist + '</div></div>';
+    }).join('');
+
+    return '<section class="slide" data-idx="6"><div class="card" data-page="07 / 07">' + head +
+      '<div class="body-area"><div class="rs-grid">' + cards + '</div></div>' +
+    '</div></section>';
+  }
+
+  /* 方案报价：仅在 allowPrice=true 且报价未被剥离时渲染 */
+  function money(v){
+    var n = num(v);
+    if(n == null) return '—';
+    return n.toLocaleString('zh-CN', {minimumFractionDigits: 2, maximumFractionDigits: 2});
+  }
+  function pageQuote(m){
+    var q = m.quote;
+    if(!q){
+      return '<section class="slide" data-idx="7"><div class="card" data-page="08 / 07">' +
+        folio('08', '投资与报价') + '<h2 class="page-title">投资报价</h2>' +
+        '<p class="page-sub">本方案报价详情请联系方案顾问</p>' +
+        '<div class="body-area">' + pageBanner(m.pageImages.overview, '一次投入，长期舒适', '报价说明') +
+        '<div class="empty-note">' +
+          '<b>报价请联系方案顾问</b>' +
+          '<span>正式报价单由门店出具，包含设备、安装、调试与辅材明细</span>' +
+        '</div>' +
+        '<div class="quote-bar"><span class="qm">&ldquo;</span>价格以门店正式报价单为准，实际配置以现场确认为准</div>' +
+        '</div>' +
+      '</div></section>';
+    }
+    var dis = q.discount != null ? Math.round(q.discount * 100) + '折' : '';
+    var rows = '';
+    if(q.totalAmount != null) rows += '<div class="qrow"><span>设备总额</span><b>¥' + money(q.totalAmount) + '</b></div>';
+    if(dis) rows += '<div class="qrow discount"><span>方案折扣</span><b>' + dis + '</b></div>';
+    if(q.discountAmount != null) rows += '<div class="qrow discount"><span>优惠金额</span><b>-¥' + money(q.discountAmount) + '</b></div>';
+    if(q.itemCount != null) rows += '<div class="qrow"><span>设备数量</span><b>' + q.itemCount + ' 台</b></div>';
+    var install = q.installFee != null ? '¥' + money(q.installFee) : '另计';
+    var debug = q.debugFee != null ? '¥' + money(q.debugFee) : '另计';
+    rows += '<div class="qrow"><span>安装费 / 调试费</span><b>' + install + ' / ' + debug + '</b></div>';
+    rows += '<div class="qrow total"><span>最终金额</span><b>¥' + money(q.finalAmount) + '</b></div>';
+
+    var sub = [];
+    if(q.itemCount != null) sub.push('共 ' + q.itemCount + ' 台设备');
+    if(dis) sub.push('享 ' + dis + ' 优惠');
+    sub.push('价格以门店正式报价单为准');
+
+    return '<section class="slide" data-idx="7"><div class="card" data-page="08 / 07">' +
+      folio('08', '投资与报价') + '<h2 class="page-title">投资报价</h2>' +
+      '<p class="page-sub">费用构成与优惠明细</p>' +
+      '<div class="body-area">' + pageBanner(m.pageImages.overview, '透明清单，明明白白的投入', '投资报价') +
+      '<div class="quote-wrap">' +
+        '<div class="quote-main"><div class="ql">方案最终金额</div>' +
+          '<div class="qv"><small>¥</small>' + money(q.finalAmount) + '</div>' +
+          '<div class="qsub">' + esc(sub.join(' · ')) + '</div>' +
+          (q.note ? '<div class="qnote">' + esc(q.note) + '</div>' : '') +
+        '</div>' +
+        '<div class="quote-rows">' + rows + '</div>' +
+      '</div>' +
+      '<div class="quote-bar"><span class="qm">&ldquo;</span>一次投入，长期舒适与安心 · 价格以门店正式报价单为准</div>' +
+      '</div>' +
+    '</div></section>';
+  }
+
+  function pageBack(m){
+    return '<section class="slide" data-idx="6"><div class="card plain back" data-page="07 / 07">' +
+      '<div class="back-inner">' +
+        '<div class="cover-brand" style="margin-bottom:0"><span class="mark">智</span><span class="name">' + BRAND + '<span>SMART HOME SOLUTION</span></span></div>' +
+        '<h2>谢谢观看</h2>' +
+        '<p class="lead">' + esc(m.planName) + ' · 期待与您一起把家变成更懂生活的空间</p>' +
+        '<div class="contact">' +
+          '<div><span>方案顾问</span><b>请联系您的专属顾问</b></div>' +
+          '<div><span>联系电话</span><b>＿＿＿＿＿＿＿＿</b></div>' +
+          '<div><span>门店地址</span><b>＿＿＿＿＿＿＿＿</b></div>' +
+        '</div>' +
+        '<div class="feedback" data-deck-feedback>' +
+          '<div class="fb-title">看完有想法？告诉我们</div>' +
+          '<div class="fb-sub">哪里需要调整，写下来发给您的方案顾问即可</div>' +
+          '<textarea class="fb-input" data-fb-input placeholder="例如：主卧的灯光想再暖一点、客厅沙发位置想调整…"></textarea>' +
+          '<div class="fb-actions">' +
+            '<button type="button" class="fb-btn primary" data-fb-copy>复制反馈内容</button>' +
+            '<span class="fb-hint" data-fb-hint></span>' +
+          '</div>' +
+        '</div>' +
+        '<div class="back-foot">本册生成于 ' + nowText() + ' · 有效链接仅供 ' + esc(m.customer) + ' 查看</div>' +
+      '</div>' +
+    '</div></section>';
+  }
+
+  /* ================= 渲染与翻页 ================= */
+  function render(m){
+    var deck = document.getElementById('deck');
+    var html = [pageCover(m), pagePlan(m), page3d(m), pageRooms(m), pageDevices(m),
+      pageScenes(m), pageRoomScenes(m), pageQuote(m), pageBack(m)].join('');
+    deck.innerHTML = html;
+    deck.hidden = false;
+    /* 页码、总数按实际幻灯片数回填，新增/降级页面都不会出现「x / 07」错位 */
+    var slides = deck.querySelectorAll('.slide');
+    state.total = slides.length;
+    for(var k = 0; k < slides.length; k++){
+      slides[k].setAttribute('data-idx', String(k));
+      var card = slides[k].querySelector('.card');
+      if(card) card.setAttribute('data-page', pad2(k + 1) + ' / ' + pad2(slides.length));
+    }
+    document.getElementById('boot').style.display = 'none';
+    document.getElementById('topbar').hidden = false;
+    document.getElementById('controls').hidden = false;
+    var dots = document.getElementById('dots');
+    dots.innerHTML = '';
+    for(var i = 0; i < totalPages(); i++){
+      var b = document.createElement('button');
+      b.type = 'button';
+      b.className = 'dot' + (i === 0 ? ' on' : '');
+      b.setAttribute('aria-label', '第 ' + (i + 1) + ' 页');
+      b.dataset.go = String(i);
+      dots.appendChild(b);
+    }
+    /* 支持 #3 这类深链直接落到对应页；越界回退到首页 */
+    var deep = parseInt((location.hash || '').replace('#', ''), 10);
+    state.idx = (deep >= 1 && deep <= totalPages()) ? deep - 1 : 0;
+    paint();
+  }
+
+  function paint(){
+    var slides = document.querySelectorAll('.slide');
+    for(var i = 0; i < slides.length; i++){
+      slides[i].classList.toggle('active', i === state.idx);
+    }
+    /* 3D 页 iframe 只在首次显示该页时加载：首屏不抢带宽、不建 WebGL 上下文 */
+    if(state.idx === 2){
+      var liveFrame = document.querySelector('.three-live');
+      if(liveFrame && !liveFrame.getAttribute('src') && liveFrame.getAttribute('data-src')){
+        liveFrame.setAttribute('src', liveFrame.getAttribute('data-src'));
+      }
+    }
+    var dots = document.querySelectorAll('#dots .dot');
+    for(var j = 0; j < dots.length; j++){
+      dots[j].classList.toggle('on', j === state.idx);
+    }
+    document.getElementById('counter').textContent = (state.idx + 1) + ' / ' + totalPages();
+    document.getElementById('prev').disabled = state.idx === 0;
+    document.getElementById('next').disabled = state.idx === totalPages() - 1;
+    if(location.hash !== '#' + (state.idx + 1)) {
+      try { history.replaceState(null, '', '#' + (state.idx + 1)); } catch(e){}
+    }
+  }
+
+  function go(n){
+    if(!state.m) return;
+    var next = Math.max(0, Math.min(totalPages() - 1, n));
+    if(next === state.idx) return;
+    state.idx = next;
+    paint();
+    window.scrollTo(0, 0);
+  }
+
+  function bindControls(){
+    document.getElementById('prev').addEventListener('click', function(){ go(state.idx - 1); });
+    document.getElementById('next').addEventListener('click', function(){ go(state.idx + 1); });
+    document.getElementById('dots').addEventListener('click', function(e){
+      var t = e.target.closest('[data-go]');
+      if(t) go(parseInt(t.dataset.go, 10));
+    });
+    var btnPptx = document.getElementById('btnPptx');
+    if(btnPptx) btnPptx.addEventListener('click', downloadPptx);
+    bindFeedback();
+    var btnPrint = document.getElementById('btnPrint');
+    if(btnPrint) btnPrint.addEventListener('click', function(){ window.print(); });
+    var btnDownload = document.getElementById('btnDownload');
+    if(btnDownload) btnDownload.addEventListener('click', downloadOffline);
+    var themeSel = document.getElementById('themeSel');
+    if(themeSel) themeSel.addEventListener('change', function(){
+      applyTheme(themeSel.value);
+      try {
+        var u = new URL(location.href);
+        if(themeSel.value) u.searchParams.set('theme', themeSel.value);
+        else u.searchParams.delete('theme');
+        history.replaceState(null, '', u.pathname + u.search + u.hash);
+      } catch(e){}
+    });
+
+    document.addEventListener('keydown', function(e){
+      if(e.metaKey || e.ctrlKey || e.altKey) return;
+      var onButton = /^(BUTTON|A|INPUT|TEXTAREA|SELECT)$/.test((document.activeElement || {}).tagName || '');
+      if(onButton && (e.key === ' ' || e.key === 'Enter')) return;
+      switch(e.key){
+        case 'ArrowRight': case 'ArrowDown': case 'PageDown': case ' ': case 'Spacebar':
+          e.preventDefault(); go(state.idx + 1); break;
+        case 'ArrowLeft': case 'ArrowUp': case 'PageUp':
+          e.preventDefault(); go(state.idx - 1); break;
+        case 'Home': e.preventDefault(); go(0); break;
+        case 'End': e.preventDefault(); go(totalPages() - 1); break;
+      }
+    });
+
+    window.addEventListener('wheel', function(e){
+      if(!state.m) return;
+      var now = Date.now();
+      if(now - state.wheelLock < 620) return;
+      if(Math.abs(e.deltaY) < 14) return;
+      state.wheelLock = now;
+      go(state.idx + (e.deltaY > 0 ? 1 : -1));
+    }, {passive: true});
+
+    window.addEventListener('hashchange', function(){
+      var n = parseInt((location.hash || '').replace('#', ''), 10);
+      if(n >= 1 && n <= totalPages() && n - 1 !== state.idx){ state.idx = n - 1; paint(); }
+    });
+  }
+
+  /* ================= 客户反馈 ================= */
+  function bindFeedback(){
+    var box = document.querySelector('[data-deck-feedback]');
+    if(!box || box.dataset.bound) return;
+    box.dataset.bound = '1';
+    var input = box.querySelector('[data-fb-input]');
+    var hint = box.querySelector('[data-fb-hint]');
+    var key = 'oss-deck-fb-' + (state.token || (state.m && state.m.planName) || 'default');
+    try { if(input) input.value = localStorage.getItem(key) || ''; } catch(e){}
+    if(input) input.addEventListener('input', function(){ try{ localStorage.setItem(key, input.value); }catch(e){} });
+    var copy = box.querySelector('[data-fb-copy]');
+    if(copy) copy.addEventListener('click', function(){
+      var text = (input ? input.value.trim() : '');
+      if(!text){ if(hint) hint.textContent = '请先写下您的想法'; return; }
+      var full = '【' + (state.m && state.m.planName ? state.m.planName : '方案') + ' · 修改反馈】\n' +
+                 '客户：' + (state.m && state.m.customer ? state.m.customer : '—') + '\n' +
+                 text + '\n\n（来自智能空间平台方案演示册）';
+      var done = function(){ if(hint) hint.textContent = '已复制，发给方案顾问即可'; };
+      if(navigator.clipboard && navigator.clipboard.writeText){
+        navigator.clipboard.writeText(full).then(done).catch(function(){ fallbackCopy(full, done); });
+      } else { fallbackCopy(full, done); }
+    });
+  }
+  function fallbackCopy(text, done){
+    var ta=document.createElement('textarea'); ta.value=text;
+    ta.style.position='fixed'; ta.style.left='-9999px';
+    document.body.appendChild(ta); ta.select();
+    try{ document.execCommand('copy'); done(); }catch(e){}
+    document.body.removeChild(ta);
+  }
+
+  /* ================= 3D 快照桥（同源 iframe） ================= */
+
+  /**
+   * 确保 3D 页 iframe 已真正加载（含场景首帧就绪缓冲）。
+   *
+   * iframe 是翻到第 3 页时才懒加载的；若用户没翻过 3D 页就直接点「下载离线版」，
+   * 此时 `.three-live` 还没有 src，快照桥拿不到画面，离线 HTML 里就只剩兜底 SVG。
+   * 这里在下载前主动把 data-src 挂上、等 load 事件 + 一段首帧缓冲，再交给快照桥抓取。
+   * 超时/失败都 resolve(false)，不阻断离线下载。
+   */
+  function ensure3dFrameLoaded(timeout){
+    return new Promise(function(resolve){
+      var frame = document.querySelector('.three-live');
+      if(!frame){ resolve(false); return; }
+      if(frame.getAttribute('src')){ resolve(true); return; }
+      var dataSrc = frame.getAttribute('data-src');
+      if(!dataSrc){ resolve(false); return; }
+      var done = false;
+      var timer = setTimeout(function(){ finish(false); }, timeout || 5000);
+      function finish(ok){
+        if(done) return;
+        done = true;
+        clearTimeout(timer);
+        frame.removeEventListener('load', onLoad);
+        resolve(ok);
+      }
+      function onLoad(){
+        /* WebGL 上下文 / 场景首帧需要一点时间才稳定可抓，load 后再缓冲 1.2s */
+        setTimeout(function(){ finish(true); }, 1200);
+      }
+      /* iframe 带 loading="lazy" 且所在页 display:none 时不会发起请求：
+         先改为 eager 并临时点亮该页，保证可加载、可渲染、可抓取；下载结束后 paint() 复原 */
+      frame.setAttribute('loading', 'eager');
+      var slide = frame.closest ? frame.closest('.slide') : null;
+      if(slide && !slide.classList.contains('active')) slide.classList.add('active');
+      frame.addEventListener('load', onLoad);
+      frame.setAttribute('src', dataSrc);
+    });
+  }
+
+  function requestFrameSnapshot(timeout){
+    return new Promise(function(resolve){
+      var frame = document.querySelector('.three-live');
+      if(!frame || !frame.getAttribute('src') || !frame.contentWindow || location.protocol === 'file:'){ resolve(null); return; }
+      var id = 'snap-' + Date.now() + '-' + Math.floor(Math.random() * 1e6);
+      var done = false;
+      /* 宿主（viewer）的 message 监听是在数据加载完的 onMounted 里才挂上的：
+         冷启动/慢网时 iframe load 事件可能早于监听挂载，单次 postMessage 会石沉大海。
+         这里每 400ms 重发一次（同一 id，重复回复由 done 忽略），直到收到结果或超时。 */
+      var retry = setInterval(function(){
+        try{ frame.contentWindow && frame.contentWindow.postMessage({type:'twin-capture-request', id:id}, location.origin); }catch(err){}
+      }, 400);
+      var timer = setTimeout(function(){ finish(null); }, timeout || 1800);
+      function onMsg(e){
+        if(e.origin !== location.origin) return;
+        var d = e.data;
+        if(!d || d.type !== 'twin-capture-result' || d.id !== id) return;
+        finish(d.snapshot || null);
+      }
+      function finish(v){
+        if(done) return;
+        done = true;
+        clearInterval(retry);
+        clearTimeout(timer);
+        window.removeEventListener('message', onMsg);
+        resolve(v && /^data:image\/(jpeg|png);base64,/.test(v) ? v : null);
+      }
+      window.addEventListener('message', onMsg);
+      try{ frame.contentWindow.postMessage({type:'twin-capture-request', id:id}, location.origin); }
+      catch(err){ finish(null); }
+    });
+  }
+
+  /* ================= PPTX 下载 ================= */
+  function downloadPptx(){
+    var token = state.token;
+    if(!token){ toast('缺少分享 token，无法导出 PPT'); return; }
+    var btn = document.getElementById('btnPptx');
+    if(btn){ btn.disabled = true; btn.textContent = '生成中…'; }
+    var url = API_PREFIX + '/saas/plan/share/public/' + encodeURIComponent(token) + '/pptx';
+    /* 若 3D 页已加载：先抓取当前实时画面快照作为第 3 页静态图；失败自动回退为普通导出 */
+    requestFrameSnapshot(1600)
+      .then(function(snapshot){
+        return fetch(url, snapshot ? {
+          method: 'POST',
+          headers: {'tenant-id': TENANT_ID, 'Content-Type': 'application/json'},
+          credentials: 'omit',
+          body: JSON.stringify({snapshot: snapshot})
+        } : {headers: {'tenant-id': TENANT_ID}, credentials: 'omit'})
+          .then(function(res){
+            if(res.status === 400 && snapshot){
+              return fetch(url, {headers: {'tenant-id': TENANT_ID}, credentials: 'omit'});
+            }
+            return res;
+          });
+      })
+      .then(function(res){
+        if(!res.ok) throw new Error('HTTP ' + res.status);
+        return res.blob();
+      })
+      .then(function(blob){
+        var obj = URL.createObjectURL(blob);
+        var name = (state.m && state.m.planName ? state.m.planName : '方案演示册').replace(/[\\/:*?"<>|\s]+/g, '-');
+        var a = document.createElement('a');
+        a.href = obj;
+        a.download = name + '-演示册.pptx';
+        document.body.appendChild(a); a.click(); document.body.removeChild(a);
+        setTimeout(function(){ URL.revokeObjectURL(obj); }, 4000);
+      })
+      .catch(function(e){ toast('PPT 生成失败：' + (e && e.message ? e.message : '未知错误')); })
+      .finally(function(){ if(btn){ btn.disabled = false; btn.textContent = '下载 PPT'; } });
+  }
+
+  /* ================= 离线下载 ================= */
+  async function downloadOffline(){
+    if(!state.raw) return;
+    var btn = document.getElementById('btnDownload');
+    if(btn){ btn.disabled = true; }
+    /* 先确保 3D iframe 已加载（没翻过 3D 页时主动拉起），再抓实时画面固化进离线版；
+       加载/抓取超时或失败都退回方案渲染图，不阻断下载。快照桥内部最多等约 6.5s 场景就绪 */
+    var snapshot = null;
+    try {
+      await ensure3dFrameLoaded(12000);
+      snapshot = await requestFrameSnapshot(12000);
+    } catch(e){ snapshot = null; }
+    var rawClone = JSON.parse(JSON.stringify(state.raw || {}));
+    if(snapshot) rawClone._deck3dSnapshot = snapshot;
+    var clone = document.documentElement.cloneNode(true);
+    Array.prototype.forEach.call(clone.querySelectorAll('[data-deck-download], [data-deck-pptx]'), function(n){ n.remove(); });
+    Array.prototype.forEach.call(clone.querySelectorAll('#deck-embed, .three-live'), function(n){ n.remove(); });
+    clone.setAttribute('data-offline', '1');
+    /* 离线版统一用默认主题（?theme= 不随下载固化），保证任何客户拿到都是同一套出厂风格 */
+    clone.removeAttribute('data-theme');
+    var scripts = clone.querySelectorAll('script');
+    var main = scripts[scripts.length - 1];
+    if(main){
+      /* 把当前真实访问域名固化进离线文件：离线版点击 3D / 加载配图需要绝对地址 */
+      var origin = (location.protocol === 'http:' || location.protocol === 'https:') ? location.origin : SITE_ORIGIN;
+      main.textContent = main.textContent.replace(
+        /var SITE_ORIGIN = '[^']*';/,
+        "var SITE_ORIGIN = '" + origin.replace(/\\/g, '\\\\').replace(/'/g, "\\'") + "';"
+      );
+      var holder = document.createElement('script');
+      holder.id = 'deck-embed';
+      holder.type = 'application/json';
+      holder.textContent = JSON.stringify(rawClone).replace(/</g, '\\u003c');
+      main.parentNode.insertBefore(holder, main);
+    }
+    var html = '<!doctype html>\n' + clone.outerHTML;
+    var blob = new Blob([html], {type: 'text/html;charset=utf-8'});
+    var url = URL.createObjectURL(blob);
+    var safeName = (state.m && state.m.planName ? state.m.planName : '方案演示册').replace(/[\\/:*?"<>|\s]+/g, '-');
+    var a = document.createElement('a');
+    a.href = url;
+    a.download = safeName + '-演示册-' + nowText().replace(/[: ]/g, '').replace(/-/g, '') + '.html';
+    document.body.appendChild(a);
+    a.click();
+    document.body.removeChild(a);
+    setTimeout(function(){ URL.revokeObjectURL(url); }, 4000);
+    if(btn){ btn.disabled = false; }
+    paint();
+  }
+
+  /* ================= 启动 ================= */
+  function fatal(title, desc, code){
+    document.getElementById('boot').style.display = 'none';
+    var box = document.getElementById('fatal');
+    document.getElementById('fatal-title').textContent = title;
+    document.getElementById('fatal-desc').textContent = desc;
+    var codeEl = document.getElementById('fatal-code');
+    if(code){ codeEl.textContent = code; codeEl.style.display = 'inline-block'; }
+    else { codeEl.style.display = 'none'; }
+    box.classList.add('show');
+  }
+
+  function boot(raw){
+    state.raw = raw;
+    try{
+      state.m = buildModel(raw || {});
+    }catch(err){
+      fatal('方案数据解析失败', '数据格式与演示册不匹配，请确认分享链接是否为方案分享链接。', err && err.message ? String(err.message) : '');
+      return false;
+    }
+    render(state.m);
+    if(!state.bound){
+      state.bound = true;
+      bindControls();
+    }
+    return true;
+  }
+
+  function loadRemote(planId, token){
+    var url = API_PREFIX + '/saas/plan/share/public/' + encodeURIComponent(token);
+    fetch(url, {headers: {'tenant-id': TENANT_ID}, credentials: 'omit'})
+      .then(function(res){
+        if(!res.ok) throw new Error('HTTP ' + res.status);
+        return res.json();
+      })
+      .then(function(json){
+        if(!json || (json.code !== 0 && json.code !== 200)){
+          fatal('该分享链接无效或已过期', '请向方案顾问索取新的演示链接。', json && json.msg ? String(json.msg) : '');
+          return;
+        }
+        if(!json.data || !json.data.plan){
+          fatal('方案数据为空', '分享链接可以打开，但方案内容为空，请联系方案顾问补充方案后再试。', '');
+          return;
+        }
+        boot(json.data);
+      })
+      .catch(function(err){
+        fatal('方案数据加载失败', '请检查网络连接，或确认该分享链接是否仍然有效。', String(err && err.message || ''));
+      });
+  }
+
+  function start(){
+    // 在线访问时把站点真实域名作为「离线版绝对地址」与 3D 链接基准（替换源码中的示例占位域名）
+    if(!OFFLINE && (location.protocol === 'http:' || location.protocol === 'https:')) SITE_ORIGIN = location.origin;
+    var qs = new URLSearchParams(location.search);
+    var planId = qs.get('planId') || qs.get('id') || '';
+    var token = qs.get('token') || '';
+    state.token = token;
+    var dataUrl = qs.get('data') || '';
+    /* ?theme= 在读数据前生效，避免首屏闪一下默认色 */
+    if(!OFFLINE) applyTheme(qs.get('theme'));
+
+    if(OFFLINE){
+      var embed = document.getElementById('deck-embed');
+      var raw = null;
+      if(embed){
+        try { raw = JSON.parse(embed.textContent); } catch(e){ raw = null; }
+      }
+      var dl = document.querySelectorAll('[data-deck-download]');
+      Array.prototype.forEach.call(dl, function(n){ n.remove(); });
+      if(!raw){ fatal('离线演示册数据缺失', '该文件可能未完整下载，请重新从在线页面下载离线版。', ''); return; }
+      boot(raw);
+      return;
+    }
+
+    if(dataUrl){
+      document.getElementById('boot-text').textContent = '正在读取本地调试数据…';
+      fetch(dataUrl).then(function(r){ return r.json(); }).then(function(json){
+        var d = json && json.data ? json.data : json;
+        boot(d);
+      }).catch(function(err){
+        fatal('本地调试数据读取失败', '请确认 ?data= 指向的 JSON 文件可访问（同源路径）。', String(err && err.message || ''));
+      });
+      return;
+    }
+
+    if(!token){
+      fatal('缺少方案参数', '演示册链接需要带上方案编号与分享令牌，请使用方案顾问提供的完整链接打开。', '?planId=…&token=…');
+      return;
+    }
+
+    loadRemote(planId, token);
+  }
+
+  if(document.readyState === 'loading'){
+    document.addEventListener('DOMContentLoaded', start);
+  }else{
+    start();
+  }
+})();
+</script>
+</body>
+</html>

@@ -1,0 +1,109 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex,nofollow,noarchive">
+<title>3D 户型展示 · 智能空间平台</title>
+<style>
+  *{margin:0;padding:0;box-sizing:border-box}
+  html,body{height:100%;overflow:hidden;background:#eef1f7;font-family:-apple-system,"PingFang SC",sans-serif}
+  #frame{position:absolute;inset:0;width:100%;height:100%;border:0;display:block}
+  #hint{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);z-index:9;
+    background:rgba(13,17,25,.8);color:#dbe6f5;padding:10px 20px;border-radius:999px;
+    font-size:13px;letter-spacing:.3px;backdrop-filter:blur(8px);
+    border:1px solid rgba(33,87,172,.5);transition:opacity .6s;max-width:82vw;text-align:center}
+  #hint.fade{opacity:0;pointer-events:none}
+</style>
+</head>
+<body>
+<div id="hint">正在加载方案…</div>
+<script>
+(function(){
+  var hint=document.getElementById('hint');
+  var q=new URLSearchParams(location.search);
+  var planId=q.get('planId')||q.get('id');
+  var token=q.get('token');
+  var API='/admin-api';
+  var LS_PREFIX='house-designer-v2-plan:';
+
+  function fail(msg){
+    hint.classList.remove('fade');
+    hint.textContent=msg;
+    hint.style.color='#ffc9c9';
+  }
+
+  // 有 planId+token 时先从我们库里取方案，注入设计器 localStorage，再挂 iframe
+  function prepare(){
+    if(!planId||!token){
+      hint.textContent='未指定方案，展示示例户型 · 拖动旋转 · 滚轮缩放';
+      return Promise.resolve();
+    }
+    return fetch(API+'/saas/plan/share/public/'+encodeURIComponent(token),{headers:{'tenant-id':'1'}})
+      .then(function(r){ if(!r.ok) throw new Error('HTTP '+r.status); return r.json() })
+      .then(function(res){
+        var plan=(res&&res.data&&res.data.plan)||null;
+        if(!plan) throw new Error('分享数据为空');
+        var fps=plan.floorplans||[];
+        var fp=fps.filter(function(f){return f.designerJson})[0];
+        if(!fp) throw new Error('该方案没有设计器数据（需重新导入一次）');
+        var spec=JSON.parse(fp.designerJson);
+        /*
+         * 设计器按 localStorage 的 key 后缀取方案，后缀 = 模板内置 __PRESET__.id。
+         * 该 id 是设计器模板自带的固定值（实测 fe9a7c7c6741），方案数据本身没有 id 字段，
+         * 所以固定用它；写入前清掉同名旧 key，避免读到上一个方案。
+         */
+        var sid='fe9a7c7c6741';
+        localStorage.setItem(LS_PREFIX+sid, JSON.stringify(spec));
+        Object.keys(localStorage).forEach(function(k){
+          if(k.indexOf(LS_PREFIX)===0 && k!==LS_PREFIX+sid) localStorage.removeItem(k);
+        });
+        hint.textContent='已载入方案 · 拖动旋转 · 滚轮缩放';
+      })
+      .catch(function(e){
+        fail('方案载入失败：'+(e.message||e)+'（将展示示例户型）');
+      });
+  }
+
+  function mount(){
+    var f=document.createElement('iframe');
+    f.id='frame';
+    f.src='/plan-studio/index.html';
+    f.setAttribute('allow','fullscreen');
+    f.addEventListener('load', function(){
+      var d=f.contentDocument, w=f.contentWindow;
+      if(!d) return;
+      function press3(){
+        try{ w.focus() }catch(e){}
+        ['keydown','keyup'].forEach(function(t){
+          d.dispatchEvent(new KeyboardEvent(t,{key:'3',code:'Digit3',keyCode:51,which:51,bubbles:true,cancelable:true}));
+        });
+      }
+      setTimeout(function(){
+        press3();
+        setTimeout(function(){
+          var css=d.createElement('style');
+          css.textContent=[
+            'header{display:none!important}',
+            '#leftPanel{display:none!important}',
+            '.lw-grip{display:none!important}',
+            'main>aside:last-of-type{display:none!important}',
+            'body{overflow:hidden!important}'
+          ].join('\n');
+          d.head.appendChild(css);
+          setTimeout(function(){
+            w.dispatchEvent(new Event('resize'));
+            setTimeout(function(){ w.dispatchEvent(new Event('resize')) },600);
+            setTimeout(function(){ hint.classList.add('fade') },5000);
+          },400);
+        },7000);
+      },6000);
+    });
+    document.body.appendChild(f);
+  }
+
+  prepare().then(mount, mount);
+})();
+</script>
+</body>
+</html>

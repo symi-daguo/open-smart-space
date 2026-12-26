@@ -1,0 +1,196 @@
+/*
+ * SmartThings（One UI 9.0）视觉皮肤 —— 客户演示页可选外观
+ *
+ * 启用方式：在 /plan/viewer 后面加 ?skin=st（与 id/token 用 & 连接）
+ * 设计意图：只换"外围 chrome"（胶囊浮动导航、设备卡片、时段壁纸），
+ *           完全不碰 .pv-main 舞台底色与 2D/斜视/3D 渲染链路 ——
+ *           那套已经过实测（斜视零裁切、四主题底色一致、radiance rAF=0）。
+ *
+ * 为什么用非 scoped 全局样式 + .skin-st 前缀：
+ *   场景条是子组件 ViewerSceneBar.vue，父组件 scoped 样式进不去；用 .skin-st 前缀
+ *   把作用域限定在开了皮肤的这一页，既能穿透子组件，又不会污染管理端其它页面。
+ *
+ * 时段壁纸：根元素带 data-daypart="dawn|day|dusk|night"（由 index.vue 按本地时间算），
+ *   只作用在侧栏与页面边框，不叠到 canvas 上 —— 避免干扰灯光对比度的实测结论。
+ */
+
+.skin-st.pv-page {
+  --st-accent: #2157ac;
+  --st-accent-2: #0fa99a;
+  --st-radius-card: 20px;
+  --st-radius-pill: 999px;
+
+  /* 时段壁纸：整页外框的柔和光晕，从侧栏透出来，不盖舞台 */
+  position: relative;
+  isolation: isolate;
+}
+
+/* 时段渐变只作用于背景底层，z-index 压在舞台之下 */
+.skin-st.pv-page::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  pointer-events: none;
+  transition: background 800ms ease;
+}
+.skin-st.pv-page[data-daypart='dawn']::before {
+  background: linear-gradient(150deg, #fce8dd 0%, #eef1f7 42%, #e8f4f1 100%);
+}
+.skin-st.pv-page[data-daypart='day']::before {
+  background: linear-gradient(150deg, #e8f1fb 0%, #eef1f7 45%, #eaf6f3 100%);
+}
+.skin-st.pv-page[data-daypart='dusk']::before {
+  background: linear-gradient(150deg, #fbe9dd 0%, #f2ecf5 48%, #e7eef8 100%);
+}
+.skin-st.pv-page[data-daypart='night']::before {
+  background: linear-gradient(150deg, #10192b 0%, #0d1119 50%, #10201f 100%);
+}
+
+/* ---------- 左侧信息栏：One UI 大圆角卡片 ---------- */
+.skin-st .pv-side {
+  background: color-mix(in srgb, var(--el-bg-color-overlay, #fff) 88%, transparent);
+  backdrop-filter: blur(18px);
+  -webkit-backdrop-filter: blur(18px);
+  border: 1px solid var(--el-border-color-lighter, transparent);
+  border-radius: var(--st-radius-card);
+  box-shadow: 0 12px 40px rgb(16 32 64 / 12%);
+  margin: 14px 0 14px 14px;
+  padding-top: 8px;
+}
+
+/* 设备计数 → 三张并列小卡（灯光 / 空调 / 窗帘） */
+.skin-st .pv-stat {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 2px;
+  padding: 10px 14px;
+  margin: 4px 0;
+  background: color-mix(in srgb, var(--st-accent) 6%, var(--el-bg-color, #fff));
+  border: 1px solid color-mix(in srgb, var(--st-accent) 14%, transparent);
+  border-radius: 14px;
+}
+.skin-st .pv-stat .s-label {
+  flex: none;
+  font-size: 12px;
+  color: var(--color-text-secondary, #6b7280);
+}
+.skin-st .pv-stat .s-num {
+  font-size: 24px;
+  font-weight: 500;
+  color: var(--st-accent);
+  line-height: 1.2;
+}
+.skin-st .pv-stat .s-total {
+  font-size: 12px;
+  color: var(--color-text-tertiary, #9aa1ad);
+}
+
+/* 侧栏展开把手：胶囊化 */
+.skin-st .pv-toggle {
+  border-radius: var(--st-radius-pill);
+  box-shadow: 0 4px 16px rgb(16 32 64 / 16%);
+}
+
+/* ---------- 底部视角条 → SmartThings 胶囊浮动导航 ---------- */
+.skin-st .pv-view-toggle {
+  bottom: 22px;
+  width: max-content;
+  padding: 6px;
+  gap: 4px;
+  background: color-mix(in srgb, var(--el-bg-color-overlay, #fff) 90%, transparent);
+  backdrop-filter: blur(20px) saturate(1.4);
+  -webkit-backdrop-filter: blur(20px) saturate(1.4);
+  border: 1px solid var(--el-border-color-lighter, transparent);
+  border-radius: var(--st-radius-pill);
+  box-shadow: 0 10px 34px rgb(16 32 64 / 20%);
+}
+.skin-st .pv-view-btn {
+  border-radius: var(--st-radius-pill);
+  padding: 9px 18px;
+  min-height: 40px;
+  transition: background 180ms ease, color 180ms ease, box-shadow 180ms ease;
+}
+.skin-st .pv-view-btn.on {
+  background: var(--st-accent);
+  color: #fff;
+  box-shadow: 0 4px 14px color-mix(in srgb, var(--st-accent) 45%, transparent);
+}
+.skin-st .pv-view-sep {
+  align-self: center;
+  height: 22px;
+  background: var(--el-border-color, #d8dce4);
+}
+.skin-st .pv-view-btn:not(.on):hover {
+  background: color-mix(in srgb, var(--st-accent) 10%, transparent);
+}
+
+/* 画质按钮常驻（沿用原逻辑，只换外观） */
+.skin-st .pv-view-quality,
+.skin-st .pv-view-theme {
+  border-radius: var(--st-radius-pill);
+}
+
+/* ---------- 场景条 → 胶囊 chip + 大卡片悬浮 ---------- */
+.skin-st .pv-scenes :deep(.vsb) {
+  background: color-mix(in srgb, var(--el-bg-color-overlay, #fff) 90%, transparent);
+  backdrop-filter: blur(18px);
+  -webkit-backdrop-filter: blur(18px);
+  border: 1px solid var(--el-border-color-lighter, transparent);
+  border-radius: 18px;
+  box-shadow: 0 8px 28px rgb(16 32 64 / 14%);
+  padding: 8px 14px;
+}
+.skin-st .pv-scenes :deep(.vsb__chip) {
+  border-radius: var(--st-radius-pill);
+  padding: 8px 16px;
+  font-size: 13px;
+  transition: transform 160ms ease, box-shadow 160ms ease, background 160ms ease;
+}
+.skin-st .pv-scenes :deep(.vsb__chip:hover) {
+  transform: translateY(-1px);
+}
+.skin-st .pv-scenes :deep(.vsb__chip.is-active) {
+  background: var(--st-accent);
+  color: #fff;
+  box-shadow: 0 4px 14px color-mix(in srgb, var(--st-accent) 40%, transparent);
+}
+.skin-st .pv-scenes :deep(.vsb__ico) {
+  color: currentColor;
+}
+
+/* ---------- 3D 专属控件：胶囊化 ---------- */
+.skin-st :deep(.v3d__wallctl) {
+  border-radius: 16px;
+  backdrop-filter: blur(14px);
+  -webkit-backdrop-filter: blur(14px);
+  box-shadow: 0 8px 24px rgb(16 32 64 / 14%);
+}
+.skin-st :deep(.v3d__wallctl-range) {
+  accent-color: var(--st-accent);
+}
+.skin-st :deep(.v3d__hint) {
+  border-radius: var(--st-radius-pill);
+}
+
+/* ---------- 暗色（夜景主题）适配 ---------- */
+html.dark .skin-st .pv-side,
+html.dark .skin-st .pv-view-toggle,
+html.dark .skin-st .pv-scenes :deep(.vsb) {
+  background: rgb(24 32 48 / 82%);
+  border-color: rgb(255 255 255 / 10%);
+}
+html.dark .skin-st .pv-stat {
+  background: rgb(33 45 68 / 70%);
+  border-color: rgb(255 255 255 / 8%);
+}
+
+/* 尊重减少动效偏好 */
+@media (prefers-reduced-motion: reduce) {
+  .skin-st *,
+  .skin-st *::before,
+  .skin-st *::after {
+    transition-duration: 0.01ms !important;
+  }
+}

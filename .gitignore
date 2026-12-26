@@ -1,0 +1,60 @@
+# 依赖与构建产物
+node_modules/
+**/node_modules/
+dist/
+**/dist/
+dist-*/
+**/dist-*/
+target/
+**/target/
+*.class
+*.jar
+!**/maven-wrapper.jar
+*.war
+.vite/
+.turbo/
+.eslintcache
+*.tsbuildinfo
+
+# 日志
+*.log
+logs/
+npm-debug.log*
+yarn-error.log*
+pnpm-debug.log*
+
+# 本地环境与密钥
+.env.local
+.env.*.local
+**/.env.local
+**/.env.*.local
+deploy/local/.env.local
+deploy/.env
+deploy/ha-stack/.env
+deploy/ha-stack/backup/
+deploy/ha-stack/data/
+*.pem
+*.key
+!**/*.example
+
+# 后端本地配置（含数据库口令）：只提交同目录的 .example
+backend/config/application-local.yaml
+
+# 编辑器 / 系统
+.DS_Store
+.idea/
+.vscode/
+*.swp
+*.bak
+*.orig
+*.rej
+*.pid
+
+# 运行数据
+uploads/
+backups/
+deploy/local/data/
+*.sqlite
+*.db
+__pycache__/
+*.pyc

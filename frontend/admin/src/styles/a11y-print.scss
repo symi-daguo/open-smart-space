@@ -1,0 +1,103 @@
+/**
+ * 可访问性与打印基础样式
+ *
+ * 分层：
+ *   1. prefers-reduced-motion：全局关闭动画 / 过渡，尊重系统「减少动态效果」设置；
+ *   2. :focus-visible：统一键盘焦点轮廓，不改变按钮 / 控件布局；
+ *   3. @media print：只作用于后台管理壳页面。分享演示页（html/body 带 sp-scroll-open
+ *      标记）有自己的打印册子规则，这里用 body:not(.sp-scroll-open) 前缀避开，
+ *      保证分享页打印行为不变。
+ */
+
+/* ============ 减少动态效果 ============ */
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}
+
+/* ============ 键盘焦点轮廓 ============ */
+a:focus-visible,
+button:focus-visible,
+[tabindex]:focus-visible,
+input:focus-visible,
+select:focus-visible,
+textarea:focus-visible,
+.el-button:focus-visible,
+.el-input__wrapper:focus-within {
+  outline: 2px solid var(--el-color-primary, #409eff);
+  outline-offset: 2px;
+}
+
+/* el-button 自带 focus 样式时不要产生布局位移 */
+.el-button:focus-visible {
+  outline-offset: 1px;
+}
+
+/* ============ 后台页面打印 ============ */
+body:not(.sp-scroll-open) {
+  @media print {
+    /* 后台壳：本仓库自定义布局（.v-layout / .v-layout__toolbar）与上游布局两套选择器都写 */
+    .sidebar-container,
+    .navbar,
+    .tags-view,
+    .v-layout > aside,
+    .v-layout__toolbar,
+    .v-tool-header,
+    .v-tags-view,
+    .el-message,
+    .el-notification,
+    .el-message-box__wrapper,
+    .el-overlay {
+      display: none !important;
+    }
+
+    &,
+    #app {
+      background: #fff !important;
+    }
+
+    /* 顶栏隐藏后，把内容区的绝对定位 / 顶栏占位 / 内部滚动解开，长页面才能完整分页打印 */
+    .v-layout-content {
+      position: static !important;
+      left: auto !important;
+      width: auto !important;
+      height: auto !important;
+    }
+
+    .v-layout-content-scrollbar {
+      height: auto !important;
+      max-height: none !important;
+      margin-top: 0 !important;
+    }
+
+    .v-layout-content .el-scrollbar__wrap {
+      height: auto !important;
+      max-height: none !important;
+      overflow: visible !important;
+    }
+
+    table {
+      border-collapse: collapse;
+
+      th,
+      td {
+        border: 1px solid #d9d9d9;
+      }
+    }
+
+    tr,
+    img {
+      break-inside: avoid;
+    }
+
+    .no-print {
+      display: none !important;
+    }
+  }
+}

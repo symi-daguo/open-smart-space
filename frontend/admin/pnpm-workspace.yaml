@@ -1,0 +1,89 @@
+# pnpm 11 起，除 registry / 认证 / TLS / 代理之外的配置**一律不再从 .npmrc 读取**，
+# 必须写在这个文件里。以前放在 .npmrc 的 shamefully-hoist 现在已经被静默忽略
+# （`pnpm config list` 里查不到 = 没生效），而 RuoYi 前端底座大量 import 传递依赖，
+# 没有扁平化布局干净重装会直接崩。所以这三项必须在这里显式声明。
+
+# 扁平化 node_modules：底座代码直接 import 传递依赖，不能靠严格 pnpm 布局
+shamefullyHoist: true
+# 底座用了一堆上游历史版本，peer 冲突是常态，不因此中断安装
+strictPeerDependencies: false
+
+# 构建脚本白名单：这几个包必须执行 postinstall 才能下载/编译原生二进制，
+# 缺了 vite 跑不起来。不写这里 `pnpm install` 会以 ERR_PNPM_IGNORED_BUILDS 非 0 退出。
+allowBuilds:
+  '@parcel/watcher': true
+  core-js-pure: true
+  es5-ext: true
+  esbuild: true
+minimumReleaseAgeExclude:
+  - '@vue/language-core@3.3.14'
+  - vue-tsc@3.3.14
+  - '@rollup/rollup-android-arm-eabi@5.0.2'
+  - '@rollup/rollup-android-arm64@5.0.2'
+  - '@rollup/rollup-android-x64@5.0.2'
+  - '@rollup/rollup-darwin-arm64@5.0.2'
+  - '@rollup/rollup-darwin-x64@5.0.2'
+  - '@rollup/rollup-freebsd-arm64@5.0.2'
+  - '@rollup/rollup-freebsd-x64@5.0.2'
+  - '@rollup/rollup-linux-arm-gnueabihf@5.0.2'
+  - '@rollup/rollup-linux-arm-musleabihf@5.0.2'
+  - '@rollup/rollup-linux-arm64-gnu@5.0.2'
+  - '@rollup/rollup-linux-arm64-musl@5.0.2'
+  - '@rollup/rollup-linux-loong64-gnu@5.0.2'
+  - '@rollup/rollup-linux-loong64-musl@5.0.2'
+  - '@rollup/rollup-linux-ppc64-gnu@5.0.2'
+  - '@rollup/rollup-linux-ppc64-musl@5.0.2'
+  - '@rollup/rollup-linux-riscv64-gnu@5.0.2'
+  - '@rollup/rollup-linux-riscv64-musl@5.0.2'
+  - '@rollup/rollup-linux-s390x-gnu@5.0.2'
+  - '@rollup/rollup-linux-x64-gnu@5.0.2'
+  - '@rollup/rollup-linux-x64-musl@5.0.2'
+  - '@rollup/rollup-openbsd-x64@5.0.2'
+  - '@rollup/rollup-openharmony-arm64@5.0.2'
+  - '@rollup/rollup-win32-arm64-msvc@5.0.2'
+  - '@rollup/rollup-win32-ia32-msvc@5.0.2'
+  - '@rollup/rollup-win32-x64-gnu@5.0.2'
+  - '@rollup/rollup-win32-x64-msvc@5.0.2'
+  - '@typescript/typescript-aix-ppc64@7.1.2'
+  - '@typescript/typescript-android-arm64@7.1.2'
+  - '@typescript/typescript-darwin-arm64@7.1.2'
+  - '@typescript/typescript-darwin-x64@7.1.2'
+  - '@typescript/typescript-freebsd-arm64@7.1.2'
+  - '@typescript/typescript-freebsd-x64@7.1.2'
+  - '@typescript/typescript-linux-arm64@7.1.2'
+  - '@typescript/typescript-linux-arm@7.1.2'
+  - '@typescript/typescript-linux-loong64@7.1.2'
+  - '@typescript/typescript-linux-mips64el@7.1.2'
+  - '@typescript/typescript-linux-ppc64@7.1.2'
+  - '@typescript/typescript-linux-riscv64@7.1.2'
+  - '@typescript/typescript-linux-s390x@7.1.2'
+  - '@typescript/typescript-linux-x64@7.1.2'
+  - '@typescript/typescript-netbsd-arm64@7.1.2'
+  - '@typescript/typescript-netbsd-x64@7.1.2'
+  - '@typescript/typescript-openbsd-arm64@7.1.2'
+  - '@typescript/typescript-openbsd-x64@7.1.2'
+  - '@typescript/typescript-sunos-x64@7.1.2'
+  - '@typescript/typescript-win32-arm64@7.1.2'
+  - '@typescript/typescript-win32-x64@7.1.2'
+  - '@vitejs/plugin-vue-jsx@5.1.8'
+  - '@vitejs/plugin-vue@6.1.2'
+  - '@volar/language-core@2.4.34'
+  - '@volar/language-service@2.4.34'
+  - '@volar/source-map@2.4.34'
+  - '@volar/typescript@2.4.34'
+  - '@vue/language-core@3.4.3'
+  - '@wangeditor-next/basic-modules@6.7.4'
+  - '@wangeditor-next/code-highlight@6.7.4'
+  - '@wangeditor-next/core@6.7.4'
+  - '@wangeditor-next/editor-for-vue@6.7.4'
+  - '@wangeditor-next/editor@6.7.4'
+  - '@wangeditor-next/list-module@6.7.4'
+  - '@wangeditor-next/plugin-mention@6.7.4'
+  - '@wangeditor-next/table-module@6.7.4'
+  - '@wangeditor-next/upload-image-module@6.7.4'
+  - '@wangeditor-next/video-module@6.7.4'
+  - rollup@5.0.2
+  - typescript@7.1.2
+  - video.js@10.10.0
+  - vue-router@5.7.5
+  - vue-tsc@3.4.3

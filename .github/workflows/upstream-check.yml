@@ -1,0 +1,30 @@
+name: Upstream check
+
+on:
+  schedule:
+    # 每周一 06:00 UTC（北京 14:00）只读检查上游基线差异
+    - cron: '0 6 * * 1'
+  workflow_dispatch:
+
+# 只读：不提交、不改代码，仅读取上游仓库并写步骤摘要
+permissions:
+  contents: read
+
+jobs:
+  upstream-check:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+        with:
+          fetch-depth: 1
+      - name: Run upstream sync check (non-strict, read-only)
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          {
+            echo '## 上游同步检查（非 strict，只读，不提交代码）'
+            echo
+            echo '```'
+            python3 scripts/check-upstream.py
+            echo '```'
+          } >> "$GITHUB_STEP_SUMMARY"

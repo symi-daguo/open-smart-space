@@ -1,0 +1,70 @@
+# 依赖版本升级由维护窗口人工评估，不自动创建版本更新 PR。
+# GitHub 官方语义：open-pull-requests-limit: 0 表示保留生态声明与分组/忽略配置，但关闭该生态的自动版本更新 PR。
+# （如未来需要恢复自动 PR，将对应生态 limit 调整为 >= 1，并在维护窗口人工复核 CI 与许可矩阵。）
+version: 2
+updates:
+  # GitHub Actions 依赖（workflow 里的 action 版本）
+  - package-ecosystem: github-actions
+    directory: "/"
+    schedule:
+      interval: monthly
+    open-pull-requests-limit: 0
+    groups:
+      actions-minor-patch:
+        patterns:
+          - "*"
+        update-types:
+          - minor
+          - patch
+    ignore:
+      - dependency-name: "*"
+        update-types:
+          - version-update:semver-major
+
+  # 后端 Maven（ruoyi-vue-pro 底座 + 自研 saas 模块）
+  - package-ecosystem: maven
+    directory: "/backend"
+    schedule:
+      interval: monthly
+    open-pull-requests-limit: 0
+    groups:
+      minor-and-patch:
+        update-types:
+          - minor
+          - patch
+    ignore:
+      - dependency-name: "*"
+        update-types:
+          - version-update:semver-major
+
+  # 管理后台 admin（独立 pnpm-lock.yaml）
+  - package-ecosystem: npm
+    directory: "/frontend/admin"
+    schedule:
+      interval: monthly
+    open-pull-requests-limit: 0
+    groups:
+      minor-and-patch:
+        update-types:
+          - minor
+          - patch
+    ignore:
+      - dependency-name: "*"
+        update-types:
+          - version-update:semver-major
+
+  # 前端 workspace（diagnosis / mobile / promo / packages，共享 frontend 根 lockfile）
+  - package-ecosystem: npm
+    directory: "/frontend"
+    schedule:
+      interval: monthly
+    open-pull-requests-limit: 0
+    groups:
+      minor-and-patch:
+        update-types:
+          - minor
+          - patch
+    ignore:
+      - dependency-name: "*"
+        update-types:
+          - version-update:semver-major

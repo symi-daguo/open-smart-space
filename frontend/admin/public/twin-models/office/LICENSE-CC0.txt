@@ -1,0 +1,10 @@
+The 3D model files in this directory (curated from the "Downtown Office Interiors"
+pack by 3dassets.dev) are released under CC0 1.0 Universal (Public Domain Dedication).
+
+License text: https://creativecommons.org/publicdomain/zero/1.0/
+
+No attribution is required. The upstream pack marks the assets as AI-assisted;
+the pack license metadata declares CC0 1.0 Universal.
+
+Source: https://3dassets.dev/packs/downtown-office-interiors
+Included models, source pages and statistics are listed in manifest.json.
