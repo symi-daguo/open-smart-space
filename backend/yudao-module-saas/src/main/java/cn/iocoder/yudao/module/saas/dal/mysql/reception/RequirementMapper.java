@@ -13,4 +13,14 @@ public interface RequirementMapper extends BaseMapperX<RequirementDO> {
                 .eq(RequirementDO::getReceptionId, receptionId)
                 .last("LIMIT 1"));
     }
+
+    /**
+     * 生成方案草稿时按需求单加行锁，串行化同一需求的并发生成请求。
+     * 必须在外层事务内调用；租户与逻辑删除条件由 MyBatis-Plus 拦截器自动追加。
+     */
+    default RequirementDO selectByIdForUpdate(Long id) {
+        return selectOne(new LambdaQueryWrapperX<RequirementDO>()
+                .eq(RequirementDO::getId, id)
+                .last("FOR UPDATE"));
+    }
 }

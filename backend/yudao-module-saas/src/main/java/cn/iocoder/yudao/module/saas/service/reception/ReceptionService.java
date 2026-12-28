@@ -14,6 +14,8 @@ public interface ReceptionService {
     ReceptionStatsRespVO getStats(Long deptId);
     RequirementRespVO getRequirement(Long receptionId);
     RequirementRespVO saveRequirement(RequirementSaveReqVO reqVO);
+    /** 由已确认的需求确认单幂等生成/复用方案草稿，推进接待为已转方案；草稿被删除后需 force=true 才重建 */
+    RequirementPlanDraftRespVO generatePlanDraft(Long requirementId, boolean force);
     List<TranscriptRespVO> getTranscripts(Long receptionId);
     TranscriptRespVO transcribe(TranscriptTranscribeReqVO reqVO);
     /** 直接上传音频字节转写（手机采集页 / 管理端文件上传）；音频只在内存中转发给 ASR，不落盘 */

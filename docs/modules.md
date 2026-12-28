@@ -115,28 +115,28 @@
 - 核心板块：系统管理、基础设施、组织架构、平台设置 —— 统计口径、权限与白标都依赖它们，不可关闭。
 - 依赖提示：关闭被其它板块依赖的模块时，界面会列出受影响板块；数据不删除，重新打开原样恢复。
 
-### Agent 工具矩阵（1.0.5）
+### Agent 工具矩阵（1.1.8）
 
 MCP 服务端把工具按板块归属，授权与开关取交集。完整协议、错误码与客户端配置见 [`agent-mcp.md`](agent-mcp.md)。
 
 | 板块 | 工具数 | 代表工具 |
 | --- | ---: | --- |
-| 客户管理 | 8 | `customer.query` / `customer.create` / `customer.update` / `customer.reception.query` / `customer.reception.create` / `customer.reception.update` / `customer.requirement.save` / `customer.journey.query` |
-| 产品库 | 3 | `product.query` / `product.model.list` / `product.model.ingest` |
+| 客户管理 | 13 | `customer.query` / `customer.create` / `customer.update` / `customer.reception.query` / `customer.reception.create` / `customer.reception.update` / `customer.requirement.save` / `customer.requirement.planDraft` / `customer.journey.query` / `customer.campaign.create` / `customer.context.query` / `customer.qa.archive` / `customer.qa.list` |
+| 产品库 | 4 | `product.query` / `product.create` / `product.model.list` / `product.model.ingest` |
 | 方案报价 | 13 | `plan.floorplan.query` / `plan.design.apply` / `plan.design.share` / `plan.share.receipt.list` / `plan.share.receipt.stats` |
 | 电子合同 | 1 | `contract.query` |
-| 项目管理 | 1 | `project.query` |
+| 项目管理 | 3 | `project.query` / `project.create` / `project.delivery.save` |
 | 采购管理 | 1 | `purchase.order.query` |
 | 库存管理 | 1 | `stock.query` |
 | 设备管理 | 12 | `device.query` / `device.control` / `iot.instance.query` / `scene.query` / `scene.dispatch` / `package.list` / `package.get` / `binding.propose` / `binding.set` / `object.transform` / `scene.bind` / `scene.activate` |
-| 安装维修 | 1 | `aftersale.ticket.query` |
+| 安装维修 | 2 | `aftersale.ticket.query` / `aftersale.ticket.create` |
 | 财务管理 | 1 | `finance.voucher` |
 | 数据统计 | 1 | `stats.overview.query` |
 | 品牌知识库 | 1 | `kb.search` |
 | 教务管理 | 7 | `edu.course.query` / `scoring.result.query` / `verify.code.consume` |
 | 通用（无板块归属） | 1 | `workspace.guide`（全板块指南，始终可用） |
 
-合计 60 个工具（1.0.25 新增 `customer.context.query`、`customer.qa.archive`、`customer.qa.list`）。核心板块（系统管理、基础设施、组织架构、平台设置）不暴露业务工具；`agent` 板块自身也不下放工具，避免通过模型修改授权绕过审计。
+合计 61 个工具（1.0.25 新增 `customer.context.query`、`customer.qa.archive`、`customer.qa.list`；1.1.8 新增 `customer.requirement.planDraft`）。核心板块（系统管理、基础设施、组织架构、平台设置）不暴露业务工具；`agent` 板块自身也不下放工具，避免通过模型修改授权绕过审计。
 
 ## 跨模块聚合与板块联动（1.0.6）
 
@@ -146,7 +146,7 @@ MCP 服务端把工具按板块归属，授权与开关取交集。完整协议�
 | 联动规则配置 | `GET /admin-api/saas/module/linkage/list`（登录可读）、`PUT /admin-api/saas/module/linkage/update`（权限 `system:menu:update`） | 规则来自 `LinkageRuleRegistry`，默认全部关闭；开启必须选定启用中的售后类型；依赖板块关闭时不可开启也不触发 |
 | 验收通过 → 回访工单 | `acceptance.followup`，依赖 `project` + `aftersale` | 验收确认通过且为通过态时触发，来源=项目转售后、一般紧急度 |
 | 严重告警 → 售后工单 | `alert.aftersale`，依赖 `iot` + `aftersale` | 告警扫描落库 `level >= 3（严重）` 的设备事件时触发，来源=内部创建、紧急；警告 / 提醒不建单 |
-| 工具授权总览 | `GET /admin-api/saas/agent/tool/access-overview`（权限 `saas:agent:tool:query`） | 只读聚合 60 个工具的板块开关 / 站内助手白名单 / API Key 授权 |
+| 工具授权总览 | `GET /admin-api/saas/agent/tool/access-overview`（权限 `saas:agent:tool:query`） | 只读聚合 61 个工具的板块开关 / 站内助手白名单 / API Key 授权 |
 
 - 持久化：`saas_linkage_rule`（按租户存规则配置与最近触发记录），迁移脚本 `backend/sql/migrations/1.0.6.sql`（幂等，重复执行不报错）。
 - 事务边界：联动建单在 `LinkageTicketCreator` 的 `REQUIRES_NEW` 独立事务中执行，失败只回滚联动自身、不影响验收 / 告警主流程，也不累计成功次数。
@@ -328,3 +328,13 @@ MCP 服务端把工具按板块归属，授权与开关取交集。完整协议�
 - **审计、回填与合规**：新增 `docs/data-scope-audit.md`、`scripts/backfill-empty-dept.sql`、`scripts/check-release-privacy.py`；重写 `SECURITY.md`，更新 `NOTICE`、`docs/license-audit.md`、`docs/content-audit.md`（第 9 节图片元数据与隐私扫描）。
 - **验收**：`mvn -B -o -pl yudao-module-saas test` 225/225；`mvn -B -o -DskipTests package` 24 模块 BUILD SUCCESS；Playwright 116/116；门禁与 schema 校验见 `CHANGELOG.md` 1.1.2。
 
+
+
+## 1.1.8 接待需求确认单 → 方案草稿联动
+
+- **数据库**：新增幂等迁移 `backend/sql/migrations/1.1.8.sql` 并同步 `backend/sql/init/03-schema.sql`：`crm_requirement` 增加可空 `plan_id bigint`、列注释与局部索引 `idx_crm_requirement_plan (tenant_id, plan_id) WHERE plan_id IS NOT NULL`；`plan_main.description` 扩为 `text` 以容纳需求确认单说明；全库仍 241 张表。
+- **接口**：`POST /admin-api/saas/customer/requirement/{id}/plan-draft`（请求体可省略或 `{"force": false}`），需同时具备 `saas:customer:update` + `saas:plan:create`，仅允许 `confirmStatus=1` 的已确认需求；按租户、部门数据范围与客户归属校验。重复调用复用已有 `plan_id`（`reused=true`）；方案已被人工删除时默认返回 `1100003014`，`force=true` 才重建并回写 `plan_id`。返回 `planId / planNo / planName / reused / planStatus / requirementId / receptionId / customerId / receptionStatus / receptionStatusLabel`。
+- **草稿规则**：创建 `plan_main` 草稿（`status=1`、`customerId` 必填），名称采用「客户名 / 项目 + 需求确认方案草稿」；说明仅写入需求确认单已有字段（风格偏好、智能重点、痛点、必备项、排除项、预算、时间计划等），不写需求单中不存在的客户信息；占位房间只解析 `rooms` 与户型文本中清晰可读项（无法解析则不生成）；不创建产品明细、不计算报价、不生成分享、不冻结报价；接待状态推进至「已转方案」（已成交 / 已流失不回退）。
+- **管理端**：接待工作台需求确认单操作区新增「生成方案草稿」按钮（仅 `confirmStatus=1` 且当前账号同时具备两项权限时显示），成功后刷新接待、列表与统计并跳转 `/plan/designer?id=<planId>`；再次点击复用已有草稿；草稿被删时弹出确认后以 `force=true` 重建。客户全景与客户旅程沿用既有 `plan_main.customer_id` 聚合逻辑展示草稿。
+- **MCP / Agent**：新增 `customer.requirement.planDraft`（medium，免二次确认，站内助手需双权限，审计记录 `planId`），参数 `requirementId`（必填）与 `force`（可选），返回结果附带 `designerUrl`；`workspace.guide` 客户与方案流程补充该工具。工具目录 60 → 61。
+- **验收**：迁移幂等重复执行与 `scripts/verify-schema.py` 通过；新增后端单测覆盖房间解析、草稿创建、未确认拒绝、权限不足拒绝、重复幂等、已删草稿 `force` 规则、客户 / 需求不存在拒绝、MCP 工具返回与权限；管理端构建与真实交互验收通过；原有接待、转写、ASR 与方案设计器回归通过。

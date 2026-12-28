@@ -162,6 +162,10 @@ public class AgentKeyService {
                     "更新接待状态（0待跟进/1跟进中/2已转方案/3已成交/4已流失）与跟进信息", false),
             new AgentToolCatalogRespVO("customer.requirement.save", "保存需求确认单", "medium",
                     "保存或确认客户需求确认单（预算/户型/智能重点/必备与排除项），confirmStatus=1 视为已确认", false),
+            new AgentToolCatalogRespVO("customer.requirement.planDraft", "需求单生成方案草稿", "medium",
+                    "由已确认（confirmStatus=1）的需求确认单幂等生成或复用方案草稿并推进接待为已转方案；"
+                            + "reused=true 表示复用已有草稿，草稿被删除时需 force=true 才重建；"
+                            + "需要客户更新与方案创建权限，不自动发给客户、不冻结报价，不编造产品明细", false),
             new AgentToolCatalogRespVO("customer.journey.query", "查询客户旅程", "low",
                     "按客户编号聚合接待、需求、方案、合同、项目、售后与设备统一时间线，只读", false),
             new AgentToolCatalogRespVO("customer.context.query", "查询客户 360 上下文", "low",

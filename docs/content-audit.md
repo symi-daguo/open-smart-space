@@ -188,3 +188,11 @@ python3 scripts/check-release-privacy.py --verbose  # 打印通过统计
 - **官网与文案**：`docs/showcase/index.html` 的 `og:description` 与 `meta description` 软化宣传性表述；全页扫描并移除「全程可见」「一键」「完整业务闭环」「ALL IN ONE」等绝对化或夸大表述；README 清理「最多」「最低」「最小 / 最大」「最新」「一键」「完整」等非必要用法，保留可验证的功能上限与数值；线上 `https://www.cnsymi.cn/open-smart-space/` 与仓库展示页一致。
 - **历史与发布**：重写 Git 历史并同名重建 GitHub 仓库，仅保留 v1.1.7 单提交、单 `v1.1.7` 标签与单 Release；旧提交 / 标签 / Release / PR 页面均已清理；未跟踪的本地私有文档不纳入提交、Release 附件或快照；公开合集 `symi-daguo/ai` 根 README 的 Open Smart Space 版本同步为 1.1.7。
 - **平台边界**：第三方已存在的 fork 由其他 GitHub 用户独立持有，不纳入处理范围。
+
+
+### 9.9 v1.1.8 接待需求确认单 → 方案草稿脱敏复核
+
+- **范围**：仅修改 `open-smart-space` 仓库；未改动 `digital-human-corpus` 与智能家居 AI 工作台。
+- **数据与示例**：新增迁移只增加结构化列 `crm_requirement.plan_id` 与局部索引，不写入任何客户数据；草稿说明只拼接当前需求确认单已有字段，不追加手机号、真实客户或凭据；测试与文档使用中性占位名称。
+- **公开内容**：版本号、MCP 工具数（61）、迁移与接口说明同步至 README、AGENTS、docs 与 CHANGELOG；未跟踪私有草稿不提交；构建产物与临时截图 / 日志在提交前清理。
+- **门禁**：`scripts/check-content-hygiene.py` 与 `scripts/check-release-privacy.py --verbose` 结果为 0 命中（最终结果见 CHANGELOG v1.1.8）。

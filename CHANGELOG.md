@@ -2,6 +2,30 @@
 
 本项目遵循 [语义化版本](https://semver.org/lang/zh-CN/)。
 
+## 1.1.8 (2026-12-28)
+
+接待需求确认单到方案草稿联动：`crm_requirement` 增加可空 `plan_id` 并可幂等关联方案草稿（`backend/sql/migrations/1.1.8.sql`），新增受权限与数据范围保护的幂等生成接口，接待工作台新增「生成方案草稿」并跳转方案设计器，MCP 新增等价工具 `customer.requirement.planDraft`。全库仍 241 张表、无新增运行时依赖、无依赖升级，MCP 工具由 60 个增至 61 个。
+
+### 新增
+- **数据库**：`crm_requirement.plan_id bigint` 可空列、列注释与局部索引 `idx_crm_requirement_plan (tenant_id, plan_id) WHERE plan_id IS NOT NULL`；`plan_main.description` 扩为 `text` 以容纳需求确认单完整说明；`1.1.8.sql` 与 `backend/sql/init/03-schema.sql` 均使用幂等守卫，可重复执行。
+- **接口**：`POST /admin-api/saas/customer/requirement/{id}/plan-draft`（请求体可省略或 `{"force": false}`），同时校验 `saas:customer:update` + `saas:plan:create` 权限、租户隔离、部门数据范围与客户归属；仅允许 `confirmStatus=1` 的已确认需求。重复调用复用已有 `plan_id`（`reused=true`）；草稿被人工删除时默认返回 `1100003014`，传 `force=true` 才重建并回写 `plan_id`。返回 `planId / planNo / planName / reused / planStatus / requirementId / receptionId / customerId / receptionStatus / receptionStatusLabel`。
+- **方案草稿规则**：新建 `plan_main` 草稿（`status=1`、`customerId` 必填、`deptId` 沿用接待 / 客户所属部门），名称采用「客户名 / 项目 + 需求确认方案草稿」（超长时保留后缀）；说明只拼接需求确认单已有字段（户型、面积、房间清单、风格偏好、智能重点、痛点、必备项、排除项、预算、时间计划、决策人 / 角色、备注），不写手机号或需求单外信息；占位房间由 `RequirementRoomParser` 只解析 `rooms` 与户型文本中可清晰读取的项，无法解析则不生成；不创建产品明细、不计算报价、不生成分享、不冻结报价；接待状态仅在小于 2 时推进为「已转方案」（已成交 / 已流失不回退），并补齐关联客户；保存需求单时保留已有 `planId`。
+- **前台接待工作台**：需求确认单操作区在 `confirmStatus=1` 且当前账号同时具备 `saas:customer:update` 与 `saas:plan:create` 时显示「生成方案草稿」；成功后刷新接待、列表与统计并跳转 `/plan/designer?id=<planId>`；已关联时提示重复点击复用；草稿被删返回 `1100003014`（前端数字码 `1100003014`）时弹出确认，确认后以 `force=true` 重建。客户全景与客户旅程沿用既有 `plan_main.customer_id` 聚合展示草稿。
+- **MCP / Agent**：新增 `customer.requirement.planDraft`（medium、免二次确认，站内助手需双权限，审计记录 `planId`），参数 `requirementId`（必填）与 `force`（可选），返回结果附带 `designerUrl`；`workspace.guide` 客户与方案流程补充需求确认后生成草稿的说明；工具目录 60 → 61（其余 60 个工具权限与行为不变）。
+- **错误码**：`REQUIREMENT_NOT_EXISTS=1_100_003_012`、`REQUIREMENT_NOT_CONFIRMED=1_100_003_013`、`REQUIREMENT_PLAN_DRAFT_DELETED=1_100_003_014`、`REQUIREMENT_PLAN_DRAFT_CUSTOMER_MISSING=1_100_003_015`。
+
+### 变更
+- **版本与文档**：`VERSION`、`backend/pom.xml`、`backend/yudao-dependencies/pom.xml`、`application.yaml`（`server-version`）、`AgentMcpService` 默认值、7 个前端 `package.json`、`docs/agent-mcp.md`（server-version）升至 1.1.8；README、`AGENTS.md`（§2 客户 / 方案工具、§3.5 流程、§4 约定与 §6 参考文档）、`docs/modules.md`（工具矩阵与 1.1.8 说明）、`docs/agent-mcp.md`（工具目录与工具详情）、`docs/architecture.md`、`docs/deployment.md`、`docs/license-audit.md`、`docs/content-audit.md`、`deploy/local/README.md` 与 `docs/showcase/index.html`（徽章 v1.1.8、61 个 MCP 工具）同步。
+- **数据库与依赖**：新增 `1.1.8.sql` 幂等迁移，无新表（241 表）；不新增运行时依赖、不引入依赖升级；未跟踪私有草稿不纳入提交。
+
+### 验证
+- 后端：`mvn -B -o -pl yudao-module-saas,yudao-module-fms test` → `yudao-module-saas` **243/243**、`yudao-module-fms` **295/295** 通过（含新增 `RequirementRoomParserTest` 4、`PlanDraftCreateTest` 3、`ReceptionRequirementPlanDraftTest` 8、`CustomerRequirementPlanDraftToolTest` 3）；调整方案名超长处理后 `ReceptionRequirementPlanDraftTest` 8/8 复跑通过；`mvn -B -o -DskipTests package` BUILD SUCCESS（yudao-server.jar 188M）。
+- 数据库：现有本地库执行 `1.1.8.sql` 两次均成功（第二次列 / 索引已存在自动跳过），`scripts/verify-schema.py` 扫描 DO 145 / 库表 241 / 0 diff；临时新库按 `01-upstream`→`04-seed` 初始化并重复执行 `1.1.8.sql` 两次，241 表与 schema 校验通过（临时库已删除）；`deploy/local/up.sh` 重放全部迁移通过，`deploy/local/verify.sh` 全项 PASS（健康检查、登录、品牌、数据库 / Redis / schema、内容门禁，后端 5 分钟 ERROR 0 行）。
+- 接口端到端（本地 28081 实跑）：未确认需求 `1100003013`、需求不存在 `1100003012`、租户切换 403、缺少方案创建权限 403、跨部门账号 `400 无权操作其他门店的数据`；生成草稿后 `plan_main` 状态 1 / `customer_id` 正确 / 说明含需求字段且无手机号 / 占位房间 4 个 / 无产品明细 / 无分享 / `crm_requirement.plan_id` 回写 / 接待状态 2 已转方案；重复调用 `reused=true` 不新增方案；删除草稿默认 `1100003014`、`force=true` 重建并恢复 `plan_id`；已有草稿时 `force=true` 仍复用；客户全景 `planCount=1` 显示草稿，客户旅程包含草稿；接待手工转写降级 / 校对 / 删除链路回归通过。
+- 前端：管理端 `pnpm build:prod` 通过；无头 Chrome 真实交互：登录 → 接待工作台显示已确认需求 / `已转方案` / 生成按钮 → 点击复用并跳转 `/plan/designer?id=<planId>` → 删除草稿后点击弹确认并 force 重建 → 返回列表打开工作台仍为 `已转方案`、再次点击复用同一 `planId` 且方案数量不变；过程中 `console error=0`、`pageerror=0`、HTTP ≥ 500 = 0。
+- MCP：创建验收 Key 并仅授权 `customer.requirement.planDraft` + `workspace.guide`，`tools/list` 仅返回已授权 2 个工具且包含新工具 schema；`tools/call customer.requirement.planDraft` 返回复用 `planId`、`planNo`、`reused=true` 与 `designerUrl=/plan/designer?id=<planId>`；`workspace.guide` 包含新工具与流程说明；未授权工具调用被网关拒绝。
+- 清理与脱敏：临时验收客户 / 接待 / 需求 / 方案 / 权限测试账号角色 / MCP Key 与工具授权、临时脚本与日志均清理；`python3 scripts/check-content-hygiene.py` 与 `python3 scripts/check-release-privacy.py --verbose`（含补充词）0 命中；公开仓库不含真实客户信息、密钥、内部路径与私有草稿。
+
 ## 1.1.7 (2026-12-26)
 
 文案与演示数据合规补丁：统一 OpenAPI `@Schema` 示例、测试、源码注释与表单占位中的非虚构名称，全部改为「大锅小区 / 大锅样板间 / 演示·大锅样板间」或中性占位；全仓复核 README、官网展示页、截图 / WebP、SQL 种子与构建产物；README 与官网展示页去除绝对化、宣传性表述；重写历史并重建仓库，仅保留 v1.1.7 单提交、单标签与单 Release。无新表、无新迁移、无新增依赖、无依赖升级，MCP 工具仍为 60 个。

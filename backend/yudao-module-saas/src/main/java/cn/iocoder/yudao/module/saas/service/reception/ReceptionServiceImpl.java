@@ -7,30 +7,39 @@ import cn.hutool.json.JSONUtil;
 import cn.iocoder.yudao.framework.common.pojo.PageResult;
 import cn.iocoder.yudao.framework.common.util.object.BeanUtils;
 import cn.iocoder.yudao.framework.mybatis.core.query.LambdaQueryWrapperX;
+import cn.iocoder.yudao.framework.security.core.service.SecurityFrameworkService;
 import cn.iocoder.yudao.framework.security.core.util.SecurityFrameworkUtils;
 import cn.iocoder.yudao.module.saas.controller.admin.customer.vo.CustomerOverviewRespVO;
 import cn.iocoder.yudao.module.saas.controller.admin.reception.vo.*;
 import cn.iocoder.yudao.module.saas.dal.dataobject.ai.AiCapabilityConfigDO;
 import cn.iocoder.yudao.module.saas.controller.admin.customer.vo.qa.QaArchiveRespVO;
 import cn.iocoder.yudao.module.saas.dal.dataobject.customer.CustomerDO;
+import cn.iocoder.yudao.module.saas.dal.dataobject.plan.PlanDO;
 import cn.iocoder.yudao.module.saas.dal.dataobject.project.ProjectDO;
 import cn.iocoder.yudao.module.saas.dal.dataobject.reception.ReceptionDO;
 import cn.iocoder.yudao.module.saas.dal.dataobject.reception.ReceptionTranscriptDO;
 import cn.iocoder.yudao.module.saas.dal.dataobject.reception.RequirementDO;
 import cn.iocoder.yudao.module.saas.dal.mysql.ai.AiCapabilityConfigMapper;
 import cn.iocoder.yudao.module.saas.dal.mysql.customer.CustomerMapper;
+import cn.iocoder.yudao.module.saas.dal.mysql.plan.PlanMapper;
 import cn.iocoder.yudao.module.saas.dal.mysql.reception.ReceptionMapper;
 import cn.iocoder.yudao.module.saas.dal.mysql.reception.ReceptionTranscriptMapper;
 import cn.iocoder.yudao.module.saas.dal.mysql.reception.RequirementMapper;
 import cn.iocoder.yudao.module.saas.service.customer.CustomerOverviewService;
 import cn.iocoder.yudao.module.saas.service.customer.QaArchiveService;
+import cn.iocoder.yudao.module.saas.service.plan.PlanService;
 import cn.iocoder.yudao.module.saas.service.project.ProjectService;
 import cn.iocoder.yudao.module.saas.util.DeptScopeUtils;
+import cn.iocoder.yudao.module.saas.util.RequirementRoomParser;
 import com.baomidou.mybatisplus.core.conditions.update.LambdaUpdateWrapper;
 import jakarta.annotation.Resource;
 import lombok.extern.slf4j.Slf4j;
+import org.springframework.dao.DuplicateKeyException;
+import org.springframework.security.access.AccessDeniedException;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.PlatformTransactionManager;
 import org.springframework.transaction.annotation.Transactional;
+import org.springframework.transaction.support.TransactionTemplate;
 import org.springframework.validation.annotation.Validated;
 
 import javax.net.ssl.HttpsURLConnection;
@@ -51,7 +60,16 @@ import java.time.format.DateTimeFormatter;
 import java.util.*;
 import java.util.stream.Collectors;
 
+import java.math.BigDecimal;
+import static cn.iocoder.yudao.framework.common.exception.util.ServiceExceptionUtil.exception;
 import static cn.iocoder.yudao.framework.common.exception.util.ServiceExceptionUtil.invalidParamException;
+import static cn.iocoder.yudao.module.saas.enums.ErrorCodeConstants.CUSTOMER_NOT_EXISTS;
+import static cn.iocoder.yudao.module.saas.enums.ErrorCodeConstants.PLAN_NO_CONFLICT;
+import static cn.iocoder.yudao.module.saas.enums.ErrorCodeConstants.PLAN_NO_PERMISSION;
+import static cn.iocoder.yudao.module.saas.enums.ErrorCodeConstants.REQUIREMENT_NOT_CONFIRMED;
+import static cn.iocoder.yudao.module.saas.enums.ErrorCodeConstants.REQUIREMENT_NOT_EXISTS;
+import static cn.iocoder.yudao.module.saas.enums.ErrorCodeConstants.REQUIREMENT_PLAN_DRAFT_CUSTOMER_MISSING;
+import static cn.iocoder.yudao.module.saas.enums.ErrorCodeConstants.REQUIREMENT_PLAN_DRAFT_DELETED;
 
 @Service
 @Validated
@@ -62,6 +80,10 @@ public class ReceptionServiceImpl implements ReceptionService {
     private static final String[] STATUS_LABELS = {"待跟进", "跟进中", "已转方案", "已成交", "已流失"};
     private static final String[] REQUIREMENT_LABELS = {"草稿", "已确认", "已作废"};
     private static final String[] TRANSCRIPT_LABELS = {"待校对", "已校对", "转写失败"};
+    private static final int PLAN_DRAFT_MAX_ATTEMPTS = 3;
+    private static final int RECEPTION_STATUS_PLAN = 2;
+    private static final String PERM_CUSTOMER_UPDATE = "saas:customer:update";
+    private static final String PERM_PLAN_CREATE = "saas:plan:create";
 
     @Resource private ReceptionMapper receptionMapper;
     @Resource private RequirementMapper requirementMapper;
@@ -72,6 +94,10 @@ public class ReceptionServiceImpl implements ReceptionService {
     @Resource private AiCapabilityConfigMapper aiCapabilityConfigMapper;
     @Resource private ProjectService projectService;
     @Resource private QaArchiveService qaArchiveService;
+    @Resource private PlanService planService;
+    @Resource private PlanMapper planMapper;
+    @Resource private SecurityFrameworkService securityFrameworkService;
+    @Resource private PlatformTransactionManager transactionManager;
 
     // ==================== 接待登记 ====================
 
@@ -213,8 +239,13 @@ public class ReceptionServiceImpl implements ReceptionService {
             throw invalidParamException("需求确认单与接待记录不匹配");
         }
         RequirementDO entity = BeanUtils.toBean(reqVO, RequirementDO.class);
-        if (existing != null) entity.setId(existing.getId());
-        else entity.setId(null);
+        if (existing != null) {
+            entity.setId(existing.getId());
+            // 方案草稿关联只由生成接口维护，保存需求单不得覆盖或清空
+            entity.setPlanId(existing.getPlanId());
+        } else {
+            entity.setId(null);
+        }
         if (entity.getCustomerId() == null) entity.setCustomerId(reception.getCustomerId());
         int status = reqVO.getConfirmStatus() == null ? 0 : reqVO.getConfirmStatus();
         if (status < 0 || status > 2) throw invalidParamException("需求确认状态不合法");
@@ -245,6 +276,262 @@ public class ReceptionServiceImpl implements ReceptionService {
             }
         }
         return toRequirementResp(requirementMapper.selectByReceptionId(reqVO.getReceptionId()));
+    }
+
+    // ==================== 需求确认单 → 方案草稿 ====================
+
+    @Override
+    public RequirementPlanDraftRespVO generatePlanDraft(Long requirementId, boolean force) {
+        checkPlanDraftPermission();
+        if (requirementId == null) {
+            throw exception(REQUIREMENT_NOT_EXISTS);
+        }
+        TransactionTemplate template = new TransactionTemplate(transactionManager);
+        for (int attempt = 1; ; attempt++) {
+            try {
+                return template.execute(status -> doGeneratePlanDraft(requirementId, force));
+            } catch (DuplicateKeyException e) {
+                if (attempt >= PLAN_DRAFT_MAX_ATTEMPTS) {
+                    log.error("[generatePlanDraft][方案号连续 {} 次冲突] requirementId={}", attempt, requirementId);
+                    throw exception(PLAN_NO_CONFLICT);
+                }
+                log.warn("[generatePlanDraft][方案号冲突，重试第 {} 次] requirementId={}", attempt, requirementId);
+            }
+        }
+    }
+
+    private void checkPlanDraftPermission() {
+        if (securityFrameworkService == null
+                || !securityFrameworkService.hasPermission(PERM_CUSTOMER_UPDATE)
+                || !securityFrameworkService.hasPermission(PERM_PLAN_CREATE)) {
+            throw new AccessDeniedException("生成方案草稿需要客户更新与方案创建权限");
+        }
+    }
+
+    /**
+     * 在单个短事务内完成：锁定需求单 → 复用/新建方案草稿 → 回写 plan_id 与接待状态。
+     * 同一需求的并发生成会因 {@code SELECT ... FOR UPDATE} 串行化，后到者读到已回写的 plan_id 直接复用。
+     */
+    private RequirementPlanDraftRespVO doGeneratePlanDraft(Long requirementId, boolean force) {
+        RequirementDO requirement = requirementMapper.selectByIdForUpdate(requirementId);
+        if (requirement == null) {
+            throw exception(REQUIREMENT_NOT_EXISTS);
+        }
+        if (requirement.getConfirmStatus() == null || requirement.getConfirmStatus() != 1) {
+            throw exception(REQUIREMENT_NOT_CONFIRMED);
+        }
+        ReceptionDO reception = requirement.getReceptionId() == null ? null
+                : receptionMapper.selectById(requirement.getReceptionId());
+        if (reception == null) {
+            throw invalidParamException("接待记录不存在");
+        }
+        assertDept(reception.getDeptId());
+
+        Long customerId = resolvePlanDraftCustomerId(requirement, reception);
+        if (customerId == null) {
+            throw exception(REQUIREMENT_PLAN_DRAFT_CUSTOMER_MISSING);
+        }
+        CustomerDO customer = customerMapper.selectById(customerId);
+        if (customer == null) {
+            throw exception(CUSTOMER_NOT_EXISTS);
+        }
+        assertDept(customer.getDeptId());
+
+        if (requirement.getPlanId() != null) {
+            PlanDO linked = planMapper.selectById(requirement.getPlanId());
+            if (linked != null) {
+                if (!Objects.equals(linked.getCustomerId(), customerId)) {
+                    throw invalidParamException("关联方案草稿与客户不匹配");
+                }
+                assertPlanScope(linked.getDeptId());
+                int receptionStatus = linkRequirementToPlan(requirement, reception, customerId, linked.getId());
+                return toPlanDraftResp(requirement, reception, customerId, linked, true, receptionStatus);
+            }
+            if (!force) {
+                throw exception(REQUIREMENT_PLAN_DRAFT_DELETED);
+            }
+        }
+
+        String projectName = resolveDraftProjectName(reception, customerId);
+        String planName = buildDraftPlanName(customer, reception, projectName);
+        String description = buildRequirementPlanDescription(requirement);
+        List<String> roomNames = RequirementRoomParser.parse(requirement.getRooms(), requirement.getHouseType());
+        Long planDeptId = reception.getDeptId() != null ? reception.getDeptId()
+                : customer.getDeptId() != null ? customer.getDeptId()
+                : SecurityFrameworkUtils.getLoginUserDeptId();
+        PlanDO created = planService.createDraftPlan(customerId, planDeptId, projectName, planName, description, roomNames);
+        int receptionStatus = linkRequirementToPlan(requirement, reception, customerId, created.getId());
+        return toPlanDraftResp(requirement, reception, customerId, created, false, receptionStatus);
+    }
+
+    private Long resolvePlanDraftCustomerId(RequirementDO requirement, ReceptionDO reception) {
+        Long reqCustomerId = requirement.getCustomerId();
+        Long recCustomerId = reception.getCustomerId();
+        if (reqCustomerId != null && recCustomerId != null && !Objects.equals(reqCustomerId, recCustomerId)) {
+            throw invalidParamException("需求确认单与接待记录关联客户不一致");
+        }
+        return reqCustomerId != null ? reqCustomerId : recCustomerId;
+    }
+
+    private void assertPlanScope(Long deptId) {
+        try {
+            DeptScopeUtils.assertSameDept(deptId);
+        } catch (IllegalArgumentException ex) {
+            throw exception(PLAN_NO_PERMISSION);
+        }
+    }
+
+    private int linkRequirementToPlan(RequirementDO requirement, ReceptionDO reception, Long customerId, Long planId) {
+        RequirementDO reqUpd = new RequirementDO();
+        reqUpd.setId(requirement.getId());
+        boolean needReqUpdate = false;
+        if (!Objects.equals(requirement.getPlanId(), planId)) {
+            reqUpd.setPlanId(planId);
+            needReqUpdate = true;
+        }
+        if (!Objects.equals(requirement.getCustomerId(), customerId)) {
+            reqUpd.setCustomerId(customerId);
+            needReqUpdate = true;
+        }
+        if (needReqUpdate) {
+            requirementMapper.updateById(reqUpd);
+        }
+
+        ReceptionDO recUpd = new ReceptionDO();
+        recUpd.setId(reception.getId());
+        boolean needRecUpdate = false;
+        int receptionStatus = reception.getStatus() == null ? RECEPTION_STATUS_PLAN : reception.getStatus();
+        if (receptionStatus < RECEPTION_STATUS_PLAN) {
+            receptionStatus = RECEPTION_STATUS_PLAN;
+            recUpd.setStatus(receptionStatus);
+            needRecUpdate = true;
+        }
+        if (reception.getCustomerId() == null) {
+            recUpd.setCustomerId(customerId);
+            needRecUpdate = true;
+        }
+        if (needRecUpdate) {
+            receptionMapper.updateById(recUpd);
+        }
+        return receptionStatus;
+    }
+
+    private String resolveDraftProjectName(ReceptionDO reception, Long customerId) {
+        if (reception.getProjectId() == null) {
+            return null;
+        }
+        try {
+            ProjectDO project = projectService.getProject(reception.getProjectId());
+            if (project == null || StrUtil.isBlank(project.getName())) {
+                return null;
+            }
+            if (project.getCustomerId() != null && !Objects.equals(project.getCustomerId(), customerId)) {
+                return null;
+            }
+            DeptScopeUtils.assertSameDept(project.getDeptId());
+            return project.getName().trim();
+        } catch (Exception ex) {
+            log.warn("[generatePlanDraft][读取关联项目失败，按无项目生成] projectId={} err={}",
+                    reception.getProjectId(), ex.getMessage());
+            return null;
+        }
+    }
+
+    private static String buildDraftPlanName(CustomerDO customer, ReceptionDO reception, String projectName) {
+        String customerName = StrUtil.blankToDefault(customer.getName(),
+                StrUtil.blankToDefault(reception.getCustomerName(), "客户")).trim();
+        StringBuilder prefix = new StringBuilder(customerName);
+        if (StrUtil.isNotBlank(projectName)) {
+            prefix.append(" · ").append(projectName.trim());
+        }
+        String suffix = " · 需求确认方案草稿";
+        String value = prefix + suffix;
+        if (value.length() <= 128) {
+            return value;
+        }
+        int maxPrefix = 128 - suffix.length();
+        return maxPrefix > 0 ? prefix.substring(0, maxPrefix) + suffix : suffix.trim();
+    }
+
+    /**
+     * 只把需求确认单里已有且非空的字段写入方案说明，不补写客户未确认的内容。
+     */
+    private static String buildRequirementPlanDescription(RequirementDO req) {
+        List<String> lines = new ArrayList<>();
+        lines.add("来源：接待需求确认单（已确认）");
+        appendDescriptionLine(lines, "户型", req.getHouseType());
+        if (req.getAreaSqm() != null) {
+            appendDescriptionLine(lines, "面积", plainNumber(req.getAreaSqm()) + " ㎡");
+        }
+        appendDescriptionLine(lines, "房间清单", req.getRooms());
+        appendDescriptionLine(lines, "风格偏好", req.getStylePref());
+        appendDescriptionLine(lines, "智能重点", req.getSmartFocus());
+        appendDescriptionLine(lines, "客户痛点", req.getPainPoints());
+        appendDescriptionLine(lines, "必备项", req.getMustHave());
+        appendDescriptionLine(lines, "排除项", req.getExcludeItems());
+        String budget = formatBudget(req.getBudgetMin(), req.getBudgetMax());
+        if (budget != null) {
+            lines.add("预算：" + budget);
+        }
+        appendDescriptionLine(lines, "时间计划", req.getTimeline());
+        String decision = formatDecision(req.getDecisionMaker(), req.getDecisionRole());
+        if (decision != null) {
+            lines.add("决策人 / 角色：" + decision);
+        }
+        appendDescriptionLine(lines, "备注", req.getRemark());
+        return String.join("\n", lines);
+    }
+
+    private static void appendDescriptionLine(List<String> lines, String label, String value) {
+        if (StrUtil.isNotBlank(value)) {
+            lines.add(label + "：" + value.trim());
+        }
+    }
+
+    private static String formatBudget(BigDecimal min, BigDecimal max) {
+        if (min == null && max == null) {
+            return null;
+        }
+        if (min != null && max != null) {
+            return plainNumber(min) + " ~ " + plainNumber(max);
+        }
+        if (min != null) {
+            return "不低于 " + plainNumber(min);
+        }
+        return "不高于 " + plainNumber(max);
+    }
+
+    private static String formatDecision(String decisionMaker, String decisionRole) {
+        boolean hasMaker = StrUtil.isNotBlank(decisionMaker);
+        boolean hasRole = StrUtil.isNotBlank(decisionRole);
+        if (!hasMaker && !hasRole) {
+            return null;
+        }
+        if (hasMaker && hasRole) {
+            return decisionMaker.trim() + "（" + decisionRole.trim() + "）";
+        }
+        return hasMaker ? decisionMaker.trim() : decisionRole.trim();
+    }
+
+    private static String plainNumber(BigDecimal number) {
+        return number.stripTrailingZeros().toPlainString();
+    }
+
+    private static RequirementPlanDraftRespVO toPlanDraftResp(RequirementDO requirement, ReceptionDO reception,
+                                                              Long customerId, PlanDO plan, boolean reused,
+                                                              int receptionStatus) {
+        RequirementPlanDraftRespVO vo = new RequirementPlanDraftRespVO();
+        vo.setPlanId(plan.getId());
+        vo.setPlanNo(plan.getPlanNo());
+        vo.setPlanName(plan.getName());
+        vo.setReused(reused);
+        vo.setPlanStatus(plan.getStatus() == null ? 1 : plan.getStatus());
+        vo.setRequirementId(requirement.getId());
+        vo.setReceptionId(reception.getId());
+        vo.setCustomerId(customerId);
+        vo.setReceptionStatus(receptionStatus);
+        vo.setReceptionStatusLabel(statusLabel(receptionStatus));
+        return vo;
     }
 
     // ==================== 接待转写 ====================

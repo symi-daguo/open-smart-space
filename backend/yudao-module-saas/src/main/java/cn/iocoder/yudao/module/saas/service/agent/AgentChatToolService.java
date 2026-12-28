@@ -86,6 +86,7 @@ public class AgentChatToolService {
             Map.entry("customer.reception.create", "saas:customer:create"),
             Map.entry("customer.reception.update", "saas:customer:update"),
             Map.entry("customer.requirement.save", "saas:customer:update"),
+            Map.entry("customer.requirement.planDraft", "saas:customer:update"),
             Map.entry("customer.journey.query", "saas:customer:query"),
             Map.entry("customer.context.query", "saas:customer:query"),
             Map.entry("customer.qa.archive", "saas:customer:update"),
@@ -133,6 +134,13 @@ public class AgentChatToolService {
             Map.entry("scene.bind", "saas:iot:scene:dispatch"),
             Map.entry("scene.activate", "saas:iot:scene:dispatch"),
             Map.entry("workspace.guide", "saas:stats:query"));
+
+    /**
+     * 需要同时具备多个权限点的工具：TOOL_PERMISSIONS 里的主权限 + 这里列出的附加权限。
+     * 例如需求确认单转方案草稿同时涉及客户更新与方案创建，缺任一权限都不能执行。
+     */
+    private static final Map<String, List<String>> TOOL_ADDITIONAL_PERMISSIONS = Map.of(
+            "customer.requirement.planDraft", List.of("saas:plan:create"));
 
     @Resource
     private AgentKeyService agentKeyService;
@@ -237,7 +245,18 @@ public class AgentChatToolService {
         if (securityFrameworkService == null) {
             return true;
         }
-        return securityFrameworkService.hasPermission(permission);
+        if (!securityFrameworkService.hasPermission(permission)) {
+            return false;
+        }
+        List<String> additional = TOOL_ADDITIONAL_PERMISSIONS.get(toolName);
+        if (additional != null) {
+            for (String extra : additional) {
+                if (!securityFrameworkService.hasPermission(extra)) {
+                    return false;
+                }
+            }
+        }
+        return true;
     }
 
     /** 这个工具要不要人工确认才执行 */

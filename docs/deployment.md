@@ -61,7 +61,7 @@ bash deploy/prod/backup.sh                   # pg_dump + data 目录打包，保
 ## 生产部署检查清单
 
 1. **数据库**：PostgreSQL 18（建议启用 pgvector 扩展），新建空库并按顺序执行 `backend/sql/init/01~04*.sql`，再按文件名顺序重放
-   `backend/sql/migrations/*.sql`（幂等）；`bash deploy/prod/init-db.sh` 已完成以上两步。升级前后用 `python3 scripts/verify-schema.py` 校验一致性。
+   `backend/sql/migrations/*.sql`（幂等）；`bash deploy/prod/init-db.sh` 已完成以上两步。升级前后用 `python3 scripts/verify-schema.py` 校验一致性。1.1.8 迁移为 `crm_requirement` 增加可空 `plan_id` 并放宽 `plan_main.description` 为 `text`，无新增表，重复执行幂等。
 2. **配置**：使用 `deploy/prod/config/application-prod.yaml`（prod profile 包外配置）覆盖数据源、Redis / Redisson、Quartz jdbc、
    免登录白名单（`/admin-api/saas/brand/get`、`/admin-api/mp/open/**`）、上传与 3D 空间包落盘目录。
    对外站点根地址（生成演示册绝对链接用）通过 `yudao.web-url` 配置为实际域名。

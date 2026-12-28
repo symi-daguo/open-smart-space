@@ -426,6 +426,11 @@ public final class AgentChatToolSchema {
                 opt("remark", "string", "备注")
         ));
 
+        DEFS.put("customer.requirement.planDraft", List.of(
+                must("requirementId", "integer", "需求确认单编号，需 confirmStatus=1 已确认"),
+                opt("force", "boolean", "关联方案草稿已被删除时是否强制重新生成，默认 false")
+        ));
+
         DEFS.put("customer.journey.query", List.of(
                 must("customerId", "integer", "客户编号")
         ));

@@ -11403,3 +11403,17 @@ COMMENT ON TABLE public.crm_qa_archive IS '客户问答归档：站内助手 / M
 COMMENT ON COLUMN public.crm_qa_archive.source IS 'chat站内助手 mcp外部Agent manual手工登记';
 COMMENT ON COLUMN public.crm_qa_archive.refs IS '引用来源 JSON 数组 [{title,content,score}]';
 COMMENT ON COLUMN public.crm_qa_archive.creator_id IS '归档创建人用户编号（MCP 为机器人账号）';
+-- v1.1.8 需求确认单 → 方案设计器草稿联动
+-- 表数量不变（241）；全部使用 IF NOT EXISTS / 幂等守卫，可重复执行。
+ALTER TABLE public.crm_requirement ADD COLUMN IF NOT EXISTS plan_id bigint;
+COMMENT ON COLUMN public.crm_requirement.plan_id IS '关联方案草稿 plan_main.id（需求确认后生成，可空；草稿被删除后可 force=true 重建并恢复）';
+CREATE INDEX IF NOT EXISTS idx_crm_requirement_plan
+    ON public.crm_requirement USING btree (tenant_id, plan_id)
+    WHERE plan_id IS NOT NULL;
+
+DO $$
+BEGIN
+    IF to_regclass('public.plan_main') IS NOT NULL THEN
+        ALTER TABLE public.plan_main ALTER COLUMN description TYPE text;
+    END IF;
+END $$;

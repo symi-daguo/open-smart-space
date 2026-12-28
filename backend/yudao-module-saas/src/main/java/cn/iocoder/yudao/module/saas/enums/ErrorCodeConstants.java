@@ -63,6 +63,11 @@ public interface ErrorCodeConstants {
     /** 删除前的下游引用校验：有项目或合同引用时禁止删方案 */
     ErrorCode PLAN_HAS_DOWNSTREAM_REFERENCE = new ErrorCode(1_100_003_011,
             "方案「{}」已被 {} 个项目、{} 份合同引用，不能删除。请先处理关联的项目与合同");
+    // ========== 需求确认单转方案草稿 1_100_003_012+ ==========
+    ErrorCode REQUIREMENT_NOT_EXISTS = new ErrorCode(1_100_003_012, "需求确认单不存在");
+    ErrorCode REQUIREMENT_NOT_CONFIRMED = new ErrorCode(1_100_003_013, "需求确认单尚未确认，不能生成方案草稿");
+    ErrorCode REQUIREMENT_PLAN_DRAFT_DELETED = new ErrorCode(1_100_003_014, "关联方案草稿已删除，如需重新生成请传 force=true");
+    ErrorCode REQUIREMENT_PLAN_DRAFT_CUSTOMER_MISSING = new ErrorCode(1_100_003_015, "需求确认单未关联客户，不能生成方案草稿");
     // ========== 品牌配置 1_100_004_xxx ==========
     ErrorCode BRAND_CONFIG_NOT_EXISTS = new ErrorCode(1_100_004_000, "品牌配置不存在");
     ErrorCode BRAND_COLOR_CONFIG_INVALID = new ErrorCode(1_100_004_001, "色彩配置必须是合法的 JSON 对象，如 {\"primary\":\"#4F46E5\"}");

@@ -16,9 +16,9 @@
 
 | 板块 | 工具 | 推荐流程与边界 |
 |---|---|---|
-| 客户管理 `customer` | `customer.query`、`customer.create`、`customer.update`、`customer.reception.query`、`customer.reception.create`、`customer.reception.update`、`customer.requirement.save`、`customer.journey.query`、`customer.campaign.create`、`customer.context.query`、`customer.qa.archive`、`customer.qa.list` | 先查重（姓名 + 电话）→ 建档（必须带所属门店 `deptId`）→ 更新只传变化字段；接待登记（`customerId` 可空，填 `mobile` 时自动匹配同门店已有客户；可带 `projectId`）→ 需求确认单（草稿/已确认/作废）→ 客户旅程时间线（含问答归档 `qa` 节点）；专业问答：`customer.context.query`（客户 360：档案手机号脱敏 + 项目 + 接待含语音转写正文/校对稿/摘要 + 需求 + 历史问答归档）→ 按需 `kb.search` → 回答后用 `customer.qa.archive` 归档到客户/项目（source 固定 mcp，返回 archiveId）→ `customer.qa.list` 查历史问答；`customer.reception.query` 可加 `includeTranscripts=true` 附带转写列表；不返回备注自由文本，跨门店客户拒绝 |
+| 客户管理 `customer` | `customer.query`、`customer.create`、`customer.update`、`customer.reception.query`、`customer.reception.create`、`customer.reception.update`、`customer.requirement.save`、`customer.requirement.planDraft`、`customer.journey.query`、`customer.campaign.create`、`customer.context.query`、`customer.qa.archive`、`customer.qa.list` | 先查重（姓名 + 电话）→ 建档（必须带所属门店 `deptId`）→ 更新只传变化字段；接待登记（`customerId` 可空，填 `mobile` 时自动匹配同门店已有客户；可带 `projectId`）→ 需求确认单（草稿/已确认/作废）→ 已确认需求可用 `customer.requirement.planDraft` 幂等生成/复用方案草稿（推进接待为已转方案，草稿被删后 `force=true` 重建，不自动分享或冻结报价）→ 客户旅程时间线（含问答归档 `qa` 节点）；专业问答：`customer.context.query`（客户 360：档案手机号脱敏 + 项目 + 接待含语音转写正文/校对稿/摘要 + 需求 + 历史问答归档）→ 按需 `kb.search` → 回答后用 `customer.qa.archive` 归档到客户/项目（source 固定 mcp，返回 archiveId）→ `customer.qa.list` 查历史问答；`customer.reception.query` 可加 `includeTranscripts=true` 附带转写列表；不返回备注自由文本，跨门店客户拒绝 |
 | 产品库 `product` | `product.query`、`product.create`、`product.model.list`、`product.model.ingest` | 配单前用 `product.query` 拿 `productId`（关键词支持名称 / 型号 / 条码 / 拼音全拼与首字母；返回含系列、规格数、套餐明细与合计价）；新商品用 `product.create`；模型列表 / 导入本机 GLB（base64 ≤2MB，包围盒偏差 >5% 拒绝） |
-| 方案报价 `plan` | `plan.floorplan.query`、`plan.floorplan.style`、`plan.preview`、`plan.create`、`plan.cost.query`、`plan.design.schema`、`plan.design.validate`、`plan.design.apply`、`plan.design.inspect`、`plan.design.verify`、`plan.design.share`、`plan.share.receipt.list`、`plan.share.receipt.stats` | 扁平配单：`product.query` → `plan.preview` → `plan.create`（确认）→ `plan.cost.query`；整套设计：`plan.design.schema` → `validate` → `apply`（确认）→ `inspect` / `verify`；客户确认：`plan.design.share` → 回执列表 / 确认率统计。坐标是原图像素，真实尺寸为米 |
+| 方案报价 `plan` | `plan.floorplan.query`、`plan.floorplan.style`、`plan.preview`、`plan.create`、`plan.cost.query`、`plan.design.schema`、`plan.design.validate`、`plan.design.apply`、`plan.design.inspect`、`plan.design.verify`、`plan.design.share`、`plan.share.receipt.list`、`plan.share.receipt.stats` | 扁平配单：`product.query` → `plan.preview` → `plan.create`（确认）→ `plan.cost.query`；整套设计：`plan.design.schema` → `validate` → `apply`（确认）→ `inspect` / `verify`；客户确认：`plan.design.share` → 回执列表 / 确认率统计。已确认接待需求单可通过 `customer.requirement.planDraft` 生成草稿方案，再进入方案设计器人工完善。坐标是原图像素，真实尺寸为米 |
 | 电子合同 `contract` | `contract.query` | 查询合同头信息；起草、用印、签署在管理端完成 |
 | 项目管理 `project` | `project.query`、`project.create`、`project.delivery.save` | 查项目/房间资料；`project.create` 新建项目并自动铺施工任务矩阵；`project.delivery.save` 保存水电交底 / 调试 / 验收 / 交付资料清单；派工、巡检、验收在管理端完成 |
 | 采购管理 `purchase` | `purchase.order.query` | 查采购单头信息；不返回明细与采购价，避免把采购价当售价；下单/到货在管理端完成 |
@@ -68,6 +68,10 @@
 4. **问答桥接**：外部 Agent 用 MCP 工具 `customer.context.query` 按 `customerId`/`mobile`/`name` 取客户 360（含语音转写全文/校对稿/摘要、需求确认单、项目、历史问答归档）→ `kb.search` 查品牌资料/标准 → 形成专业回答 → `customer.qa.archive` 归档。
 5. **归档溯源**：问答统一落 `crm_qa_archive`（客户 / 项目 / 接待 / 来源 chat·mcp·manual / 问题 / 回答 / 引用 `refs` jsonb / 门店 `dept_id`）；站内 AI 助手对话可在请求体带 `customerId`/`projectId`，自动注入客户上下文并把每轮问答归档（source=chat），会话同时打上客户/项目标签；管理端 `GET/POST/DELETE /admin-api/saas/customer/qa-archive/*`、客户旅程 `qa` 节点、会话列表 `customerId`/`projectId` 筛选均可长期查看与追溯。
 
+### 3.5 接待需求确认单 → 方案草稿
+
+已确认（`confirmStatus=1`）的接待需求确认单可通过管理端接待工作台「生成方案草稿」或 MCP 工具 `customer.requirement.planDraft` 生成方案草稿：草稿建在 `plan_main`（`status=1`，带 `customerId`），名称使用「客户名 / 项目 + 需求确认方案草稿」，说明只拼接需求单中的风格偏好、智能重点、痛点、必备项、排除项、预算、时间计划等已有信息；房间仅按需求单 `rooms` 或户型文本可解析项创建占位房间，不编造产品明细、不自动分享、不冻结报价。同一需求重复调用复用已有 `plan_id`；草稿被人工删除时默认返回 `1100003014`，传 `force=true` 才重建并回写 `plan_id`。
+
 ## 4. 约定与通用约束
 
 - **接口文档暴露保护**：生产环境关闭接口文档后，`/doc.html`、`/swagger-ui/**`、`/v3/api-docs/**`、`/swagger-resources/**`、`/webjars/**`、`/druid/**`、`/actuator/**` 在应用层直接 404（不依赖 nginx），本地开发文档开启时不受影响；
@@ -76,7 +80,7 @@
 - **最小权限**：仅授权需要的工具；`tools/list` 返回的清单是当前可用工具的依据，工具权限 = Key 授权 ∩ 板块开启；
 - **隐私与脱敏**：不输出 API Key、HA 令牌、内网地址、服务器路径、堆栈、客户手机号与图纸；
 - **单位与坐标**：3D 空间包默认 Y 向上、单位米（`coordinate_system = three.js-y-up`）；平面设计稿坐标为原图像素；
-- **版本**：本文件对应 v1.1.7（本版本完成演示名称与 OpenAPI 示例值统一虚构化或中性占位、README / 官网展示页宣传性表述软化、全仓脱敏复核与历史重置；无依赖升级、无新表 / 迁移，MCP 工具仍为 60 个）；旧空间包（无 shell / bounds）仍兼容导入。
+- **版本**：本文件对应 v1.1.8（新增接待需求确认单到方案草稿联动：`crm_requirement.plan_id` 幂等迁移、`POST /admin-api/saas/customer/requirement/{id}/plan-draft`、接待工作台按钮与设计器跳转、MCP `customer.requirement.planDraft`；MCP 工具 61 个，全库仍 241 张表，无新增依赖）；旧空间包（无 shell / bounds）仍兼容导入。
 
 ## 5. 开源边界与定制 3D 空间服务
 
@@ -88,7 +92,7 @@
 ## 6. 参考文档
 
 - [`docs/3d-space-package.md`](docs/3d-space-package.md)：包结构、`shell` 扩展 schema、导入校验、`handoff` 字段与定制说明
-- [`docs/agent-mcp.md`](docs/agent-mcp.md)：MCP 协议、鉴权、工具目录（60 个）、错误码、客户端配置
+- [`docs/agent-mcp.md`](docs/agent-mcp.md)：MCP 协议、鉴权、工具目录（61 个）、错误码、客户端配置
 - [`docs/deployment.md`](docs/deployment.md)、[`docs/modules.md`](docs/modules.md)：部署与板块边界
 - 本地演示：按 `deploy/local/README.md` 启动后访问 `http://127.0.0.1:28081/`（演示账号见文档），导入自己的标准空间包 ZIP 后进入「设备管理 → 3D 空间」。
 

@@ -92,6 +92,9 @@
 - 3D 素材：`twin-models/office/` 26 个 GLB 为 CC0-1.0（3dassets.dev Downtown Office Interiors，已附来源记录）；其余家具 / 贴图 / 光效为运行时程序化生成。
 - 图片元数据：50 张栅格图片（PNG/JPG）经 Pillow 与原始块扫描，均无 EXIF、GPS、软件 / 作者 / 版权 / 描述文本块；`srgb`、`transparency`、JFIF 密度为渲染必需属性，予以保留（详见 `docs/content-audit.md` v1.1.2 节）。
 
+### v1.1.8 复核
+- 本版本未新增 Maven / npm 运行时依赖、未引入依赖升级；新增 `crm_requirement.plan_id` 迁移、需求转方案草稿接口、接待工作台按钮与 MCP 工具不改变依赖许可矩阵。
+
 ### v1.1.7 复核
 - 本版本未新增 Maven / npm 运行时依赖、未引入依赖升级；演示名称与 OpenAPI 示例值统一、README / 官网文案软化、截图与构建产物复核及历史重置均不改变依赖许可矩阵。
 

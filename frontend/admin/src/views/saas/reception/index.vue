@@ -379,6 +379,17 @@
             <el-button type="primary" @click="submitRequirement(1)" v-hasPermi="['saas:customer:update']">
               确认需求
             </el-button>
+            <el-button
+              v-if="reqForm.confirmStatus === 1 && canGeneratePlanDraft"
+              type="success"
+              :loading="generatingPlanDraft"
+              @click="handleGeneratePlanDraft()"
+            >
+              生成方案草稿
+            </el-button>
+            <span v-if="reqForm.confirmStatus === 1 && reqForm.planId" class="sub-text ml-10px">
+              已关联方案草稿，重复点击将复用
+            </span>
             <span v-if="reqForm.confirmedTime" class="sub-text ml-10px">
               确认时间：{{ formatDate(reqForm.confirmedTime, 'YYYY-MM-DD HH:mm') }}
             </span>
@@ -521,15 +532,17 @@
 </template>
 
 <script setup lang="ts">
-import { ref, reactive, onMounted } from 'vue'
-import { useRoute } from 'vue-router'
+import { ref, reactive, computed, onMounted } from 'vue'
+import { useRoute, useRouter } from 'vue-router'
 import { formatDate } from '@/utils/formatTime'
+import { useUserStore } from '@/store/modules/user'
 import {
   completeReceptionReviewTask,
   createQaArchive,
   createReception,
   deleteReception,
   deleteTranscript,
+  generateRequirementPlanDraft,
   getCustomerJourney,
   getQaArchivePage,
   getReception,
@@ -546,6 +559,7 @@ import {
   type QaArchiveVO,
   type ReceptionStatsVO,
   type ReceptionVO,
+  type RequirementPlanDraftVO,
   type RequirementVO,
   type TranscriptVO
 } from '@/api/saas/reception'
@@ -554,7 +568,20 @@ import { getProjectPage } from '@/api/saas/project'
 
 defineOptions({ name: 'SaasReception' })
 
+const router = useRouter()
 const message = useMessage()
+const userStore = useUserStore()
+const REQUIREMENT_PLAN_DRAFT_DELETED_CODE = 1100003014
+
+// 生成方案草稿同时要求客户更新 + 方案创建权限（后端接口与服务层同样校验）
+const canGeneratePlanDraft = computed(() => {
+  const perms = userStore.permissions
+  if (!perms || !perms.has) return false
+  return (
+    perms.has('*:*:*') ||
+    (perms.has('saas:customer:update') && perms.has('saas:plan:create'))
+  )
+})
 
 const STATUS_MAP: Record<number, { label: string; type: 'info' | 'primary' | 'warning' | 'success' | 'danger' }> = {
   0: { label: '待跟进', type: 'info' },
@@ -830,6 +857,49 @@ const submitRequirement = async (confirmStatus: number) => {
   }))
   Object.assign(reqForm, fresh.requirement || { receptionId: fresh.id, confirmStatus: 0 })
   await Promise.all([getList(), loadStats()])
+}
+
+const generatingPlanDraft = ref(false)
+const handleGeneratePlanDraft = async (force = false) => {
+  if (!reqForm.id) return
+  generatingPlanDraft.value = true
+  try {
+    let res: RequirementPlanDraftVO
+    try {
+      res = await generateRequirementPlanDraft(reqForm.id, force)
+    } catch (err: any) {
+      if (!force && Number(err?.code) === REQUIREMENT_PLAN_DRAFT_DELETED_CODE) {
+        try {
+          await message.confirm('关联的方案草稿已删除，是否重新生成一份新的方案草稿？', '方案草稿已删除')
+        } catch {
+          return
+        }
+        try {
+          res = await generateRequirementPlanDraft(reqForm.id, true)
+        } catch (retryErr: any) {
+          message.error(retryErr?.message || '重新生成方案草稿失败')
+          return
+        }
+      } else {
+        message.error(err?.message || '生成方案草稿失败')
+        return
+      }
+    }
+    message.success(res.reused ? '已复用关联的方案草稿，正在打开方案设计器' : '方案草稿已生成，正在打开方案设计器')
+    const fresh = await getReception(detail.value.id!)
+    detail.value = fresh
+    transcriptList.value = (fresh?.transcripts || []).map((t: TranscriptVO) => ({
+      ...t,
+      editedTranscript: t.editedTranscript || t.transcript || ''
+    }))
+    if (fresh?.requirement) Object.assign(reqForm, fresh.requirement)
+    else reqForm.planId = res.planId
+    await Promise.all([getList(), loadStats()])
+    detailVisible.value = false
+    await router.push({ path: '/plan/designer', query: { id: String(res.planId) } })
+  } finally {
+    generatingPlanDraft.value = false
+  }
 }
 const handleTranscribe = async () => {
   transcribing.value = true

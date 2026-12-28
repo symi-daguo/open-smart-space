@@ -12,6 +12,7 @@ public class RequirementRespVO {
     private Long id;
     private Long receptionId;
     private Long customerId;
+    private Long planId;
     private BigDecimal budgetMin;
     private BigDecimal budgetMax;
     private String houseType;

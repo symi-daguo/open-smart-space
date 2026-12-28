@@ -61,8 +61,10 @@ public class WorkspaceGuideTool implements AgentToolHandler {
         List<Map<String, Object>> modules = new ArrayList<>();
         modules.add(module("customer", "客户管理",
                 List.of("customer.query", "customer.create", "customer.update", "customer.reception.query",
-                        "customer.reception.create", "customer.context.query", "customer.qa.archive", "customer.qa.list"),
+                        "customer.reception.create", "customer.requirement.save", "customer.requirement.planDraft",
+                        "customer.context.query", "customer.qa.archive", "customer.qa.list"),
                 List.of("先 customer.query 查重（姓名 + 电话）", "新客户用 customer.create，必须带所属门店 deptId", "跟进阶段/需求变化用 customer.update，只传要改的字段",
+                        "需求确认后用 customer.requirement.planDraft 幂等生成/复用方案草稿并推进接待为已转方案（仅 confirmStatus=1；草稿已删除时需 force=true 重建；不自动分享、不冻结报价）",
                         "专业问答 / 客户上下文：customer.context.query（客户 360 + 接待语音转写 + 需求 + 项目 + 归档）→ 资料口径再调 kb.search → 答完用 customer.qa.archive 归档到客户/项目；历史问答用 customer.qa.list",
                         "门店手机采集：管理端 / 接待工作台或 /capture/ 手机页录音上传转写，接待按手机号自动匹配已有客户，可用 projectId 关联项目"),
                 "不返回备注自由文本；跨门店客户会被拒绝；客户上下文中手机号脱敏"));
@@ -73,7 +75,8 @@ public class WorkspaceGuideTool implements AgentToolHandler {
                 List.of("plan.floorplan.query", "plan.floorplan.style", "plan.preview", "plan.create", "plan.cost.query",
                         "plan.design.schema", "plan.design.validate", "plan.design.apply", "plan.design.inspect",
                         "plan.design.verify", "plan.design.share", "plan.share.receipt.list", "plan.share.receipt.stats"),
-                List.of("扁平配单：product.query → plan.preview 试算 → plan.create（需确认）→ plan.cost.query",
+                List.of("需求确认单草稿：customer.requirement.planDraft 按已确认需求幂等创建或复用方案草稿，再进入方案设计器人工完善",
+                        "扁平配单：product.query → plan.preview 试算 → plan.create（需确认）→ plan.cost.query",
                         "整套设计：plan.design.schema 读规格 → plan.design.validate → plan.design.apply（需确认）→ plan.design.inspect / plan.design.verify",
                         "客户确认：plan.design.share 生成演示链接 → plan.share.receipt.list / stats 看回执与确认率"),
                 "坐标单位为原图像素，真实尺寸为米；写接口会校验字段与边界，失败时按返回 JSON 路径修正"));

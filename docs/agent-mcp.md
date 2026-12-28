@@ -52,13 +52,13 @@ API Key 只在创建时明文展示一次，数据库存哈希。页面上的 MC
 
 `tools/list` 的每个工具包含 `name`、`title`、`description`、`inputSchema`、`annotations`，以及本项目扩展字段 `module` / `moduleName` / `moduleEnabled`（便于客户端按板块展示）。
 
-## 4. 工具目录（60 个）
+## 4. 工具目录（61 个）
 
 工具按板块归属，板块关闭后自动下架。下表与 `ModuleRegistry` 的 `agentToolPrefixes` 一致。
 
 | 板块 | 工具 |
 |---|---|
-| 客户管理 `customer` | `customer.query`、`customer.create`、`customer.update`、`customer.reception.query`、`customer.reception.create`、`customer.reception.update`、`customer.requirement.save`、`customer.journey.query`、`customer.campaign.create`、`customer.context.query`、`customer.qa.archive`、`customer.qa.list` |
+| 客户管理 `customer` | `customer.query`、`customer.create`、`customer.update`、`customer.reception.query`、`customer.reception.create`、`customer.reception.update`、`customer.requirement.save`、`customer.requirement.planDraft`、`customer.journey.query`、`customer.campaign.create`、`customer.context.query`、`customer.qa.archive`、`customer.qa.list` |
 | 产品库 `product` | `product.query`、`product.create`、`product.model.list`、`product.model.ingest` |
 | 方案报价 `plan` | `plan.floorplan.query`、`plan.floorplan.style`、`plan.preview`、`plan.create`、`plan.cost.query`、`plan.design.schema`、`plan.design.validate`、`plan.design.apply`、`plan.design.inspect`、`plan.design.verify`、`plan.design.share`、`plan.share.receipt.list`、`plan.share.receipt.stats` |
 | 电子合同 `contract` | `contract.query` |
@@ -73,7 +73,15 @@ API Key 只在创建时明文展示一次，数据库存哈希。页面上的 MC
 | 教务管理 `edu`（可选，默认关闭） | `edu.course.query`、`scoring.result.query`、`verify.stat`、`verify.code.consume`、`game.query`、`game.draw.list`、`game.activity.create` |
 | 通用（无板块归属，始终可用） | `workspace.guide` |
 
-智能接待闭环：`customer.reception.query` 查接待与需求状态（`includeTranscripts=true` 附带语音转写列表；支持按 `projectId` 筛选）→ `customer.reception.create` / `customer.reception.update` 登记与更新跟进（`customerId` 可空，填 `mobile` 自动匹配同门店已有客户；可带 `projectId`）→ `customer.requirement.save` 保存草稿或确认需求（`confirmStatus=1` 自动补确认人与时间）→ `customer.journey.query` 按客户编号聚合接待、需求、方案、合同、项目、售后、设备与问答归档（`qa`）统一时间线。转写与校对在管理端接待工作台完成，或由门店手机采集页 `/capture/` 直接上传音频（`POST /admin-api/saas/customer/reception/transcribe/upload`，multipart，音频仅内存转发不落盘）；接待转写走 OpenAI 兼容 ASR 协议（`POST {baseUrl}/audio/transcriptions`）；本地离线可用自有的 `digital-human-corpus`（≥ 0.0.27，已提供 `/v1/audio/transcriptions` 与 `/v1/health` 兼容端点，配置见 `docs/deployment.md` 的「本地离线 ASR」小节），ASR 未配置或失败时返回可手工录入的降级记录，不阻塞接待流程。
+智能接待闭环：`customer.reception.query` 查接待与需求状态（`includeTranscripts=true` 附带语音转写列表；支持按 `projectId` 筛选）→ `customer.reception.create` / `customer.reception.update` 登记与更新跟进（`customerId` 可空，填 `mobile` 自动匹配同门店已有客户；可带 `projectId`）→ `customer.requirement.save` 保存草稿或确认需求（`confirmStatus=1` 自动补确认人与时间）→ 已确认需求可用 `customer.requirement.planDraft` 幂等生成或复用方案草稿（仅 `confirmStatus=1`，推进接待为已转方案，草稿被删除时传 `force=true` 重建，不自动分享、不冻结报价）→ `customer.journey.query` 按客户编号聚合接待、需求、方案、合同、项目、售后、设备与问答归档（`qa`）统一时间线。转写与校对在管理端接待工作台完成，或由门店手机采集页 `/capture/` 直接上传音频（`POST /admin-api/saas/customer/reception/transcribe/upload`，multipart，音频仅内存转发不落盘）；接待转写走 OpenAI 兼容 ASR 协议（`POST {baseUrl}/audio/transcriptions`）；本地离线可用自有的 `digital-human-corpus`（≥ 0.0.27，已提供 `/v1/audio/transcriptions` 与 `/v1/health` 兼容端点，配置见 `docs/deployment.md` 的「本地离线 ASR」小节），ASR 未配置或失败时返回可手工录入的降级记录，不阻塞接待流程。
+
+### 4.3 1.1.8 新增需求确认单转方案草稿工具
+
+| 工具 | 风险 | 说明 |
+|---|---|---|
+| `customer.requirement.planDraft` | medium（免二次确认） | 将已确认的接待需求确认单（`confirmStatus=1`）幂等生成或复用为 `plan_main` 草稿；`requirementId` 必填，`force=false` 默认。返回 `planId`、`planNo`、`planName`、`reused`、`planStatus`、`requirementId`、`receptionId`、`customerId`、`receptionStatus`、`receptionStatusLabel` 与 `designerUrl`（`/plan/designer?id=<planId>`）。站内助手映射同时要求 `saas:customer:update` 与 `saas:plan:create`；草稿只写需求单已有信息与可解析占位房间，不编造产品明细、不自动分享或冻结报价；草稿已删除时返回错误码 `1100003014`，传 `force=true` 才重建并回写 `plan_id` |
+
+管理端等价接口：`POST /admin-api/saas/customer/requirement/{id}/plan-draft`（权限 `saas:customer:update` + `saas:plan:create`；请求体可省略或 `{"force": false}`）。
 
 ### 4.2 1.0.25 新增客户问答闭环工具
 
@@ -158,7 +166,7 @@ saas:
   agent:
     mcp:
       server-name: open-smart-space
-      server-version: 1.1.7
+      server-version: 1.1.8
 ```
 
 `server-name` / `server-version` 只影响 `server/discover` 与 `initialize` 返回的 `serverInfo`，修改后重启生效；协议版本能力由代码固定，不能用配置伪造。键位于 `saas.agent.mcp.*`（与 `saas.agent.chat.*`、`saas.agent.finance.*` 同级）；1.0.5 代码里误读成 `saas.mcp.*`，一直在用默认值，1.0.6 已修正。

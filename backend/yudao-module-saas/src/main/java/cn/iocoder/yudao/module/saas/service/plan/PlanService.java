@@ -154,6 +154,58 @@ public class PlanService {
         }
     }
 
+    /**
+     * 创建空白方案草稿（需求确认单 → 方案设计器联动专用）。
+     *
+     * <p>与 {@link #createPlan(PlanSaveReqVO)} 的区别：不要求产品明细、不调用算价，
+     * 只落方案主表与可选占位房间，金额为 0、状态为草稿（1），不生成分享链接、不冻结报价。
+     * 调用方（ReceptionService）负责需求单已确认校验、客户/数据范围校验与 plan_id 幂等关联，
+     * 并在外层短事务内调用本方法；方案号冲突时由调用方回滚整个事务后重试。
+     */
+    public PlanDO createDraftPlan(Long customerId, Long deptId, String projectName, String name,
+                                  String description, List<String> roomNames) {
+        if (customerId == null || customerMapper.selectById(customerId) == null) {
+            throw exception(PLAN_CUSTOMER_NOT_EXISTS);
+        }
+        PlanDO plan = new PlanDO();
+        plan.setCustomerId(customerId);
+        plan.setDeptId(resolveDeptId(deptId));
+        plan.setProjectName(truncatePlanText(projectName, 128));
+        plan.setPlanNo(nextPlanNo());
+        plan.setName(truncatePlanText(name, 128));
+        plan.setDescription(description);
+        plan.setStatus(1);
+        plan.setTotalAmount(ZERO);
+        plan.setDiscount(ONE.setScale(2, RoundingMode.HALF_UP));
+        plan.setFinalAmount(ZERO);
+        plan.setIsTemplate(false);
+        planMapper.insert(plan);
+
+        List<PlanSaveReqVO.Room> rooms = new ArrayList<>();
+        if (roomNames != null) {
+            int sort = 1;
+            for (String roomName : roomNames) {
+                if (roomName == null || roomName.isBlank()) {
+                    continue;
+                }
+                PlanSaveReqVO.Room room = new PlanSaveReqVO.Room();
+                room.setName(roomName.trim());
+                room.setSort(sort++);
+                rooms.add(room);
+            }
+        }
+        saveRooms(plan.getId(), rooms);
+        return plan;
+    }
+
+    private static String truncatePlanText(String text, int maxLength) {
+        if (text == null || text.isBlank()) {
+            return null;
+        }
+        String value = text.trim();
+        return value.length() <= maxLength ? value : value.substring(0, maxLength);
+    }
+
     /** 真正的落库：取号 → 主表 → 房间 → 明细，全部在调用方给的事务里 */
     private Long doCreatePlan(PlanSaveReqVO reqVO, CalcResult calc) {
         PlanDO plan = BeanUtils.toBean(reqVO, PlanDO.class);

@@ -37,7 +37,7 @@ Open Smart Space 采用前后端分离 + 单库多租户（PostgreSQL `tenant_id
 | 售后 | `aftersale` | 工单、类型、解决方式、成本结算 |
 | 设备 IoT | `iot` | HA 实例、设备、场景、告警、空间、3D 空间包（导入 / 绑定 / 变换 / 场景绑定与激活 / 导出）、frp、授权、大屏配置 |
 | 知识库 | `kb` | 文档解析、切片、向量化、检索问答 |
-| Agent / MCP | `agent` | API Key、策略、工具、审计、对话、网关；`agent/mcp` 提供无状态 MCP 服务端（JSON-RPC 2.0，协议版本自动协商：最新无状态协议 + 旧版 `initialize` 双代兼容，版本列表见 `server/discover`），`gateway/handler/*Tool` 为 60 个工具执行器（含全板块指南 `workspace.guide`）；`AgentAccessOverviewService` 汇总三层授权现状 |
+| Agent / MCP | `agent` | API Key、策略、工具、审计、对话、网关；`agent/mcp` 提供无状态 MCP 服务端（JSON-RPC 2.0，协议版本自动协商：最新无状态协议 + 旧版 `initialize` 双代兼容，版本列表见 `server/discover`），`gateway/handler/*Tool` 为 61 个工具执行器（含全板块指南 `workspace.guide`）；`AgentAccessOverviewService` 汇总三层授权现状 |
 | 教务 / 活动（可选） | `edu`、`scoring`、`verify`、`mkt` | 课程、班级、报名、排课、考勤、评分、核销、抽奖；对应 `edu` 板块默认关闭并排在侧栏底部，可在板块管理开启 |
 | 财务（项目侧） | `finance` | 财务科目、凭证、收支（与 `fms` 财务模块配合） |
 | 白标 | `brand` | 品牌名、Logo、主题色、主题包、知识库开关 |

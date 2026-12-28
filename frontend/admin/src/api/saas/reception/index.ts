@@ -33,6 +33,7 @@ export interface RequirementVO {
   id?: string
   receptionId?: string
   customerId?: string
+  planId?: string
   budgetMin?: number
   budgetMax?: number
   houseType?: string
@@ -51,6 +52,19 @@ export interface RequirementVO {
   confirmedTime?: string
   remark?: string
   updateTime?: string
+}
+
+export interface RequirementPlanDraftVO {
+  planId: string
+  planNo?: string
+  planName?: string
+  reused?: boolean
+  planStatus?: number
+  requirementId?: string
+  receptionId?: string
+  customerId?: string
+  receptionStatus?: number
+  receptionStatusLabel?: string
 }
 
 export interface TranscriptVO {
@@ -139,6 +153,14 @@ export const getRequirement = (receptionId: string) =>
 
 export const saveRequirement = (data: RequirementVO) =>
   request.post({ url: '/saas/customer/reception/requirement/save', data })
+
+/** 由已确认的需求确认单生成/复用方案草稿；silent 由页面统一按错误码处理（如草稿已删除二次确认） */
+export const generateRequirementPlanDraft = (id: string, force = false) =>
+  request.post<RequirementPlanDraftVO>({
+    url: `/saas/customer/requirement/${id}/plan-draft`,
+    data: { force },
+    silent: true
+  })
 
 export const getTranscripts = (receptionId: string) =>
   request.get({ url: '/saas/customer/reception/transcripts', params: { receptionId } })
