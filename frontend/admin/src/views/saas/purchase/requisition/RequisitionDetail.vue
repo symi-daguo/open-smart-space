@@ -1,3 +1,8 @@
+<!--
+  Copyright (c) 2026 安徽肆米智能科技有限公司
+  SPDX-License-Identifier: AGPL-3.0-only
+-->
+
 <template>
   <el-drawer v-model="visible" :title="'要货单 · ' + (detail.reqNo || '')" size="720px" append-to-body>
     <div v-loading="loading" class="req-detail">

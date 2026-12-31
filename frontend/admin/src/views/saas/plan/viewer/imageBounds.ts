@@ -1,3 +1,8 @@
+/*
+ * Copyright (c) 2026 安徽肆米智能科技有限公司
+ * SPDX-License-Identifier: AGPL-3.0-only
+ */
+
 /**
  * 从平面图里找出「真正有内容」的范围，切掉四周的空白
  *

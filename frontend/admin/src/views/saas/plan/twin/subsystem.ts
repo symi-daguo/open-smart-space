@@ -1,3 +1,8 @@
+/*
+ * Copyright (c) 2026 安徽肆米智能科技有限公司
+ * SPDX-License-Identifier: AGPL-3.0-only
+ */
+
 /**
  * 子系统分类：把方案点位映射到 ha-digital-twin 规格里的 12 类左侧栏
  *

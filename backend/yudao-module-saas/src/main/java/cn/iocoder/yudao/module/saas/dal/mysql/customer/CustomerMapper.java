@@ -1,3 +1,8 @@
+/*
+ * Copyright (c) 2026 安徽肆米智能科技有限公司
+ * SPDX-License-Identifier: AGPL-3.0-only
+ */
+
 package cn.iocoder.yudao.module.saas.dal.mysql.customer;
 
 import cn.iocoder.yudao.framework.common.pojo.PageResult;
@@ -177,5 +182,43 @@ public interface CustomerMapper extends BaseMapperX<CustomerDO> {
             }
         }
         return result;
+    }
+
+    // ==================== 跟进 / 丢单统计 ====================
+
+    /**
+     * 丢单原因分组统计：只数 status=4 且未删除的客户。
+     * 空字符串 / NULL 原因统一归到 other，前端按编码显示中文标签。
+     * 原生 @Select 必须手写 deleted = 0；tenant_id 仍由租户拦截器自动追加。
+     */
+    @Select("SELECT COALESCE(NULLIF(lost_reason, ''), 'other') AS reason, COUNT(*) AS count "
+            + "FROM crm_customer WHERE deleted = 0 AND status = 4 "
+            + "GROUP BY COALESCE(NULLIF(lost_reason, ''), 'other') "
+            + "ORDER BY count DESC, reason ASC")
+    List<Map<String, Object>> selectLostReasonStat();
+
+    /**
+     * 超期未跟进客户：next_follow_time < now 且 status≠4（流失客户不再催跟进）。
+     * 数据范围按当前账号收束（部门子树 / 仅本人），按下次跟进时间升序。
+     */
+    default List<CustomerDO> selectOverdueFollowList(LocalDateTime now, int limit) {
+        LambdaQueryWrapperX<CustomerDO> wrapper = new LambdaQueryWrapperX<>();
+        wrapper.isNotNull(CustomerDO::getNextFollowTime);
+        wrapper.lt(CustomerDO::getNextFollowTime, now);
+        wrapper.ne(CustomerDO::getStatus, 4);
+        wrapper.orderByAsc(CustomerDO::getNextFollowTime);
+        DeptScopeUtils.applyScope(wrapper, CustomerDO::getDeptId, CustomerDO::getOwnerId, null);
+        wrapper.last("LIMIT " + limit);
+        return selectList(wrapper);
+    }
+
+    /** 超期未跟进客户计数（提醒扫描用，口径同 selectOverdueFollowList，按当前账号数据范围收束） */
+    default Long selectCountOverdueFollow(LocalDateTime now) {
+        LambdaQueryWrapperX<CustomerDO> wrapper = new LambdaQueryWrapperX<>();
+        wrapper.isNotNull(CustomerDO::getNextFollowTime);
+        wrapper.lt(CustomerDO::getNextFollowTime, now);
+        wrapper.ne(CustomerDO::getStatus, 4);
+        DeptScopeUtils.applyScope(wrapper, CustomerDO::getDeptId, CustomerDO::getOwnerId, null);
+        return selectCount(wrapper);
     }
 }

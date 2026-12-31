@@ -1,3 +1,8 @@
+/*
+ * Copyright (c) 2026 安徽肆米智能科技有限公司
+ * SPDX-License-Identifier: AGPL-3.0-only
+ */
+
 /**
  * 设备可视化：可复用的纯函数（2D 渲染器与将来的 3D 渲染器共用）
  *

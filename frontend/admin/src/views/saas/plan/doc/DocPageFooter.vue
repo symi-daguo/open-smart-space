@@ -1,3 +1,8 @@
+<!--
+  Copyright (c) 2026 安徽肆米智能科技有限公司
+  SPDX-License-Identifier: AGPL-3.0-only
+-->
+
 <template>
   <!--
     页脚：左边品牌名，右边页码（"03 / 09"）

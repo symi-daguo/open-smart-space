@@ -1,3 +1,8 @@
+<!--
+  Copyright (c) 2026 安徽肆米智能科技有限公司
+  SPDX-License-Identifier: AGPL-3.0-only
+-->
+
 <script lang="ts" setup>
 import { computed, onMounted, reactive, ref } from 'vue'
 import { ElMessage, ElMessageBox } from 'element-plus'

@@ -62,4 +62,4 @@ for f in "$ROOT"/backend/sql/migrations/*.sql; do
 done
 
 TABLES=$($DC exec -T postgres psql -U "$PG_USER" -d "$PG_DB" -t -A -c "select count(*) from information_schema.tables where table_schema='public';" | tr -d '[:space:]')
-echo "done. public tables: ${TABLES}（预期 241）"
+echo "done. public tables: ${TABLES}（预期 244）"

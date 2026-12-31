@@ -1,3 +1,8 @@
+/*
+ * Copyright (c) 2026 安徽肆米智能科技有限公司
+ * SPDX-License-Identifier: AGPL-3.0-only
+ */
+
 /**
  * v1.0.13 WiFi 内核单测（规格 B3 / B4 样例⑤）
  * 期望值手算：PL(d) = 20·log10(f) + N·log10(d) - 28（ITU-R P.1238 位置通用模型），2.4G N=28 / 5G N=30。

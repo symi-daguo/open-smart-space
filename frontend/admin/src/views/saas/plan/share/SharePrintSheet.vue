@@ -1,3 +1,8 @@
+<!--
+  Copyright (c) 2026 安徽肆米智能科技有限公司
+  SPDX-License-Identifier: AGPL-3.0-only
+-->
+
 <template>
   <!--
     打印用报告：屏幕上完全不显示，只有 window.print() 时才出现。

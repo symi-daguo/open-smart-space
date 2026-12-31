@@ -1,3 +1,8 @@
+/*
+ * Copyright (c) 2026 安徽肆米智能科技有限公司
+ * SPDX-License-Identifier: AGPL-3.0-only
+ */
+
 /**
  * v1.0.13 适配器单测（规格 B5）
  * 优先级：params（有效数字 >0）> lightingDefaults（产品默认）> FALLBACK_LAMP。

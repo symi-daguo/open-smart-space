@@ -1,3 +1,8 @@
+/*
+ * Copyright (c) 2026 安徽肆米智能科技有限公司
+ * SPDX-License-Identifier: AGPL-3.0-only
+ */
+
 package cn.iocoder.yudao.module.saas.dal.dataobject.plan;
 
 import cn.iocoder.yudao.framework.tenant.core.db.TenantBaseDO;
@@ -10,6 +15,7 @@ import lombok.Data;
 import lombok.EqualsAndHashCode;
 
 import java.math.BigDecimal;
+import java.time.LocalDateTime;
 
 /**
  * 方案 DO
@@ -68,4 +74,13 @@ public class PlanDO extends TenantBaseDO {
      */
     @TableField(value = "analysis_json", typeHandler = JsonbTypeHandler.class)
     private String analysisJson;
+
+    // ==================== 与 A 侧 AI 工作台的对接位（v1.2.0 B-1） ====================
+
+    /** A 侧（智能家居 AI 工作台）返回的方案 id（不透明字符串，跨端不解析） */
+    private String aiExtPlanId;
+    /** A 侧方案封面图链接（尽力读取，可为空） */
+    private String aiCoverUrl;
+    /** 最近一次同步时间 */
+    private LocalDateTime aiSyncedAt;
 }

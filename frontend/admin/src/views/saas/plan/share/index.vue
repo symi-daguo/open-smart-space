@@ -1,3 +1,8 @@
+<!--
+  Copyright (c) 2026 安徽肆米智能科技有限公司
+  SPDX-License-Identifier: AGPL-3.0-only
+-->
+
 <template>
   <div class="sp" :class="{ 'has-receipt': receiptBarVisible }">
     <!-- 加载中：客户点开链接先要看到「在加载」，空白页会以为链接坏了 -->

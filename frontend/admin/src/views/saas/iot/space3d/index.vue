@@ -1,3 +1,8 @@
+<!--
+  Copyright (c) 2026 安徽肆米智能科技有限公司
+  SPDX-License-Identifier: AGPL-3.0-only
+-->
+
 <template>
   <div class="space3d-page" data-testid="space3d-page">
     <!-- ============ 顶部栏 ============ -->
@@ -205,7 +210,30 @@
         <div v-if="current?.scaleMode === 'display'" class="scale-hint">展示布局，非 1:1 实景</div>
 
         <div ref="canvasHostRef" class="space3d-canvas" data-testid="space3d-canvas">
-          <div v-if="!current" class="canvas-empty">
+          <!-- WebGL2 不可用 / 上下文丢失降级空态：仅替换视口区，侧栏列表与 2D 统计仍可用 -->
+          <div v-if="webglFallback" class="canvas-empty canvas-fallback" data-testid="space3d-webgl-fallback">
+            <div class="canvas-empty__card">
+              <Icon icon="ep:warning" :size="30" class="canvas-fallback__icon" />
+              <b>{{ webglFallback.title }}</b>
+              <span>{{ webglFallback.body }}</span>
+              <span class="canvas-fallback__hint">{{ webglFallback.hint }}</span>
+              <div class="canvas-empty__actions">
+                <el-button
+                  type="primary"
+                  plain
+                  :loading="retrying"
+                  data-testid="space3d-webgl-retry"
+                  @click="retryStage"
+                >
+                  {{ webglFallback.retryLabel }}
+                </el-button>
+              </div>
+              <div v-if="webglReason" class="canvas-fallback__reason" data-testid="space3d-webgl-reason">
+                {{ webglReason }}
+              </div>
+            </div>
+          </div>
+          <div v-else-if="!current" class="canvas-empty">
             <div class="canvas-empty__card" data-testid="space3d-canvas-empty">
               <Icon icon="ep:box" :size="30" />
               <b>请选择或导入一个空间包</b>
@@ -367,6 +395,7 @@ import {
 } from '@/api/saas/iot/space3d'
 import { getInstanceSimpleList } from '@/api/saas/iot/instance'
 import { Space3dStage, type Space3dViewMode } from './Space3dStage'
+import { fallbackCopy, isFallbackState, type WebglStageState } from './webglSupport'
 import SelectedPanel from './SelectedPanel.vue'
 import ScenePanel from './ScenePanel.vue'
 
@@ -393,6 +422,14 @@ const selectedObjectId = ref<string | null>(null)
 
 const errorMsg = ref('')
 const importStatus = ref('')
+
+// WebGL2 探测 / 上下文丢失降级状态；降级时空态只替换视口区，侧栏与 2D 数据保留可用
+const webglState = ref<WebglStageState>('ok')
+const webglReason = ref('')
+const retrying = ref(false)
+const webglFallback = computed(() =>
+  isFallbackState(webglState.value) ? fallbackCopy(webglState.value as Exclude<WebglStageState, 'ok'>) : null
+)
 
 const filterRoomId = ref('')
 const filterZoneId = ref('')
@@ -645,6 +682,8 @@ const reloadDetail = async () => {
 
 const initStage = async () => {
   if (!canvasHostRef.value) return
+  webglState.value = 'ok'
+  webglReason.value = ''
   stage = new Space3dStage(canvasHostRef.value, {
     onPick: (objectId) => {
       selectedObjectId.value = objectId
@@ -660,6 +699,10 @@ const initStage = async () => {
     },
     onError: (messageText) => {
       errorMsg.value = messageText
+    },
+    onFallback: (state, reason) => {
+      webglState.value = state
+      webglReason.value = reason || ''
     }
   })
   stage.setAssetFetcher((path) => {
@@ -789,6 +832,18 @@ const initStageSafe = async () => {
     await initStage()
   } catch (err: any) {
     errorMsg.value = err?.message || '3D 视口初始化失败'
+  }
+}
+
+/** 降级空态重试：销毁旧舞台后重新初始化；若 WebGL2 仍不可用，会再次进入降级空态 */
+const retryStage = async () => {
+  retrying.value = true
+  try {
+    stage?.dispose()
+    stage = null
+    await initStageSafe()
+  } finally {
+    retrying.value = false
   }
 }
 
@@ -1115,6 +1170,37 @@ onBeforeUnmount(() => {
   justify-content: center;
   gap: 8px;
   margin-top: 4px;
+}
+
+.canvas-fallback {
+  background: rgba(255, 255, 255, 0.72);
+}
+
+.canvas-fallback__icon {
+  color: #e6a23c;
+}
+
+.canvas-fallback__hint {
+  font-size: 12px;
+  color: var(--text-secondary, #6b7a90);
+}
+
+.canvas-fallback__reason {
+  font-size: 11px;
+  color: var(--text-secondary, #8a8a9e);
+  line-height: 1.5;
+  word-break: break-word;
+}
+
+@media (max-width: 520px) {
+  .canvas-fallback .canvas-empty__card {
+    max-width: 100%;
+    padding: 0 4px;
+  }
+  .canvas-fallback__hint,
+  .canvas-fallback__reason {
+    font-size: 11px;
+  }
 }
 
 .filter-row {

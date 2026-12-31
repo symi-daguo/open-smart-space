@@ -1,7 +1,6 @@
 export interface MenuGroupDef {
   key: string
   title: string
-  icon: string
   paths: string[]
 }
 
@@ -13,25 +12,21 @@ export const MENU_GROUPS: MenuGroupDef[] = [
   {
     key: 'growth',
     title: '经营增长',
-    icon: 'ep:trend-charts',
     paths: ['/customer', '/product', '/plan', '/contract', '/fms', '/stats']
   },
   {
     key: 'delivery',
     title: '履约交付',
-    icon: 'ep:office-building',
     paths: ['/project', '/purchase', '/stock', '/aftersale']
   },
   {
     key: 'asset',
     title: '资产与知识',
-    icon: 'ep:cpu',
     paths: ['/iot', '/kb', '/agent']
   },
   {
     key: 'org',
     title: '组织与系统',
-    icon: 'ep:setting',
     paths: ['/org', '/platform', '/system', '/infra', '/edu']
   }
 ]

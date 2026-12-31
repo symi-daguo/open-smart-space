@@ -1,3 +1,8 @@
+<!--
+  Copyright (c) 2026 安徽肆米智能科技有限公司
+  SPDX-License-Identifier: AGPL-3.0-only
+-->
+
 <template>
   <el-dialog v-model="visible" title="按批次出库（FEFO 建议）" width="820px" append-to-body>
     <el-form :inline="true" label-width="72px">

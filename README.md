@@ -6,11 +6,23 @@
 
 **[在线浏览真实界面 →](https://www.cnsymi.cn/open-smart-space/)**　无需先部署，直接查看经营工作台（系统首页）、方案设计器、客户方案分享页、项目交付与移动端实拍。
 
-**版本 1.1.8** · 面向智能家居与门店连锁场景的开源一体化运营平台：客户、产品、方案设计与 3D 演示、3D 空间包、电子合同、项目施工、库存、采购、财务、售后、设备 IoT、知识库、Agent 授权、数据看板，以及可配置的白标品牌（另含可选教务 / 活动板块，默认关闭并排在侧栏底部）。
+**版本 1.2.5** · 面向智能家居与门店连锁场景的开源一体化运营平台：客户、产品、方案设计与 3D 演示、3D 空间包、电子合同、项目施工、库存、采购、财务、售后、设备 IoT、知识库、Agent 授权、数据看板，以及可配置的白标品牌（另含可选教务 / 活动板块，默认关闭并排在侧栏底部）。
 
 > 本仓库是**独立开源版本**：不以任何商业品牌作为默认值，不含第三方商业模块或个人 / 生产数据。
 > 默认品牌为中性占位「智能空间平台 / 平台」，可在后台「平台设置 → 品牌白标」中修改，产品代码不依赖任何品牌字面量。
 
+> **v1.2.5 伙伴需求通用化补齐与宽屏响应式收口**：对伙伴提交的业务需求（原始材料留在仓库外独立目录，不进仓库）完成 53 条逐项「板块/路由/API/表」匹配矩阵，以通用化、脱敏方式补齐 P0 缺口：客户跟进记录与超期提醒、丢单原因结构化、应收台账（定金/进度/尾款 + 收款登记 + 账龄 5 桶）、项目变更单（增/减/换品牌 + 客户确认）、方案「另存为新方案」、售后工单挂设备/SN/保修期/二次上门，并修复工作台/售后/首页环形图容器高度为 0 不绘制的问题；窄屏表格横向滚动条常显；宽屏 2560/1920/1440/1024/768/390 复测无页面级横向溢出。新增幂等迁移 `1.2.5.sql`（新表 3 张：`crm_follow_record` / `fin_receivable_plan` / `prj_change_order`，全库 **244** 张表），无新增依赖，MCP 工具仍 61 个。详见 `CHANGELOG.md`、[`docs/partner-requirements-matrix.md`](docs/partner-requirements-matrix.md)、[`docs/ui-responsive-standard.md`](docs/ui-responsive-standard.md)。
+>
+> **v1.2.4 导航与顶栏 UI 重构**：参照上游 `yudao-ui-admin-vue3` 的 `header-action` 命中区与原生 button + ARIA 写法，修复右上角操作图标零间距/点击区过小/贴边问题（36×36 命中区、4px 间距、18px 图标、分隔线与用户区胶囊化），重排左侧导航层级（首页置顶、分组标题去图标并与一级菜单区分、二/三/四级 +24px 缩进、仅当前页高亮），补齐子菜单键盘与 ARIA 及移动端抽屉自动收起，量化标准见 [`docs/ui-navigation-standard.md`](docs/ui-navigation-standard.md)。无新表、无新迁移、无新增依赖。
+>
+> **v1.2.3 收口与跨端对齐**：完成 A/B 只读对比与契约核对（A 1.8.0：`orders/intake` 接受任意非空 `source` 含 `oss`、`draft-plan` 返回字段与 `ready` 口径一致、`/plan?id=&source=oss` 为需 A 登录态的工作台链接；A 草稿无公开封面 URL，B `ai_cover_url` 为空属预期且 UI 已做无图不渲染）；生产日志滚动阈值支持 `LOG_ROLLING_MAX_FILE_SIZE` / `LOG_ROLLING_MAX_HISTORY` / `LOG_ROLLING_TOTAL_SIZE_CAP` 环境变量覆盖（默认严格保持 10MB / 7 / 300MB，已在隔离 prod 栈用小阈值真实触发切档与总量回收）；修复非标 HTTPS 端口 HTTP→HTTPS 301 `Location` 保留自定义端口、标准 443 不显示 `:443`；补齐正式 HTTPS 证书签发/续期/权限检查文档；修复 `yudao-module-system` 测试 H2 schema 缺列使 system 559 / infra 410 / saas 252 / fms 295 测试全绿；实测验证码开启态接口与登录拦截契约（默认关闭态保持 `/tmp` 无字体残留，开启态常驻 1 个 12.85MB 字体内存/临时缓存记为已知边界）；扩大无头浏览器与 390 触屏真实交互覆盖（24 路由×双视口、3D 降级、设计器缩放/平移、mock A 无封面弹窗、MCP edu 开关），并修复实测暴露的两处交互缺陷：产品图片管理移除与 Vue 3 不兼容的 Vue 2 版 `vuedraggable`，改为原生拖拽 + pointer 手柄（卡片正常渲染、排序落库），项目看板补 pointer/touch 拖拽手柄（390 触屏拖动真实落库、桌面原生拖拽保留）。无新表、无新迁移、无新增依赖，MCP 工具仍 61 个。
+>
+> **v1.2.2 剩余风险与观察项收口**：生产完整栈在隔离临时环境按 `deploy/prod` 实际拉起实测通过（241 表、HTTPS 首页 / 登录 / 品牌接口、文档与监控接口双层 404、四服务 `mem_limit` 与 `json-file 50m×5` 实际值、宿主与容器 `/app/logs/yudao-server.log` 同步且 `LOG_FILE_IS_UNDEFINED` 0、空闲 100 s 日志增量 0 / ERROR 0）；`/iot/space3d` 补 WebGL2 不可用 / context lost 降级空态与重试；清理基础 `application.yaml` 上游硬编码默认加密口令与未使用第三方 AI 示例网关 / 占位密钥（本地演示栈随机密钥经 gitignored `.env.local` 注入）；修复默认关闭验证码时上游字体加载导致的容器 `/tmp` `+~JF*.tmp` 残留（`DisabledCaptchaService`）；扩大真实无头 Chrome 交互验收（24 路由 × 双视口、上传、下载导出、mock A 新窗口跳转、取消确认不落库、产品占位兜底）全部通过。无新表、无新迁移、无新增依赖，MCP 工具仍 61 个。
+>
+> **v1.2.1 发布前终验与加固补丁**：修复生产日志落点——`deploy/prod/config/application-prod.yaml` 显式配置 `logging.file.name=/app/logs/yudao-server.log`，`deploy/prod/docker-compose.yml` 为后端挂载 `./logs:/app/logs`，避免 jar 内置 `logback-spring.xml` 在 `LOG_FILE` 未定义时于容器可写层生成 `LOG_FILE_IS_UNDEFINED` 文件；滚动上限沿用 `10MB/文件 × 7 天 / 总量 300MB`，控制台仍走 `json-file 50m×5`。生产四个服务补齐 `mem_limit`（saas-server 2560m / postgres 1536m / redis 512m / nginx 128m）。新增 `docs/runtime-log-disk-audit.md`（空闲 / 活跃采样、内存余量、日志与可写层增量、全量门禁、真实无头 Chrome 48 次页面运行验收与本地库临时数据清理）。无新表、无新迁移、无新增依赖，MCP 工具仍 61 个。
+>
+> **v1.2.0 双产品线分工迭代（B-1 ~ B-6）**：按双产品线分工总纲，B 侧只处理自身板块，与 A 侧（智能家居 AI 工作台）通过 HTTP API 对接、不写回 A 库。`plan_main` 新增可空 `ai_ext_plan_id / ai_cover_url / ai_synced_at`（幂等迁移 `1.2.0.sql`，全库仍 241 张表）；新增 `GET /admin-api/saas/plan/ai/status` 与 `POST /admin-api/saas/plan/{id}/ai-draft`（默认关闭，配置 `AISERVICE_BASE_URL` / `AISERVICE_API_KEY` 后方案页「更多」显示「AI 生成（调 A）」，调 A 的 `orders/intake` → `orders/{id}/draft-plan` 并回填扩展字段）；新增 `scripts/check-license-headers.py` 许可证头门禁并接入 CI；补齐 3D 数字孪生与专业分析性能实测记录、生产备份恢复与升级回滚演练记录、上游季度对齐记录；MCP 工具仍 61 个、无新增运行时依赖。详见 `CHANGELOG.md`。
+>
 > **v1.1.8 接待需求确认单到方案草稿联动**：`crm_requirement` 新增可空 `plan_id`（幂等迁移 `1.1.8.sql`，全库仍 241 张表）；新增 `POST /admin-api/saas/customer/requirement/{id}/plan-draft`（同时校验客户更新与方案创建权限，仅允许已确认需求，重复调用复用已有草稿，草稿被删除后需 `force=true` 重建）；接待工作台新增「生成方案草稿」按钮，成功后跳转 `/plan/designer?id=<planId>` 并推进接待为已转方案；草稿仅写入需求确认单已有信息与可解析的占位房间，不编造产品明细、不自动分享、不冻结报价；MCP 新增 `customer.requirement.planDraft`（工具目录 60 → 61）。
 > **v1.1.7 文案与演示数据合规补丁**：统一 OpenAPI 示例值、测试、源码注释、SQL 种子与界面预览中的演示小区、样板间、地址与客户名称为完全虚构名称「大锅小区 / 大锅样板间 / 演示·大锅样板间」或中性占位，避免与真实小区、楼盘或客户重名；README 与官网展示页去除绝对化、夸大宣传表述并同步更新线上预览页；全仓复核截图 / WebP 与构建产物，重写历史上仍含旧演示名称的 Git 提交并重建标签与 Release，保留单提交、单标签与单 Release。无新表、无新迁移、无新增依赖、无依赖升级，MCP 工具仍为 60 个。
 >
@@ -27,7 +39,7 @@
 > v1.1.0 已提供：四组侧栏与折叠记忆；`⌘/Ctrl+K` 全局搜索（页面 + 客户 / 项目 / 产品 / 接待 / 任务，手机号脱敏）；工作台当前项目主卡、趋势 / 品类下钻、成员负荷；项目卡片总览、总览抽屉、任务看板与交付时间轴。
 
 [![License: AGPL v3](https://img.shields.io/badge/License-AGPL_v3-blue.svg)](LICENSE)
-[![Version](https://img.shields.io/badge/version-1.1.8-informational.svg)](CHANGELOG.md)
+[![Version](https://img.shields.io/badge/version-1.2.4-informational.svg)](CHANGELOG.md)
 
 ## 功能板块
 
@@ -35,7 +47,7 @@
 |---|---|---|
 | 客户管理 | `/customer` | 客户池（关键字支持名称 / 手机号 / 编号 / 公司名）、离职转移、预约、渠道、自定义字段、组织数据权限；**客户全景**抽屉（一次看完该客户的方案 / 合同 / 项目 / 售后 / 设备与关键金额，5 张表固定 5 次查询，手机号脱敏）；**接待工作台**（接待登记与跟进状态、手机号自动匹配已有客户、关联项目 `projectId`、需求确认单草稿/确认、语音转写 URL/上传音频两种入口与人工校对降级、客户旅程统一时间线含问答归档）；**问答归档**（站内助手 / MCP / 手工登记的问答落到客户或项目，可按项目长期追溯）；v1.1.8 起需求确认后可生成或复用方案草稿（`POST /admin-api/saas/customer/requirement/{id}/plan-draft`），跳转方案设计器并推进接待为已转方案 |
 | 产品库 | `/product` | 价格等级、客户 / 公司产品库、图片、点位图标、3D 模型资产；**产品中心增强**：系列层级（父子校验 / 产品数量统计）、结构化规格参数、套餐子项（数量 × 折扣率自动小计与合计）、产品名称拼音全拼/首字母检索（历史数据自动回填）、批量改价（固定值 / 百分比 / 增减额，先预览后提交，低于成本或低于零售价下限自动跳过并说明原因）与改价审计日志 |
-| 方案报价 | `/plan` | 户型设计器（**专业分析**：照度模拟（GB 50034-2013 参考值、0.75m 计算面、平均值 / 极值 / 均匀度 U0 / LPD、墙体/门窗遮挡、热力色带与图例、免责声明）、WiFi 热力图（ITU-R P.1238-12 对数距离+墙体/门窗衰减、2.4G/5G 信道建议、覆盖率与弱区）、自动回路规划（80% 降额、照明/插座/空调类型隔离、按房间分组、拆分/合并、负载表与模拟断电）、尺寸标注、3D 剖切与快捷键面板，结果经 Web Worker 计算并与快照/撤销整合，可导出中文 PDF 分析报告）、**50 步撤销重做**、方向键 1px / Shift 10px 微移、`Ctrl/⌘+Z` 等快捷键、**整层设计快照事务保存** `PUT /saas/plan/designer/snapshot`、650ms 防抖自动保存、`expectedRevision` 乐观锁 409 冲突弹窗「加载远端版本 / 保留本地覆盖」、离页保护与用户隔离的 IndexedDB 本机草稿）、点位图、墙体、模板、报价、演示、交付册、导出（PPTX / PDF）；**客户分享回执**（分享页底部「确认方案 / 有疑问 / 想调整方案 / 预约沟通」→ 回执落到 `plan_share_receipt`，管理端「分享给客户」弹窗看回执列表、处理与**方案确认率**，外部 Agent 可经 MCP 工具 `plan.share.receipt.list` / `plan.share.receipt.stats` 拉取）；**分享活动时间线**（真实打开 / 翻页 / 停留 / 回执 / 设备操作记录到 `plan_share_activity`，分享弹窗「活动轨迹」查看条数、累计停留与秒级时间线）；v1.1.8 起支持承接已确认接待需求单生成的草稿方案（仅含需求信息与可解析占位房间，不编造产品明细、不自动分享或冻结报价） |
+| 方案报价 | `/plan` | 户型设计器（**专业分析**：照度模拟（GB 50034-2013 参考值、0.75m 计算面、平均值 / 极值 / 均匀度 U0 / LPD、墙体/门窗遮挡、热力色带与图例、免责声明）、WiFi 热力图（ITU-R P.1238-12 对数距离+墙体/门窗衰减、2.4G/5G 信道建议、覆盖率与弱区）、自动回路规划（80% 降额、照明/插座/空调类型隔离、按房间分组、拆分/合并、负载表与模拟断电）、尺寸标注、3D 剖切与快捷键面板，结果经 Web Worker 计算并与快照/撤销整合，可导出中文 PDF 分析报告）、**50 步撤销重做**、方向键 1px / Shift 10px 微移、`Ctrl/⌘+Z` 等快捷键、**整层设计快照事务保存** `PUT /saas/plan/designer/snapshot`、650ms 防抖自动保存、`expectedRevision` 乐观锁 409 冲突弹窗「加载远端版本 / 保留本地覆盖」、离页保护与用户隔离的 IndexedDB 本机草稿）、点位图、墙体、模板、报价、演示、交付册、导出（PPTX / PDF）；**客户分享回执**（分享页底部「确认方案 / 有疑问 / 想调整方案 / 预约沟通」→ 回执落到 `plan_share_receipt`，管理端「分享给客户」弹窗看回执列表、处理与**方案确认率**，外部 Agent 可经 MCP 工具 `plan.share.receipt.list` / `plan.share.receipt.stats` 拉取）；**分享活动时间线**（真实打开 / 翻页 / 停留 / 回执 / 设备操作记录到 `plan_share_activity`，分享弹窗「活动轨迹」查看条数、累计停留与秒级时间线）；v1.1.8 起支持承接已确认接待需求单生成的草稿方案（仅含需求信息与可解析占位房间，不编造产品明细、不自动分享或冻结报价）；v1.2.0 起预留「AI 生成（调 A）」对接位（默认关闭，配置 `AISERVICE_BASE_URL` / `AISERVICE_API_KEY` 后方案列表「更多」可见，调用 A 侧生成并回填 `ai_ext_plan_id / ai_cover_url / ai_synced_at`） |
 | 方案演示 | `/plan/viewer`、`/plan-view/`、`/plan-deck/`、`/plan-show/` | 2D / 等轴测 / 3D / 数字孪生演示：多楼层、12 类子系统、实时特效、GLB+TwinManifest 往返；家居 / 办公双风格自动布置与顶部中央空调机电（CC0 办公家具套件按需加载）、内置两层总部办公示例；**HTML 交互 PPT**（16:9 固定画布缩放、每层 3D 实景交互页、设备造型选择与动作联动、键盘/触屏/全屏）；客户链接看实时交互（接入 HA 控制真实设备，未接入本地虚拟演示），可导出固定 PPTX（含 3D 快照）与离线演示册（自动预热 3D 静态快照，未翻到 3D 页也能抓到实景画面） |
 | 电子合同 | `/contract` | 模板、签署、印章（PDFBox 生成与签名）；演示模板显式标识并带中文水印，正式使用前替换底稿与印章 |
 | 项目管理 | `/project` | 项目、任务、巡检、签到、文档、验收；**板块联动**「验收通过 → 回访工单」；v1.1.0 起默认卡片总览（可切表格并记忆）、项目总览抽屉（阶段摘要 / 任务看板拖拽 / 交付时间轴）、保留 8×5 施工矩阵；`GET /saas/project/overview` 只读聚合、项目分页支持 `signStatus`；v1.1.1 起项目 / 任务 / 看板 / 时间轴 / 矩阵按部门数据范围校验，跨门店读写返回业务错误 `1100005012`，任务状态支持拖拽、键盘菜单与触屏移动；v1.1.2 起验收 / 派工 / 巡检子记录按归属项目收束（越权 `PROJECT_DEPT_FORBIDDEN`），客户 / 项目列表 SELF 仅本人 |
@@ -148,9 +160,12 @@ open-smart-space/
 │   ├── agent-mcp.md                     MCP 接入：协议版本、RPC 方法、错误码、工具目录与板块门禁
 │   ├── 3d-digital-twin.md               3D 数字孪生：技术栈对比、家居/办公双风格、顶部机电、契约、交互与验证
 │   ├── 3d-space-package.md              3D 空间包（Home Package 1.0）：墙体/壳层扩展、导入校验、handoff 接管与定制说明
+│   ├── ui-navigation-standard.md        导航与顶栏 UI 标准（尺寸 / 层级 / 对比度 / ARIA / 响应式阈值与验收方法）
+│   ├── ui-responsive-standard.md        宽屏与响应式布局标准（断点 / 表格横滚 / 弹窗 / 图表 / 验收基线）
+│   ├── partner-requirements-matrix.md   伙伴通用需求 × 平台能力对照与 v1.2.5 处置矩阵（脱敏）
 │   └── ha-digital-twin/                 数字孪生立项规格包（TwinManifest 0.2.0 Schema 与 UI 规格，已脱敏）
 ├── backend/                             后端（Maven 多模块，JDK 25，端口 48080）
-│   ├── pom.xml                          聚合根（revision = 1.1.8）
+│   ├── pom.xml                          聚合根（revision = 1.2.5）
 │   ├── LICENSE                          上游 ruoyi-vue-pro 的 MIT 许可
 │   ├── config/
 │   │   └── application-local.yaml.example   本地配置模板（仅占位，无密钥）
@@ -159,7 +174,7 @@ open-smart-space/
 │   │   ├── 02-quartz.sql                Quartz 表结构（11 张）
 │   │   ├── 03-schema.sql                业务表结构（与增量迁移对齐，含索引、注释与增量结果）
 │   │   └── 04-seed.sql                  种子数据：菜单（库内 833 条）/ 角色 / 租户 / 管理员 / 中性品牌
-│   ├── sql/migrations/                  增量迁移（幂等，up.sh 每次启动按文件名顺序执行；1.0.4.sql 板块开关、1.0.6.sql 板块联动、1.0.7.sql 基础主数据补齐与 FMS 序列、1.0.8.sql 关键词检索 / 采购收货回写 / 演示种子与授权、1.0.10.sql 分享页回执 `plan_share_receipt`、1.0.11.sql 教务板块默认关闭并置于菜单底部、1.0.12.sql 设计器 `revision` 乐观锁与 4 张新表 `plan_share_activity` / `ai_usage_record` / `saas_idempotency_record` / `ai_capability_config`、1.0.13.sql 方案设计专业增强（`plan_room.room_type`、`plan_item.params_json`、`plan_main.analysis_json`、`prd_product` 四照明字段）、1.0.14.sql 3D 空间包四张表（`iot_space_package` / `iot_space_object_binding` / `iot_space_object_transform` / `iot_space_scene_binding`）、1.0.18.sql 产品系列/规格/套餐/改价审计四张表（`prd_series` / `prd_product_spec` / `prd_product_bundle_item` / `prd_price_change_log`）与产品拼音字段、1.0.19.sql 智能接待/需求确认/接待转写三张表（`crm_reception` / `crm_requirement` / `crm_reception_transcript`）、1.0.20.sql 接待复盘 / 销售提成 / 票据 OCR 五张表（`crm_reception_review` / `sal_commission_rule` / `sal_commission_settlement` / `sal_commission_item` / `fin_ocr_record`）、1.0.21.sql 水电交底 / 调试 / 验收交付清单（`prj_delivery_check`）、1.0.22.sql 获客活动（`mkt_campaign`）、1.0.25.sql 问答归档 `crm_qa_archive` 与接待 `project_id` / 会话归档标签；v1.1.0–v1.1.5 均无新表、无新迁移，全库仍为 241 张表）
+│   ├── sql/migrations/                  增量迁移（幂等，up.sh 每次启动按文件名顺序执行；1.0.4.sql 板块开关、1.0.6.sql 板块联动、1.0.7.sql 基础主数据补齐与 FMS 序列、1.0.8.sql 关键词检索 / 采购收货回写 / 演示种子与授权、1.0.10.sql 分享页回执 `plan_share_receipt`、1.0.11.sql 教务板块默认关闭并置于菜单底部、1.0.12.sql 设计器 `revision` 乐观锁与 4 张新表 `plan_share_activity` / `ai_usage_record` / `saas_idempotency_record` / `ai_capability_config`、1.0.13.sql 方案设计专业增强（`plan_room.room_type`、`plan_item.params_json`、`plan_main.analysis_json`、`prd_product` 四照明字段）、1.0.14.sql 3D 空间包四张表（`iot_space_package` / `iot_space_object_binding` / `iot_space_object_transform` / `iot_space_scene_binding`）、1.0.18.sql 产品系列/规格/套餐/改价审计四张表（`prd_series` / `prd_product_spec` / `prd_product_bundle_item` / `prd_price_change_log`）与产品拼音字段、1.0.19.sql 智能接待/需求确认/接待转写三张表（`crm_reception` / `crm_requirement` / `crm_reception_transcript`）、1.0.20.sql 接待复盘 / 销售提成 / 票据 OCR 五张表（`crm_reception_review` / `sal_commission_rule` / `sal_commission_settlement` / `sal_commission_item` / `fin_ocr_record`）、1.0.21.sql 水电交底 / 调试 / 验收交付清单（`prj_delivery_check`）、1.0.22.sql 获客活动（`mkt_campaign`）、1.0.25.sql 问答归档 `crm_qa_archive` 与接待 `project_id` / 会话归档标签、1.1.8.sql `crm_requirement.plan_id` 与 `plan_main.description` 扩 text、1.2.0.sql `plan_main` 三个 AI 对接列 `ai_ext_plan_id` / `ai_cover_url` / `ai_synced_at`、1.2.5.sql 客户跟进记录 `crm_follow_record` / 应收台账 `fin_receivable_plan` / 项目变更单 `prj_change_order` 三张新表与客户丢单字段、售后设备保修字段（全库 244 张表））
 │   ├── yudao-dependencies/              依赖版本 BOM（Spring Boot / MyBatis-Plus / Hutool 等）
 │   ├── yudao-framework/                 公共框架 starter 集合
 │   │   ├── yudao-common                 通用工具与基础模型
@@ -176,9 +191,9 @@ open-smart-space/
 │   │       │   ├── controller/admin/    管理端 REST 接口（26 个子域：aftersale/agent/brand/campaign/commission/contract/customer/delivery/edu/finance/iot/kb/mkt/pay/plan/product/project/purchase/reception/scoring/screen/stats/stock/system/verify/wanshifu；agent/AgentMcpController 为 MCP JSON-RPC 入口）
 │   │       │   ├── service/             业务服务（与 controller 子域对应；agent/mcp/AgentMcpService 负责协议与工具发现，agent/gateway/handler/*Tool 为工具执行器；customer/CustomerOverviewService 客户全景聚合，linkage/* 板块联动规则与独立事务建单，agent/AgentAccessOverviewService 工具授权总览）
 │   │       │   ├── dal/                 MyBatis-Plus DO / Mapper / TypeHandler
-│   │       │   ├── framework/           模块内配置（module 板块注册表与门禁、kb、wxpay、wanshifu、mybatis、web、scheduling）
+│   │       │   ├── framework/           模块内配置（module 板块注册表与门禁、kb、wxpay、wanshifu、mybatis、web、scheduling、aiservice）
 │   │       │   ├── finance/ iot/ purchase/ stock/ stats/ enums/ util/ tool/
-│   │       │   └── 单元测试位于 src/test（53 个测试类）
+│   │       │   └── 单元测试位于 src/test（58 个测试类）
 │   │       └── resources/               fonts/（Noto Sans SC + OFL.txt）、sql/（可选运维脚本）
 │   └── yudao-server/                    启动模块（YudaoServerApplication、application.yaml、application-local.yaml、Dockerfile）
 ├── frontend/                            前端
@@ -238,6 +253,7 @@ open-smart-space/
     ├── verify-schema.py                 校验 DO 注解与库表 / 租户忽略表一致性
     ├── check-content-hygiene.py         内容合规门禁（硬编码日期 / 第三方品牌词 / 敏感信息）
     ├── check-release-privacy.py         发布隐私门禁（手机号 / 邮箱 / 密钥 / 内网地址 / 个人路径 / 图片元数据）
+    ├── check-license-headers.py         许可证头门禁（自有源码 AGPL-3.0-only，上游 MIT 目录不触碰）
     ├── backfill-empty-dept.sql          空部门（dept_id IS NULL）幂等回填脚本
     ├── check-upstream.py                检查芋道上游是否有影响保留模块的新提交
     ├── space-package/
@@ -288,13 +304,13 @@ bash verify.sh
 
 开源版对每个板块做了许可与归属核对，**表单中心（第三方 TDuck 表单引擎）与微信小程序模板已剥离**，商城 / 会员 / 支付 / 工作流 / 报表等未启用的上游模块已从后端构建中移除；逐项矩阵与依据见 [`docs/modules.md`](docs/modules.md) 与 [`docs/license-audit.md`](docs/license-audit.md)。
 
-## 开源合规、隐私与安全（v1.1.8）
+## 开源合规、隐私与安全（v1.2.5）
 
 - 安全策略、漏洞私密报告渠道与部署者安全 / 隐私清单见 [`SECURITY.md`](SECURITY.md)；本项目不内置第三方遥测或行为分析。
-- **生产模板纵深防御（v1.1.4 更新）**：`deploy/prod/config/application-prod.yaml` 关闭 springdoc / swagger-ui / knife4j，Actuator 仅暴露 `health` 且 `show-details: never`；`yudao.captcha.enable` 由 `CAPTCHA_ENABLE` 控制（默认 `false`），`mybatis-plus.encryptor.password`、`yudao.api-encrypt.*` 由 `MYBATIS_ENCRYPTOR_PASSWORD`、`API_ENCRYPT_ENABLE`、`API_ENCRYPT_REQUEST_KEY`、`API_ENCRYPT_RESPONSE_KEY` fail-closed 覆盖（不盲改基础配置）；`deploy/prod/docker-compose.yml` 与 `deploy/.env.example` 已透传。公网开启图形验证码须后端 `CAPTCHA_ENABLE=true` 且前端构建时 `VITE_APP_CAPTCHA_ENABLE=true`，并同步验证登录。应用层 `DocumentationExposureBlockFilter` 在文档关闭时直接对 `/doc.html`、`/swagger-ui.html`、`/swagger-ui/**`、`/v3/api-docs/**`、`/swagger-resources/**`、`/webjars/**`、`/druid/**`、`/actuator/**` 返回真实 HTTP 404（直连后端同样生效）；nginx 模板对 `/v3/api-docs`、`/swagger-ui`、`/swagger-resources`、`/doc.html`、`/webjars`、`/actuator`、`/druid` 返回 404，启用 `server_tokens off` 与 HSTS `max-age=31536000`（不含 includeSubDomains / preload）。
+- **生产模板纵深防御（v1.1.4 更新）**：`deploy/prod/config/application-prod.yaml` 关闭 springdoc / swagger-ui / knife4j，Actuator 仅暴露 `health` 且 `show-details: never`；`yudao.captcha.enable` 由 `CAPTCHA_ENABLE` 控制（默认 `false`），`mybatis-plus.encryptor.password`、`yudao.api-encrypt.*` 由 `MYBATIS_ENCRYPTOR_PASSWORD`、`API_ENCRYPT_ENABLE`、`API_ENCRYPT_REQUEST_KEY`、`API_ENCRYPT_RESPONSE_KEY` fail-closed 控制；v1.2.2 起基础 `application.yaml` 的 `mybatis-plus.encryptor.password` 同样改为 `${MYBATIS_ENCRYPTOR_PASSWORD:}`，不再保留上游硬编码默认口令，本地演示栈由 `deploy/local/up.sh` 在 gitignored `.env.local` 生成随机 `SAAS_SECRET_KEY`；`deploy/prod/docker-compose.yml` 与 `deploy/.env.example` 已透传。公网开启图形验证码须后端 `CAPTCHA_ENABLE=true` 且前端构建时 `VITE_APP_CAPTCHA_ENABLE=true`，并同步验证登录。应用层 `DocumentationExposureBlockFilter` 在文档关闭时直接对 `/doc.html`、`/swagger-ui.html`、`/swagger-ui/**`、`/v3/api-docs/**`、`/swagger-resources/**`、`/webjars/**`、`/druid/**`、`/actuator/**` 返回真实 HTTP 404（直连后端同样生效）；nginx 模板对 `/v3/api-docs`、`/swagger-ui`、`/swagger-resources`、`/doc.html`、`/webjars`、`/actuator`、`/druid` 返回 404，启用 `server_tokens off` 与 HSTS `max-age=31536000`（不含 includeSubDomains / preload）。
 - **AGPL §13 源代码入口（v1.1.4 加固）**：登录页、后台页脚与关闭页脚后的底部合规信息条统一渲染 `SourceLicenseLinks`“源代码 / AGPL-3.0 许可”链接，默认指向公开仓库与 `LICENSE`，可用 `VITE_APP_SOURCE_URL` 覆盖（去尾斜杠）；品牌白标配置与页脚开关均不得隐藏该入口。
 - **CI 与发布门禁与 Dependabot（v1.1.4 新增，v1.1.5 更新 Dependabot 策略，v1.1.6 强化隐私门禁）**：`.github/workflows/ci.yml` 的 hygiene job 增加 `scripts/check-release-privacy.py`，workflow 权限收紧为 `contents: read`，Actions 固定到 commit 全 40 位 SHA；admin 与 diagnosis 前端安装使用锁文件（`--frozen-lockfile`，pnpm 12.18.0 实测通过）；新增 `.github/dependabot.yml` 与每周只读 `.github/workflows/upstream-check.yml`，后者以 `GITHUB_TOKEN` 运行 `scripts/check-upstream.py` 并将结果写入 Actions Summary，不改代码不提交。`.github/dependabot.yml` 保留四组生态声明（github-actions、maven、admin npm、frontend npm）与 minor/patch 分组 / 忽略 semver-major 配置，但统一使用 `open-pull-requests-limit: 0`：按 GitHub 官方语义关闭自动版本更新 PR（仅保留配置供维护窗口人工评估），发布后不再自动生成 PR。v1.1.6 起 hygiene job checkout 使用 `fetch-depth: 0`，隐私门禁校验全部分支 / 远程分支 / 标签（不含平台 PR 临时合并 ref）的提交 author / committer、annotated tag tagger 与提交 / 标签消息邮箱白名单（仅允许 `*@users.noreply.github.com` 与 `noreply@github.com`），并扫描当前跟踪文件与全历史树；发布前可设置 `RELEASE_PRIVACY_EXTRA_TERMS` 追加逗号 / 换行分隔的临时核查词，输出仅含脱敏编号与路径。
-- 发布前门禁：`python3 scripts/check-content-hygiene.py`（日期 / 品牌词 / 通用敏感信息）与 `python3 scripts/check-release-privacy.py`（手机号 / 身份证 / 邮箱 / 私钥 / 令牌 / 内网地址 / 个人路径 / 图片 EXIF·GPS·文本元数据 / 分支与标签提交身份 / 全历史树）；本次实跑均 0 命中。
+- 发布前门禁：`python3 scripts/check-content-hygiene.py`（日期 / 品牌词 / 通用敏感信息）、`python3 scripts/check-release-privacy.py`（手机号 / 身份证 / 邮箱 / 私钥 / 令牌 / 内网地址 / 个人路径 / 图片 EXIF·GPS·文本元数据 / 分支与标签提交身份 / 全历史树）与 `python3 scripts/check-license-headers.py`（自有 `.java` / `.vue` / `.ts` 的 AGPL-3.0-only SPDX 与版权头，上游 MIT 文件保持原样，已接入 CI hygiene job）；本次实跑均 0 命中。
 - 依赖许可离线复核（v1.1.2）：前端 838 个包（MIT 668 / ISC 77 / Apache-2.0 24 等），无 AGPL / GPL / SSPL / CPAL；后端声明依赖 148 条、本地 m2 可解析 39 条，未发现强传染许可进入 saas 自研打包产物；需关注 MPL-2.0（DOMPurify）、CC-BY-4.0（caniuse-lite）、MIT 式水印条款（bpmn-js）、EPL/CPE（jakarta.servlet-api，未修改二进制）与 optional FUTC（ojdbc8）已登记在 [`NOTICE`](NOTICE) 与 [`docs/license-audit.md`](docs/license-audit.md)。
 - 隐私与素材：50 张跟踪栅格图片无 EXIF / GPS / 软件 / 文本元数据；`docs/images/` 11 张界面预览人工复核无真实手机号、邮箱、令牌、公网地址或真实客户，仅中性演示名称与占位号码，记录见 [`docs/content-audit.md`](docs/content-audit.md) 第 9 节。
 

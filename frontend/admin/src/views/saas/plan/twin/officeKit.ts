@@ -1,3 +1,8 @@
+/*
+ * Copyright (c) 2026 安徽肆米智能科技有限公司
+ * SPDX-License-Identifier: AGPL-3.0-only
+ */
+
 /**
  * 办公家具 GLB 套件加载（CC0-1.0，来源 3dassets.dev "Downtown Office Interiors"）
  *

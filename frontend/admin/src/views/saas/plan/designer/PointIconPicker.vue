@@ -1,3 +1,8 @@
+<!--
+  Copyright (c) 2026 安徽肆米智能科技有限公司
+  SPDX-License-Identifier: AGPL-3.0-only
+-->
+
 <template>
   <div class="icon-picker">
     <!-- 搜索：135 个图标靠滚动找太慢，按中文名/关键词过滤是最短路径 -->

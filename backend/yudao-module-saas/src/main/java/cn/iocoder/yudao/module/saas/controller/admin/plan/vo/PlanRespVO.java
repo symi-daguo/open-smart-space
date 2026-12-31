@@ -1,3 +1,8 @@
+/*
+ * Copyright (c) 2026 安徽肆米智能科技有限公司
+ * SPDX-License-Identifier: AGPL-3.0-only
+ */
+
 package cn.iocoder.yudao.module.saas.controller.admin.plan.vo;
 
 import io.swagger.v3.oas.annotations.media.Schema;
@@ -28,6 +33,11 @@ public class PlanRespVO {
     private BigDecimal finalAmount;
     private Boolean isTemplate;
     private LocalDateTime createTime;
+
+    /** 与 A 侧 AI 工作台对接的扩展字段（v1.2.0 B-1） */
+    private String aiExtPlanId;
+    private String aiCoverUrl;
+    private LocalDateTime aiSyncedAt;
 
     private List<RoomVO> rooms;
     private List<ItemVO> items;

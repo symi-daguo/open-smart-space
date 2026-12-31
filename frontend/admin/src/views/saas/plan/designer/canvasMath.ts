@@ -1,3 +1,8 @@
+/*
+ * Copyright (c) 2026 安徽肆米智能科技有限公司
+ * SPDX-License-Identifier: AGPL-3.0-only
+ */
+
 /**
  * 画布坐标换算（纯函数，不碰 DOM —— DOM 取 rect 的事留给组件）
  *

@@ -56,12 +56,17 @@ const hasTenantVisitPermission = computed(
   () => import.meta.env.VITE_APP_TENANT_ENABLE === 'true' && checkPermi(['system:tenant:visit'])
 )
 
-// 顶部聊天入口：用路由 name resolve 出完整 URL，在新标签页打开 IM 主页
-// 场景考虑：IM 是全屏沉浸式壳，如果在当前页 push 会把原来在用的后台管理界面挤掉；开新 Tab 更符合用户预期
+// 顶部助手入口：上游此位置打开 IM 主页，本地未接入 IM 模块，改为打开本仓库已上线的
+// 「经营助手」独立对话页（/agent/chat，后端菜单动态注册）；未授权该菜单的账号不渲染入口，
+// 避免出现点了没反应的死按钮。新标签页打开，不挤掉当前后台页面。
+const agentChatPath = computed(() => {
+  const route = router.getRoutes().find((r) => r.path === '/agent/chat')
+  return route ? route.path : ''
+})
+
 const goToChat = () => {
-  // 用路由 name resolve 出完整 URL，在新标签页打开 IM 主页
-  const { href } = router.resolve({ name: 'ImHome' })
-  window.open(href, '_blank')
+  if (!agentChatPath.value) return
+  window.open(agentChatPath.value, '_blank')
 }
 
 export default defineComponent({
@@ -84,50 +89,63 @@ export default defineComponent({
         ]}
       >
         {showSidebarControl.value || showBreadcrumb.value ? (
-          <div class="h-full flex items-center">
+          <div class={`${prefixCls}__left h-full flex items-center`}>
             {showSidebarControl.value && hamburger.value && !isTwoColumnLayout(layout.value) ? (
-              <Collapse class="custom-hover" color="var(--top-header-text-color)"></Collapse>
+              <Collapse class="header-action" color="var(--top-header-text-color)"></Collapse>
             ) : undefined}
             {showBreadcrumb.value && breadcrumb.value ? (
               <Breadcrumb class="lt-md:hidden"></Breadcrumb>
             ) : undefined}
           </div>
         ) : undefined}
-        <div class="v-tool-header__actions h-full flex items-center">
-          <FmsAccountSetSwitch />
-          {hasTenantVisitPermission.value ? <TenantVisit class="v-tool-header__tenant" /> : undefined}
-          <div
-            class="v-setting custom-hover"
+        <div class={`${prefixCls}__actions h-full flex items-center`}>
+          <span class={`${prefixCls}__fms`}>
+            <FmsAccountSetSwitch />
+          </span>
+          {hasTenantVisitPermission.value ? (
+            <TenantVisit class="v-tool-header__tenant" />
+          ) : undefined}
+          <button
+            type="button"
+            class={['v-setting', 'header-action', `${prefixCls}__action`]}
             title={t('setting.projectSetting')}
+            aria-label={t('setting.projectSetting')}
             onClick={openSetting}
           >
             <Icon color="var(--top-header-text-color)" size={18} icon="ep:setting" />
-          </div>
+          </button>
           {screenfull.value ? (
-            <Screenfull class="custom-hover" color="var(--top-header-text-color)"></Screenfull>
+            <Screenfull class="header-action" color="var(--top-header-text-color)"></Screenfull>
           ) : undefined}
           {search.value ? (
-            <GlobalSearchTrigger color="var(--top-header-text-color)" />
+            <GlobalSearchTrigger class="header-action" color="var(--top-header-text-color)" />
           ) : undefined}
           {size.value ? (
-            <SizeDropdown class="custom-hover" color="var(--top-header-text-color)"></SizeDropdown>
+            <SizeDropdown class="header-action" color="var(--top-header-text-color)"></SizeDropdown>
           ) : undefined}
           {locale.value ? (
             <LocaleDropdown
-              class="custom-hover"
+              class="header-action"
               color="var(--top-header-text-color)"
             ></LocaleDropdown>
           ) : undefined}
           {message.value ? (
-            <Message class="custom-hover" color="var(--top-header-text-color)"></Message>
+            <Message class="header-action" color="var(--top-header-text-color)"></Message>
           ) : undefined}
-          {/* IM 聊天入口 */}
-          {im.value ? (
-            <div class="custom-hover" onClick={goToChat}>
+          {/* 经营助手入口：原生 button，可键盘聚焦并带可访问名称；未授权菜单时不渲染 */}
+          {im.value && agentChatPath.value ? (
+            <button
+              type="button"
+              class={['header-action', `${prefixCls}__action`]}
+              title={t('layout.openChat')}
+              aria-label={t('layout.openChat')}
+              onClick={goToChat}
+            >
               <Icon color="var(--top-header-text-color)" size={18} icon="ep:chat-dot-round" />
-            </div>
+            </button>
           ) : undefined}
-          <UserInfo></UserInfo>
+          <span class={`${prefixCls}__divider`} aria-hidden="true"></span>
+          <UserInfo class="header-action"></UserInfo>
         </div>
       </div>
     )
@@ -139,20 +157,124 @@ export default defineComponent({
 $prefix-cls: #{$namespace}-tool-header;
 
 .#{$prefix-cls} {
+  gap: 8px;
   transition: left var(--transition-time-02);
+
+  &__left {
+    flex: 0 0 auto;
+    min-width: 0;
+  }
+
+  // 顶栏右侧操作区：统一 4px 间距，最右留 4px（叠加油箱根节点左右 8px 内边距后距视口 12px）
+  &__actions {
+    flex: 0 1 auto;
+    justify-content: flex-end;
+    min-width: 0;
+    padding-right: 4px;
+    gap: 4px;
+  }
+
+  // 操作项命中区：36×36 圆角方块（图标 18px 几何居中），悬停 / 焦点反馈与白标深蓝顶栏一致
+  &__left > :deep(.header-action),
+  &__actions > :deep(.header-action) {
+    display: inline-flex;
+    flex: none;
+    align-items: center;
+    justify-content: center;
+    width: 36px;
+    height: 36px;
+    padding: 0;
+    color: var(--top-header-text-color);
+    cursor: pointer;
+    border-radius: 10px;
+    transition:
+      background-color var(--transition-time-02),
+      color var(--transition-time-02);
+  }
+
+  &__left > :deep(.header-action:hover),
+  &__actions > :deep(.header-action:hover) {
+    background-color: var(--top-header-hover-color);
+  }
+
+  // 深蓝顶栏上品牌主色焦点环不可见，改为白色内描边
+  &__left > :deep(.header-action:focus-visible),
+  &__actions > :deep(.header-action:focus-visible) {
+    outline: 2px solid #fff;
+    outline-offset: -2px;
+  }
+
+  // 下拉类操作项（ElDropdown 包裹原生 trigger button）：内层按钮撑满 36×36，避免二次内边距
+  &__actions > :deep(.header-action > button),
+  &__actions > :deep(.header-action > .el-tooltip__trigger) {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 100%;
+    height: 100%;
+    padding: 0;
+    color: inherit;
+    cursor: pointer;
+    background: transparent;
+    border: 0;
+  }
+
+  // 站内信外层的 .message 自带 height:100%，这里收紧到 36×36 与其余操作项一致
+  &__actions > :deep(.message.header-action) {
+    width: 36px;
+    height: 36px;
+  }
+
+  &__actions > :deep(.message.header-action .message-trigger) {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 100%;
+    height: 100%;
+  }
+
+  // 用户区：胶囊形，头像 30px + 与昵称 8px 间距，区别于纯图标操作项
+  &__actions > :deep(.v-user-info) {
+    width: auto;
+    padding: 0 10px 0 5px;
+    gap: 8px;
+    border-radius: 18px;
+  }
+
+  &__actions > :deep(.v-user-info > div) {
+    display: flex;
+    gap: 8px;
+    align-items: center;
+    height: 100%;
+  }
+
+  // 分组分隔线：工具区与账号区之间的轻量视觉停顿
+  &__divider {
+    flex: none;
+    width: 1px;
+    height: 20px;
+    margin: 0 2px;
+    background-color: rgb(255 255 255 / 22%);
+  }
+}
+
+// 原生 button 操作项样式重置（:where 不增加优先级，保留 focus outline）
+:where(.#{$prefix-cls}__action) {
+  padding: 0;
+  font: inherit;
+  color: inherit;
+  background: transparent;
+  border: 0;
+  appearance: none;
 }
 
 /*
- * 移动端：右侧操作区原本是「按内容撑开」的，390 宽下自然宽度 504px，
- * 被 html/body 的 overflow-x: hidden 直接裁掉 152px —— 头像、「更多」整块在屏外，
- * 而且因为没有滚动条，用户根本摸不到：手机上打不开消息、切不了账号、退不出登录。
- *
- * 处理原则：手机上只留「切租户 / 消息 / 聊天 / 账号」四类真正用得上的入口，
- * 其余四项（设置、全屏、字号、语言）在手机上要么无意义、要么能从别处进；
+ * 移动端 / 窄屏：右侧操作区原本按内容撑开，390 宽下会被裁切。
+ * 手机上只保留「搜索 / 消息 / 聊天 / 账号」四类真正用得上的入口；
+ * 设置、全屏、字号、语言在手机上要么无意义、要么能从设置抽屉进入。
  * 租户选择器改成可收缩宽度，长租户名由 el-select 自己省略。
- * 只隐藏、不改组件逻辑，也不动任何颜色。
  */
-@media (max-width: 1024px) {
+@media (width <= 1024px) {
   .#{$prefix-cls}__actions {
     flex: 1 1 auto;
     justify-content: flex-end;
@@ -160,7 +282,6 @@ $prefix-cls: #{$namespace}-tool-header;
     overflow: hidden;
   }
 
-  /* 手机上无实际用途的四项：收起，把宽度让给头像与消息 */
   .#{$prefix-cls}__actions > .v-setting,
   .#{$prefix-cls}__actions > .v-screenfull,
   .#{$prefix-cls}__actions > .v-size-dropdown,
@@ -168,7 +289,6 @@ $prefix-cls: #{$namespace}-tool-header;
     display: none;
   }
 
-  /* 租户选择器：180px 固定宽改成可收缩，最窄 96px，长名字自动省略 */
   .#{$prefix-cls}__tenant {
     flex: 0 1 120px;
     min-width: 0;
@@ -176,6 +296,30 @@ $prefix-cls: #{$namespace}-tool-header;
 
   .#{$prefix-cls}__tenant :deep(.el-select) {
     width: 100% !important;
+  }
+
+  // 财务账套切换：1024 以下先收窄到 190px（与组件自身 lt-xl 一致），手机上再收到 140px，
+  // 保证 390 宽下与折叠/搜索/消息/助手/账号五类入口同时放得下，不裁切左侧边框
+  .#{$prefix-cls}__fms {
+    display: inline-flex;
+    flex: 0 1 190px;
+    min-width: 0;
+
+    > div {
+      width: 100% !important;
+      min-width: 0;
+      margin-right: 0 !important;
+    }
+
+    :deep(.el-select) {
+      width: 100% !important;
+    }
+  }
+}
+
+@media (width <= 640px) {
+  .#{$prefix-cls}__fms {
+    flex: 0 1 140px;
   }
 }
 </style>

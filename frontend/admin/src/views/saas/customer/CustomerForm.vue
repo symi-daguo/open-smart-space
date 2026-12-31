@@ -1,3 +1,8 @@
+<!--
+  Copyright (c) 2026 安徽肆米智能科技有限公司
+  SPDX-License-Identifier: AGPL-3.0-only
+-->
+
 <template>
   <el-dialog
     v-model="dialogVisible"
@@ -178,6 +183,15 @@
         <el-form-item label="备注" prop="remark">
           <el-input v-model="formData.remark" type="textarea" :rows="2" maxlength="500" show-word-limit placeholder="预算、竞品情况、特殊要求等" />
         </el-form-item>
+        <!-- 仅流失客户展示丢单原因；其他状态不显示，避免把历史丢单结论带到新跟进里 -->
+        <el-form-item v-if="formData.status === 4" label="丢单原因" prop="lostReason">
+          <el-select v-model="formData.lostReason" placeholder="请选择丢单原因" clearable class="!w-320px">
+            <el-option v-for="(v, k) in LOST_REASON" :key="k" :label="v.label" :value="k" />
+          </el-select>
+        </el-form-item>
+        <el-form-item v-if="formData.status === 4" label="丢单说明" prop="lostNote">
+          <el-input v-model="formData.lostNote" type="textarea" :rows="2" maxlength="500" show-word-limit placeholder="补充说明丢单细节等" />
+        </el-form-item>
         <el-form-item label="下次跟进" prop="nextFollowTime">
           <el-date-picker
             v-model="formData.nextFollowTime"
@@ -202,7 +216,7 @@
 
 <script setup lang="ts">
 import { ref, reactive, unref, nextTick } from 'vue'
-import { CUSTOMER_STATUS, getCustomer, createCustomer, updateCustomer, getCustomerChannelList } from '@/api/saas/customer'
+import { CUSTOMER_STATUS, LOST_REASON, getCustomer, createCustomer, updateCustomer, getCustomerChannelList } from '@/api/saas/customer'
 import { getSimpleDeptList } from '@/api/system/dept'
 import { getSimpleUserList } from '@/api/system/user'
 import { getPriceLevelSimpleList } from '@/api/saas/product'
@@ -252,6 +266,9 @@ const formData = ref<any>({
   demand: '',
   remark: '',
   nextFollowTime: undefined,
+  lostReason: undefined,
+  lostNote: undefined,
+  lostTime: undefined,
   priceLevelId: undefined
 })
 
@@ -320,7 +337,14 @@ const submitForm = async () => {
   }
   formLoading.value = true
   try {
-    const data = { ...formData.value, fieldValues: fieldValuesRef.value?.getValues() }
+    const data: any = { ...formData.value, fieldValues: fieldValuesRef.value?.getValues() }
+    // 非流失状态不带丢单字段：后端在状态由 4 改走时也会清空 lost 字段，
+    // 前端先剥离可避免把旧的丢单原因写回其他状态的客户
+    if (Number(data.status) !== 4) {
+      delete data.lostReason
+      delete data.lostNote
+      delete data.lostTime
+    }
     if (formType.value === 'create') {
       await createCustomer(data)
       message.success('客户创建成功')
@@ -358,6 +382,9 @@ const resetForm = () => {
     demand: '',
     remark: '',
     nextFollowTime: undefined,
+    lostReason: undefined,
+    lostNote: undefined,
+    lostTime: undefined,
     priceLevelId: undefined
   }
 }

@@ -1,3 +1,8 @@
+<!--
+  Copyright (c) 2026 安徽肆米智能科技有限公司
+  SPDX-License-Identifier: AGPL-3.0-only
+-->
+
 <template>
   <div class="sb">
     <!-- 进度条压在场景条上方：客户点了之后要知道「现在播到哪了」，

@@ -338,3 +338,65 @@ MCP 服务端把工具按板块归属，授权与开关取交集。完整协议�
 - **管理端**：接待工作台需求确认单操作区新增「生成方案草稿」按钮（仅 `confirmStatus=1` 且当前账号同时具备两项权限时显示），成功后刷新接待、列表与统计并跳转 `/plan/designer?id=<planId>`；再次点击复用已有草稿；草稿被删时弹出确认后以 `force=true` 重建。客户全景与客户旅程沿用既有 `plan_main.customer_id` 聚合逻辑展示草稿。
 - **MCP / Agent**：新增 `customer.requirement.planDraft`（medium，免二次确认，站内助手需双权限，审计记录 `planId`），参数 `requirementId`（必填）与 `force`（可选），返回结果附带 `designerUrl`；`workspace.guide` 客户与方案流程补充该工具。工具目录 60 → 61。
 - **验收**：迁移幂等重复执行与 `scripts/verify-schema.py` 通过；新增后端单测覆盖房间解析、草稿创建、未确认拒绝、权限不足拒绝、重复幂等、已删草稿 `force` 规则、客户 / 需求不存在拒绝、MCP 工具返回与权限；管理端构建与真实交互验收通过；原有接待、转写、ASR 与方案设计器回归通过。
+
+
+## 1.2.0 双产品线分工迭代（B-1 ~ B-6）
+
+按《智能家居双产品线-分工与协作总纲》§2.4 B 侧登记项迭代：B 侧（open-smart-space）只改自身仓库，与 A 侧（智能家居 AI 工作台）通过 HTTP API 交互，不写回 A 库、不做双向同步；全库仍 241 张表，不新增运行时依赖、不升级依赖，MCP 工具仍 61 个。
+
+### B-1 方案页「AI 生成（调 A）」对接位
+
+- **数据库**：新增幂等迁移 `backend/sql/migrations/1.2.0.sql` 并同步 `backend/sql/init/03-schema.sql`：`plan_main` 增加可空 `ai_ext_plan_id varchar(64)`（A 侧方案 id，不透明字符串，跨端不解析）、`ai_cover_url varchar(1024)`、`ai_synced_at timestamp` 与列注释；表数量不变。
+- **接口**（`PlanAiController`，路径前缀 `/admin-api/saas/plan`）：
+  - `GET /ai/status`（`saas:plan:query`）：返回 `{ enabled, webBaseUrl }`；未配置 A 侧地址或密钥时 `enabled=false`、`webBaseUrl=null`，方案页不显示入口。
+  - `POST /{id}/ai-draft`（`saas:plan:update`）：校验租户、部门数据范围（跨门店 `PLAN_NO_PERMISSION`）与模板方案（`PLAN_AI_TEMPLATE_UNSUPPORTED`）；已存在 `ai_ext_plan_id` 时直接复用返回（`reused=true`，不重复调 A）；否则调 A 的 `POST /api/orders/intake`（`rawInput / clientRequestId / source=oss / sourceRef=plan:<id>`，带 `Authorization: Bearer` 与 `X-Idempotency-Key`）→ `POST /api/orders/{orderId}/draft-plan`，仅当 `status=ready` 才把 A 返回的 `planId`、尽力读取的封面图链接与同步时间写回 `plan_main.ai_*`，返回 `planId / aiExtPlanId / aiCoverUrl / aiSyncedAt / aiWebUrl / reused`。`aiWebUrl = {webBaseUrl}/plan?id=<aiExtPlanId>&source=oss`（未配置 Web 地址时为空）。
+  - 错误码：`PLAN_AI_DISABLED=1_100_003_016`、`PLAN_AI_CALL_FAILED=1_100_003_017`、`PLAN_AI_DRAFT_NOT_READY=1_100_003_018`、`PLAN_AI_TEMPLATE_UNSUPPORTED=1_100_003_019`。
+- **配置**（`application.yaml` `aiservice.*`，全部来自环境变量，API Key 不入库不落日志）：`AISERVICE_BASE_URL`、`AISERVICE_API_KEY`（两者缺一即视为关闭）、`AISERVICE_WEB_BASE_URL`（可选，用于跳转链接）、`AISERVICE_TIMEOUT_SECONDS`（默认 60）、`AISERVICE_ENABLED`（默认 true）。`deploy/local/compose.local.yml`、`deploy/prod/docker-compose.yml`、`deploy/.env.example` 已透传 `AISERVICE_BASE_URL` / `AISERVICE_API_KEY` / `AISERVICE_WEB_BASE_URL` 三项；`AISERVICE_ENABLED` 与 `AISERVICE_TIMEOUT_SECONDS` 使用 `application.yaml` 默认值（true / 60），需要调整时在部署环境追加同名环境变量即可。
+- **安全边界**：发给 A 的 `rawInput` 只拼接方案名 / 编号、客户名、项目名、说明、房间名与明细数量（不含手机号等 PII）；错误消息只带 HTTP 状态与上游短提示，不泄露 API Key；不修改 A 数据库。
+- **管理端**：方案列表「更多」在状态接口开启且账号具备 `saas:plan:update` 时显示「AI 生成（调 A）」，点击后带全屏 loading 调用，完成后弹出结果对话框展示 A 方案 id、同步时间、封面图与「在 A 中查看方案」按钮（异步 `window.open` 可能被浏览器拦截，故仅在用户点击按钮后打开 `aiWebUrl`）；卡片视图、交付卡片与财务表格视图共用。`PlanVO` 增补 `aiExtPlanId / aiCoverUrl / aiSyncedAt` 只读字段。
+- **验收**：新增 `PlanAiServiceTest`（JDK `HttpServer` mock A，不引新依赖）覆盖默认关闭、缺密钥仍关闭、按契约调用与字段回填、已同步复用、跨门店拒绝、模板拒绝、A 未就绪、A 403 不泄露 Key、封面提取；离线构建、单测、真实环境端到端验证结果见 `CHANGELOG.md` 1.2.0。
+
+
+## 1.2.1 发布前终验与加固
+
+- **生产日志与资源**：`deploy/prod/config/application-prod.yaml` 显式 `logging.file.name: /app/logs/yudao-server.log`，`deploy/prod/docker-compose.yml` 后端挂载 `./logs:/app/logs`，解决 `LOG_FILE_IS_UNDEFINED` 写入容器可写层问题；四个服务补 `mem_limit`（server 2560m / postgres 1536m / redis 512m / nginx 128m）。
+- **审计记录**：新增 `docs/runtime-log-disk-audit.md`，记录本地栈活跃 + 空闲采样、日志 / 磁盘增量、内存余量与修复后复核；详见 `CHANGELOG.md` 1.2.1 与 `docs/deployment.md`。
+- **验收**：真实无头 Chrome 桌面 / 移动共 48 次页面运行 0 console error / 0 pageerror / 0 HTTP ≥500 / 0 横向溢出；B-1 默认关闭与 mock A 开启闭环、MCP 61 工具与授权白名单、临时数据创建与清理、本地库验收残留清理均通过；全量门禁与 `deploy/local/verify.sh` PASS。
+
+
+## 1.2.2 剩余风险与观察项收口
+
+- **生产完整栈实测**：使用 v1.2.2 构建产物在隔离临时环境按 `deploy/prod` 完整拉起 PostgreSQL + Redis + 后端 + nginx，验证 HTTPS 首页 / 登录 / 品牌接口、文档与监控接口边缘与应用双层 404、241 张表、四服务 healthy；`docker inspect` 实测四服务 `mem_limit`（2560m / 1536m / 512m / 128m）与 `json-file 50m×5`；容器内 `/app/logs/yudao-server.log` 与宿主 `./logs` 同步（25,016 B、MD5 一致），`LOG_FILE_IS_UNDEFINED*` 0 个，空闲 100 s 日志增量 0 / ERROR 0。详见 `deploy/prod/README.md` 与 `docs/runtime-log-disk-audit.md` §9。
+- **3D 专属页 WebGL2 降级（代码修复）**：`/iot/space3d` 在 WebGL2 不可用或 `webglcontextlost` 时显示降级空态与重试按钮（不白屏、保留侧栏 / 对象清单 / 2D 统计），`webglcontextrestored` 后可重新加载；新增纯函数模块 `webglSupport.ts` 与 vitest 风格规格 `webglSupport.spec.ts`；桌面 1440×900 与移动 390×844 实测无 console error / pageerror / 横向溢出；详见 `docs/3d-digital-twin.md` §3.1。
+- **上游遗留配置清理**：基础 `application.yaml` 的 `mybatis-plus.encryptor.password` 改为 `${MYBATIS_ENCRYPTOR_PASSWORD:}`（fail-closed），删除上游硬编码默认口令；本地演示栈 `compose.local.yml` 透传 `SAAS_SECRET_KEY`，`up.sh` 对 gitignored 的 `.env.local` 自动生成/补齐随机值；本地仅 1 行旧密文（演示 LLM 配置）已用旧口令解密并以新本地密钥重加密，接口读取脱敏正常；Midjourney 示例关闭并移除第三方网关 / 通知地址，未使用 AI provider 的 `sk-xxxx` 占位清空；本仓库未构建 AI 模块、无代码读取 `spring.ai.*` 凭证。
+- **容器 `/tmp` 残留修复**：`+~JF*.tmp` 根因是上游验证码服务启动时加载内置 TTF 字体由 JDK 生成字体缓存（非 multipart 残留）；新增 `DisabledCaptchaService`，在 `yudao.captcha.enable=false`（默认）时装配 no-op Bean，开启验证码时仍走上游实现；修复后容器 `/tmp` 约 68 KB、无 `+~JF*` 文件，真实上传与验证码接口调用后不增长。
+- **产品缺封面兜底**：复核产品列表 16 个缺封面产品全部显示占位图标（0 个 `<img>`、0 破图、0 图片 4xx/5xx），无外部图片 / 新依赖，UI 正常。
+- **验收**：真实无头 Chrome 24 路由 × 桌面 / 移动 48 次加载 0 console error / 0 pageerror / 0 4xx·5xx / 0 横向溢出；真实上传（点位图标 208 B，DB + blob 清理）、下载导出（设备点位表 CSV 2338 B / 39 行）、mock A 新窗口 URL 等于 `aiWebUrl`、确认弹窗取消不落库、MCP 授权回归均通过；详见 `CHANGELOG.md` 1.2.2。
+
+## 1.2.5 伙伴需求通用化补齐与宽屏响应式收口
+
+- **需求审查**：伙伴原始需求材料留在仓库外独立目录（不进仓库、不复制原始 CSV/身份信息），按 `docs/partner-requirements-matrix.md` 完成 53 条（C01–C28 / S1–S10 / SEG-001–003 / CUST-001–003 / X1–X9）与「板块 / 路由 / API / 表」的逐条匹配；基线已实现 4、部分 33、缺失 13、定制 3。
+- **数据库**：新增幂等迁移 `backend/sql/migrations/1.2.5.sql` 并同步 `backend/sql/init/03-schema.sql`：新表 `crm_follow_record`（客户跟进记录）、`fin_receivable_plan`（应收台账）、`prj_change_order`（项目变更单）；`crm_customer` 增 `lost_reason / lost_note / lost_time`；`crm_aftersale` 增 `product_id / sn / device_model / install_location / warranty_end_date / is_second_visit`；全库 241 → **244** 张表；菜单 900650「变更单」、901520「应收台账」及子权限/超管授权幂等插入。
+- **客户管理**：新增 `/saas/customer/follow/list|create|delete`、`/saas/customer/lose`、`/saas/customer/lose/stat`、`/saas/customer/follow/overdue`；客户列表新增跟进抽屉、流失标记、丢单原因分析、超期跟进弹窗与「丢单原因」列；超期未跟进客户并入既有提醒扫描。
+- **财务管理**：新增应收台账 `/saas/finance/receivable/page|summary|get|create|update|receive|cancel|delete`，支持定金/进度款/尾款/其他节点、待收/部分收款/已收清/已取消状态机、收款登记与账龄 5 桶；新页面 `/fms/receivable`。
+- **项目管理**：新增变更单 `/saas/project/change-order/page|get|create|update|submit|confirm|reject|cancel|delete`，支持增项/减项/换品牌/其他、明细 JSON、草稿→待客户确认→已确认/已拒绝/已取消；新页面 `/project/change-order`。
+- **方案与售后**：新增 `POST /saas/plan/copy`（方案另存为新方案，复用房间/明细并重新算价，客户端可覆盖名称/客户）与方案列表/交付卡入口；售后工单表单/详情/列表补设备序列号、设备型号、安装位置、保修截止、产品编号、二次上门。
+- **布局与图表**：修复 `DonutChart` 内层容器 0 高导致工作台/售后/首页环形图无 canvas 不绘制；≤1024px 表格横向滚动条常显（滚动本身沿用 Element Plus 内层横滚）；新增 `docs/ui-responsive-standard.md`，2560/1920/1440/1024/768/390 复测无页面级横向溢出。
+- **隐私与边界**：矩阵与代码/文档/菜单/种子均无线下伙伴名称、人名、城市、电话或原始 CSV 内容；渠道分成/返利/工资表/店租均摊/IM 群连接器/三生态对比模板/体验厅话术绑定等列为定制不纳入开源；后续通用候选在矩阵第 4 节登记。
+- **版本与验证**：版本升至 1.2.5；无新增依赖、MCP 工具仍 61 个。真实接口+数据库闭环 28/28、无头 Chrome 新页面多断点验证全通过，详见 `CHANGELOG.md` 1.2.5。
+
+## 1.2.4 管理后台导航与顶栏 UI 重构
+
+- **范围**：仅前端管理后台布局与样式/文案（`ToolHeader`、`Menu`、`Breadcrumb`、`UserInfo`、`SearchTrigger`、`brand.css`、`var.css`、`locales`），不改后端菜单表、权限数据与板块归属；无新表、无新迁移、无新增依赖。
+- **顶栏**：操作项统一 36×36px、间距 4px、图标 18px 居中、分隔线 + 胶囊用户区、右留白 12px；设置/经营助手改原生 button + aria-label；无 IM 路由的死入口改为 `/agent/chat` 经营助手页。
+- **侧栏**：`ungrouped` 首页置顶；分组标题为无业务图标栏目小标题（12px/600/30px，组间分隔线）；一级 44px/14px/16px、二级 38px/13px/40px、三级 34px/12px/64px、四级 88px，二级及以下隐藏图标；移除全局 `!important` 缩进覆盖与父级灰底，仅当前页主色浅底 + 3px 指示条；侧栏宽 220px（折叠 64px）。
+- **无障碍与响应式**：子菜单标题 `role=button`/`tabindex=0`/`aria-expanded`/`aria-controls`，菜单项 `aria-current=page`，支持 Enter/Space/ArrowLeft 与 Enter 导航；`:focus-visible` 焦点环；`prefers-reduced-motion` 关闭过渡；≤1024 隐藏设置/全屏/字号/语言，≤640 财务账套 140px 不裁切，移动抽屉选页自动收起。
+- **标准与验证**：量化标准见 `docs/ui-navigation-standard.md`；无头 Chrome 三套验证 36/36、30/30、9/9 全通过。
+
+## 1.2.3 收口与跨端对齐
+
+- **A/B 跨端契约只读核对（A 1.8.0）**：B 的 `POST /api/orders/intake`（`rawInput 10–4000 / clientRequestId<=80 / source=oss / sourceRef<=200`）与 A 的 Zod schema 覆盖一致，A 对 `source` 无枚举白名单、非空即建档；`POST /api/orders/{id}/draft-plan` 返回 `orderId / planId / status / deduped` 与 B 解析一致（A 同步出稿、默认 60s 超时，`generating` 时 B 不落库重试安全）；A 草稿未发布无公开封面字段，B `plan_main.ai_cover_url` 为空属预期且管理端仅在存在封面时渲染 `<img>`（无破图）；`aiWebUrl` 指向 A 工作台内部路由 `/plan?id=<id>&source=oss`，需 A 登录态与权限，不是客户公开分享链接（`source` 参数当前被 A 忽略、无害）。服务账号 Key 需具 `order:write` 与 `content:read`（另含 `content:generate` 更佳），契约边界已写入 `docs/deployment.md` 第 10 项。两侧板块边界无重叠、不共库、不做双向同步。
+- **生产运行加固**：`logback-spring.xml` 的 `maxFileSize / maxHistory / totalSizeCap` 支持 `LOG_ROLLING_MAX_FILE_SIZE / LOG_ROLLING_MAX_HISTORY / LOG_ROLLING_TOTAL_SIZE_CAP` 环境变量覆盖（默认严格保持 10MB / 7 天 / 300MB），`deploy/prod/docker-compose.yml` 仅在显式设置时透传、`deploy/.env.example` 补充注释；`nginx.prod.conf.template` 按 `HTTPS_PORT`（compose 透传，默认 443）生成 301 `Location`，非标端口保留 `:端口`、标准 443 不输出 `:443`；`deploy/prod/README.md` 新增正式 HTTPS 证书签发 / 续期 / 替换 / 权限检查章节与 v1.2.3 隔离实测记录。隔离 prod 栈小阈值实测触发切档与总量回收、两端口 301 实测通过（见 `docs/runtime-log-disk-audit.md` §10）。
+- **测试与验证码开启路径**：修复 `backend/yudao-module-system/src/test/resources/sql/create_tables.sql` 的 `system_oauth2_client` 表缺 `user_id` 列（对齐 init schema 与 `OAuth2ClientDO.userId`），`yudao-module-system` 559 项 / `infra` 410 项 / `saas` 252 项 / `fms` 295 项测试全绿；临时注入 `CAPTCHA_ENABLE=true` 实测 `/system/captcha/get` 返回 `token / originalImageBase64 / jigsawImageBase64 / secretKey` 非空、登录缺验证码 `code=400`、伪造验证码 `code=1002000004` 与 `/check` 拒绝逻辑；默认关闭态保持无验证码且容器 `/tmp` 无 `+~JF*` 字体缓存；开启态 anji 初始化无条件加载字体会常驻 1 份约 12.85MB 字体缓存（JDK 长生命周期 Font，无法安全消除），作为选择开启验证码的已知边界记录，不改变默认关闭。
+- **交互缺陷修复（真实浏览器复核）**：`frontend/admin/src/views/saas/product/ImageManager.vue` 移除与 Vue 3 不兼容的 Vue 2 版 `vuedraggable` 2.24.3，改为原生 HTML5 拖拽 + 自研 pointer 手柄拖拽（不新增依赖）；实测 2 张临时图片卡片与 `<img>` 正常渲染，拖拽后 `PUT /product/image/sort` 1 次并持久化新顺序。`frontend/admin/src/views/saas/project/TaskBoard.vue` 为任务卡新增 pointer/touch 拖拽手柄（桌面原生 DnD 保留），390 触屏 CDP 拖动任务从「待处理」到「进行中」触发 `update-status` 1 次、列计数 `14/1/9 → 13/2/9` 且无报错 / 无横向溢出，验后恢复原状态。其余扩大交互回归（24 路由 × 双视口、3D 降级、设计器缩放/平移、mock A 无封面弹窗、MCP edu 开关）见交互验收报告。
+- **开源规范与边界**：B 侧 README / LICENSE / NOTICE / THIRD-PARTY-NOTICES / SECURITY / CONTRIBUTING / CODE_OF_CONDUCT / Issue 与 PR 模板 / Dependabot / CI 与上游核对工作流均已齐备，合规自查结论在 `docs/license-audit.md`、`docs/content-audit.md` 与 `THIRD-PARTY-NOTICES.md`，不盲目复制 A 侧独立合规文件；PostgreSQL 以容器镜像方式使用、不分发二进制，暂不随附版权文件。无新表、无新迁移、无新增依赖，MCP 工具仍 61 个。

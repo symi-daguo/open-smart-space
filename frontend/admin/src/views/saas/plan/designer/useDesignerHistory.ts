@@ -1,3 +1,8 @@
+/*
+ * Copyright (c) 2026 安徽肆米智能科技有限公司
+ * SPDX-License-Identifier: AGPL-3.0-only
+ */
+
 import { ref } from 'vue'
 
 /** 历史栈最大步数：超出后丢弃最早的一步 */

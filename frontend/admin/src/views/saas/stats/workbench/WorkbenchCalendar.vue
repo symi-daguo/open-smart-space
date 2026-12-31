@@ -1,3 +1,8 @@
+<!--
+  Copyright (c) 2026 安徽肆米智能科技有限公司
+  SPDX-License-Identifier: AGPL-3.0-only
+-->
+
 <template>
   <div class="cal">
     <!-- 头部：月份切换。日历的默认视图永远是「本月」，所以「今天」按钮只在离开本月时出现 -->

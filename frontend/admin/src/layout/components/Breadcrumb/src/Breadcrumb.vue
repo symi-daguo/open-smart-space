@@ -136,15 +136,30 @@ export default defineComponent({
 $prefix-cls: #{$elNamespace}-breadcrumb;
 
 .#{$prefix-cls} {
+  // 顶栏为品牌深蓝底：分隔符、祖先项与当前项用不同明度的白，悬停提亮到纯白；
+  // 原来悬停走 --el-color-primary 会变成深蓝压深蓝、当前项用 placeholder 灰对比不足。
+  :deep(.#{$prefix-cls}__separator) {
+    margin: 0 6px;
+    color: rgb(230 235 245 / 45%);
+  }
+
   :deep(.#{$prefix-cls}__item) {
     display: flex;
+
     .#{$prefix-cls}__inner {
       display: flex;
       align-items: center;
       color: var(--top-header-text-color);
+      border-radius: 4px;
+      transition: color var(--transition-time-02);
 
       &:hover {
-        color: var(--el-color-primary);
+        color: #fff;
+      }
+
+      &:focus-visible {
+        outline: 2px solid #fff;
+        outline-offset: 2px;
       }
     }
   }
@@ -154,17 +169,17 @@ $prefix-cls: #{$elNamespace}-breadcrumb;
       color: var(--top-header-text-color);
 
       &:hover {
-        color: var(--el-color-primary);
+        color: #fff;
       }
     }
   }
 
   :deep(.#{$prefix-cls}__item):last-child {
     .#{$prefix-cls}__inner {
-      color: var(--el-text-color-placeholder);
+      color: rgb(230 235 245 / 82%);
 
       &:hover {
-        color: var(--el-text-color-placeholder);
+        color: rgb(230 235 245 / 82%);
       }
     }
   }

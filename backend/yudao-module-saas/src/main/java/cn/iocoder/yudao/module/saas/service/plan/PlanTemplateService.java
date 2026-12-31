@@ -1,8 +1,14 @@
+/*
+ * Copyright (c) 2026 安徽肆米智能科技有限公司
+ * SPDX-License-Identifier: AGPL-3.0-only
+ */
+
 package cn.iocoder.yudao.module.saas.service.plan;
 
 import cn.iocoder.yudao.framework.common.pojo.PageResult;
 import cn.iocoder.yudao.framework.common.util.object.BeanUtils;
 import cn.iocoder.yudao.framework.mybatis.core.query.LambdaQueryWrapperX;
+import cn.iocoder.yudao.module.saas.controller.admin.plan.vo.PlanCopyReqVO;
 import cn.iocoder.yudao.module.saas.controller.admin.plan.vo.PlanPageReqVO;
 import cn.iocoder.yudao.module.saas.controller.admin.plan.vo.PlanSaveReqVO;
 import cn.iocoder.yudao.module.saas.controller.admin.plan.vo.PlanTemplateApplyReqVO;
@@ -230,6 +236,40 @@ public class PlanTemplateService {
         req.setStatus(1);
         req.setDiscount(template.getDiscount());
         // deptId 刻意不传：新方案要落在**操作人**的门店，而不是模板作者的门店
+        req.setRooms(buildRooms(rooms));
+        req.setItems(buildItems(rooms, items));
+        return planService.createPlan(req);
+    }
+
+    /**
+     * 另存为新方案（历史方案复用 / 改版）
+     *
+     * 与模板套用同源：复制房间名与产品清单，走 planService.createPlan 按当前产品价重新算价，
+     * 户型图 / 房间轮廓 / 点位坐标不继承。源方案与副本从此脱钩。
+     * 源方案不存在或为模板（请走模板套用）时拒绝。
+     */
+    public Long copyPlan(PlanCopyReqVO reqVO) {
+        PlanDO source = planMapper.selectById(reqVO.getPlanId());
+        if (source == null || Boolean.TRUE.equals(source.getIsTemplate())) {
+            throw exception(TEMPLATE_SOURCE_NOT_EXISTS);
+        }
+        assertPlanDept(source.getDeptId());
+
+        List<PlanRoomDO> rooms = planRoomMapper.selectListByPlanId(source.getId());
+        List<PlanItemDO> items = planItemMapper.selectListByPlanId(source.getId());
+        if (items.isEmpty()) {
+            throw exception(TEMPLATE_SOURCE_EMPTY);
+        }
+
+        PlanSaveReqVO req = new PlanSaveReqVO();
+        req.setCustomerId(reqVO.getCustomerId() != null ? reqVO.getCustomerId() : source.getCustomerId());
+        String name = reqVO.getName() == null ? "" : reqVO.getName().trim();
+        req.setName(name.isEmpty() ? source.getName() + " 副本" : name);
+        req.setProjectName(reqVO.getProjectName() != null ? reqVO.getProjectName() : source.getProjectName());
+        req.setDescription(reqVO.getDescription() != null ? reqVO.getDescription() : source.getDescription());
+        req.setStatus(1);
+        req.setDiscount(source.getDiscount());
+        // deptId 不传：副本落在操作人门店
         req.setRooms(buildRooms(rooms));
         req.setItems(buildItems(rooms, items));
         return planService.createPlan(req);

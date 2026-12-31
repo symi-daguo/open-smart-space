@@ -1,3 +1,8 @@
+<!--
+  Copyright (c) 2026 安徽肆米智能科技有限公司
+  SPDX-License-Identifier: AGPL-3.0-only
+-->
+
 <template>
   <el-drawer v-model="visible" :title="'采购合同 · ' + (detail.contractNo || '')" size="760px" append-to-body>
     <div v-loading="loading" class="contract-detail">

@@ -1,9 +1,15 @@
+/*
+ * Copyright (c) 2026 安徽肆米智能科技有限公司
+ * SPDX-License-Identifier: AGPL-3.0-only
+ */
+
 package cn.iocoder.yudao.module.saas.controller.admin.aftersale.vo;
 
 import io.swagger.v3.oas.annotations.media.Schema;
 import lombok.Data;
 
 import java.math.BigDecimal;
+import java.time.LocalDate;
 import java.time.LocalDateTime;
 import java.util.List;
 
@@ -50,6 +56,13 @@ public class AftersaleRespVO {
     private BigDecimal costAmount;
     private BigDecimal feeAmount;
     private Boolean isFree;
+
+    private Long productId;
+    private String sn;
+    private String deviceModel;
+    private String installLocation;
+    private LocalDate warrantyEndDate;
+    private Boolean isSecondVisit;
 
     private Integer source;
     private String remark;

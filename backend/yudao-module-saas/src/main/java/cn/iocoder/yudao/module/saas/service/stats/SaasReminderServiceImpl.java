@@ -1,5 +1,11 @@
+/*
+ * Copyright (c) 2026 安徽肆米智能科技有限公司
+ * SPDX-License-Identifier: AGPL-3.0-only
+ */
+
 package cn.iocoder.yudao.module.saas.service.stats;
 
+import cn.iocoder.yudao.module.saas.dal.mysql.customer.CustomerMapper;
 import cn.iocoder.yudao.module.saas.dal.mysql.stats.SaasReminderMapper;
 import cn.iocoder.yudao.module.saas.dal.mysql.stats.WorkbenchCalendarMapper;
 import cn.iocoder.yudao.module.saas.dal.mysql.stats.WorkbenchMapper;
@@ -41,6 +47,8 @@ public class SaasReminderServiceImpl implements SaasReminderService {
     private WorkbenchCalendarMapper workbenchCalendarMapper;
     @Resource
     private WorkbenchMapper workbenchMapper;
+    @Resource
+    private CustomerMapper customerMapper;
 
     @Override
     public Map<String, Object> scanAndSend(Long userId, boolean force) {
@@ -135,6 +143,16 @@ public class SaasReminderServiceImpl implements SaasReminderService {
             }
         } catch (Exception e) {
             log.warn("[buildSummary] 低库存统计失败，跳过: {}", e.getMessage());
+        }
+
+        // 4. 超期未跟进客户（next_follow_time < now 且未流失；数据范围在 Mapper 内按当前账号收束）
+        try {
+            Long overdue = customerMapper.selectCountOverdueFollow(LocalDateTime.now());
+            if (overdue != null && overdue > 0) {
+                append(sb, "超期未跟进客户 " + overdue + " 个");
+            }
+        } catch (Exception e) {
+            log.warn("[buildSummary] 超期未跟进客户统计失败，跳过: {}", e.getMessage());
         }
 
         return sb.isEmpty() ? null : sb.toString();

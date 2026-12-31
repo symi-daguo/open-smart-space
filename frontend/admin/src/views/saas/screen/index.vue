@@ -1,3 +1,8 @@
+<!--
+  Copyright (c) 2026 安徽肆米智能科技有限公司
+  SPDX-License-Identifier: AGPL-3.0-only
+-->
+
 <template>
   <div class="screen-root" :class="{ 'is-loading': loading }">
     <!-- 背景装饰层：网格 + 流光。做成纯 CSS 而不是 canvas，

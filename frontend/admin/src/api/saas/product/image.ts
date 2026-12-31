@@ -1,3 +1,8 @@
+/*
+ * Copyright (c) 2026 安徽肆米智能科技有限公司
+ * SPDX-License-Identifier: AGPL-3.0-only
+ */
+
 import request from '@/config/axios'
 
 /** 图片类型字典。中文名后端也会返回 imageTypeName，这里只用于下拉选项 */

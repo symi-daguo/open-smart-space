@@ -1,3 +1,8 @@
+<!--
+  Copyright (c) 2026 安徽肆米智能科技有限公司
+  SPDX-License-Identifier: AGPL-3.0-only
+-->
+
 <template>
   <el-dialog v-model="visible" :title="dialogTitle" width="820px" :close-on-click-modal="false" append-to-body>
     <!-- ============ 新建 / 编辑 ============ -->

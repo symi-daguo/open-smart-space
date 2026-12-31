@@ -1,3 +1,8 @@
+<!--
+  Copyright (c) 2026 安徽肆米智能科技有限公司
+  SPDX-License-Identifier: AGPL-3.0-only
+-->
+
 <template>
   <div class="task-board">
     <div v-for="col in BOARD_COLUMNS" :key="col.key" class="board-col">
@@ -7,6 +12,7 @@
       </div>
       <div
         class="col-body"
+        :data-col-key="col.key"
         :class="{ 'is-over': hoverCol === col.key }"
         @dragover.prevent="onDragOver(col.key)"
         @drop.prevent="onDrop(col.key, $event)"
@@ -23,6 +29,16 @@
         >
           <div class="card-main">
             <span class="card-stage">{{ task.stageName }}</span>
+            <button
+              class="touch-drag-handle"
+              type="button"
+              title="拖动到其他列"
+              :aria-label="`拖动 ${task.stageName} · ${task.action} 到其他列`"
+              @pointerdown.stop="onTouchDragStart(task, $event)"
+              @click.stop
+            >
+              <span aria-hidden="true">⋮⋮</span>
+            </button>
             <el-tag size="small" :type="statusCfg(task.status)?.type || 'info'" effect="light">
               {{ statusCfg(task.status)?.label }}
             </el-tag>
@@ -55,7 +71,7 @@
 </template>
 
 <script setup lang="ts">
-import { ref, computed, watch } from 'vue'
+import { ref, computed, watch, onBeforeUnmount } from 'vue'
 import { TASK_STATUS, updateTaskStatus, type ProjectTaskVO } from '@/api/saas/project'
 import { formatDate } from '@/utils/formatTime'
 import { BOARD_COLUMNS, boardColumnOf, countByBoard, moveTaskStatus, type BoardCount } from './project-utils'
@@ -97,6 +113,8 @@ const tasksIn = (colStatus: number) =>
 
 const onDragStart = (task: ProjectTaskVO, e: DragEvent) => {
   if (lockedTaskId.value) return
+  // 触屏/指针手柄由 pointer 逻辑接管，避免鼠标/触摸事件互相干扰
+  if ((e.target as HTMLElement | null)?.closest('.touch-drag-handle')) return
   dragId.value = task.id
   e.dataTransfer?.setData('text/plain', String(task.id))
   if (e.dataTransfer) e.dataTransfer.effectAllowed = 'move'
@@ -124,6 +142,69 @@ const onDragEnd = () => {
   dragId.value = null
   hoverCol.value = null
 }
+
+// ============ 触屏 / 指针拖拽（HTML5 DnD 在移动端触摸不触发，用 pointer 手势补齐） ============
+
+let touchDrag: { pointerId: number; task: ProjectTaskVO; targetCol: string | null; active: boolean } | null = null
+
+const removeTouchDragListeners = () => {
+  window.removeEventListener('pointermove', onTouchDragMove, { capture: true } as EventListenerOptions)
+  window.removeEventListener('pointerup', onTouchDragEnd)
+  window.removeEventListener('pointercancel', onTouchDragCancel)
+}
+
+const cleanupTouchDrag = () => {
+  removeTouchDragListeners()
+  touchDrag = null
+  dragId.value = null
+  hoverCol.value = null
+}
+
+const locateBoardColumn = (x: number, y: number): string | null => {
+  const el = document.elementFromPoint(x, y)?.closest('.col-body[data-col-key]') as HTMLElement | null
+  return el?.dataset.colKey ?? null
+}
+
+const onTouchDragStart = (task: ProjectTaskVO, e: PointerEvent) => {
+  if (lockedTaskId.value) return
+  if (e.pointerType === 'mouse' && e.button !== 0) return
+  e.preventDefault()
+  e.stopPropagation()
+  cleanupTouchDrag()
+  touchDrag = { pointerId: e.pointerId, task, targetCol: null, active: false }
+  dragId.value = task.id
+  window.addEventListener('pointermove', onTouchDragMove, { passive: false, capture: true })
+  window.addEventListener('pointerup', onTouchDragEnd)
+  window.addEventListener('pointercancel', onTouchDragCancel)
+}
+
+const onTouchDragMove = (e: PointerEvent) => {
+  if (!touchDrag || e.pointerId !== touchDrag.pointerId) return
+  e.preventDefault()
+  touchDrag.active = true
+  touchDrag.targetCol = locateBoardColumn(e.clientX, e.clientY)
+  hoverCol.value = touchDrag.targetCol
+}
+
+const onTouchDragEnd = async (e: PointerEvent) => {
+  if (!touchDrag || e.pointerId !== touchDrag.pointerId) return
+  e.preventDefault()
+  const { task, targetCol, active } = touchDrag
+  cleanupTouchDrag()
+  if (!active || !targetCol) return
+  const target = BOARD_COLUMNS.find((c) => c.key === targetCol)
+  if (!target) return
+  await commit(task.id, target.status)
+}
+
+const onTouchDragCancel = (e: PointerEvent) => {
+  if (!touchDrag || e.pointerId !== touchDrag.pointerId) return
+  cleanupTouchDrag()
+}
+
+onBeforeUnmount(() => {
+  cleanupTouchDrag()
+})
 
 // ============ 状态流转（乐观更新 + 失败回滚） ============
 
@@ -252,8 +333,34 @@ defineExpose({
 .card-main {
   display: flex;
   align-items: center;
-  justify-content: space-between;
   gap: 8px;
+}
+
+.touch-drag-handle {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex: 0 0 auto;
+  width: 30px;
+  height: 30px;
+  margin-left: auto;
+  border: 1px solid var(--symi-border, #e6dfd3);
+  border-radius: 8px;
+  background: var(--symi-surface-2, #faf7f1);
+  color: var(--symi-muted, #6b7280);
+  cursor: grab;
+  touch-action: none;
+  user-select: none;
+  -webkit-user-select: none;
+
+  &:active {
+    cursor: grabbing;
+  }
+
+  &:focus-visible {
+    outline: 2px solid var(--symi-brand, #2157ac);
+    outline-offset: 2px;
+  }
 }
 
 .card-stage {

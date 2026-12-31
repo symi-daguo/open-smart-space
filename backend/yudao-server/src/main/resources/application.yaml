@@ -68,7 +68,10 @@ mybatis-plus:
     banner: false # 关闭控制台的 Banner 打印
   type-aliases-package: ${yudao.info.base-package}.module.*.dal.dataobject
   encryptor:
-    password: XDV71a+xqStEA3WH # 加解密的秘钥，可使用 https://www.imaegoo.com/2020/aes-key-generator/ 网站生成
+    # 字段落库加密兜底密钥（fail-closed 默认空，不写死上游默认口令）：业务加密优先使用
+    # SAAS_SECRET_KEY → HA_TOKEN_KEY → 本项；三者都为空时敏感字段无法加解密。
+    # 轮换后旧密文必须先用旧密钥导出、再用新密钥重写（口径与 deploy/prod/config/application-prod.yaml 一致）。
+    password: ${MYBATIS_ENCRYPTOR_PASSWORD:}
 
 mybatis-plus-join:
   banner: false # 是否打印 mybatis plus join banner，默认true
@@ -165,26 +168,26 @@ spring:
           port: 19530
     openai: # OpenAI 官方
       base-url: ${OPENAI_BASE_URL:https://api.openai.com/v1} # OpenAI 官方 SDK 的 baseUrl 需包含 /v1
-      api-key: ${OPENAI_API_KEY:sk-xxxx}
+      api-key: ${OPENAI_API_KEY:}
     anthropic: # Anthropic Claude
       base-url: ${ANTHROPIC_BASE_URL:https://api.anthropic.com}
-      api-key: ${ANTHROPIC_API_KEY:sk-xxxx}
+      api-key: ${ANTHROPIC_API_KEY:}
     ollama:
       base-url: http://127.0.0.1:11434
       chat:
         model: llama3
     stabilityai:
-      api-key: ${STABILITYAI_API_KEY:sk-xxxx}
+      api-key: ${STABILITYAI_API_KEY:}
     dashscope: # 通义千问
-      api-key: ${DASHSCOPE_API_KEY:sk-xxxx}
+      api-key: ${DASHSCOPE_API_KEY:}
     deepseek: # DeepSeek
-      api-key: ${DEEPSEEK_API_KEY:sk-xxxx}
+      api-key: ${DEEPSEEK_API_KEY:}
       chat:
         options:
           model: deepseek-v4-flash
     google:
       genai: # 谷歌 Gemini
-        api-key: ${GEMINI_API_KEY:sk-xxxx}
+        api-key: ${GEMINI_API_KEY:}
         chat:
           model: gemini-2.5-flash
     model:
@@ -212,79 +215,76 @@ yudao:
     gemini: # 谷歌：Gemini
       chat:
         enable: true
-        api-key: ${GEMINI_API_KEY:sk-xxxx}
+        api-key: ${GEMINI_API_KEY:}
         model: gemini-2.5-flash
     bytedance: # 字节跳动：豆包
       chat:
         enable: true
-        api-key: ${DOUBAO_API_KEY:sk-xxxx}
+        api-key: ${DOUBAO_API_KEY:}
         model: doubao-seed-2-1-turbo-260628
     tencent: # 腾讯：混元
       chat:
         enable: true
-        api-key: ${HUNYUAN_API_KEY:sk-xxxx}
+        api-key: ${HUNYUAN_API_KEY:}
         model: hy3-preview
     siliconflow: # 硅基流动
       chat:
         enable: true
-        api-key: ${SILICONFLOW_API_KEY:sk-xxxx}
+        api-key: ${SILICONFLOW_API_KEY:}
         model: deepseek-ai/DeepSeek-V4-Pro
     iflytek: # 科大讯飞：星火
       chat:
         enable: true
-        api-key: ${XINGHUO_API_KEY:sk-xxxx}
+        api-key: ${XINGHUO_API_KEY:}
         model: x2-flash
     baichuan: # 百川智能
       chat:
         enable: true
-        api-key: ${BAICHUAN_API_KEY:sk-xxxx}
+        api-key: ${BAICHUAN_API_KEY:}
         model: Baichuan-M3
     baidu: # 百度：文心一言
       chat:
         enable: false
-        api-key: ${YIYAN_API_KEY:sk-xxxx}
+        api-key: ${YIYAN_API_KEY:}
         model: ernie-5.1
     zhipu: # 智谱：GLM
       chat:
         enable: false
-        api-key: ${ZHIPU_API_KEY:sk-xxxx}
+        api-key: ${ZHIPU_API_KEY:}
         model: glm-5.2
     minimax: # MiniMax
       chat:
         enable: false
-        api-key: ${MINIMAX_API_KEY:sk-xxxx}
+        api-key: ${MINIMAX_API_KEY:}
         model: MiniMax-M3
     moonshot: # 月之暗面：Kimi
       chat:
         enable: false
-        api-key: ${MOONSHOT_API_KEY:sk-xxxx}
+        api-key: ${MOONSHOT_API_KEY:}
         model: kimi-k2.6
     stepfun: # 阶跃星辰
       chat:
         enable: false
-        api-key: ${STEPFUN_API_KEY:sk-xxxx}
+        api-key: ${STEPFUN_API_KEY:}
         model: step-3.7-flash
     xiaomi: # MiMo 模型提供方
       chat:
         enable: false
-        api-key: ${MIMO_API_KEY:sk-xxxx}
+        api-key: ${MIMO_API_KEY:}
         model: mimo-v2.6-flash
     grok: # Grok
       chat:
         enable: false
-        api-key: ${GROK_API_KEY:sk-xxxx}
+        api-key: ${GROK_API_KEY:}
         model: grok-4.3
-    midjourney: # Midjourney
+    midjourney: # Midjourney（上游示例；本仓库未构建 AI 模块，默认关闭，未配置第三方网关，Key 只来自环境变量）
       image:
-        enable: true
-  #      base-url: https://api.holdai.top/mj-relax/mj
-        base-url: https://api.holdai.top/mj
-        api-key: ${MIDJOURNEY_API_KEY:sk-xxxx}
-        notify-url: http://java.nat300.top/admin-api/ai1/image/midjourney/notify
+        enable: false
+        api-key: ${MIDJOURNEY_API_KEY:}
     web-search:
       enable: true
       platform: deepseek # 联网搜索平台：deepseek（默认）、bocha、baidu、parallel（匿名访问 mcp.parallel.ai，无需 API Key）、keenable（未配置 API Key 时匿名访问 api.keenable.ai，有使用限额）
-      api-key: ${WEB_SEARCH_API_KEY:sk-xxxx} # 对应平台的 API Key：DeepSeek、博查、百度千帆；Keenable 可选
+      api-key: ${WEB_SEARCH_API_KEY:} # 对应平台的 API Key：DeepSeek、博查、百度千帆；Keenable 可选
     mcp: # MCP 服务
       stdio-enabled: false # 是否允许本地进程（STDIO）MCP
       placeholder-prefixes: [MCP_] # 配置里 ${NAME} 只允许引用 MCP_ 前缀的变量
@@ -487,7 +487,7 @@ saas:
       # 具体版本标识以 server/discover 的 supportedVersions 为准，不在文档/页面写死。
       # 这里只影响 server/discover 里展示的 serverInfo；升级版本改配置即可，不必改代码。
       server-name: open-smart-space
-      server-version: 1.1.8
+      server-version: 1.2.5
     finance:
       # 单笔金额确认阈值（元）。达到它：网关直接拒（无确认重放通道），站内助手强制弹确认。
       # 为什么单独一条：agent_policy.max_batch_size 只管「一次几条」，管不到金额 ——
@@ -521,3 +521,15 @@ saas:
       batch-size: 10        # DashScope 单次上限 10，调大只会整批失败
       timeout-seconds: 30   # 向量接口偶发慢，别跟对话的 90 秒混用
 
+
+--- #################### A 侧 AI 工作台对接位（B-1） ####################
+
+# 方案页「AI 生成（调 A）」：默认关闭，同时配置 AISERVICE_BASE_URL 与 AISERVICE_API_KEY 后才在方案页显示入口。
+# 只通过 HTTP 调 A 的 orders/intake → orders/{id}/draft-plan，把 A 方案 id / 封面图回填到 plan_main.ai_* 字段；
+# 不写回 A 的数据库，不做双向同步。API Key 只经环境变量注入，不入库、不落日志。
+aiservice:
+  enabled: ${AISERVICE_ENABLED:true}
+  base-url: ${AISERVICE_BASE_URL:}
+  api-key: ${AISERVICE_API_KEY:}
+  web-base-url: ${AISERVICE_WEB_BASE_URL:}
+  timeout-seconds: ${AISERVICE_TIMEOUT_SECONDS:60}

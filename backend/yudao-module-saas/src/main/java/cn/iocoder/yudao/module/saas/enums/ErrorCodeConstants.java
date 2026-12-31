@@ -1,3 +1,8 @@
+/*
+ * Copyright (c) 2026 安徽肆米智能科技有限公司
+ * SPDX-License-Identifier: AGPL-3.0-only
+ */
+
 package cn.iocoder.yudao.module.saas.enums;
 
 import cn.iocoder.yudao.framework.common.exception.ErrorCode;
@@ -23,6 +28,12 @@ public interface ErrorCodeConstants {
     /** 删除前的下游引用校验：方案 / 合同 / 收款凭证任一存在都不允许删 */
     ErrorCode CUSTOMER_HAS_DOWNSTREAM_REFERENCE = new ErrorCode(1_100_001_006,
             "客户「{}」还有 {} 个方案、{} 份合同、{} 笔收款，不能删除。请先处理这些数据");
+    /** 标记流失（丢单）时必须选择原因 */
+    ErrorCode CUSTOMER_LOST_REASON_EMPTY = new ErrorCode(1_100_001_018, "请选择丢单/流失原因");
+    /** 跟进记录不存在或已被删除 */
+    ErrorCode FOLLOW_RECORD_NOT_EXISTS = new ErrorCode(1_100_001_019, "跟进记录不存在或已被删除");
+    /** 跨门店操作客户（与 CustomerServiceImpl 内局部错误码同号段） */
+    ErrorCode CUSTOMER_NO_PERMISSION = new ErrorCode(1_100_001_017, "无权操作其他门店的客户");
     // ========== 产品 1_100_002_xxx ==========
     ErrorCode PRODUCT_NOT_EXISTS = new ErrorCode(1_100_002_000, "产品不存在");
     ErrorCode PRODUCT_BARCODE_DUPLICATE = new ErrorCode(1_100_002_001, "条码已被其他产品占用");
@@ -68,6 +79,11 @@ public interface ErrorCodeConstants {
     ErrorCode REQUIREMENT_NOT_CONFIRMED = new ErrorCode(1_100_003_013, "需求确认单尚未确认，不能生成方案草稿");
     ErrorCode REQUIREMENT_PLAN_DRAFT_DELETED = new ErrorCode(1_100_003_014, "关联方案草稿已删除，如需重新生成请传 force=true");
     ErrorCode REQUIREMENT_PLAN_DRAFT_CUSTOMER_MISSING = new ErrorCode(1_100_003_015, "需求确认单未关联客户，不能生成方案草稿");
+    // ========== 方案「AI 生成（调 A）」对接位 1_100_003_016+ ==========
+    ErrorCode PLAN_AI_DISABLED = new ErrorCode(1_100_003_016, "AI 生成服务未配置：请设置 AISERVICE_BASE_URL 与 AISERVICE_API_KEY");
+    ErrorCode PLAN_AI_CALL_FAILED = new ErrorCode(1_100_003_017, "AI 生成服务调用失败：{}");
+    ErrorCode PLAN_AI_DRAFT_NOT_READY = new ErrorCode(1_100_003_018, "AI 方案草稿尚未生成完成（状态：{}），请稍后重试");
+    ErrorCode PLAN_AI_TEMPLATE_UNSUPPORTED = new ErrorCode(1_100_003_019, "方案模板不支持 AI 生成，请选择具体方案");
     // ========== 品牌配置 1_100_004_xxx ==========
     ErrorCode BRAND_CONFIG_NOT_EXISTS = new ErrorCode(1_100_004_000, "品牌配置不存在");
     ErrorCode BRAND_COLOR_CONFIG_INVALID = new ErrorCode(1_100_004_001, "色彩配置必须是合法的 JSON 对象，如 {\"primary\":\"#4F46E5\"}");

@@ -1,3 +1,8 @@
+/*
+ * Copyright (c) 2026 安徽肆米智能科技有限公司
+ * SPDX-License-Identifier: AGPL-3.0-only
+ */
+
 package cn.iocoder.yudao.module.saas.dal.dataobject.aftersale;
 
 import cn.iocoder.yudao.framework.tenant.core.db.TenantBaseDO;
@@ -11,6 +16,7 @@ import lombok.EqualsAndHashCode;
 import org.apache.ibatis.type.Alias;
 
 import java.math.BigDecimal;
+import java.time.LocalDate;
 import java.time.LocalDateTime;
 
 /**
@@ -85,6 +91,19 @@ public class AftersaleDO extends TenantBaseDO {
     private BigDecimal feeAmount;
     /** 是否免费（保修）：完成时按 fee_amount = 0 判定 */
     private Boolean isFree;
+
+    /** 涉及产品编号（可空） */
+    private Long productId;
+    /** 设备序列号/SN */
+    private String sn;
+    /** 设备型号快照 */
+    private String deviceModel;
+    /** 安装位置（房间/点位） */
+    private String installLocation;
+    /** 保修截止日 */
+    private LocalDate warrantyEndDate;
+    /** 是否二次上门 */
+    private Boolean isSecondVisit;
 
     /** 1 客户报修 2 内部创建 3 项目转售后 */
     private Integer source;

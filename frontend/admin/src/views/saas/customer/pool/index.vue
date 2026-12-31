@@ -1,3 +1,8 @@
+<!--
+  Copyright (c) 2026 安徽肆米智能科技有限公司
+  SPDX-License-Identifier: AGPL-3.0-only
+-->
+
 <template>
   <div class="pool-page">
     <!-- 池子概览：公海有多少、今天新进来多少，决定要不要催业务员捞 -->

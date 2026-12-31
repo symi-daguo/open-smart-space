@@ -1,3 +1,8 @@
+/*
+ * Copyright (c) 2026 安徽肆米智能科技有限公司
+ * SPDX-License-Identifier: AGPL-3.0-only
+ */
+
 import request from '@/config/axios'
 
 /** 模板卡片：roomCount / productCount 由后端按 plan_template_item 聚合 */

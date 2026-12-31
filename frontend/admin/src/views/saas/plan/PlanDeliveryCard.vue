@@ -1,3 +1,8 @@
+<!--
+  Copyright (c) 2026 安徽肆米智能科技有限公司
+  SPDX-License-Identifier: AGPL-3.0-only
+-->
+
 <template>
   <!--
     方案交付卡片
@@ -84,11 +89,15 @@
           </el-button>
           <template #dropdown>
             <el-dropdown-menu>
+              <el-dropdown-item v-hasPermi="['saas:plan:create']" command="copy">另存为新方案</el-dropdown-item>
               <el-dropdown-item command="deck">演示册（HTML）</el-dropdown-item>
               <el-dropdown-item command="doc">方案交付册</el-dropdown-item>
               <el-dropdown-item command="export">导出清单</el-dropdown-item>
               <el-dropdown-item command="cost">成本核算</el-dropdown-item>
               <el-dropdown-item command="material">材料</el-dropdown-item>
+              <el-dropdown-item v-if="aiEnabled" command="ai" v-hasPermi="['saas:plan:update']">
+                AI 生成（调 A）
+              </el-dropdown-item>
               <el-dropdown-item command="convert">转下单</el-dropdown-item>
             </el-dropdown-menu>
           </template>
@@ -118,6 +127,8 @@ const props = defineProps<{
   item: PlanDeliveryVO
   /** 户型图板块会高亮「缺图」的那几张，用不上时可不管 */
   active?: boolean
+  /** 方案 AI 生成对接位是否开启（B-1，默认关闭） */
+  aiEnabled?: boolean
 }>()
 
 defineEmits<{

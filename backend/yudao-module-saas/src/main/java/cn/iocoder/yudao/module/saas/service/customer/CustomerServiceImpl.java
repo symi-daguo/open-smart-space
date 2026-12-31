@@ -1,3 +1,8 @@
+/*
+ * Copyright (c) 2026 安徽肆米智能科技有限公司
+ * SPDX-License-Identifier: AGPL-3.0-only
+ */
+
 package cn.iocoder.yudao.module.saas.service.customer;
 
 import cn.iocoder.yudao.framework.common.enums.CommonStatusEnum;
@@ -259,10 +264,30 @@ public class CustomerServiceImpl implements CustomerService {
         // 状态推进（资源 -> 意向 -> 签约 / 流失）是唯一能代表「这次真的跟过」的动作。
         // last_follow_time 是将来「长期不跟进自动回收」的判定依据，不能是个永远为空、
         // 让回收任务只能退化成看 create_time 的字段。
-        if (reqVO.getStatus() != null && !Objects.equals(existing.getStatus(), reqVO.getStatus())) {
+        boolean statusChanged = reqVO.getStatus() != null
+                && !Objects.equals(existing.getStatus(), reqVO.getStatus());
+        if (statusChanged) {
             updateObj.setLastFollowTime(LocalDateTime.now());
         }
+        // 从流失（4）重新改回其他状态时，清空丢单原因 / 说明 / 流失时间：
+        // 客户被重新跟进后，旧的丢单结论不再成立。只在请求显式改了状态时处理，
+        // 避免普通编辑把历史 lost 字段误清掉。
+        boolean reactivated = statusChanged && reqVO.getStatus() != 4;
         customerMapper.updateById(updateObj);
+        if (reactivated) {
+            customerMapper.update(null, new LambdaUpdateWrapper<CustomerDO>()
+                    .eq(CustomerDO::getId, reqVO.getId())
+                    .set(CustomerDO::getLostReason, null)
+                    .set(CustomerDO::getLostNote, null)
+                    .set(CustomerDO::getLostTime, null)
+                    .set(CustomerDO::getUpdateTime, LocalDateTime.now()));
+        } else if (statusChanged && reqVO.getStatus() == 4 && existing.getLostTime() == null) {
+            // 表单直接把状态改为流失：补写流失时间（专用「标记流失」接口会显式写入）
+            customerMapper.update(null, new LambdaUpdateWrapper<CustomerDO>()
+                    .eq(CustomerDO::getId, reqVO.getId())
+                    .set(CustomerDO::getLostTime, LocalDateTime.now())
+                    .set(CustomerDO::getUpdateTime, LocalDateTime.now()));
+        }
         // updateById 跳过 null 字段：用户清空手机号时得单独置空，否则老号码留在库里，
         // 还会继续占着手机号唯一索引，导致这个号码没法给真正的新客户用
         if (clearPhone) {

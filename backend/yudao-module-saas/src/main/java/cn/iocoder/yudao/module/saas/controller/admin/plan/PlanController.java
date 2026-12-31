@@ -1,8 +1,14 @@
+/*
+ * Copyright (c) 2026 安徽肆米智能科技有限公司
+ * SPDX-License-Identifier: AGPL-3.0-only
+ */
+
 package cn.iocoder.yudao.module.saas.controller.admin.plan;
 
 import cn.iocoder.yudao.framework.common.pojo.CommonResult;
 import cn.iocoder.yudao.framework.common.pojo.PageResult;
 import cn.iocoder.yudao.framework.common.util.object.BeanUtils;
+import cn.iocoder.yudao.module.saas.controller.admin.plan.vo.PlanCopyReqVO;
 import cn.iocoder.yudao.module.saas.controller.admin.plan.vo.PlanCostPageReqVO;
 import cn.iocoder.yudao.module.saas.controller.admin.plan.vo.PlanCostRespVO;
 import cn.iocoder.yudao.module.saas.controller.admin.plan.vo.PlanPageReqVO;
@@ -11,6 +17,7 @@ import cn.iocoder.yudao.module.saas.controller.admin.plan.vo.PlanRespVO;
 import cn.iocoder.yudao.module.saas.controller.admin.plan.vo.PlanSaveReqVO;
 import cn.iocoder.yudao.module.saas.dal.dataobject.plan.PlanDO;
 import cn.iocoder.yudao.module.saas.service.plan.PlanService;
+import cn.iocoder.yudao.module.saas.service.plan.PlanTemplateService;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.tags.Tag;
 import jakarta.annotation.Resource;
@@ -32,11 +39,21 @@ public class PlanController {
     @Resource
     private PlanService planService;
 
+    @Resource
+    private PlanTemplateService planTemplateService;
+
     @PostMapping("/create")
     @Operation(summary = "创建方案")
     @PreAuthorize("@ss.hasPermission('saas:plan:create')")
     public CommonResult<Long> createPlan(@Valid @RequestBody PlanSaveReqVO createReqVO) {
         return success(planService.createPlan(createReqVO));
+    }
+
+    @PostMapping("/copy")
+    @Operation(summary = "另存为新方案", description = "复制历史方案的房间与产品清单为新方案，按当前产品价重新算价；不继承户型图与点位坐标")
+    @PreAuthorize("@ss.hasPermission('saas:plan:create')")
+    public CommonResult<Long> copyPlan(@Valid @RequestBody PlanCopyReqVO reqVO) {
+        return success(planTemplateService.copyPlan(reqVO));
     }
 
     @PutMapping("/update")

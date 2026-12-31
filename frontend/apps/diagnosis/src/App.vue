@@ -1,3 +1,8 @@
+<!--
+  Copyright (c) 2026 安徽肆米智能科技有限公司
+  SPDX-License-Identifier: AGPL-3.0-only
+-->
+
 <script setup lang="ts">
 import { computed, ref } from 'vue'
 import { QUESTIONS } from './data'

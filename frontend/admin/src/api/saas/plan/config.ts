@@ -1,3 +1,8 @@
+/*
+ * Copyright (c) 2026 安徽肆米智能科技有限公司
+ * SPDX-License-Identifier: AGPL-3.0-only
+ */
+
 import request from '@/config/axios'
 
 /** 费用计算方式：1 按产品数 2 按金额比例 3 固定 */

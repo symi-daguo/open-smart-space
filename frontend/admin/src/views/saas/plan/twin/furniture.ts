@@ -1,3 +1,8 @@
+/*
+ * Copyright (c) 2026 安徽肆米智能科技有限公司
+ * SPDX-License-Identifier: AGPL-3.0-only
+ */
+
 /**
  * 方案家具 JSON → 简化几何体（按材质档合并，参考项目既有 3D 的低 draw call 策略）
  *

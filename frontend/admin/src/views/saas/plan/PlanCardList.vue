@@ -1,3 +1,8 @@
+<!--
+  Copyright (c) 2026 安徽肆米智能科技有限公司
+  SPDX-License-Identifier: AGPL-3.0-only
+-->
+
 <template>
   <div v-loading="loading" class="pcl">
     <el-empty v-if="!loading && !list.length" :description="emptyText">
@@ -9,6 +14,7 @@
         v-for="item in list"
         :key="item.planId"
         :item="item"
+        :ai-enabled="aiEnabled"
         @open="$emit('design', item)"
         @design="$emit('design', item)"
         @view="$emit('view', item)"
@@ -42,6 +48,8 @@ defineOptions({ name: 'PlanCardList' })
 const props = defineProps<{
   /** 与表格视图共用同一份搜索条件（名称 / 编号 / 项目 / 状态） */
   params: Record<string, any>
+  /** 方案 AI 生成对接位是否开启（B-1，默认关闭） */
+  aiEnabled?: boolean
 }>()
 
 defineEmits<{

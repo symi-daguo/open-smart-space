@@ -1,3 +1,8 @@
+<!--
+  Copyright (c) 2026 安徽肆米智能科技有限公司
+  SPDX-License-Identifier: AGPL-3.0-only
+-->
+
 <template>
   <div class="grant-page">
     <!-- 超管提示：/grant/check 返回 unrestricted 才显示，避免普通账号误以为自己是超管 -->

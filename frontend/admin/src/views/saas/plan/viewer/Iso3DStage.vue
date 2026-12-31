@@ -1,3 +1,8 @@
+<!--
+  Copyright (c) 2026 安徽肆米智能科技有限公司
+  SPDX-License-Identifier: AGPL-3.0-only
+-->
+
 <template>
   <div ref="hostRef" class="v3d" :class="`is-${theme || 'night'}`">
     <canvas ref="canvasRef" class="v3d__canvas" />

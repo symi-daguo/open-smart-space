@@ -1,3 +1,8 @@
+<!--
+  Copyright (c) 2026 安徽肆米智能科技有限公司
+  SPDX-License-Identifier: AGPL-3.0-only
+-->
+
 <template>
   <div class="aftersale-page">
     <!-- 5 张状态卡：门店每天开工先看「有多少没人管」，卡片本身就是筛选器 -->
@@ -101,6 +106,15 @@
           <template #default="{ row }">
             <span v-if="row.urgency === 2" class="urgent">紧急</span>
             <span v-else class="text-muted">普通</span>
+          </template>
+        </el-table-column>
+        <el-table-column label="设备" min-width="150" show-overflow-tooltip>
+          <template #default="{ row }">
+            <span v-if="row.isSecondVisit" class="urgent">二次上门</span>
+            <span v-if="row.deviceModel || row.sn" class="text-muted">
+              {{ [row.deviceModel, row.sn].filter(Boolean).join(' · ') }}
+            </span>
+            <span v-else-if="!row.isSecondVisit" class="text-muted">—</span>
           </template>
         </el-table-column>
         <el-table-column label="处理人" width="110" align="center">

@@ -73,6 +73,29 @@ python3 scripts/check-upstream.py --strict # 保留模块有新区间提交时�
 | 核验基线 | 上游状态 | 结论 |
 | --- | --- | --- |
 | 后端 `v2026.11(jdk25)` @ `3b63a50e` / 前端 `v2026.11` @ `09932226` | 后端 `master-jdk25` 领先 96 提交 / 300 文件，其中保留模块 72 文件；前端与 `v2026.11` 一致 | 保留模块的改动以「对齐编码规范、补单测」为主，无安全或阻断性修复。已移植 `1d94db13` 的用户昵称筛选（后端分页条件 + 前端搜索框），其余列入 backlog，按季度批量评估。 |
+| 后端 `v2026.11(jdk25)` @ `3b63a50e` / 前端 `v2026.11` @ `09932226` | v1.2.0 周期季度对齐：后端 `master-jdk25` @ `cfd06503` 领先 388 提交；前端 `master` @ `5a0cb874` 领先 666 提交；两端最新正式 release 仍为 `v2026.11(jdk25)` / `v2026.11` | 基线仍是最新正式版，未 bump 基线；主干新提交以未发布内容为主，保留模块改动集中在 framework 与前端 fms API，无已确认的阻断性安全修复，列入下次同步逐项审阅（见 5.1）。 |
+
+### 5.1 v1.2.0 周期季度对齐检查
+
+- **检查说明**：v1.2.0 迭代周期内通过 GitHub REST API 在线只读检查，未合并任何上游提交。
+- **本次核验基线**：后端 `YunaiV/ruoyi-vue-pro` 标签 `v2026.11(jdk25)` @ `3b63a50e37dc0b4f400fe9e5f72e1e442f7615d8`；前端 `yudaocode/yudao-ui-admin-vue3` 标签 `v2026.11` @ `09932226b1a2350dabbbad4b2e9ea52855a1d86d`。
+- **上游最新情况（GitHub REST API 在线核实）**：
+  - 后端：最新正式 release 为 `v2026.11(jdk25)`，与基线标签一致；无更新 release、草稿或预发布。`master-jdk25` 主干 head 为 `cfd065036a9c`，领先基线 388 个提交；区间内返回的 250 个提交中 `fix` 116、`refactor` 38、`feat` 37、`test` 17。compare 返回的 300 个文件中，落在保留前缀的 143 个：`yudao-framework` 141、`pom.xml` 1、`yudao-dependencies` 1；该抽样集合内未见 `yudao-module-system` / `yudao-module-infra` / `yudao-module-fms` / `yudao-server` 的改动文件。
+  - 前端：最新正式 release 为 `v2026.11`，与基线标签一致；无更新 release、草稿或预发布。`master` 主干 head 为 `5a0cb8744cce`，领先基线 666 个提交；compare 返回的 300 个文件中，落在保留前缀的 163 个：`src/` 161、`package.json` 1、`pnpm-lock.yaml` 1，其中 `src/api/fms/**` 18 个。
+- **结论**：
+  1. 基线仍钉在最新正式 release 上，本次**不 bump 基线**、不跟随主干；
+  2. 主干领先量较上一轮明显扩大（后端 96 → 388 提交，前端从与基线一致 → 666 提交），但抽样集合内保留模块改动以 framework 规范整理、单测与前端 fms API 整理为主；
+  3. 未在线发现标注为安全漏洞或阻断性的修复；是否移植仍按第 3 节流程人工审阅。
+- **下次同步优先评估的具体项**：
+  - 后端 framework 中触及登录态 / 租户 / 数据权限的文件（抽样集合内 22 个），重点：`TokenAuthenticationFilter`、`YudaoWebSecurityConfigurerAdapter`、`TenantSecurityWebFilter`、`TenantFrameworkService(Impl)`、`DeptDataPermissionRule`、`OAuth2TokenCommonApi`；逐文件比对，优先核实是否有校验边界、租户判断、安全相关修复。
+  - 前端 fms 三处修复：隔离不同账号和租户的账套状态、切换账套时清理凭证旧数据、完善凭证模板编辑与分录金额处理；连同 `src/api/fms/**` 18 个文件一并比对，注意保护本项目本土化改动。
+  - framework 其余规范整理 / 补单测类改动体量较大，可攒批处理，不单独跟进。
+- **校验命令与结果**：
+  ```bash
+  python3 scripts/check-upstream.py
+  ```
+  退出码 `0`；输出摘要：后端「最新 release `v2026.11(jdk25)` —— 已是最新正式版；`master-jdk25` @ `cfd06503`，领先 388 个提交，改动 300 个文件，其中保留模块 143 个文件」；前端「最新 release `v2026.11` —— 已是最新正式版；主干新提交 `5a0cb874`」。
+- **数据口径说明**：GitHub compare API 单次最多返回 250 个提交与 300 个文件，上述保留模块文件数是该抽样内的统计值，可能偏保守，未覆盖区间内全部提交；正式移植前需按模块拉取完整 diff 复核。
 
 ## 6. 已知 backlog
 

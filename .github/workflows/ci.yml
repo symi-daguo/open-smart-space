@@ -21,6 +21,8 @@ jobs:
         run: python3 scripts/check-content-hygiene.py
       - name: Release privacy gate
         run: python3 scripts/check-release-privacy.py
+      - name: License header gate (AGPL self-owned sources)
+        run: python3 scripts/check-license-headers.py
       - name: Python syntax
         run: python3 -m py_compile scripts/*.py scripts/space-package/*.py scripts/product-3d/*.py
       - name: Shell syntax

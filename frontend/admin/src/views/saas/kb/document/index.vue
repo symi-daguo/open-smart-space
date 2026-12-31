@@ -1,3 +1,8 @@
+<!--
+  Copyright (c) 2026 安徽肆米智能科技有限公司
+  SPDX-License-Identifier: AGPL-3.0-only
+-->
+
 <template>
   <div class="kb-doc">
     <!-- 检索模式横幅：embedding 未就绪 → 关键词模式；已就绪但有旧文档未重建 → 提示重建 -->

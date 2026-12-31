@@ -50,7 +50,7 @@ cd deploy/local && bash up.sh && bash verify.sh
 ```bash
 cp deploy/.env.example deploy/prod/.env      # 填 PG_PASSWORD / REDIS_PASSWORD / SAAS_SECRET_KEY
 mkdir -p deploy/prod/certs                   # 放入 fullchain.pem / privkey.pem
-bash deploy/prod/init-db.sh                  # 幂等初始化 / 迁移（预期 241 张表）
+bash deploy/prod/init-db.sh                  # 幂等初始化 / 迁移（预期 244 张表）
 docker compose -f deploy/prod/docker-compose.yml --env-file deploy/prod/.env up -d
 bash deploy/prod/backup.sh                   # pg_dump + data 目录打包，保留期可配
 ```
@@ -61,14 +61,13 @@ bash deploy/prod/backup.sh                   # pg_dump + data 目录打包，保
 ## 生产部署检查清单
 
 1. **数据库**：PostgreSQL 18（建议启用 pgvector 扩展），新建空库并按顺序执行 `backend/sql/init/01~04*.sql`，再按文件名顺序重放
-   `backend/sql/migrations/*.sql`（幂等）；`bash deploy/prod/init-db.sh` 已完成以上两步。升级前后用 `python3 scripts/verify-schema.py` 校验一致性。1.1.8 迁移为 `crm_requirement` 增加可空 `plan_id` 并放宽 `plan_main.description` 为 `text`，无新增表，重复执行幂等。
+   `backend/sql/migrations/*.sql`（幂等）；`bash deploy/prod/init-db.sh` 已完成以上两步。升级前后用 `python3 scripts/verify-schema.py` 校验一致性。1.1.8 迁移为 `crm_requirement` 增加可空 `plan_id` 并放宽 `plan_main.description` 为 `text`；1.2.0 迁移为 `plan_main` 增加可空 `ai_ext_plan_id / ai_cover_url / ai_synced_at`（B-1 对接位），无新增表；1.2.5 迁移新增 `crm_follow_record` / `fin_receivable_plan` / `prj_change_order` 三张表并扩展客户丢单与售后设备保修字段（全库 244 张表），均幂等。v1.2.1 起生产 `application-prod.yaml` 显式配置 `logging.file.name=/app/logs/yudao-server.log`，由 `docker-compose.yml` 挂载 `./logs:/app/logs`（10MB × 7 天 / 总量 300MB 滚动，控制台仍走 json-file 50m×5），并为四个服务设置 `mem_limit`；v1.2.2 已用隔离临时环境按生产 compose 实际拉起完整四服务栈复核（241 表、HTTPS 首页 / 登录 / 品牌接口、文档与监控双层 404、日志挂载与 `LOG_FILE_IS_UNDEFINED` 0、`mem_limit` 与 json-file 50m×5 实际值，详见 `deploy/prod/README.md` 与 `docs/runtime-log-disk-audit.md`）。
 2. **配置**：使用 `deploy/prod/config/application-prod.yaml`（prod profile 包外配置）覆盖数据源、Redis / Redisson、Quartz jdbc、
    免登录白名单（`/admin-api/saas/brand/get`、`/admin-api/mp/open/**`）、上传与 3D 空间包落盘目录。
    对外站点根地址（生成演示册绝对链接用）通过 `yudao.web-url` 配置为实际域名。
 3. **密钥**：通过环境变量注入，禁止写入仓库：`PG_PASSWORD`（数据源口令）、`REDIS_PASSWORD`、`SAAS_SECRET_KEY`（api_key / HA 令牌
    落库加密；取值顺序 `-Dsaas.secret.key` → `SAAS_SECRET_KEY` → `HA_TOKEN_KEY` → `mybatis-plus.encryptor.password`）。
-   `MYBATIS_ENCRYPTOR_PASSWORD`、`API_ENCRYPT_ENABLE` / `API_ENCRYPT_REQUEST_KEY` / `API_ENCRYPT_RESPONSE_KEY`
-   的用途、fail-closed 默认值与轮换影响见 `deploy/prod/README.md`「密钥与轮换说明」，此处不再重复。
+   v1.2.2 起基础 `application.yaml` 与 `application-prod.yaml` 的 `mybatis-plus.encryptor.password` 均为 `${MYBATIS_ENCRYPTOR_PASSWORD:}`（fail-closed，不再保留上游默认口令）；本地演示栈由 `deploy/local/up.sh` 在 gitignored 的 `.env.local` 自动生成随机 `SAAS_SECRET_KEY`（旧 `.env.local` 缺键时自动补齐）。`MYBATIS_ENCRYPTOR_PASSWORD`、`API_ENCRYPT_ENABLE` / `API_ENCRYPT_REQUEST_KEY` / `API_ENCRYPT_RESPONSE_KEY` 的用途、fail-closed 默认值与轮换影响见 `deploy/prod/README.md`「密钥与轮换说明」，此处不再重复。
 4. **后端**：JDK 25 运行 `yudao-server.jar`，按内存预算设置 `-Xms/-Xmx/-XX:MaxMetaspaceSize`；建议 4 核 8G（JVM ≤ 1G），2 核 4G 可跑演示。
 5. **前端**：`frontend/admin` 执行 `pnpm build:prod` 得到 `dist-prod`，`apps/diagnosis` 构建 `dist`；`apps/promo` 为纯静态目录；
    由 nginx 托管并对 `/admin-api/` 反向代理（模板已含 SPA 回退、`/diagnosis/` 与 `/promo/` 子路径、gzip、静态缓存）。
@@ -78,6 +77,10 @@ bash deploy/prod/backup.sh                   # pg_dump + data 目录打包，保
 8. **备份**：`bash deploy/prod/backup.sh` 每日定时执行（`pg_dump` + `data/` 打包，自动清理过期备份），备份文件权限 600 并同步异地；
    恢复演练在临时容器 / 临时库 / 独立端口 / 独立卷上进行（校验 241 张表与核心查询、事后清理），步骤见 `deploy/prod/README.md`「隔离恢复演练」，不要直接在生产库上演练。
 9. **监控**：关注后端 ERROR 日志、JVM 内存、磁盘占用与容器存活（`docker compose ... ps` 健康检查）；升级后跑一遍 `scripts/verify-schema.py`。
+10. **可选：A 侧 AI 工作台对接位（v1.2.0 B-1，v1.2.3 对接口径）**：默认关闭，不配置时方案页不显示「AI 生成」，其余功能不变。需要开启时在 `deploy/prod/.env` 填写 `AISERVICE_BASE_URL`（A 的 API 地址）、`AISERVICE_API_KEY`（A 的服务账号机器 Key/JWT，建议具备 `order:write`、`content:generate`、`content:read`）、可选 `AISERVICE_WEB_BASE_URL`（A 的 Web 地址，用于跳转查看方案）；`docker-compose.yml` 已透传这三个变量。B 侧只通过 HTTP 调 A 的 `orders/intake` → `orders/{id}/draft-plan`，结果回填 `plan_main.ai_ext_plan_id / ai_cover_url / ai_synced_at`，不写回 A 数据库；验证联通性可调用 `GET /admin-api/saas/plan/ai/status`（需 `saas:plan:query`）确认 `enabled=true`。
+    - **A 侧契约边界（只读核对）**：A `POST /api/orders/intake` 的 `source` 为自由字符串、无枚举白名单，非空即建档，B 的 `source=oss` 可正常建档；A `draft-plan` 同步返回 `orderId / planId / status / deduped`，`status=ready` 口径一致（生成中返回 `generating`、B 不落库可重试不重复出方案；A 出稿同步等待 LLM，默认 60s 超时可按需调大 `AISERVICE_TIMEOUT_SECONDS`）。A 草稿（未发布）没有公开封面 URL（`GET /api/plans/{id}` 无 `coverUrl`、页面为纯文本结构、分享侧草稿 404），因此 B 的 `plan_main.ai_cover_url` 为空属正常，管理端结果对话框仅在存在封面时渲染图片、无破图。`aiWebUrl`（`{AISERVICE_WEB_BASE_URL}/plan?id=<id>&source=oss`）指向 A 的**工作台内部路由**，需要 A 登录态与对应权限，不是客户公开分享链接（`source` 参数当前被 A 忽略、无害）；如需客户查看，应在 A 发布方案后使用其分享链接。
+
+11. **生产日志滚动与反向代理端口（v1.2.3）**：`logback-spring.xml` 的 `maxFileSize / maxHistory / totalSizeCap` 支持 `LOG_ROLLING_MAX_FILE_SIZE` / `LOG_ROLLING_MAX_HISTORY` / `LOG_ROLLING_TOTAL_SIZE_CAP` 环境变量覆盖，**默认严格保持 10MB / 7 天 / 300MB**；`deploy/.env.example` 已给出注释示例，`docker-compose.yml` 仅在显式设置时透传。`nginx.prod.conf.template` 按 `HTTPS_PORT`（compose 透传，默认 443）生成 HTTP→HTTPS 301 的 `Location`：非标端口保留 `:端口`，标准 443 不输出 `:443`。正式证书的签发、续期、替换与权限检查步骤见 `deploy/prod/README.md`「正式 HTTPS 证书」一节（自签证书仅用于内网/隔离测试，不用于正式上线）。
 
 ## 本地离线 ASR（对接 digital-human-corpus）
 

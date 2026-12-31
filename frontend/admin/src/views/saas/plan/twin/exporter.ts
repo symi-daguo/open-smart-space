@@ -1,3 +1,8 @@
+/*
+ * Copyright (c) 2026 安徽肆米智能科技有限公司
+ * SPDX-License-Identifier: AGPL-3.0-only
+ */
+
 /**
  * 程序化户型 → GLB 模型导出（three 自带 GLTFExporter，MIT，随 three 一起分发）
  *

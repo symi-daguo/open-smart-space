@@ -1,3 +1,8 @@
+/*
+ * Copyright (c) 2026 安徽肆米智能科技有限公司
+ * SPDX-License-Identifier: AGPL-3.0-only
+ */
+
 package cn.iocoder.yudao.module.saas.service.agent.mcp;
 
 import cn.hutool.core.util.StrUtil;
@@ -76,7 +81,7 @@ public class AgentMcpService {
     @Value("${saas.agent.mcp.server-name:open-smart-space}")
     private String serverName;
 
-    @Value("${saas.agent.mcp.server-version:1.1.8}")
+    @Value("${saas.agent.mcp.server-version:1.2.5}")
     private String serverVersion;
 
     @Resource

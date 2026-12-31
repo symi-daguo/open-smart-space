@@ -198,50 +198,50 @@ export default defineComponent({
       return path
     })
 
-      // 品牌配色：el-menu 的 background-color/text-color 是 prop，
-      // 传 CSS 变量字符串时组件内部无法解析（会回退成默认深色），
-      // 所以这里给实际色值 —— 但必须从 var.css 实时读，不能写死。
-      //
-      // 写死过一次的教训：这里原本是 '#ffffff' 字面量，
-      // 切深色主题后侧边栏还是白底，菜单文字跟着主题变成浅色，浅字压白底；
-      // 侧边栏底部没有菜单项的那一段更是直接露出一整块白。
-      // CSS 变量在 .dark 下已经改过，但 computed 不会自己重算，
-      // 所以下面每个 computed 里都显式 void 一下 getIsDark 建立依赖。
-      const readCssVar = (name: string, fallback: string) => {
-        if (typeof window === 'undefined') return fallback
-        const value = getComputedStyle(document.documentElement).getPropertyValue(name).trim()
-        return value || fallback
-      }
+    // 品牌配色：el-menu 的 background-color/text-color 是 prop，
+    // 传 CSS 变量字符串时组件内部无法解析（会回退成默认深色），
+    // 所以这里给实际色值 —— 但必须从 var.css 实时读，不能写死。
+    //
+    // 写死过一次的教训：这里原本是 '#ffffff' 字面量，
+    // 切深色主题后侧边栏还是白底，菜单文字跟着主题变成浅色，浅字压白底；
+    // 侧边栏底部没有菜单项的那一段更是直接露出一整块白。
+    // CSS 变量在 .dark 下已经改过，但 computed 不会自己重算，
+    // 所以下面每个 computed 里都显式 void 一下 getIsDark 建立依赖。
+    const readCssVar = (name: string, fallback: string) => {
+      if (typeof window === 'undefined') return fallback
+      const value = getComputedStyle(document.documentElement).getPropertyValue(name).trim()
+      return value || fallback
+    }
 
-      // 主题色变化后需要重新读取 CSS 变量；readCssVar 本身不是响应式的，
-      // 因此显式读取 theme 中与菜单相关的字段，建立响应式依赖，保证选色即时生效。
-      const trackMenuTheme = () => {
-        void appStore.getTheme.leftMenuBgColor
-        void appStore.getTheme.leftMenuBgLightColor
-        void appStore.getTheme.leftMenuBgActiveColor
-        void appStore.getTheme.leftMenuTextColor
-        void appStore.getTheme.leftMenuTextActiveColor
-      }
+    // 主题色变化后需要重新读取 CSS 变量；readCssVar 本身不是响应式的，
+    // 因此显式读取 theme 中与菜单相关的字段，建立响应式依赖，保证选色即时生效。
+    const trackMenuTheme = () => {
+      void appStore.getTheme.leftMenuBgColor
+      void appStore.getTheme.leftMenuBgLightColor
+      void appStore.getTheme.leftMenuBgActiveColor
+      void appStore.getTheme.leftMenuTextColor
+      void appStore.getTheme.leftMenuTextActiveColor
+    }
 
-      const menuBgColor = computed(() => {
-        void appStore.getIsDark
-        trackMenuTheme()
-        return props.theme === 'header' ? '#1c1b2e' : readCssVar('--left-menu-bg-color', '#ffffff')
-      })
+    const menuBgColor = computed(() => {
+      void appStore.getIsDark
+      trackMenuTheme()
+      return props.theme === 'header' ? '#1c1b2e' : readCssVar('--left-menu-bg-color', '#ffffff')
+    })
 
-      const menuTextColor = computed(() => {
-        void appStore.getIsDark
-        trackMenuTheme()
-        return props.theme === 'header' ? '#e6ebf5' : readCssVar('--left-menu-text-color', '#4a4a5c')
-      })
+    const menuTextColor = computed(() => {
+      void appStore.getIsDark
+      trackMenuTheme()
+      return props.theme === 'header' ? '#e6ebf5' : readCssVar('--left-menu-text-color', '#4a4a5c')
+    })
 
-      const menuActiveTextColor = computed(() => {
-        void appStore.getIsDark
-        trackMenuTheme()
-        return props.theme === 'header'
-          ? 'var(--top-header-text-color)'
-          : readCssVar('--left-menu-text-active-color', '#2157ac')
-      })
+    const menuActiveTextColor = computed(() => {
+      void appStore.getIsDark
+      trackMenuTheme()
+      return props.theme === 'header'
+        ? 'var(--top-header-text-color)'
+        : readCssVar('--left-menu-text-active-color', '#2157ac')
+    })
 
     const getFirstChildPath = (
       route: AppRouteRecordRaw,
@@ -424,17 +424,14 @@ export default defineComponent({
 
     // 进入某分组路由时自动展开对应分组；用户手动折叠过的同一路由不再反弹弹开
     const autoExpandGroup = (path: string) => {
-      if (
-        unref(menuMode) !== 'vertical' ||
-        props.rootOnly ||
-        props.split ||
-        unref(collapse)
-      ) {
+      if (unref(menuMode) !== 'vertical' || props.rootOnly || props.split || unref(collapse)) {
         return
       }
       // 路由变化时清除其他路由的抑制记录，保证稍后重新进入该分组会再次自动展开
       const prunedSuppressed = Object.fromEntries(
-        Object.entries(suppressedGroupPaths.value).filter(([, suppressedPath]) => suppressedPath === path)
+        Object.entries(suppressedGroupPaths.value).filter(
+          ([, suppressedPath]) => suppressedPath === path
+        )
       )
       if (Object.keys(prunedSuppressed).length !== Object.keys(suppressedGroupPaths.value).length) {
         suppressedGroupPaths.value = prunedSuppressed
@@ -522,16 +519,96 @@ export default defineComponent({
       horizontalOverflowOpened.value = true
     }
 
+    // 子菜单标题 / 菜单项可访问性补强：Element Plus 垂直菜单的标题是普通 div，
+    // 没有 role / tabindex / aria-expanded，纯键盘无法展开多级菜单。渲染后统一补齐属性、
+    // 绑定 Enter/Space（及左右方向键）操作，并用 MutationObserver 同步展开态。
+    let a11ySeq = 0
+    let a11yPending = false
+    let a11yObserver: MutationObserver | undefined
+    const syncMenuA11y = () => {
+      const wrapper = unref(menuWrapRef)
+      if (!wrapper) return
+      wrapper.querySelectorAll('.el-sub-menu').forEach((node) => {
+        const li = node as HTMLElement
+        const title = li.querySelector(':scope > .el-sub-menu__title') as HTMLElement | null
+        const list = li.querySelector(':scope > .el-menu--inline') as HTMLElement | null
+        if (!title) return
+        if (!title.dataset.a11yId) title.dataset.a11yId = `v-menu-submenu-${++a11ySeq}`
+        if (!title.hasAttribute('tabindex')) title.setAttribute('tabindex', '0')
+        title.setAttribute('role', 'button')
+        title.setAttribute('aria-expanded', li.classList.contains('is-opened') ? 'true' : 'false')
+        if (list) {
+          if (!list.id) list.id = `${title.dataset.a11yId}-list`
+          title.setAttribute('aria-controls', list.id)
+        }
+        if (!title.dataset.a11yBound) {
+          title.dataset.a11yBound = '1'
+          title.addEventListener('keydown', (event) => {
+            if (event.key === 'Enter' || event.key === ' ') {
+              event.preventDefault()
+              event.stopPropagation()
+              title.click()
+            } else if (event.key === 'ArrowRight' && !li.classList.contains('is-opened')) {
+              event.preventDefault()
+              title.click()
+            } else if (event.key === 'ArrowLeft' && li.classList.contains('is-opened')) {
+              event.preventDefault()
+              title.click()
+            }
+          })
+        }
+      })
+      wrapper.querySelectorAll('.el-menu-item').forEach((node) => {
+        const item = node as HTMLElement
+        if (item.getAttribute('tabindex') !== '0') item.setAttribute('tabindex', '0')
+        if (item.classList.contains('is-active')) item.setAttribute('aria-current', 'page')
+        else if (item.hasAttribute('aria-current')) item.removeAttribute('aria-current')
+        if (!item.dataset.a11yBound) {
+          item.dataset.a11yBound = '1'
+          item.addEventListener('keydown', (event) => {
+            if (event.key === 'Enter' || event.key === ' ') {
+              event.preventDefault()
+              event.stopPropagation()
+              item.click()
+            }
+          })
+        }
+      })
+    }
+    const scheduleSyncMenuA11y = () => {
+      if (a11yPending) return
+      a11yPending = true
+      queueMicrotask(() => {
+        a11yPending = false
+        syncMenuA11y()
+      })
+    }
+
     onMounted(() => {
       const wrapper = unref(menuWrapRef)
       wrapper?.addEventListener('click', openHorizontalOverflowMenu, true)
       wrapper?.addEventListener('mouseover', openHorizontalOverflowMenu, true)
+      nextTick(() => {
+        syncMenuA11y()
+        const nav = unref(menuWrapRef)
+        if (nav && typeof MutationObserver !== 'undefined') {
+          a11yObserver = new MutationObserver(scheduleSyncMenuA11y)
+          a11yObserver.observe(nav, {
+            childList: true,
+            subtree: true,
+            attributes: true,
+            attributeFilter: ['class']
+          })
+        }
+      })
     })
 
     onBeforeUnmount(() => {
       const wrapper = unref(menuWrapRef)
       wrapper?.removeEventListener('click', openHorizontalOverflowMenu, true)
       wrapper?.removeEventListener('mouseover', openHorizontalOverflowMenu, true)
+      a11yObserver?.disconnect()
+      a11yObserver = undefined
     })
 
     const menuSelect = (index: string) => {
@@ -539,9 +616,16 @@ export default defineComponent({
       if (props.menuSelect) {
         props.menuSelect(index)
       }
+      // 移动端抽屉在选定页面后自动收起，避免菜单一直盖住内容区（需再点遮罩才能看到页面）
+      const closeMobileDrawer = () => {
+        if (appStore.getMobile && !appStore.getCollapse) {
+          appStore.setCollapse(true)
+        }
+      }
       // 自定义事件
       if (isUrl(index)) {
         window.open(index)
+        closeMobileDrawer()
       } else {
         const routeInfo = props.rootOnly
           ? getRootMenuRoute(permissionStore.getRouters, index)
@@ -549,6 +633,7 @@ export default defineComponent({
         const link = routeInfo?.route.meta?.link
         if (typeof link === 'string') {
           window.open(link)
+          closeMobileDrawer()
           return
         }
         const targetPath =
@@ -565,9 +650,11 @@ export default defineComponent({
             targetRouteInfo?.route.name
           )
           if (resolve(targetLocation).fullPath === unref(currentRoute).fullPath) {
+            closeMobileDrawer()
             return
           }
           push(targetLocation)
+          closeMobileDrawer()
         }
       }
     }
@@ -619,6 +706,10 @@ export default defineComponent({
               const nodes: any[] = []
               // 侧栏整体折叠时不渲染分组标题，保持图标平铺（子菜单 hover 弹出由 ElMenu 负责）
               const sidebarCollapsed = unref(collapse)
+              // 未归组路由（首页）固定置顶渲染，不再落到四个分组之后
+              if (grouped.ungrouped.length) {
+                nodes.push(renderMenuItem(grouped.ungrouped))
+              }
               grouped.grouped.forEach(({ group, routes }) => {
                 if (sidebarCollapsed) {
                   nodes.push(renderMenuItem(routes))
@@ -636,7 +727,6 @@ export default defineComponent({
                         aria-controls={groupListId}
                         onClick={() => toggleGroup(group.key)}
                       >
-                        <Icon icon={group.icon} class="v-menu-group__icon" />
                         <span class="v-menu-group__label">{group.title}</span>
                         <Icon
                           icon={isCollapsed ? 'ep:arrow-down' : 'ep:arrow-up'}
@@ -650,9 +740,6 @@ export default defineComponent({
                   </li>
                 )
               })
-              if (grouped.ungrouped.length) {
-                nodes.push(renderMenuItem(grouped.ungrouped))
-              }
               return nodes
             }
           }}
@@ -806,12 +893,11 @@ $prefix-cls: #{$namespace}-menu;
       }
     }
 
-    // 设置子菜单悬停的高亮和背景色
+    // 悬停只负责文字色，底色由垂直侧栏块按层级分别给（平铺子菜单不再整块变灰）
     .#{$elNamespace}-sub-menu__title,
     .#{$elNamespace}-menu-item {
       &:hover {
         color: var(--left-menu-text-active-color) !important;
-        background-color: var(--left-menu-bg-color) !important;
       }
     }
 
@@ -827,14 +913,6 @@ $prefix-cls: #{$namespace}-menu;
 
     .#{$elNamespace}-menu-item.is-active {
       position: relative;
-    }
-
-    // 设置子菜单的背景颜色
-    .#{$elNamespace}-menu {
-      .#{$elNamespace}-sub-menu__title,
-      .#{$elNamespace}-menu-item:not(.is-active) {
-        background-color: var(--left-menu-bg-light-color) !important;
-      }
     }
   }
 
@@ -938,34 +1016,50 @@ $prefix-cls: #{$namespace}-menu;
 
 // 分组子菜单列表：等价于 ElMenuItemGroup 内部 ul，显式去掉浏览器默认列表样式
 .v-menu-group__list {
-  list-style: none;
-  margin: 0;
   padding-left: 0;
+  margin: 0;
+  list-style: none;
 }
 
-// 导航分组标题：可点击折叠 / 展开，行高与图标尺寸统一
+// 分组容器：纯块级分组，不再继承 Element Plus 的 ul 列表语义样式
+.v-menu-group {
+  padding: 0;
+  margin: 0;
+  list-style: none;
+}
+
+// 分组之间 / 首页与首个分组之间加细分隔线，层级从「栏目小标题」开始
+.el-menu-item + .v-menu-group,
+.v-menu-group + .v-menu-group {
+  padding-top: 8px;
+  margin-top: 8px;
+  border-top: 1px solid var(--border-subtle);
+}
+
+// 导航分组标题：栏目小标题（12px / 600 / 次要色，无图标，与带图标的一级菜单明显区分）
+.v-menu-group > .el-menu-item-group__title {
+  padding: 0 !important;
+  line-height: normal;
+}
+
 .v-menu-group__title {
   display: flex;
-  align-items: center;
   width: 100%;
-  gap: 8px;
-  height: 38px;
-  padding: 0 12px;
-  background: transparent;
-  border: none;
-  cursor: pointer;
-  color: var(--symi-muted, var(--left-menu-text-color));
+  height: 30px;
+  // 左缘 24px 与一级菜单图标左缘对齐（8px 行外边距 + 16px 基础内距）
+  padding: 0 20px 0 24px;
   font-size: 12px;
   font-weight: 600;
-  letter-spacing: 0.02em;
+  letter-spacing: 0.06em;
+  color: var(--text-secondary);
   text-align: left;
-
-  .v-menu-group__icon {
-    flex: none;
-    width: 16px;
-    height: 16px;
-    font-size: 16px;
-  }
+  cursor: pointer;
+  background: transparent;
+  border: none;
+  border-radius: 6px;
+  transition: color var(--transition-time-02);
+  align-items: center;
+  gap: 6px;
 
   .v-menu-group__label {
     flex: 1;
@@ -976,19 +1070,25 @@ $prefix-cls: #{$namespace}-menu;
 
   .v-menu-group__arrow {
     flex: none;
-    width: 14px;
-    height: 14px;
-    font-size: 14px;
-    opacity: 0.7;
+    width: 12px;
+    height: 12px;
+    font-size: 12px;
+    opacity: 0.6;
   }
 
   &:hover {
-    color: var(--left-menu-text-active-color);
+    color: var(--text-primary);
+  }
+
+  &:focus-visible {
+    outline: 2px solid var(--brand-primary);
+    outline-offset: -2px;
   }
 }
 
 // 二级菜单标题：46px 标题行 + 主色圆点
-.#{$prefix-cls}__secondary-title {  height: 46px;
+.#{$prefix-cls}__secondary-title {
+  height: 46px;
   padding: 0 18px;
   overflow: hidden;
   font-size: 13px;
@@ -1032,111 +1132,176 @@ $prefix-cls: #{$namespace}-menu;
   display: block;
 }
 
-// 菜单 pill 外观：
-// 用伪元素在菜单项内侧绘制圆角底色，菜单项宽度、内边距与点击区域不受 pill 影响；
-// 颜色全部取自菜单 / 头部主题变量，已保存的自定义主题继续生效
-// 密度（可见 44px、间距 3px 10px）：行高 50px、pill 上下内缩 3px，点击区域仍为整行 50px
+// 垂直侧栏（白底）层级规范：
+//   分组标题 = 栏目小标题：12px / 600 / 次要色 / 无图标，左对齐 20px；
+//   一级菜单 = 44px 行，18px 图标 + 14px 标签，左内距 16px（加上 8px 行外边距图标落在 24px）；
+//   二级及以下 = 38px 行 / 13px 标签、隐藏图标，缩进由 Element Plus 的 --el-menu-level 公式逐级 +24px；
+//   只有真正命中的页面项铺主色浅底 + 左侧 3px 指示条，父级子菜单只加粗着色，避免父子同时高亮。
 .#{$prefix-cls}.#{$prefix-cls}__vertical {
   :deep(.#{$elNamespace}-menu) {
-    --el-menu-item-height: 50px;
-    --el-menu-sub-item-height: 50px;
+    --el-menu-base-level-padding: 16px;
+    --el-menu-level-padding: 24px;
+    --el-menu-item-height: 44px;
+    --el-menu-sub-item-height: 38px;
+    --el-menu-item-font-size: 14px;
 
     .#{$elNamespace}-sub-menu__title,
     .#{$elNamespace}-menu-item {
       position: relative;
-      isolation: isolate;
+      height: var(--el-menu-item-height);
+      padding-right: 12px;
+      margin: 2px 8px;
+      font-size: 14px;
+      line-height: var(--el-menu-item-height);
+      color: var(--left-menu-text-color) !important;
+      background-color: transparent !important;
+      border-radius: 10px;
+      transition:
+        background-color var(--transition-time-02),
+        color var(--transition-time-02);
 
-      &,
-      &:hover,
-      &.is-active,
-      &.is-active:hover {
-        background-color: transparent !important;
+      &:hover {
+        color: var(--left-menu-text-active-color) !important;
+        background-color: var(--left-menu-bg-light-color) !important;
+      }
+
+      &:focus-visible {
+        outline: 2px solid var(--brand-primary);
+        outline-offset: -2px;
+      }
+    }
+
+    // 一级图标 18px、与标签间距 8px（覆盖 EP 默认 24px 图标槽 + 5px 边距）
+    .#{$elNamespace}-sub-menu__title > .#{$namespace}-icon,
+    .#{$elNamespace}-menu-item > .#{$namespace}-icon {
+      flex: none;
+      width: 18px;
+      height: 18px;
+      margin-right: 8px;
+      font-size: 18px !important;
+    }
+
+    .#{$elNamespace}-sub-menu__icon-arrow {
+      right: 12px;
+      font-size: 12px;
+      color: var(--text-placeholder);
+    }
+
+    // 父级子菜单：当前路径经过时只加粗 + 主色文字，不铺底色
+    .#{$elNamespace}-sub-menu.is-active > .#{$elNamespace}-sub-menu__title,
+    .#{$elNamespace}-sub-menu.is-opened > .#{$elNamespace}-sub-menu__title {
+      font-weight: 600;
+      color: var(--left-menu-text-active-color) !important;
+    }
+
+    .#{$elNamespace}-sub-menu.is-active
+      > .#{$elNamespace}-sub-menu__title
+      .#{$elNamespace}-sub-menu__icon-arrow {
+      color: var(--left-menu-text-active-color);
+    }
+
+    // 真正命中的页面项：主色浅底 + 左侧指示条
+    .#{$elNamespace}-menu-item.is-active {
+      font-weight: 600;
+      color: var(--left-menu-text-active-color) !important;
+      background-color: var(--left-menu-bg-active-color) !important;
+
+      &:hover {
+        background-color: var(--left-menu-bg-active-color) !important;
       }
 
       &::before {
         position: absolute;
-        z-index: -1;
-        border-radius: 10px;
+        top: 50%;
+        left: 5px;
+        width: 3px;
+        height: 18px;
+        background-color: var(--left-menu-text-active-color);
+        border-radius: 3px;
         content: '';
-        transition: background-color var(--transition-time-02);
-        inset: 3px 10px;
-      }
-
-      &:hover::before {
-        background-color: color-mix(in srgb, var(--left-menu-text-active-color) 10%, transparent);
+        transform: translateY(-50%);
       }
     }
 
-    .#{$elNamespace}-menu-item.is-active {
-      font-weight: 600;
-
-      &::before {
-        background-color: var(--left-menu-bg-active-color);
-      }
-    }
-
-    // 内联子菜单区域保留浅色底；子项 44px 行加 6px 间距，pill 不再上下内缩，避免与间距叠加
+    // 二级及以下：不再整块灰底，缩进逐级递增（EP 按 --el-menu-level 计算），隐藏图标、字号降一档
     .#{$elNamespace}-menu--inline {
-      --el-menu-item-height: 44px;
-      --el-menu-sub-item-height: 44px;
+      padding: 0;
 
-      display: flex;
-      flex-direction: column;
-      gap: 6px;
-      padding-top: 6px;
-      background-color: var(--left-menu-bg-light-color) !important;
-
-      // 展开动画的 max-height 取不含 padding 的内容高度，过渡期间按 content-box 计算，避免末尾跳动
-      &.#{$elNamespace}-collapse-transition-enter-active {
-        box-sizing: content-box;
+      .#{$elNamespace}-sub-menu__title,
+      .#{$elNamespace}-menu-item {
+        height: var(--el-menu-sub-item-height);
+        padding-right: 10px;
+        margin: 1px 8px;
+        font-size: 13px;
+        line-height: var(--el-menu-sub-item-height);
+        border-radius: 8px;
       }
 
-      .#{$elNamespace}-sub-menu__title::before,
-      .#{$elNamespace}-menu-item::before {
-        inset: 0 10px;
+      .#{$elNamespace}-sub-menu__title > .#{$namespace}-icon,
+      .#{$elNamespace}-menu-item > .#{$namespace}-icon {
+        display: none;
+      }
+
+      .#{$elNamespace}-sub-menu__icon-arrow {
+        right: 10px;
+      }
+
+      .#{$elNamespace}-menu-item.is-active::before {
+        left: 4px;
+        height: 14px;
+      }
+
+      // 三级及以下再降一档字号与行高，层级不再只靠缩进表达
+      .#{$elNamespace}-menu--inline {
+        .#{$elNamespace}-sub-menu__title,
+        .#{$elNamespace}-menu-item {
+          height: 34px;
+          font-size: 12px;
+          line-height: 34px;
+        }
       }
     }
   }
 
   // 一级菜单上下留白（上游 .el-menu padding 8px 0），内联子菜单不加
   :deep(.#{$elNamespace}-menu--vertical) {
-    padding-top: 8px;
-    padding-bottom: 8px;
+    padding-top: 6px;
+    padding-bottom: 12px;
   }
 
-  // 折叠态：一级项图标居中、显示 48px pill（72px 宽 - 2 × 12px），选中沿用收起选中色
+  // 折叠态：一级项图标居中、48×46 命中块，选中沿用收起选中色
   :deep(.#{$elNamespace}-menu--collapse) {
     & > .#{$elNamespace}-menu-item,
-    & > .#{$elNamespace}-menu-item .#{$elNamespace}-menu-tooltip__trigger,
     & > .#{$elNamespace}-sub-menu > .#{$elNamespace}-sub-menu__title {
+      height: 46px;
       padding: 0 !important;
+      margin: 3px 8px;
+      line-height: 46px;
       justify-content: center;
     }
 
-    & > .#{$elNamespace}-menu-item::before,
-    & > .#{$elNamespace}-sub-menu > .#{$elNamespace}-sub-menu__title::before {
-      inset: 3px 12px;
-    }
-
-    & > .is-active {
-      background-color: transparent !important;
-    }
-
-    & > .#{$elNamespace}-menu-item.is-active::before,
-    & > .#{$elNamespace}-sub-menu.is-active > .#{$elNamespace}-sub-menu__title::before {
-      background-color: var(--left-menu-collapse-bg-active-color);
-    }
-
-    // 图标 22px，需覆盖 Icon 的内联字号
-    .#{$namespace}-icon {
-      flex: none;
+    & > .#{$elNamespace}-menu-item > .#{$namespace}-icon,
+    & > .#{$elNamespace}-sub-menu > .#{$elNamespace}-sub-menu__title > .#{$namespace}-icon {
       width: 22px;
       height: 22px;
+      margin-right: 0;
       font-size: 22px !important;
+    }
 
-      .iconify {
-        font-size: 22px !important;
-      }
+    &
+      > .#{$elNamespace}-sub-menu
+      > .#{$elNamespace}-sub-menu__title
+      .#{$elNamespace}-sub-menu__icon-arrow {
+      display: none;
+    }
+
+    & > .#{$elNamespace}-menu-item.is-active::before {
+      display: none;
+    }
+
+    & > .#{$elNamespace}-menu-item.is-active,
+    & > .#{$elNamespace}-sub-menu.is-active > .#{$elNamespace}-sub-menu__title {
+      background-color: var(--left-menu-bg-active-color) !important;
     }
   }
 }

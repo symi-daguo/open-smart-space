@@ -1,3 +1,8 @@
+/*
+ * Copyright (c) 2026 安徽肆米智能科技有限公司
+ * SPDX-License-Identifier: AGPL-3.0-only
+ */
+
 /**
  * 能力分档（L0–L3）：同一套代码，运行时决定用哪一档，而不是「有 WebGL 就硬上 three.js」。
  *

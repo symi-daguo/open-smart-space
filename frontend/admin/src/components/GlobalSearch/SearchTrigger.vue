@@ -6,13 +6,8 @@ defineProps<{ color?: string }>()
 </script>
 
 <template>
-  <button
-    type="button"
-    class="gs-trigger"
-    :aria-label="'搜索'"
-    @click="openGlobalSearch"
-  >
-    <Icon icon="ep:search" :color="color" />
+  <button type="button" class="gs-trigger" :aria-label="'搜索'" @click="openGlobalSearch">
+    <Icon icon="ep:search" :color="color" :size="18" />
   </button>
 </template>
 

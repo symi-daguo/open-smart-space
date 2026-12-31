@@ -1,3 +1,8 @@
+<!--
+  Copyright (c) 2026 安徽肆米智能科技有限公司
+  SPDX-License-Identifier: AGPL-3.0-only
+-->
+
 <template>
   <!-- 只读设备信息：分享页关掉设备控制、或点位本身没有可控能力时用它 -->
   <div class="dil">

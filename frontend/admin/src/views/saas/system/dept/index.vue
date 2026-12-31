@@ -1,3 +1,8 @@
+<!--
+  Copyright (c) 2026 安徽肆米智能科技有限公司
+  SPDX-License-Identifier: AGPL-3.0-only
+-->
+
 <template>
   <div class="org-page">
     <!-- 顶部四个指标：部门数 / 员工数 / 未分配部门人数 / 我的数据范围 -->

@@ -1,3 +1,8 @@
+<!--
+  Copyright (c) 2026 安徽肆米智能科技有限公司
+  SPDX-License-Identifier: AGPL-3.0-only
+-->
+
 <template>
   <aside class="tw-insp" role="dialog" aria-modal="false" :aria-label="`${itemName} 设备详情`">
     <header class="tw-insp__head">

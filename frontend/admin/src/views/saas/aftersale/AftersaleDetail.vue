@@ -1,3 +1,8 @@
+<!--
+  Copyright (c) 2026 安徽肆米智能科技有限公司
+  SPDX-License-Identifier: AGPL-3.0-only
+-->
+
 <template>
   <el-drawer v-model="visible" :size="'700px'" :with-header="false" append-to-body>
     <div class="detail" v-loading="loading">
@@ -19,6 +24,7 @@
                 紧急
               </el-tag>
               <el-tag v-if="detail.isFree" type="success" effect="plain" round>保修免费</el-tag>
+              <el-tag v-if="detail.isSecondVisit" type="warning" effect="plain" round>二次上门</el-tag>
             </div>
           </div>
           <el-button class="close-btn" link @click="visible = false">
@@ -41,6 +47,11 @@
           <el-descriptions-item label="关联项目">
             {{ detail.projectId ? '#' + detail.projectId : '无（独立售后）' }}
           </el-descriptions-item>
+          <el-descriptions-item label="设备型号">{{ detail.deviceModel || '—' }}</el-descriptions-item>
+          <el-descriptions-item label="设备序列号">{{ detail.sn || '—' }}</el-descriptions-item>
+          <el-descriptions-item label="安装位置">{{ detail.installLocation || '—' }}</el-descriptions-item>
+          <el-descriptions-item label="保修截止">{{ detail.warrantyEndDate || '—' }}</el-descriptions-item>
+          <el-descriptions-item label="二次上门">{{ detail.isSecondVisit ? '是' : '否' }}</el-descriptions-item>
         </el-descriptions>
 
         <div class="block">

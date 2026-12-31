@@ -1,3 +1,8 @@
+/*
+ * Copyright (c) 2026 安徽肆米智能科技有限公司
+ * SPDX-License-Identifier: AGPL-3.0-only
+ */
+
 import request from '@/config/axios'
 
 /** 客户状态：1 资源客户 2 意向客户 3 签约客户 4 流失 */
@@ -13,6 +18,31 @@ export const CUSTOMER_POOL_STATUS = {
   1: { label: '私海', type: 'success' as const },
   2: { label: '公海', type: 'info' as const }
 }
+
+/** 跟进方式：phone 电话 / wechat 微信 / visit 到店/上门 / other 其他 */
+export const FOLLOW_TYPE = {
+  phone: { label: '电话' },
+  wechat: { label: '微信' },
+  visit: { label: '到店/上门' },
+  other: { label: '其他' }
+} as const
+
+/** 丢单/流失原因：price 价格 / competitor 竞品 / budget 预算 / delay 拖延 / no_need 无需求 / other 其他 */
+export const LOST_REASON = {
+  price: { label: '价格' },
+  competitor: { label: '竞品' },
+  budget: { label: '预算不足' },
+  delay: { label: '拖延犹豫' },
+  no_need: { label: '无需求' },
+  other: { label: '其他' }
+} as const
+
+/** 跟进方式 / 丢单原因的中文兜底（未知编码显示「其他」） */
+export const followTypeLabel = (code?: string) =>
+  (code && FOLLOW_TYPE[code as keyof typeof FOLLOW_TYPE]?.label) || '其他'
+
+export const lostReasonLabel = (code?: string) =>
+  (code && LOST_REASON[code as keyof typeof LOST_REASON]?.label) || '其他'
 
 export interface CustomerVO {
   id?: number
@@ -37,6 +67,12 @@ export interface CustomerVO {
   demand?: string
   remark?: string
   nextFollowTime?: string
+  /** 丢单/流失原因编码 */
+  lostReason?: string
+  /** 丢单补充说明 */
+  lostNote?: string
+  /** 标记流失时间 */
+  lostTime?: string
   createTime?: string
   // 客户池
   poolStatus?: number
@@ -568,4 +604,61 @@ export interface CustomerOverviewVO {
 
 export const getCustomerOverview = async (id: number): Promise<CustomerOverviewVO> => {
   return await request.get({ url: '/saas/customer/overview?id=' + id })
+}
+
+// ==================== 跟进记录 / 丢单原因 ====================
+
+/** 客户跟进记录 */
+export interface FollowRecordVO {
+  id?: number
+  customerId?: number
+  receptionId?: number
+  followType?: string
+  content?: string
+  nextFollowTime?: string
+  ownerId?: number
+  ownerName?: string
+  createTime?: string
+}
+
+/** 丢单原因统计项 */
+export interface LostReasonStatVO {
+  reason: string
+  count: number
+}
+
+/** 某客户的跟进记录（跟进时间倒序） */
+export const getFollowRecordList = async (customerId: number): Promise<FollowRecordVO[]> => {
+  return await request.get({ url: '/saas/customer/follow/list', params: { customerId } })
+}
+
+/** 新增跟进记录；成功后后端会回填客户最近/下次跟进时间 */
+export const createFollowRecord = async (data: {
+  customerId: number
+  receptionId?: number
+  followType?: string
+  content: string
+  nextFollowTime?: string
+}) => {
+  return await request.post({ url: '/saas/customer/follow/create', data })
+}
+
+/** 删除跟进记录（逻辑删除） */
+export const deleteFollowRecord = async (id: number) => {
+  return await request.delete({ url: '/saas/customer/follow/delete?id=' + id })
+}
+
+/** 标记流失（丢单）：reason 为枚举编码，note 为补充说明 */
+export const loseCustomer = async (data: { id: number; lostReason: string; lostNote?: string }) => {
+  return await request.post({ url: '/saas/customer/lose', data })
+}
+
+/** 丢单原因分布统计（仅流失客户） */
+export const getLostReasonStat = async (): Promise<LostReasonStatVO[]> => {
+  return await request.get({ url: '/saas/customer/lose/stat' })
+}
+
+/** 超期未跟进客户（next_follow_time 早于当前且未流失，按下次跟进时间升序） */
+export const getOverdueCustomers = async (limit = 5): Promise<CustomerVO[]> => {
+  return await request.get({ url: '/saas/customer/follow/overdue', params: { limit } })
 }

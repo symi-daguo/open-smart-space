@@ -1,3 +1,8 @@
+<!--
+  Copyright (c) 2026 安徽肆米智能科技有限公司
+  SPDX-License-Identifier: AGPL-3.0-only
+-->
+
 <template>
   <div v-loading="loading" class="cost-panel">
     <!-- 成本价没维护的提示放最上面：数字看着漂亮，可能只是没填成本 -->

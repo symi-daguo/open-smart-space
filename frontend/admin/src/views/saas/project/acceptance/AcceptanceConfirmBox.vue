@@ -1,3 +1,8 @@
+<!--
+  Copyright (c) 2026 安徽肆米智能科技有限公司
+  SPDX-License-Identifier: AGPL-3.0-only
+-->
+
 <template>
   <div class="confirm-box">
     <div class="box-title"><Icon icon="ep:stamp" class="mr-5px" />确认验收结论</div>

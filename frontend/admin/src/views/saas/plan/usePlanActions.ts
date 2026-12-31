@@ -1,7 +1,20 @@
+/*
+ * Copyright (c) 2026 安徽肆米智能科技有限公司
+ * SPDX-License-Identifier: AGPL-3.0-only
+ */
+
 import { ref } from 'vue'
+import { ElLoading, ElMessageBox } from 'element-plus'
 import { useRouter } from 'vue-router'
 import { useMessage } from '@/hooks/web/useMessage'
-import { deletePlan } from '@/api/saas/plan'
+import {
+  copyPlan,
+  deletePlan,
+  generatePlanAiDraft,
+  getPlanAiStatus,
+  type PlanAiDraftVO
+} from '@/api/saas/plan'
+import { checkPermi } from '@/utils/permission'
 import { openPlanDeck } from './openPlanDeck'
 
 /**
@@ -82,10 +95,81 @@ export const usePlanActions = () => {
   }
 
   /**
+   * 方案页「AI 生成（调 A）」对接位（v1.2.0 B-1）
+   *
+   * 默认关闭：只有后端配置了 AISERVICE_BASE_URL 与 AISERVICE_API_KEY 时状态接口才返回
+   * enabled=true，方案列表的「更多」里才出现入口。点击后后端调 A 的 orders/intake →
+   * draft-plan，把 A 方案 id / 封面图回填到 B 的 plan_main.ai_* 字段；
+   * 配了 AISERVICE_WEB_BASE_URL 就新窗口打开 A 方案页（带 source=oss）。
+   */
+  const aiEnabled = ref(false)
+  const loadAiStatus = async () => {
+    if (!checkPermi(['saas:plan:query'])) {
+      aiEnabled.value = false
+      return
+    }
+    try {
+      const status = await getPlanAiStatus()
+      aiEnabled.value = !!status?.enabled
+    } catch {
+      aiEnabled.value = false
+    }
+  }
+
+  /** 调用结果弹窗：展示 A 方案 id / 封面图 / 跳转链接（不自动 window.open，避免异步后被浏览器拦截） */
+  const aiResultVisible = ref(false)
+  const aiResult = ref<PlanAiDraftVO | null>(null)
+
+  const handleAiDraft = async (row: any) => {
+    const loadingInstance = ElLoading.service({
+      text: '正在调用 AI 生成方案草稿（可能需要几十秒）…',
+      background: 'rgba(0, 0, 0, 0.5)'
+    })
+    try {
+      const res = await generatePlanAiDraft(String(row.planId ?? row.id))
+      aiResult.value = res
+      aiResultVisible.value = true
+      message.success(res?.reused ? '已复用之前生成的 AI 方案' : 'AI 方案草稿已生成，已回填方案扩展字段')
+    } finally {
+      loadingInstance.close()
+    }
+  }
+
+  /** 在 A 中查看方案：由用户点击触发，不会被浏览器弹窗拦截 */
+  const openAiWebUrl = () => {
+    const url = aiResult.value?.aiWebUrl
+    if (url) {
+      window.open(url, '_blank', 'noopener')
+    }
+  }
+
+  /**
    * 删除方案
    *
    * @returns 真的删掉了才返回 true，调用方据此决定是否刷新
    */
+  /**
+   * 另存为新方案（历史方案复用）：可改副本名称，客户默认沿用源方案，
+   * 明细按当前产品价重新算价，户型图与点位不继承。
+   */
+  const handleCopy = async (row: any): Promise<boolean> => {
+    const planId = String(row.planId ?? row.id ?? '')
+    const sourceName = row.name || row.planName || '方案'
+    try {
+      const { value } = await ElMessageBox.prompt('请输入新方案名称（客户默认沿用源方案，可进入编辑再改）', '另存为新方案', {
+        inputValue: `${sourceName} 副本`,
+        inputValidator: (v: string) => (v && v.trim().length > 0 ? true : '方案名称不能为空'),
+        confirmButtonText: '确定',
+        cancelButtonText: '取消'
+      })
+      await copyPlan({ planId, name: value.trim() })
+      message.success('已另存为新方案（按当前产品价重新算价）')
+      return true
+    } catch {
+      return false
+    }
+  }
+
   const handleDelete = async (id: string, name: string): Promise<boolean> => {
     await message.delConfirm(`确定删除方案「${name}」吗？方案里的房间与明细会一并删除。`)
     await deletePlan(id)
@@ -106,6 +190,8 @@ export const usePlanActions = () => {
       case 'template':
         openSaveAsTemplate(row)
         break
+      case 'copy':
+        return await handleCopy(row)
       case 'material':
         goMaterial(row.planId)
         break
@@ -123,6 +209,9 @@ export const usePlanActions = () => {
         break
       case 'deck':
         openPlanDeck(row.planId)
+        break
+      case 'ai':
+        await handleAiDraft(row)
         break
       case 'delete':
         return await handleDelete(row.planId, row.name || row.planName)
@@ -145,6 +234,12 @@ export const usePlanActions = () => {
     openSaveAsTemplate,
     openCost,
     handleDelete,
-    handleMoreAction
+    handleMoreAction,
+    aiEnabled,
+    loadAiStatus,
+    handleAiDraft,
+    aiResultVisible,
+    aiResult,
+    openAiWebUrl
   }
 }

@@ -112,3 +112,54 @@
 - 本版本未新增 Maven / npm 运行时依赖，版本号与生产部署模板、CI 配置调整不改变依赖许可矩阵。
 - 为满足 AGPL-3.0 §13（网络交互用户获取对应源代码），登录页页脚与后台页脚新增“源代码 / AGPL-3.0 许可”固定入口，默认链接公开仓库与 `LICENSE`，可通过 `VITE_APP_SOURCE_URL` 覆盖为部署者自建公开源码地址；不引入第三方代码、字体、图片或素材。
 - 生产模板关闭接口文档与敏感监控端点、nginx 边缘 404 / HSTS / `server_tokens off` 属于配置加固，不改变许可与归属。
+
+## 许可证头门禁（v1.2.0 B-2）
+
+### 命令与用法
+
+- 检查模式（默认，只读；列出缺失文件并以退出码 1 失败）：
+  ```
+  python3 scripts/check-license-headers.py
+  ```
+- 幂等补齐（已有 SPDX 头部的文件不重复添加）：
+  ```
+  python3 scripts/check-license-headers.py --fix
+  ```
+- 脚本纯 Python 标准库，无新增依赖；枚举范围为 git 已跟踪文件 ∪ 未被 gitignore 排除的未跟踪文件，自动跳过 `target/`、`node_modules/`、`dist-*/` 等构建产物。
+
+### 扫描范围与头部格式
+
+仅扫描以下自有目录（递归，仅 `.java` / `.vue` / `.ts`）：
+
+- `backend/yudao-module-saas/`
+- `backend/yudao-server/`
+- `frontend/admin/src/views/saas/`
+- `frontend/admin/src/api/saas/`
+- `frontend/apps/diagnosis/src/`
+
+头部要求：
+
+- Java / TS：文件顶部块注释，含 `Copyright (c) 2026 安徽肆米智能科技有限公司` 与 `SPDX-License-Identifier: AGPL-3.0-only`；
+- Vue SFC：文件最顶部 HTML 注释（在 `<template>` / `<script>` 之前），版权行与 SPDX 标识同上。
+
+### AGPL / MIT 边界
+
+- 上述自有代码以 AGPL-3.0-only 发布，头部标识与根目录 `LICENSE` 一致。
+- 上游 MIT 代码保持原样、不扫描、不加头：`backend/yudao-framework/`、`backend/yudao-module-system/`、`backend/yudao-module-infra/`、`backend/yudao-module-fms/`，以及 `frontend/admin/src` 下非 `saas/` 目录；其 MIT 署名以上游 `NOTICE` / 上游文件内声明为准。
+- 二进制资源（字体、GLB、图片、jar 等）与文档、SQL、部署脚本不在本头部门禁范围。
+
+### CI 位置
+
+- GitHub Actions 工作流 `.github/workflows/ci.yml` 的 `hygiene` job 中，紧接 Release privacy gate 之后执行 `License header gate (AGPL self-owned sources)` 步骤，命令为 `python3 scripts/check-license-headers.py`；新增自有源码缺少头部时该步骤失败。
+
+
+### v1.2.2 补充说明（验证码字体临时文件修复）
+
+- 为解决默认关闭验证码时上游服务加载 TTF 字体导致容器 `/tmp` 残留 `+~JF*.tmp` 的问题，在 `backend/yudao-module-system/` 内新增 `captcha/core/DisabledCaptchaService.java`（带 AGPL-3.0-only 与版权头）并局部修改 `captcha/config/YudaoCaptchaConfiguration.java`；该目录整体仍沿用上游 MIT 声明与既有文件头，`scripts/check-license-headers.py` 的扫描范围与结果不变（0 缺失）。
+- 其余新增自有源码（`frontend/admin/src/views/saas/iot/space3d/webglSupport.ts`、`webglSupport.spec.ts`）已纳入许可证头范围并通过门禁。
+
+### v1.2.3 补充说明（A/B 契约对齐与交互修复）
+
+- 本轮未新增第三方依赖、未升级依赖版本（`pom.xml` / `package.json` 仅版本号与既有配置字段变化；`ImageManager.vue` 移除 Vue 2 版 `vuedraggable` 引入但保留 `package.json` 既有依赖声明，拖拽改用原生 HTML5 + pointer 实现）。
+- 修改的既有自有源码 `ImageManager.vue`、`TaskBoard.vue` 保留 AGPL-3.0-only 头；新增/修改的测试资源 `backend/yudao-module-system/src/test/resources/sql/create_tables.sql` 属上游 MIT 测试目录，仅补列对齐 schema，不改许可证声明。
+- 开源规范清单核对：README / LICENSE / NOTICE / THIRD-PARTY-NOTICES / SECURITY / CONTRIBUTING / CODE_OF_CONDUCT / Issue 与 PR 模板 / Dependabot / CI 与上游核对工作流齐备；未额外复制 A 侧独立合规文件或 PostgreSQL 版权文件（容器方式使用、不分发二进制）。

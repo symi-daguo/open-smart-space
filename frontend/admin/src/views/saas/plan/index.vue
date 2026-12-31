@@ -1,3 +1,8 @@
+<!--
+  Copyright (c) 2026 安徽肆米智能科技有限公司
+  SPDX-License-Identifier: AGPL-3.0-only
+-->
+
 <template>
   <div class="plan-page">
     <ContentWrap>
@@ -64,6 +69,7 @@
       <PlanCardList
         ref="cardRef"
         :params="queryParams"
+        :ai-enabled="aiEnabled"
         @design="(it) => openDesigner(it.planId)"
         @view="(it) => openViewer(it.planId)"
         @share="(it) => openViewer(it.planId, true)"
@@ -77,6 +83,7 @@
       <PlanFinanceTable
         ref="tableRef"
         :params="queryParams"
+        :ai-enabled="aiEnabled"
         @edit="openEditor"
         @design="openDesigner"
         @action="onTableAction"
@@ -89,11 +96,43 @@
     <el-dialog v-model="costVisible" title="方案成本核算" :width="'min(960px, calc(100vw - 24px))'" append-to-body>
       <CostPanel v-if="costPlanId" :plan-id="costPlanId" />
     </el-dialog>
+
+    <!-- 方案页「AI 生成（调 A）」结果：只在对接位开启并被点击后出现 -->
+    <el-dialog
+      v-model="aiResultVisible"
+      title="AI 方案草稿（调 A）"
+      :width="'min(560px, calc(100vw - 24px))'"
+      append-to-body
+    >
+      <div v-if="aiResult" class="plan-ai-result">
+        <p class="plan-ai-result__line">
+          已对接 A 侧方案：<code>{{ aiResult.aiExtPlanId }}</code>
+        </p>
+        <p v-if="aiResult.aiSyncedAt" class="plan-ai-result__line">
+          同步时间：{{ formatDate(aiResult.aiSyncedAt, 'YYYY-MM-DD HH:mm:ss') }}
+        </p>
+        <p v-if="aiResult.reused" class="plan-ai-result__hint">
+          该方案此前已生成过 AI 方案，本次直接复用，未重复调用 A。
+        </p>
+        <img
+          v-if="aiResult.aiCoverUrl"
+          class="plan-ai-result__cover"
+          :src="aiResult.aiCoverUrl"
+          alt="A 侧方案封面图"
+        />
+        <div class="plan-ai-result__actions">
+          <el-button v-if="aiResult.aiWebUrl" type="primary" @click="openAiWebUrl">
+            在 A 中查看方案
+          </el-button>
+          <el-button @click="aiResultVisible = false">关闭</el-button>
+        </div>
+      </div>
+    </el-dialog>
   </div>
 </template>
 
 <script setup lang="ts">
-import { reactive, ref, watch } from 'vue'
+import { onMounted, reactive, ref, watch } from 'vue'
 import { PLAN_STATUS } from '@/api/saas/plan'
 import PlanEditor from './PlanEditor.vue'
 import PlanCardList from './PlanCardList.vue'
@@ -102,6 +141,7 @@ import CostPanel from './CostPanel.vue'
 import SaveAsTemplateDialog from './template/SaveAsTemplateDialog.vue'
 import { usePlanActions } from './usePlanActions'
 import type { PlanDeliveryVO } from '@/api/saas/plan/delivery'
+import { formatDate } from '@/utils/formatTime'
 
 defineOptions({ name: 'SaasPlan' })
 
@@ -125,8 +165,16 @@ const {
   openEditor,
   openDesigner,
   openViewer,
-  handleMoreAction
+  handleMoreAction,
+  aiEnabled,
+  loadAiStatus,
+  aiResultVisible,
+  aiResult,
+  openAiWebUrl
 } = usePlanActions()
+
+/** 对接位状态只在进页面时查一次：默认关闭，配了 A 侧地址与密钥才显示「AI 生成」 */
+onMounted(loadAiStatus)
 
 /** 刷新当前视图：卡片走交付概览、表格走成本分页，不能一律调同一个 */
 const refreshCurrent = () => {
@@ -174,3 +222,32 @@ const onTableAction = async (cmd: string, row: any) => {
   }
 }
 </script>
+
+
+<style scoped>
+.plan-ai-result__line {
+  margin: 0 0 8px;
+  color: var(--el-text-color-regular);
+  word-break: break-all;
+}
+
+.plan-ai-result__hint {
+  margin: 0 0 8px;
+  color: var(--el-text-color-secondary);
+  font-size: 13px;
+}
+
+.plan-ai-result__cover {
+  display: block;
+  max-width: 100%;
+  max-height: 320px;
+  margin: 8px 0;
+  border-radius: 8px;
+}
+
+.plan-ai-result__actions {
+  display: flex;
+  gap: 8px;
+  margin-top: 14px;
+}
+</style>

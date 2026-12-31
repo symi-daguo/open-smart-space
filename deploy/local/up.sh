@@ -29,10 +29,15 @@ wait_healthy() {
 
 echo "[1/5] env"
 if [ ! -f "$ENV" ]; then
-  printf 'PG_PASSWORD=%s\nREDIS_PASSWORD=%s\n' "$(openssl rand -hex 24)" "$(openssl rand -hex 24)" > "$ENV"
+  printf 'PG_PASSWORD=%s\nREDIS_PASSWORD=%s\nSAAS_SECRET_KEY=%s\n' "$(openssl rand -hex 24)" "$(openssl rand -hex 24)" "$(openssl rand -hex 24)" > "$ENV"
   echo "  generated $ENV"
 else
   echo "  reusing $ENV"
+fi
+# 老的 .env.local 可能没有 SAAS_SECRET_KEY：缺失则补一个本地随机值（敏感字段加密兜底密钥）。
+if ! grep -q '^SAAS_SECRET_KEY=' "$ENV"; then
+  printf 'SAAS_SECRET_KEY=%s\n' "$(openssl rand -hex 24)" >> "$ENV"
+  echo "  appended SAAS_SECRET_KEY to $ENV"
 fi
 
 JAR="$ROOT/backend/yudao-server/target/yudao-server.jar"

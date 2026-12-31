@@ -1,3 +1,8 @@
+<!--
+  Copyright (c) 2026 安徽肆米智能科技有限公司
+  SPDX-License-Identifier: AGPL-3.0-only
+-->
+
 <template>
   <div class="stats-page">
     <!-- 某一块接口挂了，其余板块照常显示；但必须说清楚哪块是空的，别让人当成 0 -->

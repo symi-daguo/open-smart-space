@@ -1,3 +1,8 @@
+<!--
+  Copyright (c) 2026 安徽肆米智能科技有限公司
+  SPDX-License-Identifier: AGPL-3.0-only
+-->
+
 <template>
   <div class="kb-chat">
     <!-- 左侧会话列表：历史问答要能翻回来，否则关掉页面等于全丢 -->

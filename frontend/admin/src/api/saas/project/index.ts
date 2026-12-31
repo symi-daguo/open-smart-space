@@ -1,3 +1,8 @@
+/*
+ * Copyright (c) 2026 安徽肆米智能科技有限公司
+ * SPDX-License-Identifier: AGPL-3.0-only
+ */
+
 import request from '@/config/axios'
 
 /** 项目状态：1 待开工 2 施工中 3 已完成 4 已作废 */

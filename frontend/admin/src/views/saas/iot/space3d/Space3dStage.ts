@@ -1,3 +1,8 @@
+/*
+ * Copyright (c) 2026 安徽肆米智能科技有限公司
+ * SPDX-License-Identifier: AGPL-3.0-only
+ */
+
 /**
  * 3D 空间包视口引擎（v1.0.14）
  *
@@ -11,6 +16,7 @@
  *  - marker（轻量标记）：所有对象只画轻量标记，0 个 GLB 请求。
  */
 import { loadThreeKit } from '@/views/saas/plan/twin/three'
+import { probeWebgl2, type WebglStageState } from './webglSupport'
 
 import type { Space3dObject, Space3dPackageDetail, Space3dTransform } from '@/api/saas/iot/space3d'
 
@@ -27,6 +33,8 @@ interface StageCallbacks {
     shellZoneCount?: number
   }) => void
   onError?: (message: string) => void
+  /** WebGL2 不可用 / 上下文丢失 / 上下文恢复通知；失败不抛异常，由页面渲染降级空态 */
+  onFallback?: (state: WebglStageState, reason: string) => void
 }
 
 interface ShellInfo {
@@ -81,6 +89,12 @@ export class Space3dStage {
   private downX = 0
   private downY = 0
 
+  /** WebGL2 探测结果与运行时上下文状态；false 时不创建渲染器、不启动渲染循环 */
+  private webglAvailable = true
+  private contextLost = false
+  private contextLostHandler: ((e: Event) => void) | null = null
+  private contextRestoredHandler: ((e: Event) => void) | null = null
+
   private assetFetcher: (path: string) => Promise<unknown> = async () => new ArrayBuffer(0)
 
   constructor(host: HTMLElement, callbacks: StageCallbacks) {
@@ -105,12 +119,32 @@ export class Space3dStage {
     const { RoomEnvironment } = await import('three/examples/jsm/environments/RoomEnvironment.js')
     if (this.disposed) return
 
-    this.renderer = new THREE.WebGLRenderer({
-      antialias: true,
-      alpha: true,
-      powerPreference: 'high-performance',
-      preserveDrawingBuffer: false
-    })
+    // 先探测 WebGL2：three 0.187 WebGLRenderer 强依赖 WebGL2；探测不到上下文时
+    // 不创建渲染器、不启动循环，通过 onFallback 通知页面渲染降级空态，避免空白舞台。
+    const probe = probeWebgl2(typeof document !== 'undefined' ? document.createElement('canvas') : null)
+    if (!probe.supported) {
+      this.webglAvailable = false
+      this.cb.onFallback?.('unavailable', probe.reason || '当前浏览器未提供可用的 WebGL2 上下文')
+      return
+    }
+
+    let renderer: any
+    try {
+      renderer = new THREE.WebGLRenderer({
+        antialias: true,
+        alpha: true,
+        powerPreference: 'high-performance',
+        preserveDrawingBuffer: false
+      })
+    } catch (err: any) {
+      this.webglAvailable = false
+      this.cb.onFallback?.(
+        'unavailable',
+        err?.message || err?.type || 'WebGL 渲染器创建失败，当前环境可能不支持 WebGL2'
+      )
+      return
+    }
+    this.renderer = renderer
     this.renderer.outputColorSpace = THREE.SRGBColorSpace
     this.renderer.toneMapping = THREE.ACESFilmicToneMapping
     this.renderer.toneMappingExposure = 1.02
@@ -125,6 +159,7 @@ export class Space3dStage {
     canvas.style.outline = 'none'
     canvas.setAttribute('aria-label', '3D 空间视口画布')
     this.host.appendChild(canvas)
+    this.bindContextEvents(canvas)
 
     this.scene = new THREE.Scene()
     this.scene.background = null
@@ -655,6 +690,24 @@ export class Space3dStage {
 
   // ==================== 拾取 / 相机 ====================
 
+  /** 监听 WebGL 上下文丢失 / 恢复：丢失时必须 preventDefault 允许浏览器恢复，事件上抛给页面降级 */
+  private bindContextEvents(canvas: HTMLCanvasElement): void {
+    this.contextLostHandler = (e: Event) => {
+      e.preventDefault()
+      if (this.disposed) return
+      this.contextLost = true
+      this.cb.onFallback?.('lost', 'WebGL 渲染上下文已丢失')
+    }
+    this.contextRestoredHandler = (e: Event) => {
+      e.preventDefault()
+      if (this.disposed) return
+      this.contextLost = false
+      this.cb.onFallback?.('restored', 'WebGL 渲染上下文已恢复')
+    }
+    canvas.addEventListener('webglcontextlost', this.contextLostHandler)
+    canvas.addEventListener('webglcontextrestored', this.contextRestoredHandler)
+  }
+
   private bindPointer(canvas: HTMLElement): void {
     canvas.addEventListener('pointerdown', (e: PointerEvent) => {
       this.downX = e.clientX
@@ -747,8 +800,10 @@ export class Space3dStage {
   private loop = (): void => {
     if (this.disposed) return
     this.rafId = requestAnimationFrame(this.loop)
+    // 上下文丢失期间停止提交帧，避免在失效 GL 上下文上持续绘制
+    if (!this.webglAvailable || !this.renderer || this.contextLost) return
     this.controls?.update()
-    this.renderer?.render(this.scene, this.camera)
+    this.renderer.render(this.scene, this.camera)
   }
 
   private scheduleResize(): void {
@@ -800,6 +855,11 @@ export class Space3dStage {
     cancelAnimationFrame(this.rafId)
     clearTimeout(this.resizeTimer)
     this.observer?.disconnect()
+    const canvas = this.renderer?.domElement as HTMLCanvasElement | null | undefined
+    if (canvas && this.contextLostHandler) canvas.removeEventListener('webglcontextlost', this.contextLostHandler)
+    if (canvas && this.contextRestoredHandler) canvas.removeEventListener('webglcontextrestored', this.contextRestoredHandler)
+    this.contextLostHandler = null
+    this.contextRestoredHandler = null
     this.clearNodes()
     this.clearShell()
     this.controls?.dispose()
@@ -809,6 +869,8 @@ export class Space3dStage {
     if (this.renderer?.domElement?.parentElement === this.host) {
       this.host.removeChild(this.renderer.domElement)
     }
+    this.webglAvailable = true
+    this.contextLost = false
     this.scene = null
     this.renderer = null
     this.camera = null

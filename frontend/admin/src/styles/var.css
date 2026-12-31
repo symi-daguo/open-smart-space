@@ -1,7 +1,7 @@
 :root {
   --login-bg-color: #17407f;
 
-  --left-menu-max-width: 200px;
+  --left-menu-max-width: 220px;
 
   --left-menu-min-width: 64px;
 
@@ -33,7 +33,7 @@
 
   --top-tool-height: var(--logo-height);
 
-  --top-tool-p-x: 0;
+  --top-tool-p-x: 8px;
 
   --tags-view-height: 35px;
   /* header start */

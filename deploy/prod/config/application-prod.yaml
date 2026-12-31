@@ -3,6 +3,13 @@
 # 启动参数 --spring.profiles.active=prod --spring.config.additional-location=file:/app/config/。
 # 与内置 application.yaml 按 key 合并；口令全部由 deploy/prod/.env 注入。
 
+# 文件日志：jar 内置 logback-spring.xml 的 FILE Appender 依赖 LOG_FILE（由 logging.file.name 注入），
+# 未配置时会在容器工作目录生成 LOG_FILE_IS_UNDEFINED 文件。这里显式落到宿主机挂载目录 /app/logs，
+# 滚动策略沿用内置 10MB/文件、7 天、总量 300MB；控制台仍交 docker json-file 50m×5。
+logging:
+  file:
+    name: /app/logs/yudao-server.log
+
 # 接口文档（SpringDoc / Swagger UI / Knife4j）生产环境一律关闭；仅 prod 覆盖，不动内置 application.yaml。
 springdoc:
   api-docs:

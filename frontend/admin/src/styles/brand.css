@@ -181,33 +181,22 @@ html:not(.dark) {
   border-bottom: none !important;
 }
 
-/*
- * 顶栏右侧工具项（12 个元素挂 custom-hover 类）的圆角补充。
- *
- * 澄清，避免后人误判：custom-hover 的样式不是「缺失」——
- *   uno.config.ts:5-24 有一条 Uno rule 生成了
- *   display/height/padding/align-items/cursor + transition + :hover 背景 + .dark 覆盖。
- * 这里只补 Uno 那条没给的一件事：圆角。
- *   —— 原先 `.layout-navbar .tool-item:hover`（已删，`.layout-navbar` 全仓无人使用，
- *      属死选择器）里带过 border-radius: 6px，悬停时图标块是圆角；
- *      迁到真实存在的 class 上，视觉与其他按钮一致。
- *
- * 不要在这里重复写 transition：Uno 已给 `transition: background var(--transition-time-02)`，
- * 再写一条只会互相覆盖（本文件历史上就是这样一层层叠到 1300+ 行的）。
- *
- * hover 背景这条保留，只为给 --top-header-hover-color 一个同值回落
- * （该变量在 styles/var.css:32 的 :root 里定义，与 .dark 无关，正常不会走到回落分支）。
- */
-.custom-hover {
-  border-radius: 6px;
-}
-
-.custom-hover:hover {
-  background: var(--top-header-hover-color, rgb(255 255 255 / 8%));
-}
+/* ============================================================
+   顶栏右侧操作项
+   ------------------------------------------------------------
+   v1.2.4 起顶栏操作项统一挂 .header-action（对齐芋道上游命名，
+   间距 / 命中区 / 圆角 / 悬停 / 焦点环由 layout/components/ToolHeader.vue
+   的 scoped 样式统一控制），旧的 .custom-hover 只有圆角与悬停底色、
+   没有高度与内边距，导致图标贴在一起且命中区只有 16–18px，已移除。
+   ============================================================ */
 
 /* ============================================================
    侧栏（白）
+   ------------------------------------------------------------
+   只负责容器底色与边框；菜单项层级、缩进、选中态统一由
+   layout/components/Menu/src/Menu.vue 的 scoped 样式维护
+   （这里不再写 .el-menu-item / .el-sub-menu 的通用覆盖，
+   避免全局 !important 把三级缩进压平成同一 padding-left）。
    ============================================================ */
 .layout-sidebar,
 .el-aside,
@@ -222,85 +211,10 @@ html:not(.dark) {
   background-color: var(--ink) !important;
 }
 
-/* 菜单项默认态 */
-.el-menu-item,
-.el-sub-menu__title {
-  color: var(--left-menu-text-color) !important;
-  border-radius: 8px;
-  margin: 2px 8px;
-  height: 44px;
-  line-height: 44px;
-}
-
-/* 悬停态 */
-.el-menu-item:hover,
-.el-sub-menu__title:hover {
-  background-color: var(--left-menu-bg-light-color) !important;
-  color: var(--text-primary) !important;
-}
-
-/* 激活态：浅靛蓝底 + 主色文字 */
-.el-menu-item.is-active {
-  background-color: var(--left-menu-bg-active-color) !important;
-  color: var(--left-menu-text-active-color) !important;
-  font-weight: 500;
-}
-
-.el-menu-item.is-active i,
-.el-menu-item.is-active .el-icon {
-  color: var(--left-menu-text-active-color) !important;
-}
-
 /* 侧栏边框：右侧细线分隔 */
 .layout-sidebar {
   border-right: 1px solid var(--border-base);
   box-shadow: none !important;
-}
-
-/* 子菜单（展开后的 inline 模式）——
-   RuoYi 的 sub-menu 内容块用的是 .el-menu--inline，单独设背景，
-   只覆盖 .el-menu 不够，这里补齐 */
-.el-menu--inline,
-.el-sub-menu .el-menu,
-.el-menu--inline .el-menu-item,
-.el-sub-menu .el-menu-item {
-  background-color: var(--left-menu-bg-color) !important;
-}
-
-.el-menu--inline .el-menu-item,
-.el-sub-menu .el-menu-item {
-  color: var(--text-regular) !important;
-  height: 42px;
-  line-height: 42px;
-  margin: 1px 8px;
-  border-radius: 8px;
-  padding-left: 44px !important;
-}
-
-.el-menu--inline .el-menu-item:hover,
-.el-sub-menu .el-menu-item:hover {
-  background-color: var(--left-menu-bg-light-color) !important;
-  color: var(--text-primary) !important;
-}
-
-/* 子菜单激活态：浅靛蓝底 + 主色文字（不用深色渐变块） */
-.el-menu--inline .el-menu-item.is-active,
-.el-sub-menu .el-menu-item.is-active {
-  background-color: var(--left-menu-bg-active-color) !important;
-  color: var(--left-menu-text-active-color) !important;
-  font-weight: 500;
-}
-
-/* 父级 sub-menu 标题在展开时的底色 */
-.el-sub-menu.is-active > .el-sub-menu__title,
-.el-sub-menu.is-opened > .el-sub-menu__title {
-  background-color: var(--left-menu-bg-light-color) !important;
-  color: var(--text-primary) !important;
-}
-
-.el-sub-menu.is-active > .el-sub-menu__title i,
-.el-sub-menu.is-opened > .el-sub-menu__title i {
-  color: var(--left-menu-text-active-color) !important;
 }
 
 /* ============================================================
@@ -366,6 +280,17 @@ html:not(.dark) {
 
 .el-table__body tr:hover > td.el-table__cell {
   background-color: var(--surface-hover) !important;
+}
+
+/* 窄/中屏下列表列宽超过容器时，Element Plus 的横向滚动在内层 .el-scrollbar__wrap 上，
+   默认滚动条悬停才显形，用户会误以为中间列被裁掉。1024 及以下让横向滚动条常显并保留惯性滚动。 */
+@media (max-width: 1024px) {
+  .el-table .el-scrollbar__bar.is-horizontal {
+    opacity: 0.9 !important;
+  }
+  .el-table .el-scrollbar__wrap {
+    -webkit-overflow-scrolling: touch;
+  }
 }
 
 /* ============================================================
@@ -571,7 +496,6 @@ button,
   opacity: 0.85;
 }
 
-
 /*
  * 深色主题：侧边栏配色（必须放在本文件末尾）
  *
@@ -602,7 +526,7 @@ html.dark {
   --left-menu-text-active-color: #7aa7e8 !important;
   --left-menu-collapse-bg-active-color: #262727 !important;
 
-/*
+  /*
  * 上面 html:not(.dark) 块里的自定义变量，深色下必须补齐。
  *
  * 漏了会怎样（实测过）：--text-primary 在深色下解析为「未定义」，
@@ -614,12 +538,12 @@ html.dark {
  * 取值对齐 Element Plus 暗色（--el-text-color-primary 实测为 #e5eaf3）。
  * 这 12 个不加 !important：它们没有被内联样式覆盖。
  */
---text-primary: #e5eaf3;
---text-regular: #cfd3dc;
---text-secondary: #a3a6ad;
---text-placeholder: #8d9095;
+  --text-primary: #e5eaf3;
+  --text-regular: #cfd3dc;
+  --text-secondary: #a3a6ad;
+  --text-placeholder: #8d9095;
 
-/*
+  /*
  * 深色主题主色：比浅色版的 #2157ac 亮一档
  *
  * 为什么必须单独给：浅色版的 #2157ac 放在 #141414 上会「陷进去」——
@@ -632,26 +556,30 @@ html.dark {
  * 变体按 Element Plus 的混色规则算（light-n = 混 n×10% 白，dark-2 = 混 20% 黑）。
  * 只改主色不改变体会割裂：hover 用 light-3、禁用态用 light-5/7、浅底选中用 light-9。
  */
-/*
+  /*
  * 深色下主色 = 原色往白混 12%，用 color-mix 从 JS 给的基线派生。
  *
  * 必须 !important：brand.ts 的 setCssVar 把主色写到 documentElement 的内联样式上，
  * 内联优先级高于任何普通 CSS 规则（和上面侧栏那几个变量同一个坑）。
  * 内联里现在只放 --*-base，深浅判断整个交给 CSS。
  */
---brand-primary: color-mix(in srgb, var(--brand-primary-base, #2157ac) 88%, #fff) !important;
---el-color-primary: color-mix(in srgb, var(--el-color-primary-base, #2157ac) 88%, #fff) !important;
+  --brand-primary: color-mix(in srgb, var(--brand-primary-base, #2157ac) 88%, #fff) !important;
+  --el-color-primary: color-mix(
+    in srgb,
+    var(--el-color-primary-base, #2157ac) 88%,
+    #fff
+  ) !important;
 
-/* 色阶在深底上往黑混（Element 规范），跟着提亮后的主色走 */
---el-color-primary-light-3: color-mix(in srgb, var(--el-color-primary) 70%, #000) !important;
---el-color-primary-light-5: color-mix(in srgb, var(--el-color-primary) 50%, #000) !important;
---el-color-primary-light-7: color-mix(in srgb, var(--el-color-primary) 30%, #000) !important;
---el-color-primary-light-8: color-mix(in srgb, var(--el-color-primary) 20%, #000) !important;
---el-color-primary-light-9: color-mix(in srgb, var(--el-color-primary) 10%, #000) !important;
---el-color-primary-dark-2: color-mix(in srgb, var(--el-color-primary) 80%, #fff) !important;
+  /* 色阶在深底上往黑混（Element 规范），跟着提亮后的主色走 */
+  --el-color-primary-light-3: color-mix(in srgb, var(--el-color-primary) 70%, #000) !important;
+  --el-color-primary-light-5: color-mix(in srgb, var(--el-color-primary) 50%, #000) !important;
+  --el-color-primary-light-7: color-mix(in srgb, var(--el-color-primary) 30%, #000) !important;
+  --el-color-primary-light-8: color-mix(in srgb, var(--el-color-primary) 20%, #000) !important;
+  --el-color-primary-light-9: color-mix(in srgb, var(--el-color-primary) 10%, #000) !important;
+  --el-color-primary-dark-2: color-mix(in srgb, var(--el-color-primary) 80%, #fff) !important;
 
---surface-page: #0a0a0a;
-/*
+  --surface-page: #0a0a0a;
+  /*
  * 深色下画布**不再单独取一档灰**，直接跟页面底色。
  *
  * 原来取 #5a5c60 是为了和压暗后的图纸留白对齐，但结果是黑色界面上浮着一块
@@ -659,49 +587,49 @@ html.dark {
  * 现在画布 = 页面色，图纸本身靠边缘蒙版淡出（见 ViewerStage 的 edgeFade），
  * 整块融合成一个背景，没有分层的色块。
  */
---stage-canvas: #0a0a0a;
---surface-card: #141414;
---surface-subtle: #1d1e1f;
---surface-hover: #262727;
---surface-input: #1d1e1f;
+  --stage-canvas: #0a0a0a;
+  --surface-card: #141414;
+  --surface-subtle: #1d1e1f;
+  --surface-hover: #262727;
+  --surface-input: #1d1e1f;
 
---border-base: #414243;
---border-subtle: #363637;
---border-strong: #58585a;
+  --border-base: #414243;
+  --border-subtle: #363637;
+  --border-strong: #58585a;
 
-/*
+  /*
  * 强调文字色：深色下必须提亮。
  * 实测 #2157ac 压在 #1d1e1f 上只有 2.66:1（远低于正文 4.5:1 门槛），
  * 受影响的是金额、折扣、主色标签、链接、自定义 tab 选中态 —— 75 个自研页面里命中 25 处。
  * #A8A2FB 压在 #1d1e1f 上约 8.9:1，压在 #141414 上约 9.4:1。
  * 取色与侧边栏选中态 #7aa7e8 同族，避免出现两种不同的紫。
  */
---accent-text: #a8a2fb;
+  --accent-text: #a8a2fb;
 
-/* 深色版的语义文字色：都是「同色相提亮」，压 #1d1e1f 实测 > 6:1 */
---danger-text: #f87171;
---warning-text: #fbbf24;
---success-text: #4ade80;
+  /* 深色版的语义文字色：都是「同色相提亮」，压 #1d1e1f 实测 > 6:1 */
+  --danger-text: #f87171;
+  --warning-text: #fbbf24;
+  --success-text: #4ade80;
 
-/* 小标签底：与 --surface-subtle 区分一档，避免和表头糊在一起 */
---surface-chip: #262727;
+  /* 小标签底：与 --surface-subtle 区分一档，避免和表头糊在一起 */
+  --surface-chip: #262727;
 
-/*
+  /*
  * 状态底色（深色版）。
  * 浅色那套 #FFFBEB / #FEF2F2 直接放到深色页面上是一整块亮斑，
  * 这里改成同色相的深色底 + 亮一档的描边，保留「黄=警告 / 红=危险 / 绿=正常」的语义。
  */
---state-warning-bg: #33280f;
---state-warning-border: #6b5220;
---state-danger-bg: #351a1a;
---state-danger-border: #6b3030;
---state-success-bg: #132a1d;
---state-success-border: #2c5c40;
---state-info-bg: #1e1f3a;
---state-info-border: #3b3d6b;
+  --state-warning-bg: #33280f;
+  --state-warning-border: #6b5220;
+  --state-danger-bg: #351a1a;
+  --state-danger-border: #6b3030;
+  --state-success-bg: #132a1d;
+  --state-success-border: #2c5c40;
+  --state-info-bg: #1e1f3a;
+  --state-info-border: #3b3d6b;
 
-/* 这个例外：setCssVarTheme() 会把它写进内联 style，只有 !important 能压过（见 §5.7） */
---app-content-bg-color: var(--surface-page) !important;
+  /* 这个例外：setCssVarTheme() 会把它写进内联 style，只有 !important 能压过（见 §5.7） */
+  --app-content-bg-color: var(--surface-page) !important;
 }
 
 /*
@@ -1289,7 +1217,6 @@ html.dark .news-main {
   background-color: var(--surface-card);
 }
 
-
 /*
  * ============ 品牌 Logo 的主题切换 ============
  *
@@ -1337,7 +1264,6 @@ html.dark .logo-brand-img--dark {
 
 /* 表格空值统一用「—」，不再留白（配合各列表格的 formatter） */
 
-
 /* ============================================================
    顶栏右上角品牌头像位：logo 已是透明底 PNG，
    el-avatar 自带的浅灰容器背景会透出来形成一个圆盘，这里显式透明。
@@ -1375,7 +1301,6 @@ html.dark .logo-brand-img--dark {
 .text-danger {
   color: var(--danger-text);
 }
-
 
 /* ---- Element Plus 组件级变量覆盖 ----
    EP 在 .el-card 自身声明 --el-card-border-radius: 4px，

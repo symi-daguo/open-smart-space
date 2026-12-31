@@ -4,7 +4,6 @@ import { useBrandLogo } from '@/utils/brandLogo'
 const brandLogo = useBrandLogo('onDark')
 import { ElMessageBox } from 'element-plus'
 
-
 import { useDesign } from '@/hooks/web/useDesign'
 import { useTagsViewStore } from '@/store/modules/tagsView'
 import { useUserStore } from '@/store/modules/user'
@@ -60,22 +59,21 @@ const toProfile = async () => {
 </script>
 
 <template>
-  <ElDropdown class="custom-hover" :class="prefixCls" trigger="click">
-    <div class="flex items-center">
+  <ElDropdown class="header-action" :class="prefixCls" trigger="click">
+    <div
+      class="flex items-center"
+      :aria-label="`${t('layout.accountMenu')}：${userName}`"
+      aria-haspopup="menu"
+    >
       <!-- 无用户头像时用品牌 logo：直接绑 brandLogo，后台换图立即同步（ElAvatar 内部会缓存 src） -->
       <img
         v-if="!userStore.user.avatar"
         :src="brandLogo"
         alt=""
-        class="brand-avatar__img w-[calc(var(--logo-height)-25px)] rounded-[50%]"
+        class="brand-avatar__img !h-30px !w-30px rounded-[50%]"
       />
-      <ElAvatar
-        v-else
-        :src="userStore.user.avatar"
-        alt=""
-        class="w-[calc(var(--logo-height)-25px)] rounded-[50%]"
-      />
-      <span class="pl-[5px] text-14px text-[var(--top-header-text-color)] <lg:hidden">
+      <ElAvatar v-else :src="userStore.user.avatar" alt="" class="!h-30px !w-30px rounded-[50%]" />
+      <span class="text-14px text-[var(--top-header-text-color)] <lg:hidden">
         {{ userName }}
       </span>
     </div>

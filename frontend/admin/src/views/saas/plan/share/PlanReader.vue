@@ -1,3 +1,8 @@
+<!--
+  Copyright (c) 2026 安徽肆米智能科技有限公司
+  SPDX-License-Identifier: AGPL-3.0-only
+-->
+
 <template>
   <!--
     交互式 HTML PPT（宽屏响应式 · 16:9 固定画布缩放 · 可嵌入 3D 实景）

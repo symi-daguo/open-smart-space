@@ -1,8 +1,13 @@
+<!--
+  Copyright (c) 2026 安徽肆米智能科技有限公司
+  SPDX-License-Identifier: AGPL-3.0-only
+-->
+
 <template>
   <el-dialog
     v-model="visible"
     :title="form.id ? '编辑工单 · ' + (form.ticketNo || '') : '新建售后工单'"
-    width="760px"
+    width="min(760px, calc(100vw - 24px))"
     top="6vh"
     :close-on-click-modal="false"
     append-to-body
@@ -80,6 +85,51 @@
               <el-radio :value="1">普通</el-radio>
               <el-radio :value="2">紧急</el-radio>
             </el-radio-group>
+          </el-form-item>
+        </el-col>
+      </el-row>
+
+      <el-row :gutter="12">
+        <el-col :span="12">
+          <el-form-item label="设备序列号">
+            <el-input v-model="form.sn" placeholder="SN（选填）" maxlength="128" clearable />
+          </el-form-item>
+        </el-col>
+        <el-col :span="12">
+          <el-form-item label="设备型号">
+            <el-input v-model="form.deviceModel" placeholder="型号（选填）" maxlength="128" clearable />
+          </el-form-item>
+        </el-col>
+      </el-row>
+
+      <el-row :gutter="12">
+        <el-col :span="12">
+          <el-form-item label="安装位置">
+            <el-input v-model="form.installLocation" placeholder="如：主卧 / 客厅窗帘" maxlength="128" clearable />
+          </el-form-item>
+        </el-col>
+        <el-col :span="12">
+          <el-form-item label="保修截止">
+            <el-date-picker
+              v-model="form.warrantyEndDate"
+              type="date"
+              value-format="YYYY-MM-DD"
+              placeholder="选填"
+              class="!w-full"
+            />
+          </el-form-item>
+        </el-col>
+      </el-row>
+
+      <el-row :gutter="12">
+        <el-col :span="12">
+          <el-form-item label="产品编号">
+            <el-input v-model="form.productId" placeholder="产品 ID（选填）" clearable />
+          </el-form-item>
+        </el-col>
+        <el-col :span="12">
+          <el-form-item label="二次上门">
+            <el-switch v-model="form.isSecondVisit" />
           </el-form-item>
         </el-col>
       </el-row>
@@ -163,6 +213,12 @@ const emptyForm = () => ({
   typeId: undefined as number | undefined,
   problemDesc: '',
   images: [] as string[],
+  productId: undefined as number | undefined,
+  sn: '',
+  deviceModel: '',
+  installLocation: '',
+  warrantyEndDate: '' as string,
+  isSecondVisit: false,
   urgency: 1,
   source: 1,
   remark: ''
@@ -243,6 +299,12 @@ const open = async (id?: number) => {
         typeId: d.typeId,
         problemDesc: d.problemDesc || '',
         images: d.images || [],
+        productId: d.productId ?? undefined,
+        sn: d.sn || '',
+        deviceModel: d.deviceModel || '',
+        installLocation: d.installLocation || '',
+        warrantyEndDate: d.warrantyEndDate || '',
+        isSecondVisit: !!d.isSecondVisit,
         urgency: d.urgency ?? 1,
         source: d.source ?? 1,
         remark: d.remark || ''
@@ -284,6 +346,12 @@ const submit = async () => {
       typeId: form.value.typeId,
       problemDesc: form.value.problemDesc,
       images: form.value.images || [],
+      productId: form.value.productId || null,
+      sn: form.value.sn || null,
+      deviceModel: form.value.deviceModel || null,
+      installLocation: form.value.installLocation || null,
+      warrantyEndDate: form.value.warrantyEndDate || null,
+      isSecondVisit: !!form.value.isSecondVisit,
       urgency: form.value.urgency,
       source: form.value.source,
       remark: form.value.remark || null

@@ -1,3 +1,8 @@
+/*
+ * Copyright (c) 2026 安徽肆米智能科技有限公司
+ * SPDX-License-Identifier: AGPL-3.0-only
+ */
+
 import request from '@/config/axios'
 
 export const PLAN_STATUS = {
@@ -47,8 +52,30 @@ export interface PlanVO {
   finalAmount?: number
   isTemplate?: boolean
   createTime?: string
+  /** 与 A 侧 AI 工作台对接的扩展字段（v1.2.0 B-1） */
+  aiExtPlanId?: string
+  aiCoverUrl?: string
+  aiSyncedAt?: string
   rooms?: PlanRoom[]
   items?: PlanItemLine[]
+}
+
+/** 方案 AI 生成对接位状态（B-1）：未配置 A 侧服务时 enabled=false，方案页不显示入口 */
+export interface PlanAiStatusVO {
+  enabled: boolean
+  webBaseUrl?: string
+}
+
+/** 调用 A 侧生成 AI 方案草稿的回填结果（B-1） */
+export interface PlanAiDraftVO {
+  planId: string
+  aiExtPlanId: string
+  aiCoverUrl?: string
+  aiSyncedAt?: string
+  /** 在 A 中查看方案的链接（未配置 AISERVICE_WEB_BASE_URL 时为空） */
+  aiWebUrl?: string
+  /** 是否复用之前已同步的 A 方案 */
+  reused: boolean
 }
 
 /** 成本明细行：赠品行金额为 0 但成本照算，所以毛利一定是负数 */
@@ -100,6 +127,11 @@ export const createPlan = async (data: any) => {
   return await request.post({ url: '/saas/plan/create', data })
 }
 
+/** 另存为新方案：复制房间与产品清单，按当前产品价重新算价，不继承户型与点位 */
+export const copyPlan = async (data: { planId: string; name?: string; customerId?: number }) => {
+  return await request.post({ url: '/saas/plan/copy', data })
+}
+
 export const updatePlan = async (data: any) => {
   return await request.put({ url: '/saas/plan/update', data })
 }
@@ -121,4 +153,14 @@ export const getPlanCost = async (id: string) => {
 /** 方案成本分页：costAmount 由后端一条 SQL 聚合，用于「哪个方案不赚钱」 */
 export const getPlanCostPage = async (params: any) => {
   return await request.get({ url: '/saas/plan/cost/page', params })
+}
+
+/** 方案 AI 生成对接位状态（B-1，默认关闭） */
+export const getPlanAiStatus = async (): Promise<PlanAiStatusVO> => {
+  return await request.get({ url: '/saas/plan/ai/status' })
+}
+
+/** 调 A 侧 AI 生成方案草稿（B-1）：A 方案 id / 封面图回填到本方案扩展字段，不写回 A 库 */
+export const generatePlanAiDraft = async (id: string): Promise<PlanAiDraftVO> => {
+  return await request.post({ url: `/saas/plan/${id}/ai-draft` })
 }

@@ -1,3 +1,8 @@
+<!--
+  Copyright (c) 2026 安徽肆米智能科技有限公司
+  SPDX-License-Identifier: AGPL-3.0-only
+-->
+
 <template>
   <div>
     <el-table v-loading="loading" :data="list" class="saas-table" row-key="planId">
@@ -104,6 +109,9 @@
             </el-button>
             <template #dropdown>
               <el-dropdown-menu>
+                <el-dropdown-item v-if="hasPermi(['saas:plan:create'])" command="copy">
+                  另存为新方案
+                </el-dropdown-item>
                 <el-dropdown-item v-if="hasPermi(['saas:plan:create'])" command="template">
                   存为模板
                 </el-dropdown-item>
@@ -112,6 +120,12 @@
                 </el-dropdown-item>
                 <el-dropdown-item v-if="hasPermi(['saas:plan:query'])" command="cost">
                   成本
+                </el-dropdown-item>
+                <el-dropdown-item
+                  v-if="props.aiEnabled && hasPermi(['saas:plan:update'])"
+                  command="ai"
+                >
+                  AI 生成（调 A）
                 </el-dropdown-item>
                 <el-dropdown-item v-if="hasPermi(['saas:plan:convert'])" command="convert">
                   下单
@@ -150,6 +164,8 @@ defineOptions({ name: 'PlanFinanceTable' })
 const props = defineProps<{
   /** 与交付视图共用同一份搜索条件 */
   params: Record<string, any>
+  /** 方案 AI 生成对接位是否开启（B-1，默认关闭） */
+  aiEnabled?: boolean
 }>()
 
 defineEmits<{

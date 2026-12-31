@@ -1,3 +1,8 @@
+/*
+ * Copyright (c) 2026 安徽肆米智能科技有限公司
+ * SPDX-License-Identifier: AGPL-3.0-only
+ */
+
 package cn.iocoder.yudao.module.saas.enums;
 
 import cn.iocoder.yudao.framework.common.exception.ErrorCode;
@@ -107,5 +112,22 @@ public interface ProjectDocErrorCode {
 
     ErrorCode INSPECTION_PROJECT_CANCELLED = new ErrorCode(1_110_004_209,
             "项目已作废，不能创建巡检单");
+
+    // ==================== 项目变更单 1_110_004_3xx ====================
+
+    ErrorCode CHANGE_ORDER_NOT_EXISTS = new ErrorCode(1_110_004_300, "变更单不存在");
+
+    ErrorCode CHANGE_ORDER_STATUS_FORBIDDEN = new ErrorCode(1_110_004_301,
+            "变更单当前状态为「{}」，不能{}。请刷新后确认单据状态");
+
+    ErrorCode CHANGE_ORDER_NO_CONFLICT = new ErrorCode(1_110_004_302,
+            "变更单号生成冲突（同时有人在建变更单），请稍后重试");
+
+    ErrorCode CHANGE_ORDER_TITLE_REQUIRED = new ErrorCode(1_110_004_303, "请填写变更标题");
+
+    ErrorCode CHANGE_ORDER_TYPE_INVALID = new ErrorCode(1_110_004_304,
+            "变更类型只能是 add 增项 / reduce 减项 / brand 换品牌 / other 其他");
+
+    ErrorCode CHANGE_ORDER_PROJECT_CANCELLED = new ErrorCode(1_110_004_305, "项目已作废，不能创建变更单");
 
 }

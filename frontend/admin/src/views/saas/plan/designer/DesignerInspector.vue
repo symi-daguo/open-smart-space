@@ -1,3 +1,8 @@
+<!--
+  Copyright (c) 2026 安徽肆米智能科技有限公司
+  SPDX-License-Identifier: AGPL-3.0-only
+-->
+
 <template>
   <aside class="designer-inspector">
     <!-- 〇、选中墙段：材质 / 厚度 / 门窗 -->

@@ -1,3 +1,8 @@
+<!--
+  Copyright (c) 2026 安徽肆米智能科技有限公司
+  SPDX-License-Identifier: AGPL-3.0-only
+-->
+
 <template>
   <div class="image-manager" v-loading="loading">
     <div v-if="!productId" class="empty-tip">
@@ -29,17 +34,31 @@
 
       <el-empty v-if="images.length === 0 && !loading" description="还没有图片" :image-size="70" />
 
-      <draggable
-        v-else
-        v-model="images"
-        item-key="id"
-        class="image-grid"
-        :animation="160"
-        ghost-class="image-card--ghost"
-        @end="handleDragEnd"
-      >
-        <template #item="{ element }">
-          <div class="image-card" :class="{ 'image-card--main': element.main }">
+      <div v-else class="image-grid" @dragover.prevent>
+        <div
+          v-for="(element, index) in images"
+          :key="element.id ?? element.url"
+          class="image-card"
+          :class="{
+            'image-card--main': element.main,
+            'image-card--ghost': dragIndex === index,
+            'image-card--over': overIndex === index && dragIndex !== index
+          }"
+          :data-image-index="index"
+          draggable="true"
+          @dragstart="onNativeDragStart(index, $event)"
+          @dragover.prevent="onNativeDragOver(index)"
+          @drop.prevent="onNativeDrop(index)"
+          @dragend="onNativeDragEnd"
+        >
+          <span
+            class="drag-handle"
+            title="拖拽排序"
+            aria-label="拖拽排序"
+            role="button"
+            @pointerdown="onHandlePointerDown(index, $event)"
+            @dragstart.prevent.stop
+          ></span>
             <!-- 主图角标：客户选产品第一眼看的就是这张，必须一眼能认出来 -->
             <span v-if="element.main" class="main-badge">主图</span>
 
@@ -86,15 +105,13 @@
               </div>
             </div>
           </div>
-        </template>
-      </draggable>
+      </div>
     </template>
   </div>
 </template>
 
 <script setup lang="ts">
 import { onBeforeUnmount, ref, watch } from 'vue'
-import draggable from 'vuedraggable'
 import type { UploadProps } from 'element-plus'
 import { createImageViewer } from '@/components/ImageViewer'
 import { useUpload } from '@/components/UploadFile/src/useUpload'
@@ -161,6 +178,7 @@ defineExpose({ refresh: load })
 
 onBeforeUnmount(() => {
   if (flushTimer) clearTimeout(flushTimer)
+  removePointerListeners()
 })
 
 const beforeUpload: UploadProps['beforeUpload'] = (file) => {
@@ -232,8 +250,21 @@ const handleDelete = async (item: ProductImageVO) => {
   await load()
 }
 
+// ============ 排序：桌面原生 HTML5 拖拽 + 触屏/指针手柄拖拽（不依赖 Vue 2 版 vuedraggable） ============
+
+const dragIndex = ref<number | null>(null)
+const overIndex = ref<number | null>(null)
+
+/** 把 from 位置的元素移动到 to 位置，返回新数组 */
+const moveItem = <T,>(list: T[], from: number, to: number): T[] => {
+  const next = [...list]
+  const [item] = next.splice(from, 1)
+  next.splice(to, 0, item!)
+  return next
+}
+
 /** 拖拽结束后按新顺序整体提交，避免每拖一次发 N 个请求 */
-const handleDragEnd = async () => {
+const persistSort = async () => {
   const list = images.value
     .map((img, index) => ({ id: img.id!, sort: index + 1 }))
     .filter((item) => !!item.id)
@@ -241,11 +272,142 @@ const handleDragEnd = async () => {
   await updateImageSort(list)
   await load()
 }
+
+const onNativeDragStart = (index: number, e: DragEvent) => {
+  dragIndex.value = index
+  overIndex.value = index
+  e.dataTransfer?.setData('text/plain', String(index))
+  if (e.dataTransfer) e.dataTransfer.effectAllowed = 'move'
+}
+
+const onNativeDragOver = (index: number) => {
+  if (dragIndex.value === null) return
+  overIndex.value = index
+}
+
+const onNativeDrop = async (index: number) => {
+  const from = dragIndex.value
+  dragIndex.value = null
+  overIndex.value = null
+  if (from === null || from === index) return
+  images.value = moveItem(images.value, from, index)
+  await persistSort()
+}
+
+const onNativeDragEnd = () => {
+  dragIndex.value = null
+  overIndex.value = null
+}
+
+// 触屏与鼠标都可用的手柄拖拽：不依赖浏览器原生 DnD，避免移动端触摸完全不触发
+let pointerDrag: { pointerId: number; from: number; over: number; active: boolean } | null = null
+
+const removePointerListeners = () => {
+  window.removeEventListener('pointermove', onHandlePointerMove)
+  window.removeEventListener('pointerup', onHandlePointerUp)
+  window.removeEventListener('pointercancel', onHandlePointerCancel)
+}
+
+const endPointerDrag = () => {
+  removePointerListeners()
+  pointerDrag = null
+  dragIndex.value = null
+  overIndex.value = null
+}
+
+const onHandlePointerDown = (index: number, e: PointerEvent) => {
+  if (e.button !== 0 && e.pointerType === 'mouse') return
+  e.preventDefault()
+  e.stopPropagation()
+  removePointerListeners()
+  pointerDrag = { pointerId: e.pointerId, from: index, over: index, active: false }
+  window.addEventListener('pointermove', onHandlePointerMove, { passive: false })
+  window.addEventListener('pointerup', onHandlePointerUp)
+  window.addEventListener('pointercancel', onHandlePointerCancel)
+}
+
+const locateCardIndex = (x: number, y: number): number | null => {
+  const el = document.elementFromPoint(x, y)?.closest('.image-card') as HTMLElement | null
+  const raw = el?.dataset.imageIndex
+  return raw === undefined ? null : Number(raw)
+}
+
+const onHandlePointerMove = (e: PointerEvent) => {
+  if (!pointerDrag || e.pointerId !== pointerDrag.pointerId) return
+  e.preventDefault()
+  if (!pointerDrag.active) {
+    pointerDrag.active = true
+    dragIndex.value = pointerDrag.from
+  }
+  const target = locateCardIndex(e.clientX, e.clientY)
+  if (target !== null) {
+    pointerDrag.over = target
+    overIndex.value = target
+  }
+}
+
+const onHandlePointerUp = async (e: PointerEvent) => {
+  if (!pointerDrag || e.pointerId !== pointerDrag.pointerId) return
+  const { from, over, active } = pointerDrag
+  endPointerDrag()
+  if (!active || from === over) return
+  images.value = moveItem(images.value, from, over)
+  await persistSort()
+}
+
+const onHandlePointerCancel = (e: PointerEvent) => {
+  if (!pointerDrag || e.pointerId !== pointerDrag.pointerId) return
+  endPointerDrag()
+}
 </script>
 
 <style lang="scss" scoped>
 .image-manager {
   min-height: 60px;
+}
+
+.image-card {
+  position: relative;
+  touch-action: manipulation;
+}
+
+.drag-handle {
+  position: absolute;
+  top: 6px;
+  right: 6px;
+  z-index: 2;
+  width: 26px;
+  height: 26px;
+  border-radius: 6px;
+  background: rgba(255, 255, 255, 0.86);
+  border: 1px solid var(--el-border-color-lighter, #ebeef5);
+  cursor: grab;
+  touch-action: none;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+
+  &::before {
+    content: '';
+    width: 10px;
+    height: 14px;
+    background-image: radial-gradient(currentColor 1.2px, transparent 1.2px);
+    background-size: 5px 5px;
+    color: #8a909c;
+  }
+
+  &:active {
+    cursor: grabbing;
+  }
+}
+
+.image-card--ghost {
+  opacity: 0.45;
+}
+
+.image-card--over {
+  outline: 2px solid var(--el-color-primary, #409eff);
+  outline-offset: 2px;
 }
 
 .empty-tip {

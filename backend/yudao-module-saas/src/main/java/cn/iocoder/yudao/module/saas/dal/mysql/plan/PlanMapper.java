@@ -1,3 +1,8 @@
+/*
+ * Copyright (c) 2026 安徽肆米智能科技有限公司
+ * SPDX-License-Identifier: AGPL-3.0-only
+ */
+
 package cn.iocoder.yudao.module.saas.dal.mysql.plan;
 
 import cn.iocoder.yudao.framework.common.pojo.PageResult;
@@ -72,6 +77,21 @@ public interface PlanMapper extends BaseMapperX<PlanDO> {
                 .eq(PlanDO::getId, planId)
                 .lt(PlanDO::getStatus, targetStatus)
                 .set(PlanDO::getStatus, targetStatus));
+    }
+
+    /**
+     * 回填 A 侧 AI 方案对接字段（v1.2.0 B-1）。
+     *
+     * <p>只更新 ai_ext_plan_id / ai_cover_url / ai_synced_at 与 update_time，不覆盖方案其它列；
+     * 用 LambdaUpdateWrapper 走既有租户拦截器自动补 tenant_id。
+     */
+    default int updateAiSync(Long planId, String extPlanId, String coverUrl, LocalDateTime syncedAt) {
+        return update(null, new LambdaUpdateWrapper<PlanDO>()
+                .eq(PlanDO::getId, planId)
+                .set(PlanDO::getAiExtPlanId, extPlanId)
+                .set(PlanDO::getAiCoverUrl, coverUrl)
+                .set(PlanDO::getAiSyncedAt, syncedAt)
+                .set(PlanDO::getUpdateTime, syncedAt));
     }
 
     // ==================== 成本核算 ====================

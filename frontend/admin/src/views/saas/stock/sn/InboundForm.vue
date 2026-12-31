@@ -1,3 +1,8 @@
+<!--
+  Copyright (c) 2026 安徽肆米智能科技有限公司
+  SPDX-License-Identifier: AGPL-3.0-only
+-->
+
 <template>
   <el-dialog v-model="visible" title="SN 扫码入库" width="620px" append-to-body>
     <el-form ref="formRef" :model="form" :rules="rules" label-width="96px" v-loading="loading">

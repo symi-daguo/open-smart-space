@@ -5,6 +5,15 @@
     <property name="CONSOLE_LOG_PATTERN" value="%d{yyyy-MM-dd HH:mm:ss.SSS} [%thread] %highlight(%-5level) %cyan(%logger{50}:%L) - %msg%n"/>
     <property name="FILE_LOG_PATTERN" value="%d{yyyy-MM-dd HH:mm:ss.SSS} [%thread] %-5level %logger{50}:%L - %msg%n"/>
 
+    <!-- 日志滚动阈值：默认严格保持 10MB/文件、保留 7 天、总量 300MB；
+         可经环境变量 LOG_ROLLING_MAX_FILE_SIZE / LOG_ROLLING_MAX_HISTORY /
+         LOG_ROLLING_TOTAL_SIZE_CAP 覆盖（springProperty 读取 Spring Environment；
+         未设置时回落到下方默认值，行为与历史版本一致）。
+         local profile 由 logback-local.xml 仅输出 Console，不加载本文件。 -->
+    <springProperty name="ROLLING_MAX_FILE_SIZE" source="LOG_ROLLING_MAX_FILE_SIZE" defaultValue="10MB"/>
+    <springProperty name="ROLLING_MAX_HISTORY" source="LOG_ROLLING_MAX_HISTORY" defaultValue="7"/>
+    <springProperty name="ROLLING_TOTAL_SIZE_CAP" source="LOG_ROLLING_TOTAL_SIZE_CAP" defaultValue="300MB"/>
+
     <!-- 控制台 Appender -->
     <appender name="STDOUT" class="ch.qos.logback.core.ConsoleAppender">　　　　　
         <encoder class="ch.qos.logback.classic.encoder.PatternLayoutEncoder">
@@ -23,8 +32,8 @@
         <!-- 滚动策略：基于【每天 + 大小】创建日志文件 -->
         <rollingPolicy class="ch.qos.logback.core.rolling.SizeAndTimeBasedRollingPolicy">
             <fileNamePattern>${LOG_FILE}.%d{yyyy-MM-dd}.%i.log</fileNamePattern> <!-- 日志文件输出的文件名 -->
-            <maxHistory>7</maxHistory> <!-- 日志文件的保留天数 -->
-            <maxFileSize>10MB</maxFileSize> <!-- 日志文件，到达多少容量，进行滚动 -->
+            <maxHistory>${ROLLING_MAX_HISTORY:-7}</maxHistory> <!-- 保留天数/份数；默认 7，可由 LOG_ROLLING_MAX_HISTORY 覆盖 -->
+            <maxFileSize>${ROLLING_MAX_FILE_SIZE:-10MB}</maxFileSize> <!-- 单文件到达多少容量滚动；默认 10MB，可由 LOG_ROLLING_MAX_FILE_SIZE 覆盖 -->
             <!--
                 总量上限，防止只按天数保留导致磁盘被吃满。
 
@@ -35,8 +44,10 @@
                 30 天保留纯属占地方，改成 7 天 + 300MB。
                 生产环境要留长周期审计日志的话，另配 logback-spring-prod.xml，
                 不要为了审计把开发机的盘也一起占着。
+                总量上限默认 300MB，可由 LOG_ROLLING_TOTAL_SIZE_CAP 覆盖；
+                注意 totalSizeCap 应大于 maxHistory × maxFileSize，否则历史份数会被总量上限进一步裁剪。
             -->
-            <totalSizeCap>300MB</totalSizeCap>
+            <totalSizeCap>${ROLLING_TOTAL_SIZE_CAP:-300MB}</totalSizeCap>
         </rollingPolicy>
     </appender>
     <!-- 异步写入日志，提升性能 -->

@@ -1,3 +1,8 @@
+<!--
+  Copyright (c) 2026 安徽肆米智能科技有限公司
+  SPDX-License-Identifier: AGPL-3.0-only
+-->
+
 <script lang="ts" setup>
 /**
  * 品牌图片字段：上传 + 尺寸校验 + 实时预览

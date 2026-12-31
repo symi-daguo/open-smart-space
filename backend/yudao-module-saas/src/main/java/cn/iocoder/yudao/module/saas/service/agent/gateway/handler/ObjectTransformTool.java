@@ -1,3 +1,8 @@
+/*
+ * Copyright (c) 2026 安徽肆米智能科技有限公司
+ * SPDX-License-Identifier: AGPL-3.0-only
+ */
+
 package cn.iocoder.yudao.module.saas.service.agent.gateway.handler;
 
 import cn.iocoder.yudao.module.saas.controller.admin.iot.vo.space3d.SpaceTransformRespVO;

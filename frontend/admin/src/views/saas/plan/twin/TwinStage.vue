@@ -1,3 +1,8 @@
+<!--
+  Copyright (c) 2026 安徽肆米智能科技有限公司
+  SPDX-License-Identifier: AGPL-3.0-only
+-->
+
 <template>
   <div ref="rootRef" class="twin" :class="{ 'is-walk': walkMode, 'is-minimal': minimal }">
     <div ref="canvasHost" class="twin__canvas"></div>

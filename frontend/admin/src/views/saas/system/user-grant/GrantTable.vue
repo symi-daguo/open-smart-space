@@ -1,3 +1,8 @@
+<!--
+  Copyright (c) 2026 安徽肆米智能科技有限公司
+  SPDX-License-Identifier: AGPL-3.0-only
+-->
+
 <template>
   <el-table :data="rows" size="small" max-height="420" v-loading="loading">
     <el-table-column label="权限名称" prop="menuName" min-width="140" show-overflow-tooltip />

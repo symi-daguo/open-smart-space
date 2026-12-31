@@ -1,3 +1,8 @@
+<!--
+  Copyright (c) 2026 安徽肆米智能科技有限公司
+  SPDX-License-Identifier: AGPL-3.0-only
+-->
+
 <template>
   <div class="customer-page">
     <!-- 顶部统计条：让老板一眼看到客户结构，不用去报表页 -->
@@ -116,6 +121,18 @@
           <el-button plain @click="goPool" v-hasPermi="['saas:customer:pool:query']">
             <Icon icon="ep:files" class="mr-5px" /> 客户池
           </el-button>
+          <el-button plain @click="statVisible = true" v-hasPermi="['saas:customer:query']">
+            <Icon icon="ep:data-analysis" class="mr-5px" /> 丢单分析
+          </el-button>
+          <el-button
+            plain
+            :type="overdueCount > 0 ? 'danger' : 'primary'"
+            @click="overdueVisible = true"
+            v-hasPermi="['saas:customer:query']"
+          >
+            <Icon icon="ep:alarm-clock" class="mr-5px" />
+            超期跟进<el-badge v-if="overdueCount > 0" :value="overdueCount" class="ml-5px" />
+          </el-button>
           <el-button
             type="danger"
             plain
@@ -176,6 +193,14 @@
             </el-tag>
           </template>
         </el-table-column>
+        <el-table-column label="丢单原因" min-width="100" align="center">
+          <template #default="{ row }">
+            <el-tag v-if="row.lostReason" type="danger" effect="plain" round size="small">
+              {{ lostReasonLabel(row.lostReason) }}
+            </el-tag>
+            <span v-else class="cell-sub">—</span>
+          </template>
+        </el-table-column>
         <el-table-column label="归属人" min-width="100">
           <template #default="{ row }">
             <span v-if="row.ownerName">{{ row.ownerName }}</span>
@@ -202,17 +227,31 @@
           </template>
         </el-table-column>
         <el-table-column label="施工阶段" prop="stage" min-width="96" />
-        <el-table-column label="下次跟进" min-width="140" class-name="tabular-nums">
+        <el-table-column label="下次跟进" min-width="160" class-name="tabular-nums">
           <template #default="{ row }">
-            <span :class="{ 'text-warning': isOverdue(row.nextFollowTime) }">
-              {{ row.nextFollowTime ? formatDate(row.nextFollowTime, 'YYYY-MM-DD HH:mm') : '-' }}
-            </span>
+            <template v-if="row.nextFollowTime">
+              <span :class="{ 'text-danger': isRowOverdue(row) }">
+                {{ formatDate(row.nextFollowTime, 'YYYY-MM-DD HH:mm') }}
+              </span>
+              <el-tag v-if="isRowOverdue(row)" type="danger" effect="light" round size="small" class="ml-5px">
+                已超期
+              </el-tag>
+            </template>
+            <span v-else>-</span>
           </template>
         </el-table-column>
-        <el-table-column label="操作" width="150" align="center" fixed="right">
+        <el-table-column label="操作" width="230" align="center" fixed="right">
           <template #default="{ row }">
             <el-button link type="primary" @click="openOverview(row)" v-hasPermi="['saas:customer:query']">
               全景
+            </el-button>
+            <el-button
+              link
+              type="primary"
+              @click="openFollow(row)"
+              v-hasPermi="['saas:customer:query']"
+            >
+              跟进
             </el-button>
             <el-button
               link
@@ -221,6 +260,15 @@
               v-hasPermi="['saas:customer:update']"
             >
               编辑
+            </el-button>
+            <el-button
+              v-if="row.status !== 4"
+              link
+              type="warning"
+              @click="openLose(row)"
+              v-hasPermi="['saas:customer:update']"
+            >
+              流失
             </el-button>
             <el-button
               link
@@ -266,6 +314,28 @@
     <!-- 客户全景抽屉：跨模块聚合方案 / 合同 / 项目 / 售后 / 设备 -->
     <CustomerOverviewDrawer v-model:visible="overviewVisible" :customer-id="overviewCustomerId" />
 
+    <!-- 跟进记录抽屉：时间线 + 新增跟进 -->
+    <FollowRecordsDrawer
+      v-model:visible="followVisible"
+      :customer-id="followCustomerId"
+      :customer-name="followCustomerName"
+      @refresh="refreshAfterChange"
+    />
+
+    <!-- 标记流失弹窗：选择丢单原因 + 补充说明 -->
+    <LoseCustomerDialog
+      v-model:visible="loseVisible"
+      :customer-id="loseCustomerRow?.id"
+      :customer-name="loseCustomerRow?.name"
+      @refresh="refreshAfterChange"
+    />
+
+    <!-- 丢单原因分析 -->
+    <LostReasonStatDialog v-model:visible="statVisible" />
+
+    <!-- 超期未跟进客户列表 -->
+    <OverdueCustomersDialog v-model:visible="overdueVisible" />
+
     <!-- 表单弹窗：新增 / 修改 -->
     <CustomerForm ref="formRef" @success="getList" />
     <!-- 批量导入弹窗：选文件 → 预检 → 导入结果 -->
@@ -280,6 +350,7 @@ import download from '@/utils/download'
 import {
   CUSTOMER_STATUS,
   CUSTOMER_POOL_STATUS,
+  lostReasonLabel,
   getCustomerPage,
   deleteCustomer,
   deleteCustomerList,
@@ -287,7 +358,9 @@ import {
   assignCustomers,
   releaseCustomers,
   exportCustomer,
-  type CustomerPoolStatVO
+  getOverdueCustomers,
+  type CustomerPoolStatVO,
+  type CustomerVO
 } from '@/api/saas/customer'
 import { getSimpleUserList } from '@/api/system/user'
 import { checkPermi } from '@/utils/permission'
@@ -296,6 +369,10 @@ import CustomerForm from './CustomerForm.vue'
 import CustomerImportDialog from './CustomerImportDialog.vue'
 import CustomerOverviewDrawer from './CustomerOverviewDrawer.vue'
 import CustomerDynamicFilter from './components/CustomerDynamicFilter.vue'
+import FollowRecordsDrawer from './components/FollowRecordsDrawer.vue'
+import LoseCustomerDialog from './components/LoseCustomerDialog.vue'
+import LostReasonStatDialog from './components/LostReasonStatDialog.vue'
+import OverdueCustomersDialog from './components/OverdueCustomersDialog.vue'
 import { formatDate } from '@/utils/formatTime'
 
 defineOptions({ name: 'SaasCustomer' })
@@ -322,9 +399,53 @@ const importDialogRef = ref()
 const overviewVisible = ref(false)
 const overviewCustomerId = ref<number>()
 
+// 跟进记录抽屉
+const followVisible = ref(false)
+const followCustomerId = ref<number>()
+const followCustomerName = ref('')
+
+// 标记流失弹窗
+const loseVisible = ref(false)
+const loseCustomerRow = ref<CustomerVO>()
+
+// 丢单原因分析 / 超期未跟进弹窗
+const statVisible = ref(false)
+const overdueVisible = ref(false)
+const overdueCount = ref(0)
+
 const openOverview = (row: any) => {
   overviewCustomerId.value = row.id
   overviewVisible.value = true
+}
+
+// ============ 跟进记录 / 标记流失 / 丢单分析 / 超期跟进 ============
+
+const openFollow = (row: CustomerVO) => {
+  followCustomerId.value = row.id
+  followCustomerName.value = row.name
+  followVisible.value = true
+}
+
+const openLose = (row: CustomerVO) => {
+  loseCustomerRow.value = row
+  loseVisible.value = true
+}
+
+/** 跟进 / 流失操作后刷新列表与相关计数 */
+const refreshAfterChange = async () => {
+  await getList()
+  getStat()
+  getOverdueCount()
+}
+
+const getOverdueCount = async () => {
+  if (!checkPermi(['saas:customer:query'])) return
+  try {
+    const list = await getOverdueCustomers(100)
+    overdueCount.value = (list || []).length
+  } catch {
+    overdueCount.value = 0
+  }
 }
 const exportLoading = ref(false)
 
@@ -388,6 +509,9 @@ const isOverdue = (time?: string) => {
   if (!time) return false
   return new Date(time).getTime() < Date.now()
 }
+
+/** 超期未跟进：有下次跟进时间且已过期，且客户不是流失状态 */
+const isRowOverdue = (row: CustomerVO) => row.status !== 4 && isOverdue(row.nextFollowTime)
 
 const getList = async () => {
   loading.value = true
@@ -602,6 +726,7 @@ onMounted(async () => {
   }
   getStat()
   getUsers()
+  getOverdueCount()
 })
 </script>
 

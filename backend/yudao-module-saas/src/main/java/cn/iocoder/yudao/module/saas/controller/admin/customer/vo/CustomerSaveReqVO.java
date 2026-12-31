@@ -1,3 +1,8 @@
+/*
+ * Copyright (c) 2026 安徽肆米智能科技有限公司
+ * SPDX-License-Identifier: AGPL-3.0-only
+ */
+
 package cn.iocoder.yudao.module.saas.controller.admin.customer.vo;
 
 import io.swagger.v3.oas.annotations.media.Schema;
@@ -83,6 +88,17 @@ public class CustomerSaveReqVO {
 
     @Schema(description = "下次跟进时间")
     private LocalDateTime nextFollowTime;
+
+    @Schema(description = "丢单/流失原因：price 价格 / competitor 竞品 / budget 预算 / delay 拖延 / no_need 无需求 / other 其他")
+    @Size(max = 64, message = "丢单原因不能超过 64 字")
+    private String lostReason;
+
+    @Schema(description = "丢单补充说明")
+    @Size(max = 500, message = "丢单说明不能超过 500 字")
+    private String lostNote;
+
+    @Schema(description = "标记流失时间（后端写入，前端不需要传）")
+    private LocalDateTime lostTime;
 
     /**
      * 客户扩展字段值：字段编码 -> 值

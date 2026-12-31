@@ -1,3 +1,8 @@
+/*
+ * Copyright (c) 2026 安徽肆米智能科技有限公司
+ * SPDX-License-Identifier: AGPL-3.0-only
+ */
+
 package cn.iocoder.yudao.module.saas.dal.dataobject.customer;
 
 import cn.iocoder.yudao.framework.tenant.core.db.TenantBaseDO;
@@ -67,6 +72,15 @@ public class CustomerDO extends TenantBaseDO {
     private String remark;
     /** 下次跟进时间 */
     private LocalDateTime nextFollowTime;
+
+    // ==================== 丢单 / 流失 ====================
+
+    /** 丢单/流失原因（price 价格 / competitor 竞品 / budget 预算 / delay 拖延 / no_need 无需求 / other 其他） */
+    private String lostReason;
+    /** 丢单补充说明 */
+    private String lostNote;
+    /** 标记流失时间 */
+    private LocalDateTime lostTime;
 
     // ==================== 客户池（多业务员团队用） ====================
 

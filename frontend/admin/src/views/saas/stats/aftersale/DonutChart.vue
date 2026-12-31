@@ -1,6 +1,11 @@
+<!--
+  Copyright (c) 2026 安徽肆米智能科技有限公司
+  SPDX-License-Identifier: AGPL-3.0-only
+-->
+
 <template>
   <div class="donut" :style="{ height }">
-    <div ref="chartEl" class="donut__chart"></div>
+    <div ref="chartEl" class="donut__chart" style="width: 100%; height: 100%"></div>
     <!-- 环心总数：一眼看到「一共多少单」，不用把图例里的数字加一遍 -->
     <div class="donut__center">
       <div class="donut__total">{{ totalText }}</div>
@@ -151,3 +156,38 @@ onMounted(async () => {
   bindClick()
 })
 </script>
+
+<style scoped>
+.donut {
+  position: relative;
+  width: 100%;
+}
+
+.donut__chart {
+  width: 100%;
+  height: 100%;
+}
+
+.donut__center {
+  position: absolute;
+  left: 34%;
+  top: 50%;
+  transform: translate(-50%, -50%);
+  text-align: center;
+  pointer-events: none;
+}
+
+.donut__total {
+  font-size: 20px;
+  font-weight: 600;
+  color: var(--text-primary, var(--el-text-color-primary));
+  font-variant-numeric: tabular-nums;
+  line-height: 1.2;
+}
+
+.donut__unit {
+  margin-top: 2px;
+  font-size: 12px;
+  color: var(--text-secondary, var(--el-text-color-secondary));
+}
+</style>
