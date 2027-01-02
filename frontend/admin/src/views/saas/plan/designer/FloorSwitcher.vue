@@ -75,7 +75,7 @@ const pickAll = () => emit('pick-all')
   gap: 4px;
   padding: 4px;
   background: rgb(255 255 255 / 94%);
-  border: 1px solid var(--border-color, #ebeef5);
+  border: 1px solid var(--border-color, var(--color-palette-ebeef5));
   border-radius: 8px;
   box-shadow: 0 2px 10px rgb(28 27 46 / 8%);
   /* 浮层不挡画布：只有标签本身接收点击 */
@@ -90,7 +90,7 @@ const pickAll = () => emit('pick-all')
   height: 26px;
   font-size: 12px;
   font-weight: 600;
-  color: var(--text-secondary, #6b7280);
+  color: var(--text-secondary, var(--color-palette-6b7280));
   cursor: pointer;
   border-radius: 8px;
   transition: all 0.12s ease;
@@ -103,14 +103,14 @@ const pickAll = () => emit('pick-all')
   &.is-active {
     color: var(--accent-text);
     background: var(--state-info-bg);
-    box-shadow: inset 0 0 0 1px #c7d2fe;
+    box-shadow: inset 0 0 0 1px var(--color-palette-c7d2fe);
   }
 
   &.is-all {
     margin-top: 4px;
     font-size: 11px;
     letter-spacing: 0.5px;
-    border-top: 1px solid var(--border-color, #ebeef5);
+    border-top: 1px solid var(--border-color, var(--color-palette-ebeef5));
     border-radius: 0 0 6px 6px;
   }
 }

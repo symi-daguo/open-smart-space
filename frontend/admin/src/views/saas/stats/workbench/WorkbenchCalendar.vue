@@ -580,13 +580,13 @@ defineExpose({ reload: () => load() })
     align-items: center;
     padding: 4px 0 8px;
     font-size: 12px;
-    color: var(--el-text-color-secondary, #909399);
+    color: var(--el-text-color-secondary, var(--color-palette-909399));
     cursor: pointer;
     background: none;
     border: none;
 
     &:hover {
-      color: var(--el-text-color-primary, #303133);
+      color: var(--el-text-color-primary, var(--color-palette-303133));
     }
   }
 
@@ -671,7 +671,7 @@ defineExpose({ reload: () => load() })
     }
 
     &.is-today .cal__num {
-      color: #fff;
+      color: var(--color-palette-ffffff);
       background: var(--el-color-primary);
     }
   }

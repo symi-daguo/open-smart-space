@@ -319,7 +319,7 @@ onMounted(loadOptions)
 }
 
 .scope-box {
-  border: 1px solid var(--el-border-color-lighter, #ebeef5);
+  border: 1px solid var(--el-border-color-lighter, var(--color-palette-ebeef5));
   border-radius: 8px;
   overflow: hidden;
 }
@@ -329,15 +329,15 @@ onMounted(loadOptions)
   align-items: center;
   justify-content: space-between;
   padding: 8px 12px;
-  background: var(--el-fill-color-light, #f5f7fa);
+  background: var(--el-fill-color-light, var(--color-palette-f5f7fa));
 }
 
 .scope-count {
   font-size: 12px;
-  color: var(--text-secondary, #8a8a9e);
+  color: var(--text-secondary, var(--color-palette-8a8a9e));
 
   b {
-    color: var(--text-primary, #17407f);
+    color: var(--text-primary, var(--color-palette-17407f));
     font-variant-numeric: tabular-nums;
   }
 }
@@ -357,13 +357,13 @@ onMounted(loadOptions)
 }
 
 .scope-name {
-  color: var(--text-primary, #17407f);
+  color: var(--text-primary, var(--color-palette-17407f));
 }
 
 .scope-sub {
   margin-left: 8px;
   font-size: 12px;
-  color: var(--text-secondary, #8a8a9e);
+  color: var(--text-secondary, var(--color-palette-8a8a9e));
 }
 
 .level-group {
@@ -386,6 +386,6 @@ onMounted(loadOptions)
 
 .level-desc {
   font-size: 12px;
-  color: var(--text-secondary, #8a8a9e);
+  color: var(--text-secondary, var(--color-palette-8a8a9e));
 }
 </style>

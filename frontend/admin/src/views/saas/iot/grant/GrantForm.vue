@@ -229,7 +229,7 @@ const submitForm = async () => {
 .form-hint {
   font-size: 12px;
   line-height: 1.5;
-  color: var(--text-secondary, #8a8a9e);
+  color: var(--text-secondary, var(--color-palette-8a8a9e));
   margin-top: 4px;
 }
 
@@ -241,12 +241,12 @@ const submitForm = async () => {
 
 .readonly-main {
   font-weight: 500;
-  color: var(--text-primary, #17407f);
+  color: var(--text-primary, var(--color-palette-17407f));
 }
 
 .readonly-sub {
   font-size: 12px;
-  color: var(--text-secondary, #8a8a9e);
+  color: var(--text-secondary, var(--color-palette-8a8a9e));
 }
 
 /* 三个级别各占一行，说明文字才不会挤在一起 */
@@ -270,13 +270,13 @@ const submitForm = async () => {
 
 .level-desc {
   font-size: 12px;
-  color: var(--text-secondary, #8a8a9e);
+  color: var(--text-secondary, var(--color-palette-8a8a9e));
 }
 
 .option-sub {
   float: right;
   margin-left: 12px;
   font-size: 12px;
-  color: var(--text-secondary, #8a8a9e);
+  color: var(--text-secondary, var(--color-palette-8a8a9e));
 }
 </style>

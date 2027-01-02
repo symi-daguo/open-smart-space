@@ -268,9 +268,9 @@ defineExpose({
   display: flex;
   flex-direction: column;
   min-width: 0;
-  border: 1px solid var(--symi-border, #e6dfd3);
+  border: 1px solid var(--symi-border, var(--color-palette-e6dfd3));
   border-radius: var(--symi-radius, 14px);
-  background: var(--symi-surface-2, #faf7f1);
+  background: var(--symi-surface-2, var(--color-palette-faf7f1));
   padding: 12px;
 }
 
@@ -280,7 +280,7 @@ defineExpose({
   justify-content: space-between;
   margin-bottom: 12px;
   font-weight: 600;
-  color: var(--symi-ink, #1f2937);
+  color: var(--symi-ink, var(--color-palette-1f2937));
 }
 
 .col-count {
@@ -291,8 +291,8 @@ defineExpose({
   height: 22px;
   padding: 0 6px;
   border-radius: 11px;
-  background: var(--symi-brand, #2157ac);
-  color: #fff;
+  background: var(--symi-brand, var(--color-palette-2157ac));
+  color: var(--color-palette-ffffff);
   font-size: 12px;
   font-variant-numeric: tabular-nums;
 }
@@ -308,13 +308,13 @@ defineExpose({
 
   &.is-over {
     background: rgba(33, 87, 172, 0.08);
-    box-shadow: inset 0 0 0 1px var(--symi-brand, #2157ac);
+    box-shadow: inset 0 0 0 1px var(--symi-brand, var(--color-palette-2157ac));
   }
 }
 
 .task-card {
-  background: var(--symi-surface, #fffdf9);
-  border: 1px solid var(--symi-border, #e6dfd3);
+  background: var(--symi-surface, var(--color-palette-fffdf9));
+  border: 1px solid var(--symi-border, var(--color-palette-e6dfd3));
   border-radius: 10px;
   padding: 12px;
   box-shadow: 0 4px 14px rgba(31, 41, 55, 0.06);
@@ -344,10 +344,10 @@ defineExpose({
   width: 30px;
   height: 30px;
   margin-left: auto;
-  border: 1px solid var(--symi-border, #e6dfd3);
+  border: 1px solid var(--symi-border, var(--color-palette-e6dfd3));
   border-radius: 8px;
-  background: var(--symi-surface-2, #faf7f1);
-  color: var(--symi-muted, #6b7280);
+  background: var(--symi-surface-2, var(--color-palette-faf7f1));
+  color: var(--symi-muted, var(--color-palette-6b7280));
   cursor: grab;
   touch-action: none;
   user-select: none;
@@ -358,20 +358,20 @@ defineExpose({
   }
 
   &:focus-visible {
-    outline: 2px solid var(--symi-brand, #2157ac);
+    outline: 2px solid var(--symi-brand, var(--color-palette-2157ac));
     outline-offset: 2px;
   }
 }
 
 .card-stage {
   font-weight: 500;
-  color: var(--symi-ink, #1f2937);
+  color: var(--symi-ink, var(--color-palette-1f2937));
 }
 
 .card-action {
   margin-top: 4px;
   font-size: 13px;
-  color: var(--symi-muted, #6b7280);
+  color: var(--symi-muted, var(--color-palette-6b7280));
 }
 
 .card-meta {
@@ -380,7 +380,7 @@ defineExpose({
   gap: 4px 12px;
   margin-top: 8px;
   font-size: 12px;
-  color: var(--symi-muted, #6b7280);
+  color: var(--symi-muted, var(--color-palette-6b7280));
 }
 
 .card-ops {
@@ -394,12 +394,12 @@ defineExpose({
   border: none;
   background: none;
   padding: 0 4px;
-  color: var(--symi-brand, #2157ac);
+  color: var(--symi-brand, var(--color-palette-2157ac));
   font-size: 12px;
   cursor: pointer;
 
   &:focus-visible {
-    outline: 2px solid var(--symi-brand, #2157ac);
+    outline: 2px solid var(--symi-brand, var(--color-palette-2157ac));
     outline-offset: 2px;
   }
 }

@@ -8,6 +8,7 @@ import MarkdownIt from 'markdown-it'
 import 'highlight.js/styles/vs2015.min.css'
 import hljs from 'highlight.js'
 import { escapeHtml } from '@/utils'
+import { PALETTE } from '@/styles/palette'
 
 // 定义组件属性
 const props = defineProps({
@@ -44,8 +45,8 @@ const md = computed(
       breaks: props.breaks,
       highlight: function (str, lang) {
         // 语言标记、代码正文均来自不可信输入，输出 HTML 前必须转义；复制原文只放序号，不写入属性
-        const languageHtml = `<span style="position: absolute; left: 10px; top: 5px; color: #fff;">${escapeHtml(lang || 'text')}</span>`
-        const copyHtml = `<div id="copy" data-copy-index="${copyTexts.push(str) - 1}" style="position: absolute; right: 10px; top: 5px; color: #fff;cursor: pointer;">复制</div>`
+        const languageHtml = `<span style="position: absolute; left: 10px; top: 5px; color: ${PALETTE['ffffff']};">${escapeHtml(lang || 'text')}</span>`
+        const copyHtml = `<div id="copy" data-copy-index="${copyTexts.push(str) - 1}" style="position: absolute; right: 10px; top: 5px; color: ${PALETTE['ffffff']};cursor: pointer;">复制</div>`
         let codeHtml = escapeHtml(str)
         if (lang && hljs.getLanguage(lang)) {
           try {
@@ -94,7 +95,7 @@ onMounted(async () => {
   font-weight: 400;
   line-height: 1.6rem;
   letter-spacing: 0;
-  color: #3b3e55;
+  color: var(--color-palette-3b3e55);
   text-align: left;
 
   pre {
@@ -147,7 +148,7 @@ onMounted(async () => {
   h6 {
     margin: 24px 0 8px;
     font-weight: 600;
-    color: #3b3e55;
+    color: var(--color-palette-3b3e55);
   }
 
   h1 {
@@ -187,7 +188,7 @@ onMounted(async () => {
     margin: 0 0 8px;
     font-size: 16px;
     line-height: 24px;
-    color: #3b3e55; // var(--color-CG600);
+    color: var(--color-palette-3b3e55); // var(--color-CG600);
   }
 
   li {
@@ -213,7 +214,7 @@ onMounted(async () => {
     margin-bottom: 1rem;
     font-size: 16px;
     line-height: 24px;
-    color: #3b3e55; // var(--color-G900);
+    color: var(--color-palette-3b3e55); // var(--color-G900);
     list-style-type: disc;
   }
 

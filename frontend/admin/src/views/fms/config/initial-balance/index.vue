@@ -238,6 +238,10 @@
           </el-table-column>
         </el-table-column>
       </template>
+
+      <template #empty>
+        <TableEmptyState />
+      </template>
     </el-table>
   </ContentWrap>
 

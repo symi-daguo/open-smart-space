@@ -151,7 +151,7 @@ onMounted(getList)
 
 .toolbar-tip {
   font-size: 12px;
-  color: var(--text-secondary, #8a8a9e);
+  color: var(--text-secondary, var(--color-palette-8a8a9e));
   line-height: 1.6;
 }
 
@@ -162,19 +162,19 @@ onMounted(getList)
 }
 
 .seal-card {
-  border: 1px solid var(--border-base, #e7e7ef);
+  border: 1px solid var(--border-base, var(--color-palette-e7e7ef));
   border-radius: 8px;
   padding: 12px;
-  background: var(--surface-card, #fff);
+  background: var(--surface-card, var(--color-palette-ffffff));
   transition: border-color 0.2s, box-shadow 0.2s;
 
   &:hover {
-    border-color: var(--brand-primary, #2157ac);
+    border-color: var(--brand-primary, var(--color-palette-2157ac));
     box-shadow: 0 4px 14px rgb(33 87 172 / 8%);
   }
 
   &.is-default {
-    border-color: var(--brand-primary, #2157ac);
+    border-color: var(--brand-primary, var(--color-palette-2157ac));
   }
 }
 
@@ -187,12 +187,12 @@ onMounted(getList)
   height: 128px;
   border-radius: 8px;
   overflow: hidden;
-  color: var(--text-placeholder, #a8a8b8);
-  background-color: #fff;
-  background-image: linear-gradient(45deg, #f2f2f7 25%, transparent 25%),
-    linear-gradient(-45deg, #f2f2f7 25%, transparent 25%),
-    linear-gradient(45deg, transparent 75%, #f2f2f7 75%),
-    linear-gradient(-45deg, transparent 75%, #f2f2f7 75%);
+  color: var(--text-placeholder, var(--color-palette-a8a8b8));
+  background-color: var(--color-palette-ffffff);
+  background-image: linear-gradient(45deg, var(--color-palette-f2f2f7) 25%, transparent 25%),
+    linear-gradient(-45deg, var(--color-palette-f2f2f7) 25%, transparent 25%),
+    linear-gradient(45deg, transparent 75%, var(--color-palette-f2f2f7) 75%),
+    linear-gradient(-45deg, transparent 75%, var(--color-palette-f2f2f7) 75%);
   background-size: 16px 16px;
   background-position: 0 0, 0 8px, 8px -8px, -8px 0;
 
@@ -211,15 +211,15 @@ onMounted(getList)
   border-radius: 8px;
   font-size: 11px;
   line-height: 18px;
-  color: #fff;
-  background: var(--brand-gradient, linear-gradient(135deg, #2157ac, #2e6bd6));
+  color: var(--color-palette-ffffff);
+  background: var(--brand-gradient, linear-gradient(135deg, var(--color-palette-2157ac), var(--color-palette-2e6bd6)));
 }
 
 .seal-name {
   margin-top: 12px;
   font-size: 14px;
   font-weight: 600;
-  color: var(--text-primary, #17407f);
+  color: var(--text-primary, var(--color-palette-17407f));
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
@@ -234,7 +234,7 @@ onMounted(getList)
 
 .seal-dim {
   font-size: 12px;
-  color: var(--text-secondary, #8a8a9e);
+  color: var(--text-secondary, var(--color-palette-8a8a9e));
   font-variant-numeric: tabular-nums;
 }
 
@@ -243,6 +243,6 @@ onMounted(getList)
   align-items: center;
   margin-top: 8px;
   padding-top: 8px;
-  border-top: 1px solid var(--border-subtle, #f0f0f5);
+  border-top: 1px solid var(--border-subtle, var(--color-palette-f0f0f5));
 }
 </style>

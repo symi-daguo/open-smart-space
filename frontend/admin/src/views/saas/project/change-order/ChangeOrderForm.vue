@@ -107,6 +107,10 @@
             </el-button>
           </template>
         </el-table-column>
+
+        <template #empty>
+          <TableEmptyState />
+        </template>
       </el-table>
     </el-form>
 
@@ -154,6 +158,10 @@
           </template>
         </el-table-column>
         <el-table-column label="备注" min-width="120" prop="remark" />
+
+        <template #empty>
+          <TableEmptyState />
+        </template>
       </el-table>
       <div v-else class="empty-hint">暂无明细</div>
 
@@ -384,14 +392,14 @@ const formatAmount = (amount?: number | string) => {
 .items-title {
   font-size: 13px;
   font-weight: 500;
-  color: var(--text-primary, #17407f);
+  color: var(--text-primary, var(--color-palette-17407f));
 }
 
 .empty-hint {
   padding: 24px 0;
   text-align: center;
   font-size: 13px;
-  color: var(--text-secondary, #8a8a9e);
+  color: var(--text-secondary, var(--color-palette-8a8a9e));
 }
 
 .amount-text {
@@ -399,11 +407,11 @@ const formatAmount = (amount?: number | string) => {
 }
 
 .amount-positive {
-  color: var(--el-color-success, #10b981);
+  color: var(--el-color-success, var(--color-palette-10b981));
 }
 
 .amount-negative {
-  color: var(--el-color-danger, #ef4444);
+  color: var(--el-color-danger, var(--color-palette-ef4444));
 }
 
 :deep(.el-dialog__body) {

@@ -389,7 +389,7 @@ export default {
     exception: {
       backLogin: 'Back Login',
       backHome: 'Back Home',
-      subTitle403: "Sorry, you don't have access to this page.",
+      subTitle403: "You do not have permission to view this page. Contact your administrator to grant the required menu or data permission, or check the address.",
       subTitle404: 'Sorry, the page you visited does not exist.',
       subTitle500: 'Sorry, the server is reporting an error.',
       noDataTitle: 'No data on the current page.',

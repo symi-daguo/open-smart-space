@@ -48,6 +48,7 @@
 </template>
 
 <script setup lang="ts">
+import { PALETTE } from '@/styles/palette'
 /**
  * 3D 户型舞台（three.js，按需动态 import）
  *
@@ -168,26 +169,26 @@ const inferType = (item: DesignerItem): number => {
 
 /** 三套渲染风格：只改材质色板与光照，不重建场景、相机保持 */
 const THEMES = {
-  glass: { bg: 0xeef1f7, floor: 0xe8ebf3, base: 0xb3bccd, baseTint: 0xffffff, room: 0xfbfcff, wall: 0xe6e8f0, ambient: 1.55, dir: 1.35, hemi: 0.42, label: '#1f2a44', edge: 0x9fc4ff },
+  glass: { bg: 0xeef1f7, floor: 0xe8ebf3, base: 0xb3bccd, baseTint: 0xffffff, room: 0xfbfcff, wall: 0xe6e8f0, ambient: 1.55, dir: 1.35, hemi: 0.42, label: PALETTE['1f2a44'], edge: 0x9fc4ff },
   // cartoon 与 glass 原来地板对比只有 1.005、房间 1.01，切换时只觉得"闪了一下"；
   // 改成高饱和色板并压低环境光，让明暗对比真正拉开
-  cartoon: { bg: 0xeaf2ff, floor: 0xdbe8fb, base: 0xa8bee2, baseTint: 0xffffff, room: 0xffffff, wall: 0x9fc0f0, ambient: 1.55, dir: 1.25, hemi: 0.46, label: '#17407f', edge: 0x4a86ff },
-  cream: { bg: 0xfaf5ec, floor: 0xf2e9da, base: 0xcdbb9e, baseTint: 0xffffff, room: 0xfffaf1, wall: 0xe8d9c2, ambient: 1.75, dir: 1.25, hemi: 0.40, label: '#5b4632', edge: 0xe0b98a },
+  cartoon: { bg: 0xeaf2ff, floor: 0xdbe8fb, base: 0xa8bee2, baseTint: 0xffffff, room: 0xffffff, wall: 0x9fc0f0, ambient: 1.55, dir: 1.25, hemi: 0.46, label: PALETTE['17407f'], edge: 0x4a86ff },
+  cream: { bg: 0xfaf5ec, floor: 0xf2e9da, base: 0xcdbb9e, baseTint: 0xffffff, room: 0xfffaf1, wall: 0xe8d9c2, ambient: 1.75, dir: 1.25, hemi: 0.40, label: PALETTE['5b4632'], edge: 0xe0b98a },
   /*
-   * 夜间：暗色主题下页面是 #0a0a0a，而画布原来是 #eef1f7 —— 17.5:1 的纯白板嵌在黑界面里，
+   * 夜间：暗色主题下页面是 palette-0a0a0a，而画布原来是 palette-eef1f7 —— 17.5:1 的纯白板嵌在黑界面里，
    * 没有圆角没有描边，看起来像 iframe 没加载样式。这套色板只在 html.dark 下自动启用。
    *
    * wall 从 0x2b3648 提到 0x3f4d66：墙改成「白模实墙」后要能看出是一块实体，
-   * 原来的深蓝灰压在 #0d1119 背景上，55% 不透明度时几乎和背景融成一片。
+   * 原来的深蓝灰压在 palette-0d1119 背景上，55% 不透明度时几乎和背景融成一片。
    */
-  night: { bg: 0x151a24, floor: 0x1b2230, base: 0x36425a, baseTint: 0x9aa3b0, room: 0x222b3b, wall: 0x3f4d66, ambient: 1.15, dir: 0.95, hemi: 0.30, label: '#e8eef8', edge: 0x37e0ff }
+  night: { bg: 0x151a24, floor: 0x1b2230, base: 0x36425a, baseTint: 0x9aa3b0, room: 0x222b3b, wall: 0x3f4d66, ambient: 1.15, dir: 0.95, hemi: 0.30, label: PALETTE['e8eef8'], edge: 0x37e0ff }
 } as const
 /*
  * base = 地台（没有底图时的整块地板）色，baseTint = 贴了底图时对图的压暗系数。
  *
- * 原来这两处都不跟主题：#787878 硬编码压暗、没底图时直接用 floor 色。
+ * 原来这两处都不跟主题：palette-787878 硬编码压暗、没底图时直接用 floor 色。
  * 实测四主题地台全是 RGB(120,120,120)，奶油底上 4.07:1 发闷；
- * B 方案（无底图）地台 #E8EBF3 与页面背景 #EEF1F7 只有 1.05:1，完全融进背景看不出边界。
+ * B 方案（无底图）地台 palette-e8ebf3 与页面背景 palette-eef1f7 只有 1.05:1，完全融进背景看不出边界。
  * 现在 base 取「比地板深一档」的中性色，与各主题 bg 的对比都 ≥1.5:1。
  */
 
@@ -755,7 +756,7 @@ const makeLabel = (text: string, areaSqm?: number | null) => {
   const label = text.slice(0, 12)
   g.textAlign = 'center'
   g.textBaseline = 'middle'
-  g.fillStyle = '#e8eef8'
+  g.fillStyle = PALETTE['e8eef8']
   let fs = 34
   g.font = `bold ${fs}px "PingFang SC", "Microsoft YaHei", sans-serif`
   while (fs > 16 && g.measureText(label).width > 284) {
@@ -1462,7 +1463,7 @@ const buildDevice = (item: DesignerItem, cx: number, cy: number) => {
   /*
    * 状态环常驻创建、靠 visible 切换 —— 原来只在 on 时创建，导致状态变化后无法热更新，
    * 必须重建整个场景才能反映「开/关」。
-   * 加粗加大 + 更深的青绿：原 1.6 管径在默认缩放下只有约 2.8 CSS px，且 #0fa99a 对地板
+   * 加粗加大 + 更深的青绿：原 1.6 管径在默认缩放下只有约 2.8 CSS px，且 palette-0fa99a 对地板
    * 对比度仅 2.44:1（非文本要求 3:1），几乎看不见。
    */
   const ringGeo = track(new THREE.TorusGeometry(24, 2.6, 8, 32))
@@ -2240,7 +2241,7 @@ const buildScene = () => {
    * 不贴任何纹理：砖缝是几何留出来的，近看远看都不会糊。
    */
   /*
-   * 缝隙底色走顶点色而不是材质色：木地板要深缝（#7E6547）、瓷砖要浅灰缝（#C8C2B8），
+   * 缝隙底色走顶点色而不是材质色：木地板要深缝（palette-7e6547）、瓷砖要浅灰缝（palette-c8c2b8），
    * 两种底色差得很远，但都只占「缝」这几百个顶点。用顶点色就能让 8 间房的缝隙底
    * 仍然合并成 1 个 Mesh —— 多一个材质就多一次 drawcall，不值得。
    */
@@ -2333,7 +2334,7 @@ const buildScene = () => {
       g.applyMatrix4(baseMtx)
       const kind = floorKindOf(room.name)
       /*
-       * 缝隙底色：瓷砖浅灰（#C8C2B8，用户确认过的砖缝观感），木地板深棕
+       * 缝隙底色：瓷砖浅灰（palette-c8c2b8，用户确认过的砖缝观感），木地板深棕
        * （浅色缝夹在木板之间像「白胶条」，深色缝才是真实地板的样子）。
        */
       const groutC = new THREE.Color(kind === 'wood' ? 0x7e6547 : FLOOR_GROUT_HEX)
@@ -3203,10 +3204,10 @@ const init = async () => {
       envCv.height = 128
       const eg = envCv.getContext('2d')!
       const grad = eg.createLinearGradient(0, 0, 0, 128)
-      grad.addColorStop(0, '#ffffff')
-      grad.addColorStop(0.52, '#dfe6f2')
-      grad.addColorStop(0.56, '#b6bdc9')
-      grad.addColorStop(1, '#6f7684')
+      grad.addColorStop(0, PALETTE['ffffff'])
+      grad.addColorStop(0.52, PALETTE['dfe6f2'])
+      grad.addColorStop(0.56, PALETTE['b6bdc9'])
+      grad.addColorStop(1, PALETTE['6f7684'])
       eg.fillStyle = grad
       eg.fillRect(0, 0, 256, 128)
       // 一条横向高光带：模拟窗户进光，给瓷砖/桌面一条能看出「反射」的亮条
@@ -3717,7 +3718,7 @@ defineExpose({
   width: 100%;
   height: 100%;
   overflow: hidden;
-  background: #f5f6fa;
+  background: var(--color-palette-f5f6fa);
 }
 
 .v3d__canvas {
@@ -3740,7 +3741,7 @@ defineExpose({
   bottom: 52px;
   padding: 6px 12px;
   font-size: 11px;
-  color: #e8eef8;
+  color: var(--color-palette-e8eef8);
   background: rgb(20 28 44 / 66%);
   border: 1px solid rgb(255 255 255 / 14%);
   border-radius: 10px;
@@ -3756,10 +3757,10 @@ defineExpose({
   /*
    * 12px 起：11px 在 1080p 投屏上看不清（实测是客户最常问的一句「怎么转？」的答案）。
    * 配色按底色分两套：浅底（玻璃/卡通/奶油）用深色字，
-   * 原来统一用 #cfd8e8 —— 在 #eef1f7 上只有 1.27:1，等于没写。
+   * 原来统一用 var(--color-palette-cfd8e8) —— 在 var(--color-palette-eef1f7) 上只有 1.27:1，等于没写。
    */
   font-size: 12px;
-  color: #cfd8e8;
+  color: var(--color-palette-cfd8e8);
   background: rgb(20 28 44 / 60%);
   border: 1px solid rgb(255 255 255 / 12%);
   border-radius: 12px;
@@ -3770,9 +3771,9 @@ defineExpose({
 /*
  * 浅色主题的浮层配色：浅底上用深字 + 近白底。
  *
- * 同一份 token（#cfd8e8 / rgb(20 28 44 / 60%)）在浅底上对比度不足 ——
+ * 同一份 token（var(--color-palette-cfd8e8) / rgb(20 28 44 / 60%)）在浅底上对比度不足 ——
  * 实测 hint 1.27:1（玻璃）、1.32:1（奶油），夜景 12.15:1 才是正常的。
- * 这里给浅底一套：文字 #3a4763 对 #eef1f7 约 8.1:1，浮层底色用白 78% 保住底图可见。
+ * 这里给浅底一套：文字 var(--color-palette-3a4763) 对 var(--color-palette-eef1f7) 约 8.1:1，浮层底色用白 78% 保住底图可见。
  */
 .v3d.is-glass,
 .v3d.is-cartoon,
@@ -3780,14 +3781,14 @@ defineExpose({
   .v3d__hint,
   .v3d__spec,
   .v3d__wallctl {
-    color: #3a4763;
+    color: var(--color-palette-3a4763);
     background: rgb(255 255 255 / 84%);
     border-color: rgb(28 27 46 / 12%);
   }
 
   /* 滑块轨道等原生控件在浅底上要压一档，否则白得看不见 */
   .v3d__wallctl-range {
-    accent-color: #2157ac;
+    accent-color: var(--color-palette-2157ac);
   }
 }
 
@@ -3810,7 +3811,7 @@ defineExpose({
   align-items: center;
   padding: 6px 10px;
   font-size: 11px;
-  color: #cfd8e8;
+  color: var(--color-palette-cfd8e8);
   background: rgb(20 28 44 / 62%);
   border: 1px solid rgb(255 255 255 / 12%);
   border-radius: 10px;
@@ -3829,7 +3830,7 @@ defineExpose({
   width: 92px;
   height: 14px;
   cursor: pointer;
-  accent-color: #6ea8ff;
+  accent-color: var(--color-palette-6ea8ff);
   /* 触屏上滑块容易被画布手势吃掉，这里单独声明 */
   touch-action: none;
 }
@@ -3847,7 +3848,7 @@ defineExpose({
   max-width: 220px;
   padding: 5px 10px;
   font-size: 12px;
-  color: #e8eef8;
+  color: var(--color-palette-e8eef8);
   background: rgb(20 28 44 / 82%);
   border: 1px solid rgb(255 255 255 / 16%);
   border-radius: 8px;
@@ -3867,7 +3868,7 @@ defineExpose({
   align-items: center;
   padding: 8px 12px;
   font-size: 12px;
-  color: #ffd591;
+  color: var(--color-palette-ffd591);
   background: rgb(48 34 16 / 82%);
   border: 1px solid rgb(255 190 90 / 30%);
   border-radius: 8px;

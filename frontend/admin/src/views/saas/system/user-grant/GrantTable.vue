@@ -36,8 +36,10 @@
       </template>
     </el-table-column>
     <template #empty>
+<TableEmptyState>
       <el-empty description="还没有配置" :image-size="60" />
-    </template>
+    </TableEmptyState>
+</template>
   </el-table>
 </template>
 <script lang="ts" setup>
@@ -59,7 +61,7 @@ const formatTime = (value: string) => formatDate(value, 'YYYY-MM-DD HH:mm')
 
 <style lang="scss" scoped>
 .expired {
-  color: var(--text-secondary, #8a8a9e);
+  color: var(--text-secondary, var(--color-palette-8a8a9e));
   text-decoration: line-through;
 }
 </style>

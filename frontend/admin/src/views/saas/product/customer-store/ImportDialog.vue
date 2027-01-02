@@ -49,6 +49,10 @@
           <div class="cell-sub">{{ row.effectiveRuleName || '—' }}</div>
         </template>
       </el-table-column>
+
+      <template #empty>
+        <TableEmptyState />
+      </template>
     </el-table>
 
     <div v-if="!loading && candidates.length === 0" class="empty-hint">
@@ -143,34 +147,34 @@ const handleImport = async () => {
 
 .hint {
   font-size: 12px;
-  color: var(--text-secondary, #8a8a9e);
+  color: var(--text-secondary, var(--color-palette-8a8a9e));
 }
 
 .cell-main {
   font-weight: 500;
-  color: var(--text-primary, #17407f);
+  color: var(--text-primary, var(--color-palette-17407f));
 }
 
 .cell-sub {
   font-size: 12px;
-  color: var(--text-secondary, #8a8a9e);
+  color: var(--text-secondary, var(--color-palette-8a8a9e));
   margin-top: 4px;
 }
 
 .price {
   font-weight: 600;
-  color: var(--text-primary, #17407f);
+  color: var(--text-primary, var(--color-palette-17407f));
 }
 
 .empty-hint {
   padding: 16px 4px;
   font-size: 13px;
-  color: var(--text-secondary, #8a8a9e);
+  color: var(--text-secondary, var(--color-palette-8a8a9e));
 }
 
 .selected-hint {
   margin-right: 12px;
   font-size: 13px;
-  color: var(--text-secondary, #8a8a9e);
+  color: var(--text-secondary, var(--color-palette-8a8a9e));
 }
 </style>

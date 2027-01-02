@@ -89,6 +89,10 @@
         <el-table-column label="来源单号" width="150">
           <template #default="{ row }">{{ row.sourceNo || '—' }}</template>
         </el-table-column>
+
+        <template #empty>
+          <TableEmptyState />
+        </template>
       </el-table>
 
       <Pagination
@@ -174,6 +178,10 @@
         <el-table-column label="库存合计" width="110" align="right" prop="balanceQty" />
         <el-table-column label="差值" width="100" align="right" prop="diffQty" />
         <el-table-column label="说明" min-width="280" prop="reason" show-overflow-tooltip />
+
+        <template #empty>
+          <TableEmptyState />
+        </template>
       </el-table>
       <div class="form-tip mt-8px">
         差异不会自动修：账实问题要看单据，自动改只会把错的地方盖住。
@@ -327,10 +335,10 @@ onMounted(async () => {
 .hint {
   margin-bottom: 12px;
   font-size: 13px;
-  color: var(--text-secondary, #8a8a9e);
+  color: var(--text-secondary, var(--color-palette-8a8a9e));
 
   b {
-    color: var(--text-primary, #17407f);
+    color: var(--text-primary, var(--color-palette-17407f));
     font-variant-numeric: tabular-nums;
   }
 }
@@ -343,13 +351,13 @@ onMounted(async () => {
 
 .cell-main {
   font-weight: 500;
-  color: var(--text-primary, #17407f);
+  color: var(--text-primary, var(--color-palette-17407f));
 }
 
 .cell-sub {
   margin-top: 4px;
   font-size: 12px;
-  color: var(--text-secondary, #8a8a9e);
+  color: var(--text-secondary, var(--color-palette-8a8a9e));
 }
 
 .mono {
@@ -359,7 +367,7 @@ onMounted(async () => {
 
 .form-tip {
   font-size: 12px;
-  color: var(--text-secondary, #8a8a9e);
+  color: var(--text-secondary, var(--color-palette-8a8a9e));
   line-height: 1.5;
 }
 

@@ -323,8 +323,8 @@ const setTemperature = (temp: number) => send('set_temperature', { temperature: 
 
   .dcp-domain {
     font-size: 12px;
-    /* #8d8478 白底 3.68:1 / 实际卡片 3.4:1，不到 AA 4.5；#6b6257 白底 5.9:1 */
-    color: #6b6257;
+    /* var(--color-palette-8d8478) 白底 3.68:1 / 实际卡片 3.4:1，不到 AA 4.5；var(--color-palette-6b6257) 白底 5.9:1 */
+    color: var(--color-palette-6b6257);
   }
 
   .dcp-row {
@@ -333,20 +333,20 @@ const setTemperature = (temp: number) => send('set_temperature', { temperature: 
 
   .dcp-label {
     font-size: 11px;
-    /* #a89f92 白底 2.61:1 / 实际卡片 2.4:1；#6f675c 白底 5.6:1 */
-    color: #6f675c;
+    /* var(--color-palette-a89f92) 白底 2.61:1 / 实际卡片 2.4:1；var(--color-palette-6f675c) 白底 5.6:1 */
+    color: var(--color-palette-6f675c);
   }
 
   .dcp-value {
     font-size: 11px;
-    color: #3f3b36;
+    color: var(--color-palette-3f3b36);
   }
 
   /* 细滑杆：玻璃卡片里粗滑杆会显得笨重 */
   /* 用项目主色（靛蓝），不是参考视频的暖黄 */
   :deep(.el-slider__runway) {
     height: 3px;
-    background: #e8eaf3;
+    background: var(--color-palette-e8eaf3);
   }
 
   :deep(.el-slider__bar) {

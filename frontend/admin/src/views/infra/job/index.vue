@@ -154,6 +154,10 @@
           </el-dropdown>
         </template>
       </el-table-column>
+
+      <template #empty>
+        <TableEmptyState />
+      </template>
     </el-table>
     <!-- 分页组件 -->
     <Pagination

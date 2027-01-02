@@ -239,7 +239,7 @@ watch(
 }
 
 .head-card {
-  background: linear-gradient(135deg, #f5f8ff 0%, #f7fbfa 100%);
+  background: linear-gradient(135deg, var(--color-palette-f5f8ff) 0%, var(--color-palette-f7fbfa) 100%);
   border: 1px solid var(--el-border-color-lighter);
   border-radius: 10px;
   padding: 14px 16px;

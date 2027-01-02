@@ -58,6 +58,10 @@
         <el-table-column type="selection" width="55" />
         <el-table-column :show-overflow-tooltip="true" label="表名称" prop="name" />
         <el-table-column :show-overflow-tooltip="true" label="表描述" prop="comment" />
+
+        <template #empty>
+          <TableEmptyState />
+        </template>
       </el-table>
     </el-row>
     <!-- 操作 -->

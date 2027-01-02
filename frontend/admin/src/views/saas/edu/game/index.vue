@@ -247,6 +247,10 @@ onMounted(async () => {
                 <el-button link type="danger" size="small" @click="removePrize(row)" v-hasPermi="['saas:mkt:game:manage']">删除</el-button>
               </template>
             </el-table-column>
+
+            <template #empty>
+              <TableEmptyState />
+            </template>
           </el-table>
           <el-empty v-if="!prizes.length" description="还没有奖品，新建活动会自动带 8 个默认奖品" :image-size="70" />
         </el-tab-pane>
@@ -266,6 +270,10 @@ onMounted(async () => {
             <el-table-column label="时间" width="170">
               <template #default="{ row }">{{ fmtTime(row.createTime) }}</template>
             </el-table-column>
+
+            <template #empty>
+              <TableEmptyState />
+            </template>
           </el-table>
           <el-empty v-if="!draws.length" description="还没有中奖记录" :image-size="70" />
         </el-tab-pane>

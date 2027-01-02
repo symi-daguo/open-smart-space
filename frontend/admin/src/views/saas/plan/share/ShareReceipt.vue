@@ -284,12 +284,12 @@ const submit = async () => {
 
 .sr-btn--primary {
   font-weight: 600;
-  color: #fff;
+  color: var(--color-palette-ffffff);
   background: var(--brand-primary);
   border-color: var(--brand-primary);
 
   &:hover {
-    color: #fff;
+    color: var(--color-palette-ffffff);
     background: var(--brand-primary-end, var(--brand-primary));
     opacity: 0.92;
   }

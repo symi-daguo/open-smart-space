@@ -138,8 +138,8 @@ const updateSubFieldPermission = (
     height: 45px;
     padding-left: 12px;
     line-height: 45px;
-    background-color: #f8fafc0a;
-    border: 1px solid #1f38581a;
+    background-color: var(--color-palette-f8fafc0a);
+    border: 1px solid var(--color-palette-1f38581a);
 
     .first-title {
       flex: 1;
@@ -157,7 +157,7 @@ const updateSubFieldPermission = (
       padding: 5px 0;
       font-size: 13px;
       font-weight: 700;
-      color: #000;
+      color: var(--color-palette-000000);
       text-align: center;
     }
   }
@@ -168,7 +168,7 @@ const updateSubFieldPermission = (
     justify-content: space-between;
     height: 38px;
     padding-left: 12px;
-    border: 1px solid #1f38581a;
+    border: 1px solid var(--color-palette-1f38581a);
     border-top: 0;
 
     .field-setting-item-label {

@@ -110,6 +110,10 @@
           />
         </template>
       </el-table-column>
+
+      <template #empty>
+        <TableEmptyState />
+      </template>
     </el-table>
 
     <div class="take-total">
@@ -293,9 +297,9 @@ const save = async (andSubmit: boolean) => {
   margin-bottom: 12px;
   border-radius: 8px;
   background: var(--surface-subtle);
-  border: 1px dashed #d8d6f5;
+  border: 1px dashed var(--color-palette-d8d6f5);
   font-size: 13px;
-  color: var(--text-regular, #4a4a5c);
+  color: var(--text-regular, var(--color-palette-4a4a5c));
 }
 
 .head-item {
@@ -304,11 +308,11 @@ const save = async (andSubmit: boolean) => {
   gap: 8px;
 
   .label {
-    color: var(--text-secondary, #8a8a9e);
+    color: var(--text-secondary, var(--color-palette-8a8a9e));
   }
 
   b {
-    color: var(--text-primary, #17407f);
+    color: var(--text-primary, var(--color-palette-17407f));
     font-variant-numeric: tabular-nums;
   }
 }
@@ -317,21 +321,21 @@ const save = async (andSubmit: boolean) => {
   margin-bottom: 12px;
   font-size: 12px;
   line-height: 1.6;
-  color: var(--text-secondary, #8a8a9e);
+  color: var(--text-secondary, var(--color-palette-8a8a9e));
 }
 
 .readonly-tip {
-  color: #d97706;
+  color: var(--color-palette-d97706);
 }
 
 .cell-main {
   font-weight: 500;
-  color: var(--text-primary, #17407f);
+  color: var(--text-primary, var(--color-palette-17407f));
 }
 
 .cell-sub {
   font-size: 12px;
-  color: var(--text-secondary, #8a8a9e);
+  color: var(--text-secondary, var(--color-palette-8a8a9e));
   margin-top: 4px;
 }
 
@@ -350,7 +354,7 @@ const save = async (andSubmit: boolean) => {
 }
 
 .warn {
-  color: #d97706;
+  color: var(--color-palette-d97706);
 }
 
 .take-total {
@@ -361,10 +365,10 @@ const save = async (andSubmit: boolean) => {
   border-radius: 8px;
   background: var(--surface-subtle);
   font-size: 13px;
-  color: var(--text-regular, #4a4a5c);
+  color: var(--text-regular, var(--color-palette-4a4a5c));
 
   b {
-    color: var(--text-primary, #17407f);
+    color: var(--text-primary, var(--color-palette-17407f));
     font-variant-numeric: tabular-nums;
   }
 }

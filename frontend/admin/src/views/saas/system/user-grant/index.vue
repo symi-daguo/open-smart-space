@@ -56,6 +56,10 @@
                   min-width="140"
                   show-overflow-tooltip
                 />
+
+                <template #empty>
+                  <TableEmptyState />
+                </template>
               </el-table>
             </el-tab-pane>
 
@@ -259,14 +263,14 @@ const openEffective = async () => {
 .head-title {
   font-size: 16px;
   font-weight: 600;
-  color: var(--text-primary, #17407f);
+  color: var(--text-primary, var(--color-palette-17407f));
 }
 
 .head-tip {
   margin-top: 4px;
   font-size: 13px;
   line-height: 20px;
-  color: var(--text-secondary, #8a8a9e);
+  color: var(--text-secondary, var(--color-palette-8a8a9e));
 }
 
 .head-ops {
@@ -296,19 +300,19 @@ const openEffective = async () => {
 .detail-name {
   font-size: 15px;
   font-weight: 600;
-  color: var(--text-primary, #17407f);
+  color: var(--text-primary, var(--color-palette-17407f));
 }
 
 .detail-sub {
   font-size: 12px;
-  color: var(--text-secondary, #8a8a9e);
+  color: var(--text-secondary, var(--color-palette-8a8a9e));
 }
 
 .tab-tip {
   margin-bottom: 8px;
   font-size: 12px;
   line-height: 18px;
-  color: var(--text-secondary, #8a8a9e);
+  color: var(--text-secondary, var(--color-palette-8a8a9e));
 }
 
 .tab-ops {

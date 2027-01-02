@@ -15,7 +15,7 @@
     <iframe
       ref="previewIframeRef"
       :srcdoc="html"
-      class="h-[calc(100vh-118px)] w-full border border-[var(--el-border-color)] border-solid bg-[#eef0f3]"
+      class="h-[calc(100vh-118px)] w-full border border-[var(--el-border-color)] border-solid bg-[var(--color-palette-eef0f3)]"
     ></iframe>
   </Dialog>
 </template>

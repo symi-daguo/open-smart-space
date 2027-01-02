@@ -119,6 +119,10 @@
               <span class="cell-sub">{{ (row.photos || []).length }} 张</span>
             </template>
           </el-table-column>
+
+          <template #empty>
+            <TableEmptyState />
+          </template>
         </el-table>
       </div>
 
@@ -339,7 +343,7 @@ const reload = async () => {
   justify-content: space-between;
   font-size: 13px;
   font-weight: 500;
-  color: var(--text-primary, #17407f);
+  color: var(--text-primary, var(--color-palette-17407f));
   margin-bottom: 12px;
 }
 
@@ -348,7 +352,7 @@ const reload = async () => {
   margin-bottom: 12px;
   border-radius: 8px;
   background: var(--surface-subtle);
-  border: 1px solid var(--border-base, #f0f1f6);
+  border: 1px solid var(--border-base, var(--color-palette-f0f1f6));
 }
 
 .item-head {
@@ -363,12 +367,12 @@ const reload = async () => {
   align-items: center;
   margin-top: 12px;
   font-size: 12px;
-  color: #d97706;
+  color: var(--color-palette-d97706);
 }
 
 .cell-sub {
   font-size: 12px;
-  color: var(--text-secondary, #8a8a9e);
+  color: var(--text-secondary, var(--color-palette-8a8a9e));
 }
 
 :deep(.el-dialog__body) {

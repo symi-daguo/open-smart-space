@@ -122,6 +122,10 @@
             </el-button>
           </template>
         </el-table-column>
+
+        <template #empty>
+          <TableEmptyState />
+        </template>
       </el-table>
 
       <Pagination
@@ -150,6 +154,10 @@
             {{ row.costPrice == null ? '按产品' : '¥' + money(row.costPrice) }}
           </template>
         </el-table-column>
+
+        <template #empty>
+          <TableEmptyState />
+        </template>
       </el-table>
     </el-drawer>
 
@@ -279,10 +287,10 @@ onMounted(async () => {
 .hint {
   margin-bottom: 12px;
   font-size: 13px;
-  color: var(--text-secondary, #8a8a9e);
+  color: var(--text-secondary, var(--color-palette-8a8a9e));
 
   b {
-    color: var(--text-primary, #17407f);
+    color: var(--text-primary, var(--color-palette-17407f));
     font-variant-numeric: tabular-nums;
   }
 }
@@ -295,12 +303,12 @@ onMounted(async () => {
 
 .cell-main {
   font-weight: 500;
-  color: var(--text-primary, #17407f);
+  color: var(--text-primary, var(--color-palette-17407f));
 }
 
 .cell-sub {
   margin-top: 4px;
   font-size: 12px;
-  color: var(--text-secondary, #8a8a9e);
+  color: var(--text-secondary, var(--color-palette-8a8a9e));
 }
 </style>

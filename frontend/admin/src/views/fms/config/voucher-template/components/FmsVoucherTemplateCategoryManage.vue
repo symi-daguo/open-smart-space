@@ -55,6 +55,10 @@
           </el-button>
         </template>
       </el-table-column>
+
+      <template #empty>
+        <TableEmptyState />
+      </template>
     </el-table>
     <div class="mt-10px text-12px text-[var(--el-text-color-secondary)]">双击分类可直接选中</div>
   </Dialog>

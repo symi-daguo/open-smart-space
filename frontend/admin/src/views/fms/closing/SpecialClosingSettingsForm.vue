@@ -56,6 +56,10 @@
           >
         </template>
       </el-table-column>
+
+      <template #empty>
+        <TableEmptyState />
+      </template>
     </el-table>
     <el-text type="info" class="mt-10px block">{{ ratioTip }}</el-text>
 

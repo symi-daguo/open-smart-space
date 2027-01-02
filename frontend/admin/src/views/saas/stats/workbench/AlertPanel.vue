@@ -122,13 +122,13 @@ const goTarget = () => {
   &__title {
     font-size: 14px;
     font-weight: 600;
-    color: var(--el-text-color-primary, #303133);
+    color: var(--el-text-color-primary, var(--color-palette-303133));
   }
 
   &__hint {
     flex: 1;
     font-size: 12px;
-    color: var(--el-text-color-placeholder, #a8abb2);
+    color: var(--el-text-color-placeholder, var(--color-palette-a8abb2));
   }
 }
 
@@ -147,12 +147,12 @@ const goTarget = () => {
   text-align: left;
   cursor: pointer;
   background: var(--state-warning-bg);
-  border: 1px solid #f7e2c4;
+  border: 1px solid var(--color-palette-f7e2c4);
   border-radius: 8px;
 
   &:hover,
   &:focus-visible {
-    border-color: #f5c98b;
+    border-color: var(--color-palette-f5c98b);
     outline: 2px solid rgb(245 201 139 / 60%);
     outline-offset: 1px;
   }
@@ -160,7 +160,7 @@ const goTarget = () => {
   /* 严重（超时工单）用红色，其余用橙色：全都红等于全都是警告 */
   &.is-level-3 {
     background: var(--state-danger-bg);
-    border-color: #f8d7d7;
+    border-color: var(--color-palette-f8d7d7);
   }
 
   &__tag {
@@ -168,13 +168,13 @@ const goTarget = () => {
     padding: 0 8px;
     font-size: 11px;
     line-height: 18px;
-    color: #b26a00;
+    color: var(--color-palette-b26a00);
     background: var(--state-warning-bg);
     border-radius: 4px;
   }
 
   &.is-level-3 &__tag {
-    color: #c45656;
+    color: var(--color-palette-c45656);
     background: var(--state-danger-bg);
   }
 
@@ -186,7 +186,7 @@ const goTarget = () => {
   &__title {
     overflow: hidden;
     font-size: 12px;
-    color: var(--el-text-color-primary, #303133);
+    color: var(--el-text-color-primary, var(--color-palette-303133));
     white-space: nowrap;
     text-overflow: ellipsis;
   }
@@ -194,7 +194,7 @@ const goTarget = () => {
   &__content {
     margin-top: 4px;
     font-size: 11px;
-    color: var(--el-text-color-secondary, #909399);
+    color: var(--el-text-color-secondary, var(--color-palette-909399));
   }
 }
 
@@ -206,13 +206,13 @@ const goTarget = () => {
   &__title {
     font-size: 15px;
     font-weight: 600;
-    color: var(--el-text-color-primary, #303133);
+    color: var(--el-text-color-primary, var(--color-palette-303133));
   }
 
   &__content {
     font-size: 13px;
     line-height: 1.6;
-    color: var(--el-text-color-secondary, #909399);
+    color: var(--el-text-color-secondary, var(--color-palette-909399));
   }
 
   &__actions {

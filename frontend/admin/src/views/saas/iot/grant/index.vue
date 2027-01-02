@@ -166,8 +166,10 @@
             </template>
           </el-table-column>
           <template #empty>
+<TableEmptyState>
             <el-empty description="还没有授权记录，点右上角「新增授权」或「批量授权」开始分配" />
-          </template>
+          </TableEmptyState>
+</template>
         </el-table>
 
         <Pagination
@@ -221,8 +223,10 @@
             </template>
           </el-table-column>
           <template #empty>
+<TableEmptyState>
             <el-empty description="没有符合条件的授权记录" />
-          </template>
+          </TableEmptyState>
+</template>
         </el-table>
 
         <Pagination
@@ -273,6 +277,10 @@
             <span :class="row.remark ? '' : 'muted'">{{ row.remark || '—' }}</span>
           </template>
         </el-table-column>
+
+        <template #empty>
+          <TableEmptyState />
+        </template>
       </el-table>
       <template #footer>
         <el-button @click="detailVisible = false">关闭</el-button>
@@ -579,22 +587,22 @@ onMounted(async () => {
 
 .sub-hint {
   font-size: 12px;
-  color: var(--text-secondary, #8a8a9e);
+  color: var(--text-secondary, var(--color-palette-8a8a9e));
 }
 
 .cell-main {
   font-weight: 500;
-  color: var(--text-primary, #17407f);
+  color: var(--text-primary, var(--color-palette-17407f));
 }
 
 .cell-sub {
   font-size: 12px;
-  color: var(--text-secondary, #8a8a9e);
+  color: var(--text-secondary, var(--color-palette-8a8a9e));
   margin-top: 4px;
 }
 
 .muted {
-  color: var(--text-secondary, #8a8a9e);
+  color: var(--text-secondary, var(--color-palette-8a8a9e));
 }
 
 .expired-text {
@@ -620,7 +628,7 @@ onMounted(async () => {
 }
 
 .level-2 :deep(.el-select__selected-item) {
-  color: #d97706;
+  color: var(--color-palette-d97706);
 }
 
 .level-3 :deep(.el-select__selected-item) {
@@ -633,7 +641,7 @@ onMounted(async () => {
 
 .more-hint {
   font-size: 12px;
-  color: var(--text-secondary, #8a8a9e);
+  color: var(--text-secondary, var(--color-palette-8a8a9e));
 }
 
 .ml-6px {
@@ -644,6 +652,6 @@ onMounted(async () => {
   float: right;
   margin-left: 12px;
   font-size: 12px;
-  color: var(--text-secondary, #8a8a9e);
+  color: var(--text-secondary, var(--color-palette-8a8a9e));
 }
 </style>

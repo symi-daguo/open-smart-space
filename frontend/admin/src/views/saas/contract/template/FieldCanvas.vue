@@ -50,6 +50,7 @@
 </template>
 
 <script setup lang="ts">
+import { PALETTE } from '@/styles/palette'
 import { onBeforeUnmount, ref } from 'vue'
 import type { TemplateFieldVO } from '@/api/saas/contract'
 import { MIN_BOX_PCT, clampPct, pointsToRect, type PctRect } from './coord'
@@ -75,7 +76,7 @@ const emit = defineEmits<{
 const areaRef = ref<HTMLElement>()
 const drawing = ref<PctRect | null>(null)
 
-const COLORS = ['#2157ac', '#0ea5e9', '#10b981', '#f59e0b', '#ef4444', '#8b5cf6', '#14b8a6', '#f97316']
+const COLORS = [PALETTE['2157ac'], PALETTE['0ea5e9'], PALETTE['10b981'], PALETTE['f59e0b'], PALETTE['ef4444'], PALETTE['8b5cf6'], PALETTE['14b8a6'], PALETTE['f97316']]
 
 /** 按 key 取色：稳定，删掉别的字段不会让颜色整体串位 */
 const colorOf = (key: string) => {
@@ -225,20 +226,20 @@ onBeforeUnmount(stopDrag)
   justify-content: center;
   gap: 8px;
   min-height: 360px;
-  border: 1px dashed var(--border-strong, #d8d8e4);
+  border: 1px dashed var(--border-strong, var(--color-palette-d8d8e4));
   border-radius: 8px;
-  color: var(--text-placeholder, #a8a8b8);
-  background: var(--surface-subtle, #f7f7fa);
+  color: var(--text-placeholder, var(--color-palette-a8a8b8));
+  background: var(--surface-subtle, var(--color-palette-f7f7fa));
 }
 
 .empty-title {
   font-size: 13px;
-  color: var(--text-regular, #4a4a5c);
+  color: var(--text-regular, var(--color-palette-4a4a5c));
 }
 
 .empty-sub {
   font-size: 12px;
-  color: var(--text-secondary, #8a8a9e);
+  color: var(--text-secondary, var(--color-palette-8a8a9e));
 }
 
 .canvas-area {
@@ -250,7 +251,7 @@ onBeforeUnmount(stopDrag)
   touch-action: none;
   /* 不能用 overflow:hidden —— 框的删除按钮和缩放手柄挂在框外 -8px，会被裁掉 */
   border-radius: 8px;
-  box-shadow: 0 0 0 1px var(--border-base, #e7e7ef);
+  box-shadow: 0 0 0 1px var(--border-base, var(--color-palette-e7e7ef));
 }
 
 .base-img {
@@ -269,7 +270,7 @@ onBeforeUnmount(stopDrag)
 
 .draw-rect {
   position: absolute;
-  border: 1px dashed var(--brand-primary, #2157ac);
+  border: 1px dashed var(--brand-primary, var(--color-palette-2157ac));
   background: rgb(33 87 172 / 12%);
 }
 
@@ -295,7 +296,7 @@ onBeforeUnmount(stopDrag)
   padding: 4px 4px;
   font-size: 10px;
   line-height: 14px;
-  color: #fff;
+  color: var(--color-palette-ffffff);
   background: rgb(0 0 0 / 45%);
   overflow: hidden;
   text-overflow: ellipsis;
@@ -313,8 +314,8 @@ onBeforeUnmount(stopDrag)
   width: 16px;
   height: 16px;
   border-radius: 50%;
-  color: #fff;
-  background: #ef4444;
+  color: var(--color-palette-ffffff);
+  background: var(--color-palette-ef4444);
   cursor: pointer;
 }
 
@@ -329,14 +330,14 @@ onBeforeUnmount(stopDrag)
   bottom: -4px;
   width: 10px;
   height: 10px;
-  border: 1px solid #fff;
+  border: 1px solid var(--color-palette-ffffff);
   border-radius: 4px;
-  background: var(--brand-primary, #2157ac);
+  background: var(--brand-primary, var(--color-palette-2157ac));
   cursor: nwse-resize;
 }
 
 .canvas-tip {
   font-size: 12px;
-  color: var(--text-secondary, #8a8a9e);
+  color: var(--text-secondary, var(--color-palette-8a8a9e));
 }
 </style>

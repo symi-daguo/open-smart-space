@@ -46,6 +46,7 @@
   </div>
 </template>
 <script setup type="text/babel">
+import { PALETTE } from '@/styles/palette'
 /**
  * VerifyPictureWord
  * @description 输入文字
@@ -103,8 +104,8 @@ let secretKey = ref(''), // 后端返回的ase加密秘钥
     barWidth: 0
   }),
   text = ref(''),
-  barAreaColor = ref('#000'),
-  barAreaBorderColor = ref('#ddd'),
+  barAreaColor = ref(PALETTE['000000']),
+  barAreaBorderColor = ref(PALETTE['dddddd']),
   showRefresh = ref(true),
   // bindingClick = ref(true)
   checking = ref(false)
@@ -143,8 +144,8 @@ const submit = () => {
   }
   reqCheck(data).then((res) => {
     if (res.repCode === '0000') {
-      barAreaColor.value = '#4cae4c'
-      barAreaBorderColor.value = '#5cb85c'
+      barAreaColor.value = PALETTE['4cae4c']
+      barAreaBorderColor.value = PALETTE['5cb85c']
       text.value = t('captcha.success')
       // bindingClick.value = false
       if (mode.value === 'pop') {
@@ -156,8 +157,8 @@ const submit = () => {
       proxy.$parent.$emit('success', { captchaVerification })
     } else {
       proxy.$parent.$emit('error', proxy)
-      barAreaColor.value = '#d9534f'
-      barAreaBorderColor.value = '#d9534f'
+      barAreaColor.value = PALETTE['d9534f']
+      barAreaBorderColor.value = PALETTE['d9534f']
       text.value = t('captcha.fail')
       setTimeout(() => {
         refresh()
@@ -168,8 +169,8 @@ const submit = () => {
 }
 
 const refresh = async function () {
-  barAreaColor.value = '#000'
-  barAreaBorderColor.value = '#ddd'
+  barAreaColor.value = PALETTE['000000']
+  barAreaBorderColor.value = PALETTE['dddddd']
   checking.value = false
 
   userCode.value = ''

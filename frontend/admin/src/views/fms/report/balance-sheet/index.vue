@@ -103,6 +103,10 @@
       <el-table-column label="年初余额" width="140" align="right">
         <template #default="scope">{{ formatMoney(scope.row.liabilityOpeningAmount) }}</template>
       </el-table-column>
+
+      <template #empty>
+        <TableEmptyState />
+      </template>
     </el-table>
   </ContentWrap>
 

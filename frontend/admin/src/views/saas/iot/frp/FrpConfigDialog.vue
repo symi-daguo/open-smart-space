@@ -157,7 +157,7 @@ const downloadConfig = () => {
 
 .meta-hint {
   font-size: 12px;
-  color: var(--text-secondary, #8a8a9e);
+  color: var(--text-secondary, var(--color-palette-8a8a9e));
 }
 
 .access-row {
@@ -167,16 +167,16 @@ const downloadConfig = () => {
   margin-bottom: 12px;
   padding: 8px 12px;
   border-radius: 8px;
-  background: var(--el-fill-color-light, #f5f7fa);
+  background: var(--el-fill-color-light, var(--color-palette-f5f7fa));
   font-size: 13px;
 }
 
 .access-label {
-  color: var(--text-secondary, #8a8a9e);
+  color: var(--text-secondary, var(--color-palette-8a8a9e));
 }
 
 .config-box {
-  border: 1px solid var(--el-border-color-lighter, #ebeef5);
+  border: 1px solid var(--el-border-color-lighter, var(--color-palette-ebeef5));
   border-radius: 8px;
   overflow: hidden;
 }
@@ -186,9 +186,9 @@ const downloadConfig = () => {
   align-items: center;
   justify-content: space-between;
   padding: 8px 12px;
-  background: var(--el-fill-color-light, #f5f7fa);
+  background: var(--el-fill-color-light, var(--color-palette-f5f7fa));
   font-size: 12px;
-  color: var(--text-secondary, #8a8a9e);
+  color: var(--text-secondary, var(--color-palette-8a8a9e));
 }
 
 .config-box__actions {
@@ -206,19 +206,19 @@ const downloadConfig = () => {
   font-size: 12px;
   line-height: 1.6;
   white-space: pre;
-  color: var(--text-primary, #17407f);
+  color: var(--text-primary, var(--color-palette-17407f));
 }
 
 .foot-hint {
   margin-top: 12px;
   font-size: 12px;
   line-height: 1.6;
-  color: var(--text-secondary, #8a8a9e);
+  color: var(--text-secondary, var(--color-palette-8a8a9e));
 
   code {
     padding: 4px 4px;
     border-radius: 4px;
-    background: var(--el-fill-color-light, #f5f7fa);
+    background: var(--el-fill-color-light, var(--color-palette-f5f7fa));
     font-family: Menlo, Consolas, monospace;
   }
 }

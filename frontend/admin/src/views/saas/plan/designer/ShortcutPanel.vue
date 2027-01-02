@@ -76,7 +76,7 @@ const shortcuts: ShortcutItem[] = [
   justify-content: space-between;
   gap: 12px;
   font-size: 13px;
-  color: var(--text-regular, #4b4b5e);
+  color: var(--text-regular, var(--color-palette-4b4b5e));
 }
 
 .shortcut-keys {
@@ -93,9 +93,9 @@ const shortcuts: ShortcutItem[] = [
   padding: 2px 6px;
   font-size: 11px;
   font-family: inherit;
-  color: var(--text-regular, #4b4b5e);
-  background: var(--bg-color-secondary, #f5f6fa);
-  border: 1px solid var(--border-color, #e5e7eb);
+  color: var(--text-regular, var(--color-palette-4b4b5e));
+  background: var(--bg-color-secondary, var(--color-palette-f5f6fa));
+  border: 1px solid var(--border-color, var(--color-palette-e5e7eb));
   border-radius: 4px;
 }
 

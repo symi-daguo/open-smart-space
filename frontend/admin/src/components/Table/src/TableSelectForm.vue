@@ -12,6 +12,10 @@
     >
       <el-table-column type="selection" width="55" />
       <slot></slot>
+
+      <template #empty>
+        <TableEmptyState />
+      </template>
     </el-table>
     <!-- 分页 -->
     <Pagination

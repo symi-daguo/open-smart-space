@@ -572,8 +572,8 @@ defineExpose({ downloadPptx, collectTwinSnapshot })
   z-index: 3000;
   display: flex;
   flex-direction: column;
-  background: #14161a;
-  color: #fff;
+  background: var(--color-palette-14161a);
+  color: var(--color-palette-ffffff);
   touch-action: pan-y;
 }
 
@@ -624,7 +624,7 @@ defineExpose({ downloadPptx, collectTwinSnapshot })
   border-radius: 999px;
   font-size: 10.5px;
   font-weight: 600;
-  color: #dbeafe;
+  color: var(--color-palette-dbeafe);
   background: rgb(22 119 255 / 28%);
   border: 1px solid rgb(147 197 253 / 35%);
 }
@@ -667,12 +667,12 @@ defineExpose({ downloadPptx, collectTwinSnapshot })
 }
 
 .pr__btn--primary {
-  color: #fff;
-  background: #1677ff;
-  border-color: #1677ff;
+  color: var(--color-palette-ffffff);
+  background: var(--color-palette-1677ff);
+  border-color: var(--color-palette-1677ff);
 
   &:hover:not(:disabled) {
-    background: #0e63e0;
+    background: var(--color-palette-0e63e0);
   }
 }
 
@@ -732,7 +732,7 @@ defineExpose({ downloadPptx, collectTwinSnapshot })
   align-items: center;
   padding: 7px 14px;
   font-size: 12px;
-  color: #fff;
+  color: var(--color-palette-ffffff);
   pointer-events: none;
   background: rgb(15 23 42 / 88%);
   border: 1px solid rgb(255 255 255 / 16%);
@@ -765,12 +765,12 @@ defineExpose({ downloadPptx, collectTwinSnapshot })
   }
 
   &.is-active {
-    background: #fff;
+    background: var(--color-palette-ffffff);
     transform: scale(1.25);
   }
 
   &.is-active.is-twin {
-    background: #7dd3fc;
+    background: var(--color-palette-7dd3fc);
   }
 }
 
@@ -795,7 +795,7 @@ defineExpose({ downloadPptx, collectTwinSnapshot })
   z-index: 10;
   padding: 9px 18px;
   font-size: 12.5px;
-  color: #fff;
+  color: var(--color-palette-ffffff);
   white-space: nowrap;
   background: rgb(15 23 42 / 92%);
   border: 1px solid rgb(255 255 255 / 16%);
@@ -814,7 +814,7 @@ defineExpose({ downloadPptx, collectTwinSnapshot })
   align-items: center;
   padding: 5px 12px;
   font-size: 11px;
-  color: #fde68a;
+  color: var(--color-palette-fde68a);
   background: rgb(15 23 42 / 82%);
   border: 1px solid rgb(253 230 138 / 28%);
   border-radius: 999px;

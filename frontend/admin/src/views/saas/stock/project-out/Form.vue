@@ -128,6 +128,10 @@
           <el-button link type="danger" @click="removeRow($index)">删除</el-button>
         </template>
       </el-table-column>
+
+      <template #empty>
+        <TableEmptyState />
+      </template>
     </el-table>
 
     <div v-if="!readonly" class="mt-8px flex items-center gap-12px">
@@ -365,24 +369,24 @@ const submit = async () => {
   padding: 12px 16px;
   border-radius: 8px;
   background: var(--surface-subtle);
-  border: 1px dashed #d8d6f5;
+  border: 1px dashed var(--color-palette-d8d6f5);
   font-size: 13px;
 }
 
 .stage-title {
   margin-bottom: 8px;
   font-weight: 500;
-  color: var(--text-primary, #17407f);
+  color: var(--text-primary, var(--color-palette-17407f));
 }
 
 .stage-row {
   display: flex;
   gap: 16px;
-  color: var(--text-regular, #4a4a5c);
+  color: var(--text-regular, var(--color-palette-4a4a5c));
 
   .stage-name {
     min-width: 96px;
-    color: var(--text-secondary, #8a8a9e);
+    color: var(--text-secondary, var(--color-palette-8a8a9e));
   }
 }
 
@@ -395,10 +399,10 @@ const submit = async () => {
   border-radius: 8px;
   background: var(--surface-subtle);
   font-size: 13px;
-  color: var(--text-regular, #4a4a5c);
+  color: var(--text-regular, var(--color-palette-4a4a5c));
 
   b {
-    color: var(--text-primary, #17407f);
+    color: var(--text-primary, var(--color-palette-17407f));
     font-variant-numeric: tabular-nums;
   }
 
@@ -414,7 +418,7 @@ const submit = async () => {
 
 .cell-sub {
   font-size: 12px;
-  color: var(--text-secondary, #8a8a9e);
+  color: var(--text-secondary, var(--color-palette-8a8a9e));
   margin-top: 4px;
 }
 

@@ -117,6 +117,10 @@
             </div>
           </template>
         </el-table-column>
+
+        <template #empty>
+          <TableEmptyState />
+        </template>
       </el-table>
       <el-empty
         v-if="!loading && data.byCategory.length === 0"
@@ -134,6 +138,7 @@
 </template>
 
 <script setup lang="ts">
+import { PALETTE } from '@/styles/palette'
 import { computed, onMounted, ref } from 'vue'
 import { statsShortcuts, useStatsRange } from '../useStatsRange'
 import { useTitle } from '@/hooks/web/useTitle'
@@ -173,12 +178,12 @@ const hasNoTrend = computed(() =>
 )
 
 const trendSeries = computed(() => [
-  { name: '收入', data: trendRows.value.map((row) => Number(row.revenue ?? 0)), color: '#2157ac' },
-  { name: '支出', data: trendRows.value.map((row) => Number(row.cost ?? 0)), color: '#f56c6c' },
+  { name: '收入', data: trendRows.value.map((row) => Number(row.revenue ?? 0)), color: PALETTE['2157ac'] },
+  { name: '支出', data: trendRows.value.map((row) => Number(row.cost ?? 0)), color: PALETTE['f56c6c'] },
   {
     name: '收支结余',
     data: trendRows.value.map((row) => Number(row.grossProfit ?? 0)),
-    color: '#67c23a',
+    color: PALETTE['67c23a'],
     type: 'bar' as const
   }
 ])

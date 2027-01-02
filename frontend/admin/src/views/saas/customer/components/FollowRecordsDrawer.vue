@@ -211,7 +211,7 @@ watch(
 }
 
 .follow-content {
-  color: var(--text-primary, #17407f);
+  color: var(--text-primary, var(--color-palette-17407f));
   line-height: 1.6;
   white-space: pre-wrap;
 }
@@ -222,7 +222,7 @@ watch(
   flex-wrap: wrap;
   gap: 12px;
   font-size: 12px;
-  color: var(--text-secondary, #8a8a9e);
+  color: var(--text-secondary, var(--color-palette-8a8a9e));
 }
 
 .follow-delete {
@@ -231,13 +231,13 @@ watch(
 
 .follow-form {
   padding-top: 8px;
-  border-top: 1px solid var(--border-base, #e8e8ef);
+  border-top: 1px solid var(--border-base, var(--color-palette-e8e8ef));
 }
 
 .form-title {
   font-size: 14px;
   font-weight: 600;
-  color: var(--text-primary, #17407f);
+  color: var(--text-primary, var(--color-palette-17407f));
   margin-bottom: 12px;
 }
 </style>

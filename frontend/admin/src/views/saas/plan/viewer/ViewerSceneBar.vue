@@ -125,8 +125,8 @@ const tipOf = (scene: PlanScene) => {
  * 用 mask 做右侧渐隐：不影响点击，但能看出「还有内容」。
  */
 .vsb__list {
-  mask-image: linear-gradient(90deg, #000 92%, transparent 100%);
-  -webkit-mask-image: linear-gradient(90deg, #000 92%, transparent 100%);
+  mask-image: linear-gradient(90deg, var(--color-palette-000000) 92%, transparent 100%);
+  -webkit-mask-image: linear-gradient(90deg, var(--color-palette-000000) 92%, transparent 100%);
   display: flex;
   gap: 6px;
   flex: 1;
@@ -160,7 +160,7 @@ const tipOf = (scene: PlanScene) => {
 
   /* 播放中：实心高亮，客户一眼知道现在是哪一档 */
   &.is-active {
-    color: #fff;
+    color: var(--color-palette-ffffff);
     background: var(--el-color-primary);
     border-color: var(--el-color-primary);
     box-shadow: 0 2px 8px rgb(0 0 0 / 12%);

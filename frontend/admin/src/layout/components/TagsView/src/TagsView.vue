@@ -420,7 +420,7 @@ watch(
     ref="tagsViewRef"
     :id="prefixCls"
     :class="prefixCls"
-    class="relative w-full flex bg-[#fff] dark:bg-[var(--el-bg-color)]"
+    class="relative w-full flex bg-[var(--color-palette-ffffff)] dark:bg-[var(--el-bg-color)]"
   >
     <button
       :aria-label="t('common.scrollTagsLeft')"

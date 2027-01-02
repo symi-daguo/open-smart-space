@@ -16,6 +16,7 @@ import errorCode from './errorCode'
 import { resetRouter } from '@/router'
 import { deleteUserCache } from '@/hooks/web/useCache'
 import { ApiEncrypt } from '@/utils/encrypt'
+import { clearUiError, reportUiError } from '@/utils/uiFeedback'
 
 const tenantEnable = import.meta.env.VITE_APP_TENANT_ENABLE
 const { result_code, base_url, request_timeout } = config
@@ -202,9 +203,11 @@ service.interceptors.response.use(
         })
       }
     } else if (code === 500) {
+      reportUiError('error', msg, response.config.url)
       ElMessage.error(t('sys.api.errMsg500'))
       return Promise.reject(new Error(msg))
     } else if (code === 901) {
+      reportUiError('error', msg, response.config.url)
       ElMessage.error({
         offset: 300,
         dangerouslyUseHTMLString: true,
@@ -225,6 +228,8 @@ service.interceptors.response.use(
       // 409 业务冲突（版本冲突 / 幂等冲突）不弹全局通知：由页面自己处理冲突弹窗，
       // 避免全局通知与页面弹窗重复打扰；其余业务错误保持原通知行为。
       // silent=true 的请求同样由调用方自己决定怎么提示（如表单中心降级时不弹窗）。
+      if (code === 403) reportUiError('forbidden', msg, response.config.url)
+      else if (code >= 500) reportUiError('error', msg, response.config.url)
       if (code !== 409 && !(response.config as any)?.silent) {
         ElNotification.error({ title: msg })
       }
@@ -233,13 +238,23 @@ service.interceptors.response.use(
       err.data = data?.data
       return Promise.reject(err)
     } else {
+      if ((response.config.method || '').toLowerCase() === 'get') clearUiError(response.config.url)
       return data
     }
   },
   (error: AxiosError) => {
     console.log('err' + error) // for debug
+    const rawMessage = error.message || ''
     let { message } = error
     const { t } = useI18n()
+    let stateType: 'offline' | 'timeout' | 'forbidden' | 'error' = 'error'
+    if (error.response?.status === 403) {
+      stateType = 'forbidden'
+    } else if (rawMessage.includes('timeout')) {
+      stateType = 'timeout'
+    } else if (rawMessage === 'Network Error' && typeof navigator !== 'undefined' && !navigator.onLine) {
+      stateType = 'offline'
+    }
     if (message === 'Network Error') {
       message = t('sys.api.errorMessage')
     } else if (message.includes('timeout')) {
@@ -247,6 +262,7 @@ service.interceptors.response.use(
     } else if (message.includes('Request failed with status code')) {
       message = t('sys.api.apiRequestFailed') + message.substr(message.length - 3)
     }
+    reportUiError(stateType, message, error.config?.url)
     ElMessage.error(message)
     return Promise.reject(error)
   }

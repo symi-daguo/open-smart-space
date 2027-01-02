@@ -40,6 +40,7 @@
           @cancel="dropAction"
         >
           <template #empty>
+<TableEmptyState>
             <div class="ac__welcome">
               <p class="ac__welcome-title">有什么想了解的，直接问我就行</p>
               <p class="ac__welcome-sub">
@@ -52,7 +53,8 @@
                 <button v-for="q in QUICK_ASKS" :key="q" @click="ask(q)">{{ q }}</button>
               </div>
             </div>
-          </template>
+          </TableEmptyState>
+</template>
         </ChatMessageList>
       </div>
 
@@ -475,7 +477,7 @@ onMounted(async () => {
 .ac__welcome-note {
   margin: 6px 0 0;
   font-size: 12px;
-  /* 提示文字用 secondary（#909399，白底对比 ≈3.5）；placeholder 是最浅一档（#a8abb2，对比仅 2.0），
+  /* 提示文字用 secondary（var(--color-palette-909399)，白底对比 ≈3.5）；placeholder 是最浅一档（var(--color-palette-a8abb2)，对比仅 2.0），
      那是给输入框占位符用的，不该拿来当正文提示 */
   color: var(--el-text-color-secondary);
 }

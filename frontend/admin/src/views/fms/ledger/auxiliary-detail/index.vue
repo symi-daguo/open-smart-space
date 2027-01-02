@@ -90,6 +90,10 @@
         <el-table-column align="right" label="余额" width="150">
           <template #default="scope">{{ formatMoney(scope.row.balance) }}</template>
         </el-table-column>
+
+        <template #empty>
+          <TableEmptyState />
+        </template>
       </el-table>
       <div
         v-if="!quickPanelCollapsed"

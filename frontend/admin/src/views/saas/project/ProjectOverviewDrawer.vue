@@ -135,6 +135,7 @@
 </template>
 
 <script setup lang="ts">
+import { PALETTE } from '@/styles/palette'
 import { ref, computed } from 'vue'
 import { useRouter } from 'vue-router'
 import {
@@ -177,10 +178,10 @@ const nextTaskText = computed(() => nextTaskLabel(overview.value?.nextTask))
 
 const progressColor = computed(() => {
   const p = overview.value?.project?.progress || 0
-  if (p >= 100) return '#10b981'
-  if (p >= 60) return '#2157ac'
-  if (p > 0) return '#f59e0b'
-  return '#c9cad6'
+  if (p >= 100) return PALETTE['10b981']
+  if (p >= 60) return PALETTE['2157ac']
+  if (p > 0) return PALETTE['f59e0b']
+  return PALETTE['c9cad6']
 })
 
 const pct = (part: number, total: number) => `${total > 0 ? Math.min(100, Math.round((part / total) * 100)) : 0}%`
@@ -236,9 +237,9 @@ defineExpose({ open })
   gap: 16px;
   align-items: center;
   padding: 16px;
-  border: 1px solid var(--symi-border, #e6dfd3);
+  border: 1px solid var(--symi-border, var(--color-palette-e6dfd3));
   border-radius: var(--symi-radius, 14px);
-  background: var(--symi-surface, #fffdf9);
+  background: var(--symi-surface, var(--color-palette-fffdf9));
 
   @media (max-width: 640px) {
     grid-template-columns: 1fr;
@@ -270,23 +271,23 @@ defineExpose({ open })
 .hero-name {
   font-size: 18px;
   font-weight: 600;
-  color: var(--symi-ink, #1f2937);
+  color: var(--symi-ink, var(--color-palette-1f2937));
 }
 
 .hero-sub {
   margin-top: 6px;
   font-size: 12px;
-  color: var(--symi-muted, #6b7280);
+  color: var(--symi-muted, var(--color-palette-6b7280));
 }
 
 .hero-dates {
   margin-top: 6px;
   font-size: 13px;
-  color: var(--symi-ink, #1f2937);
+  color: var(--symi-ink, var(--color-palette-1f2937));
 }
 
 .muted {
-  color: var(--symi-muted, #6b7280);
+  color: var(--symi-muted, var(--color-palette-6b7280));
 }
 
 .hero-actions {
@@ -305,7 +306,7 @@ defineExpose({ open })
 
 .progress-label {
   font-size: 12px;
-  color: var(--symi-muted, #6b7280);
+  color: var(--symi-muted, var(--color-palette-6b7280));
 }
 
 .stage-grid {
@@ -320,9 +321,9 @@ defineExpose({ open })
 
 .stage-card {
   text-align: left;
-  border: 1px solid var(--symi-border, #e6dfd3);
+  border: 1px solid var(--symi-border, var(--color-palette-e6dfd3));
   border-radius: 12px;
-  background: var(--symi-surface-2, #faf7f1);
+  background: var(--symi-surface-2, var(--color-palette-faf7f1));
   padding: 14px;
   cursor: pointer;
 
@@ -331,7 +332,7 @@ defineExpose({ open })
   }
 
   &:focus-visible {
-    outline: 2px solid var(--symi-brand, #2157ac);
+    outline: 2px solid var(--symi-brand, var(--color-palette-2157ac));
     outline-offset: 2px;
   }
 }
@@ -344,12 +345,12 @@ defineExpose({ open })
 
 .stage-name {
   font-weight: 600;
-  color: var(--symi-ink, #1f2937);
+  color: var(--symi-ink, var(--color-palette-1f2937));
 }
 
 .stage-count {
   font-size: 13px;
-  color: var(--symi-brand, #2157ac);
+  color: var(--symi-brand, var(--color-palette-2157ac));
 }
 
 .stage-bars {
@@ -358,7 +359,7 @@ defineExpose({ open })
   height: 8px;
   margin: 10px 0;
   border-radius: 4px;
-  background: var(--symi-surface, #fffdf9);
+  background: var(--symi-surface, var(--color-palette-fffdf9));
   overflow: hidden;
 }
 
@@ -367,40 +368,40 @@ defineExpose({ open })
   height: 100%;
 
   &.done {
-    background: #10b981;
+    background: var(--color-palette-10b981);
   }
 
   &.doing {
-    background: #f59e0b;
+    background: var(--color-palette-f59e0b);
   }
 }
 
 .stage-next {
   font-size: 13px;
-  color: var(--symi-ink, #1f2937);
+  color: var(--symi-ink, var(--color-palette-1f2937));
 }
 
 .stage-sub {
   margin-top: 4px;
   font-size: 12px;
-  color: var(--symi-muted, #6b7280);
+  color: var(--symi-muted, var(--color-palette-6b7280));
 }
 
 .next-task {
   display: flex;
   gap: 10px;
   padding: 12px 16px;
-  border: 1px dashed var(--symi-border, #e6dfd3);
+  border: 1px dashed var(--symi-border, var(--color-palette-e6dfd3));
   border-radius: 12px;
   font-size: 13px;
 }
 
 .next-label {
   font-weight: 600;
-  color: var(--symi-ink, #1f2937);
+  color: var(--symi-ink, var(--color-palette-1f2937));
 }
 
 .next-text {
-  color: var(--symi-muted, #6b7280);
+  color: var(--symi-muted, var(--color-palette-6b7280));
 }
 </style>

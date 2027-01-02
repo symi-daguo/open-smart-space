@@ -34,6 +34,10 @@
                 <el-button link type="danger" @click="handleDeleteRule(row)">删除</el-button>
               </template>
             </el-table-column>
+
+            <template #empty>
+              <TableEmptyState />
+            </template>
           </el-table>
         </el-tab-pane>
 
@@ -72,6 +76,10 @@
             <el-table-column prop="rate" label="比例(%)" width="90" />
             <el-table-column prop="commissionAmount" label="提成金额" width="110" />
             <el-table-column prop="bizTime" label="签署时间" min-width="160" />
+
+            <template #empty>
+              <TableEmptyState />
+            </template>
           </el-table>
 
           <div class="toolbar mt-20px">
@@ -101,6 +109,10 @@
                 <el-button v-if="row.status === 0" link type="danger" @click="handleDeleteSettlement(row)">删除</el-button>
               </template>
             </el-table-column>
+
+            <template #empty>
+              <TableEmptyState />
+            </template>
           </el-table>
         </el-tab-pane>
 
@@ -159,6 +171,10 @@
                 <el-button v-if="row.confirmStatus === 0" link type="success" @click="handleConfirmOcr(row)">确认入账</el-button>
               </template>
             </el-table-column>
+
+            <template #empty>
+              <TableEmptyState />
+            </template>
           </el-table>
         </el-tab-pane>
       </el-tabs>
@@ -197,6 +213,10 @@
         <el-table-column prop="rate" label="比例(%)" width="80" />
         <el-table-column prop="commissionAmount" label="提成金额" width="100" />
         <el-table-column prop="bizTime" label="签署时间" min-width="150" />
+
+        <template #empty>
+          <TableEmptyState />
+        </template>
       </el-table>
     </el-dialog>
 
@@ -406,5 +426,5 @@ onMounted(async () => {
 
 <style scoped>
 .toolbar { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
-.error-tip { color: #c45656; font-size: 12px; line-height: 1.4; margin-top: 4px; }
+.error-tip { color: var(--color-palette-c45656); font-size: 12px; line-height: 1.4; margin-top: 4px; }
 </style>

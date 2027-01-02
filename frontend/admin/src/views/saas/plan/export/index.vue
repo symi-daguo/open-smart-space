@@ -257,13 +257,13 @@ onMounted(async () => {
 }
 .card-title {
   font-weight: 600;
-  color: var(--text-primary, #17407f);
+  color: var(--text-primary, var(--color-palette-17407f));
 }
 .card-desc {
   margin: 0 0 12px;
   font-size: 13px;
   line-height: 20px;
-  color: var(--text-secondary, #6b6b80);
+  color: var(--text-secondary, var(--color-palette-6b6b80));
   min-height: 60px;
 }
 .card-meta {
@@ -282,7 +282,7 @@ onMounted(async () => {
   align-items: flex-start;
   font-size: 12px;
   line-height: 18px;
-  color: #b26a00;
+  color: var(--color-palette-b26a00);
   background: var(--state-warning-bg);
   border-radius: 4px;
   padding: 8px 8px;
@@ -295,16 +295,16 @@ onMounted(async () => {
 }
 .summary-tip {
   font-size: 13px;
-  color: var(--text-secondary, #6b6b80);
+  color: var(--text-secondary, var(--color-palette-6b6b80));
 }
 .option-sub {
   float: right;
-  color: var(--text-secondary, #8a8a9e);
+  color: var(--text-secondary, var(--color-palette-8a8a9e));
   font-size: 12px;
 }
 .cell-sub {
   font-size: 12px;
-  color: var(--text-secondary, #8a8a9e);
+  color: var(--text-secondary, var(--color-palette-8a8a9e));
 }
 .ml-8px {
   margin-left: 8px;

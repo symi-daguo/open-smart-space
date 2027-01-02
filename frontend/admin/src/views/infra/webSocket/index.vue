@@ -140,6 +140,10 @@
               <span class="whitespace-pre-wrap break-all">{{ row.text }}</span>
             </template>
           </el-table-column>
+
+          <template #empty>
+            <TableEmptyState />
+          </template>
         </el-table>
       </el-card>
     </el-col>

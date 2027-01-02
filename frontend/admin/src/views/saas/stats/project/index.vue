@@ -82,6 +82,10 @@
               </div>
             </template>
           </el-table-column>
+
+          <template #empty>
+            <TableEmptyState />
+          </template>
         </el-table>
         <el-empty
           v-if="!loading && data.byStatus.length === 0"
@@ -111,6 +115,10 @@
               </div>
             </template>
           </el-table-column>
+
+          <template #empty>
+            <TableEmptyState />
+          </template>
         </el-table>
         <el-empty
           v-if="!loading && data.byDept.length === 0"

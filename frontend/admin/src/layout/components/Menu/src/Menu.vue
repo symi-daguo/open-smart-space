@@ -1,4 +1,5 @@
 <script lang="tsx">
+import { PALETTE } from '@/styles/palette'
 import { PropType, nextTick, onBeforeUnmount, onMounted } from 'vue'
 import { ElMenu, ElScrollbar } from 'element-plus'
 import type { MenuInstance } from 'element-plus'
@@ -202,7 +203,7 @@ export default defineComponent({
     // 传 CSS 变量字符串时组件内部无法解析（会回退成默认深色），
     // 所以这里给实际色值 —— 但必须从 var.css 实时读，不能写死。
     //
-    // 写死过一次的教训：这里原本是 '#ffffff' 字面量，
+    // 写死过一次的教训：这里原本是 'palette-ffffff' 字面量，
     // 切深色主题后侧边栏还是白底，菜单文字跟着主题变成浅色，浅字压白底；
     // 侧边栏底部没有菜单项的那一段更是直接露出一整块白。
     // CSS 变量在 .dark 下已经改过，但 computed 不会自己重算，
@@ -226,13 +227,13 @@ export default defineComponent({
     const menuBgColor = computed(() => {
       void appStore.getIsDark
       trackMenuTheme()
-      return props.theme === 'header' ? '#1c1b2e' : readCssVar('--left-menu-bg-color', '#ffffff')
+      return props.theme === 'header' ? PALETTE['1c1b2e'] : readCssVar('--left-menu-bg-color', PALETTE['ffffff'])
     })
 
     const menuTextColor = computed(() => {
       void appStore.getIsDark
       trackMenuTheme()
-      return props.theme === 'header' ? '#e6ebf5' : readCssVar('--left-menu-text-color', '#4a4a5c')
+      return props.theme === 'header' ? PALETTE['e6ebf5'] : readCssVar('--left-menu-text-color', PALETTE['4a4a5c'])
     })
 
     const menuActiveTextColor = computed(() => {
@@ -240,7 +241,7 @@ export default defineComponent({
       trackMenuTheme()
       return props.theme === 'header'
         ? 'var(--top-header-text-color)'
-        : readCssVar('--left-menu-text-active-color', '#2157ac')
+        : readCssVar('--left-menu-text-active-color', PALETTE['2157ac'])
     })
 
     const getFirstChildPath = (

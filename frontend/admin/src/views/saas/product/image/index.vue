@@ -256,13 +256,13 @@ loadTree()
   .pane-title {
     font-size: 14px;
     font-weight: 600;
-    color: var(--text-primary, #17407f);
+    color: var(--text-primary, var(--color-palette-17407f));
   }
 
   .pane-hint {
     flex: 1;
     font-size: 12px;
-    color: var(--text-secondary, #8a8a9e);
+    color: var(--text-secondary, var(--color-palette-8a8a9e));
   }
 }
 
@@ -283,8 +283,8 @@ loadTree()
     margin-right: 8px;
     padding: 0 8px;
     font-size: 11px;
-    color: var(--text-secondary, #8a8a9e);
-    background: #f2f2f8;
+    color: var(--text-secondary, var(--color-palette-8a8a9e));
+    background: var(--color-palette-f2f2f8);
     border-radius: 8px;
   }
 
@@ -306,10 +306,10 @@ loadTree()
 
 .image-card {
   position: relative;
-  border: 1px solid var(--border-light, #f0f0f6);
+  border: 1px solid var(--border-light, var(--color-palette-f0f0f6));
   border-radius: 8px;
   overflow: hidden;
-  background: #fff;
+  background: var(--color-palette-ffffff);
 
   &:hover {
     box-shadow: 0 4px 14px rgb(33 87 172 / 12%);
@@ -323,15 +323,15 @@ loadTree()
   z-index: 2;
   padding: 4px 8px;
   font-size: 11px;
-  color: #fff;
-  background: linear-gradient(90deg, #f59e0b, #f97316);
+  color: var(--color-palette-ffffff);
+  background: linear-gradient(90deg, var(--color-palette-f59e0b), var(--color-palette-f97316));
   border-bottom-right-radius: 8px;
 }
 
 .thumb {
   height: 130px;
   cursor: zoom-in;
-  background: #f7f7fb;
+  background: var(--color-palette-f7f7fb);
 
   img {
     width: 100%;
@@ -343,14 +343,14 @@ loadTree()
 
 .card-body {
   padding: 8px 8px;
-  border-top: 1px solid var(--border-light, #f0f0f6);
+  border-top: 1px solid var(--border-light, var(--color-palette-f0f0f6));
 }
 
 .card-name {
   margin-bottom: 4px;
   overflow: hidden;
   font-size: 12px;
-  color: var(--text-primary, #17407f);
+  color: var(--text-primary, var(--color-palette-17407f));
   text-overflow: ellipsis;
   white-space: nowrap;
 }

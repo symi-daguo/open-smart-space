@@ -270,7 +270,7 @@ defineExpose({ collect })
 .block-title {
   font-size: 13px;
   font-weight: 600;
-  color: var(--text-primary, #17407f);
+  color: var(--text-primary, var(--color-palette-17407f));
   margin-bottom: 8px;
 }
 
@@ -291,7 +291,7 @@ defineExpose({ collect })
 
 .tool-label {
   font-size: 12px;
-  color: var(--text-secondary, #8a8a9e);
+  color: var(--text-secondary, var(--color-palette-8a8a9e));
   white-space: nowrap;
 }
 
@@ -304,7 +304,7 @@ defineExpose({ collect })
   margin-top: 8px;
   font-size: 11px;
   line-height: 1.6;
-  color: var(--text-secondary, #8a8a9e);
+  color: var(--text-secondary, var(--color-palette-8a8a9e));
 }
 
 .sign-upload {
@@ -321,10 +321,10 @@ defineExpose({ collect })
   justify-content: center;
   gap: 8px;
   height: 90px;
-  border: 1px dashed var(--border-strong, #d8d8e4);
+  border: 1px dashed var(--border-strong, var(--color-palette-d8d8e4));
   border-radius: 8px;
   font-size: 12px;
-  color: var(--text-secondary, #8a8a9e);
+  color: var(--text-secondary, var(--color-palette-8a8a9e));
 }
 
 .sign-preview {
@@ -332,9 +332,9 @@ defineExpose({ collect })
   align-items: center;
   justify-content: center;
   height: 90px;
-  border: 1px solid var(--border-base, #e7e7ef);
+  border: 1px solid var(--border-base, var(--color-palette-e7e7ef));
   border-radius: 8px;
-  background: #fff;
+  background: var(--color-palette-ffffff);
 
   img {
     max-width: 90%;
@@ -377,7 +377,7 @@ defineExpose({ collect })
 
 .pos-label {
   font-size: 12px;
-  color: var(--text-secondary, #8a8a9e);
+  color: var(--text-secondary, var(--color-palette-8a8a9e));
 }
 
 .pos-input {

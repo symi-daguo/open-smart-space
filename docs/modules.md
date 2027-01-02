@@ -373,6 +373,16 @@ MCP 服务端把工具按板块归属，授权与开关取交集。完整协议�
 - **产品缺封面兜底**：复核产品列表 16 个缺封面产品全部显示占位图标（0 个 `<img>`、0 破图、0 图片 4xx/5xx），无外部图片 / 新依赖，UI 正常。
 - **验收**：真实无头 Chrome 24 路由 × 桌面 / 移动 48 次加载 0 console error / 0 pageerror / 0 4xx·5xx / 0 横向溢出；真实上传（点位图标 208 B，DB + blob 清理）、下载导出（设备点位表 CSV 2338 B / 39 行）、mock A 新窗口 URL 等于 `aiWebUrl`、确认弹窗取消不落库、MCP 授权回归均通过；详见 `CHANGELOG.md` 1.2.2。
 
+## 1.2.7 Web 界面规范化收口与五态全覆盖
+
+- **颜色单一来源**：新增 `frontend/admin/src/styles/palette.ts` 与 `tokens.css --color-palette-*`（401 项一一对应、门禁校验），迁移 247 个 `.vue` 中 2110 处裸 hex；`main.ts` 注册 `$palette` 全局属性，`types/palette.d.ts` 提供模板类型；`src/**/*.vue` 裸 hex 计数 0。
+- **FMS 移动端筛选行**：新增 `useMediaQuery`；`ToolHeader.vue` 在 ≤1024px 不再挂载 FMS 账套选择器，顶栏所有操作项 44×44；`FmsAccountSetSwitch.vue` 增加 `variant: 'header' | 'filter'`，`AppView.vue` 在 FMS 路由且窄屏时渲染「当前账套 + 会计期间」筛选行（下拉 44px）。
+- **超宽屏最大宽**：`tokens.css` 新增 `--layout-content-max-width: 2080px`；`AppView.vue` 增加 `.v-app-view__inner` 居中容器，≥2560 内容最大 2080px 居中，1920 及以下保持流体。
+- **展示页主色统一**：`docs/showcase/index.html` 升 v1.2.7，强调色由 `#2f5bea` 统一品牌主色 `#2157ac`（按钮渐变 `#2b63b8 → #2157ac`、图标 / 阴影 / 选中态同步），暗色区焦点环保留 `#9bc0ff`，页脚与移动端卡片补充 44px / FMS 筛选行 / 五态描述。
+- **五态基础设施**：新增 `utils/uiFeedback.ts`（错误按失败请求 URL 精确清除）、`AppFeedback/NetworkStatusBar.vue`、`AppFeedback/RouteErrorBoundary.vue`、`TableEmptyState/index.vue`（全局注册，支持默认插槽保留业务化空态）；axios 上报 offline / timeout / forbidden / error；`permission.ts` 对已注册模块未授权路径重定向 `/403?from=<path>`；`AppView` 挂载全局条 / 错误边界 / `v-loading` 文案并支持 `app:refresh-view` 重挂载当前页。
+- **全量覆盖**：212 个 `<el-table>`（180 个文件、215 个 `#empty` 插槽）注入 `TableEmptyState`；156 个菜单叶子路由（119 个表格 + 37 个非表格）逐条纳入 `docs/ui-audit/v1.2.7-five-state-matrix.md`。
+- **版本与门禁**：版本统一升至 1.2.7；`DESIGN.md` 更新至 v1.1（EX-003 / EX-007 解决、EX-004 FMS 例外移除、EX-001 / EX-005 收敛为 palette 命名 Token）；`scripts/check-ui-design.py` 扩展至 palette 同源、零裸 hex、全量表格五态、FMS 响应式、2080 最大宽、五态矩阵与展示页主色校验。无新表、无新迁移、无新增依赖，全库 244 张表、MCP 工具 61 个。验收见 `docs/ui-audit/v1.2.7-design-standardization.md`。
+
 ## 1.2.6 Web 界面设计规范落地与展示页规范化
 
 - **设计契约**：新增根目录 `DESIGN.md`（v1.0，覆盖设计原则、Token 三层、布局栅格、响应式设备矩阵、组件规范、页面模板、数据五态、文案术语、WCAG 2.2 AA、动效、主题、图标图片、工程质量、验收矩阵、交付文档、例外登记与变更记录），作为唯一设计契约；细化标准 `docs/ui-navigation-standard.md`、`docs/ui-responsive-standard.md` 继续作为测量记录。

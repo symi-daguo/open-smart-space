@@ -291,23 +291,23 @@ onMounted(loadAll)
    圆角 8、1px 边框、卡片背景、双层阴影。左侧 3px 色条保留作为指标分色。 */
 .stat-cell {
   padding: 16px 18px;
-  background: var(--surface-card, #fff);
-  border: 1px solid var(--border-base, #e5e7eb);
-  border-left: 3px solid var(--el-color-primary-light-7, #c6e2ff);
+  background: var(--surface-card, var(--color-palette-ffffff));
+  border: 1px solid var(--border-base, var(--color-palette-e5e7eb));
+  border-left: 3px solid var(--el-color-primary-light-7, var(--color-palette-c6e2ff));
   border-radius: 8px;
   box-shadow:
     0 1px 2px rgba(28, 27, 46, 0.05),
     0 4px 12px rgba(28, 27, 46, 0.05);
 
   &.stat-warn {
-    border-color: var(--el-color-warning-light-5, #f3d19e);
-    border-left-color: var(--el-color-warning, #e6a23c);
+    border-color: var(--el-color-warning-light-5, var(--color-palette-f3d19e));
+    border-left-color: var(--el-color-warning, var(--color-palette-e6a23c));
   }
 }
 
 .stat-label {
   font-size: 13px;
-  color: var(--text-secondary, #8a8a9e);
+  color: var(--text-secondary, var(--color-palette-8a8a9e));
 }
 
 .stat-value {
@@ -315,7 +315,7 @@ onMounted(loadAll)
   font-size: 24px;
   font-weight: 600;
   line-height: 1.2;
-  color: var(--text-primary, #17407f);
+  color: var(--text-primary, var(--color-palette-17407f));
   font-variant-numeric: tabular-nums;
 
   &.small {
@@ -351,7 +351,7 @@ onMounted(loadAll)
 
 .panel-title {
   font-weight: 600;
-  color: var(--text-primary, #17407f);
+  color: var(--text-primary, var(--color-palette-17407f));
 }
 
 .panel-ops {
@@ -372,13 +372,13 @@ onMounted(loadAll)
 
 .tree-count {
   font-size: 12px;
-  color: var(--text-secondary, #8a8a9e);
+  color: var(--text-secondary, var(--color-palette-8a8a9e));
 }
 
 .move-tip {
   margin-bottom: 12px;
   font-size: 13px;
   line-height: 20px;
-  color: var(--text-secondary, #8a8a9e);
+  color: var(--text-secondary, var(--color-palette-8a8a9e));
 }
 </style>

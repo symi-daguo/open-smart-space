@@ -102,6 +102,6 @@ const change = async (target: number) => {
 
 .closed-txt {
   font-size: 12px;
-  color: var(--text-secondary, #8a8a9e);
+  color: var(--text-secondary, var(--color-palette-8a8a9e));
 }
 </style>

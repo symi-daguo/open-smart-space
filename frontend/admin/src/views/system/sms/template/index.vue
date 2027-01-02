@@ -207,6 +207,10 @@
           </el-button>
         </template>
       </el-table-column>
+
+      <template #empty>
+        <TableEmptyState />
+      </template>
     </el-table>
     <!-- 分页 -->
     <Pagination

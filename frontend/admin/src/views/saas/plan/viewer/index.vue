@@ -126,7 +126,7 @@
     </aside>
 
     <!-- 舞台：点击捕获只用来记点位坐标（给锚定小卡定位），不影响舞台自己的点击 -->
-    <main class="pv-main" :style="{ background: viewMode === 'twin' ? '#e7edf4' : stageBg }" @click.capture="rememberAnchor" @click="onStageClick">
+    <main class="pv-main" :style="{ background: viewMode === 'twin' ? $palette['e7edf4'] : stageBg }" @click.capture="rememberAnchor" @click="onStageClick">
       <!--
         场景条浮在舞台顶部（和底部视角切换对称）
         舞台组件是绝对定位铺满的，放进普通流会把布局顶乱。
@@ -425,6 +425,7 @@ v-model="hallConfig.instanceId" :min="1" :controls="false"
 </template>
 
 <script setup lang="ts">
+import { PALETTE } from '@/styles/palette'
 /**
  * 方案演示视图（给客户看的那种，不是画图工具）
  *
@@ -994,14 +995,14 @@ const activeFloorplan = computed(
  * 主题 → 舞台底色
  *
  * <p>与 Iso3DStage 的 THEMES[t].bg 一一对应。平面图 / 斜视 / 3D 三档共用这一个值：
- * 之前只有 3D 跟随主题，平面图是白、斜视被写死成 #0d1119，同主题下三档三种底色，
+ * 之前只有 3D 跟随主题，平面图是白、斜视被写死成 palette-0d1119，同主题下三档三种底色，
  * 切一次视角画面就闪一下。
  */
 const STAGE_BG: Record<'glass' | 'cartoon' | 'cream' | 'night', string> = {
-  glass: '#eef1f7',
-  cartoon: '#eaf2ff',
-  cream: '#faf5ec',
-  night: '#151a24'
+  glass: PALETTE['eef1f7'],
+  cartoon: PALETTE['eaf2ff'],
+  cream: PALETTE['faf5ec'],
+  night: PALETTE['151a24']
 }
 const stageBg = computed(() => STAGE_BG[theme3d.value] || STAGE_BG.glass)
 
@@ -1444,11 +1445,11 @@ onMounted(async () => {
  */
 :global(body:has(.pv-page)),
 :global(html:has(.pv-page)) {
-  background: #0d1119;
+  background: var(--color-palette-0d1119);
 }
 
 .pv-page.is-embed-twin {
-  background: #e7edf4;
+  background: var(--color-palette-e7edf4);
 }
 .pv-page.is-embed-twin .pv-view-toggle,
 .pv-page.is-embed-twin .pv-side,
@@ -1478,7 +1479,7 @@ onMounted(async () => {
   inset: 0;
   z-index: 800;
   /* 深色兜底：SVG 会比容器大一圈（viewBox 裁剪），溢出部分透出的就是这层 */
-  background: #0d1119;
+  background: var(--color-palette-0d1119);
   width: 100vw;
   height: 100vh;
   height: 100dvh;
@@ -1635,7 +1636,7 @@ onMounted(async () => {
   i {
     display: block;
     height: 100%;
-    /* 原来是 H=239° 的靛紫，与品牌 #2157AC/#0FA99A 脱节 */
+    /* 原来是 H=239° 的靛紫，与品牌 var(--color-palette-2157ac)/var(--color-palette-0fa99a) 脱节 */
     background: linear-gradient(90deg, var(--brand-primary), var(--brand-accent));
     border-radius: 4px;
     transition: width 400ms ease;
@@ -1643,7 +1644,7 @@ onMounted(async () => {
 }
 
 .pv-hint {
-  /* #a8a8b8 on #fff 实测 2.34:1，远低于 4.5:1；换成正文次级色（#666a7d on 白 = 5.35）并抬到 12px */
+  /* var(--color-palette-a8a8b8) on var(--color-palette-ffffff) 实测 2.34:1，远低于 4.5:1；换成正文次级色（var(--color-palette-666a7d) on 白 = 5.35）并抬到 12px */
   font-size: 12px;
   line-height: 1.5;
   color: var(--text-secondary);
@@ -1676,7 +1677,7 @@ onMounted(async () => {
    * ★ 但底色不能由这里写死：舞台的真实底色由 stageBg（跟随 3D 主题）内联注入，
    *   平面图 / 斜视 / 3D 三档必须同一个颜色。这行只是内联样式生效前的兜底。
    */
-  background: #0d1119;
+  background: var(--color-palette-0d1119);
 }
 
 /*
@@ -1775,7 +1776,7 @@ onMounted(async () => {
  * 斜视画布翻白（P1-1）
  *
  * 已由 stageBg 统一接管（见 STAGE_BG）：三档视角必须同一个底色，
- * 不能再单独给斜视写死一个 #0d1119。
+ * 不能再单独给斜视写死一个 var(--color-palette-0d1119)。
  */
 
 .pv-quote {
@@ -1911,7 +1912,7 @@ onMounted(async () => {
     &.on {
       color: var(--text-primary);
       background: var(--state-info-bg);
-      /* 原来硬编码 #c7d2fe，暗色主题下对 #1e1f3a 是 10.7:1 的刺眼亮边 */
+      /* 原来硬编码 var(--color-palette-c7d2fe)，暗色主题下对 var(--color-palette-1e1f3a) 是 10.7:1 的刺眼亮边 */
       box-shadow: inset 0 0 0 1px var(--brand-primary);
     }
   }

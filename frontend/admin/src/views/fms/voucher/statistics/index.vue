@@ -112,6 +112,10 @@
       <el-table-column align="right" label="贷方金额" min-width="180" prop="creditAmount">
         <template #default="scope">{{ formatMoney(scope.row.creditAmount) }}</template>
       </el-table-column>
+
+      <template #empty>
+        <TableEmptyState />
+      </template>
     </el-table>
   </ContentWrap>
 

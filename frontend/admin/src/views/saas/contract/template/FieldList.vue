@@ -69,7 +69,7 @@ const emit = defineEmits<{
   flex-shrink: 0;
   max-height: 62vh;
   overflow: auto;
-  border-left: 1px solid var(--border-base, #e7e7ef);
+  border-left: 1px solid var(--border-base, var(--color-palette-e7e7ef));
   padding-left: 16px;
 }
 
@@ -79,24 +79,24 @@ const emit = defineEmits<{
   justify-content: space-between;
   font-size: 13px;
   font-weight: 600;
-  color: var(--text-primary, #17407f);
+  color: var(--text-primary, var(--color-palette-17407f));
   margin-bottom: 8px;
 }
 
 .field-total {
   font-size: 12px;
   font-weight: 400;
-  color: var(--text-secondary, #8a8a9e);
+  color: var(--text-secondary, var(--color-palette-8a8a9e));
 }
 
 .field-empty {
   padding: 24px 12px;
-  border: 1px dashed var(--border-strong, #d8d8e4);
+  border: 1px dashed var(--border-strong, var(--color-palette-d8d8e4));
   border-radius: 8px;
   font-size: 12px;
   line-height: 1.6;
   text-align: center;
-  color: var(--text-secondary, #8a8a9e);
+  color: var(--text-secondary, var(--color-palette-8a8a9e));
 }
 
 .field-list {
@@ -107,14 +107,14 @@ const emit = defineEmits<{
 
 .field-item {
   padding: 8px 12px;
-  border: 1px solid var(--border-base, #e7e7ef);
+  border: 1px solid var(--border-base, var(--color-palette-e7e7ef));
   border-radius: 8px;
   cursor: pointer;
   transition: border-color 0.2s, background 0.2s;
 
   &:hover,
   &.active {
-    border-color: var(--brand-primary, #2157ac);
+    border-color: var(--brand-primary, var(--color-palette-2157ac));
     background: var(--state-info-bg);
   }
 }
@@ -129,7 +129,7 @@ const emit = defineEmits<{
 .field-label {
   font-size: 13px;
   font-weight: 500;
-  color: var(--text-primary, #17407f);
+  color: var(--text-primary, var(--color-palette-17407f));
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
@@ -138,14 +138,14 @@ const emit = defineEmits<{
 .field-key {
   margin-top: 4px;
   font-size: 11px;
-  color: var(--text-secondary, #8a8a9e);
+  color: var(--text-secondary, var(--color-palette-8a8a9e));
   font-family: var(--el-font-family-mono, monospace);
 }
 
 .field-coord {
   margin-top: 4px;
   font-size: 11px;
-  color: var(--text-regular, #4a4a5c);
+  color: var(--text-regular, var(--color-palette-4a4a5c));
   font-variant-numeric: tabular-nums;
 }
 
@@ -161,7 +161,7 @@ const emit = defineEmits<{
   border-radius: 8px;
   font-size: 11px;
   line-height: 1.6;
-  color: #5a5b75;
-  background: var(--surface-subtle, #f7f7fa);
+  color: var(--color-palette-5a5b75);
+  background: var(--surface-subtle, var(--color-palette-f7f7fa));
 }
 </style>

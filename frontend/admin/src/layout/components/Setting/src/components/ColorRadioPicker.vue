@@ -54,7 +54,7 @@ watch(
       type="button"
       @click="colorVal = item"
     >
-      <Icon v-if="colorVal === item" :size="16" color="#fff" icon="ep:check" />
+      <Icon v-if="colorVal === item" :size="16" color="var(--color-palette-ffffff)" icon="ep:check" />
     </button>
   </div>
 </template>

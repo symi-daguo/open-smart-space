@@ -607,7 +607,7 @@ const revoke = async (item: PlanShareVO) => {
   }
 
   &.is-t4 {
-    color: var(--el-color-primary, #409eff);
+    color: var(--el-color-primary, var(--color-palette-409eff));
     background: rgba(64, 158, 255, 0.1);
   }
 }

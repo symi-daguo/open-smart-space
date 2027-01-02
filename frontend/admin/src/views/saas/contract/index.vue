@@ -158,6 +158,10 @@
             </el-button>
           </template>
         </el-table-column>
+
+        <template #empty>
+          <TableEmptyState />
+        </template>
       </el-table>
 
       <Pagination
@@ -392,13 +396,13 @@ onMounted(getList)
 <style lang="scss" scoped>
 .cell-main {
   font-weight: 500;
-  color: var(--text-primary, #17407f);
+  color: var(--text-primary, var(--color-palette-17407f));
 }
 
 .cell-sub {
   margin-top: 4px;
   font-size: 12px;
-  color: var(--text-secondary, #8a8a9e);
+  color: var(--text-secondary, var(--color-palette-8a8a9e));
 }
 
 .ellipsis {
@@ -419,7 +423,7 @@ onMounted(getList)
 .hash-short {
   font-family: var(--el-font-family-mono, monospace);
   font-size: 12px;
-  color: var(--text-regular, #4a4a5c);
+  color: var(--text-regular, var(--color-palette-4a4a5c));
 }
 
 /* 合同在线查看：iframe 必须给定高度，否则在弹窗里会塌成 0 */

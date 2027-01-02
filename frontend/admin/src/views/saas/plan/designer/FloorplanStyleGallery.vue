@@ -185,7 +185,7 @@ const apply = async (v: FloorplanVariant) => {
   padding: 4px 8px;
   border-radius: 4px;
   font-size: 11px;
-  color: #fff;
+  color: var(--color-palette-ffffff);
   background: var(--el-color-primary);
 }
 

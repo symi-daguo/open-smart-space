@@ -58,6 +58,7 @@
 </template>
 
 <script setup lang="ts">
+import { PALETTE } from '@/styles/palette'
 import { computed, onBeforeUnmount, onMounted, ref } from 'vue'
 import type { DocThemeVO, PlanDocVO } from '@/api/saas/plan/doc'
 import DocPagePreview from '../doc/DocPagePreview.vue'
@@ -96,11 +97,11 @@ const FALLBACK: DocThemeVO = {
   key: 'A',
   name: '素白',
   desc: '',
-  bg: '#FFFFFF',
-  surface: '#F7F8FA',
-  text: '#1F2328',
-  sub: '#6B7280',
-  accent: '#2F6F4E',
+  bg: PALETTE['ffffff'],
+  surface: PALETTE['f7f8fa'],
+  text: PALETTE['1f2328'],
+  sub: PALETTE['6b7280'],
+  accent: PALETTE['2f6f4e'],
   dark: false
 }
 
@@ -206,7 +207,7 @@ const coverPage = computed(() => {
 /*
  * 纸面：屏幕上**完全融入页面底色**，不留白框
  *
- * 原来是 `background:#fff + 1px 边框 + 12px 圆角 + 大阴影`，
+ * 原来是 `background:var(--color-palette-ffffff) + 1px 边框 + 12px 圆角 + 大阴影`，
  * 在浅灰页面底色上就成了一块明显的「宽屏白框」—— 用户原话
  * 「总是有这样一个宽屏的背景框，不是完美融入到 web 底背景的，操作总是会出现，加载 web 界面也会出现，非常碍事」。
  *

@@ -285,13 +285,13 @@ watch(
 :deep(.el-tabs__nav-next) {
   font-size: 15px;
   line-height: 32px;
-  box-shadow: -5px 0 5px -6px #ccc;
+  box-shadow: -5px 0 5px -6px var(--color-palette-cccccc);
 }
 
 :deep(.el-tabs__nav-prev) {
   font-size: 15px;
   line-height: 32px;
-  box-shadow: 5px 0 5px -6px #ccc;
+  box-shadow: 5px 0 5px -6px var(--color-palette-cccccc);
 }
 
 :deep(.el-input-group__append) {

@@ -306,6 +306,10 @@ onMounted(async () => {
               <el-button link type="danger" size="small" v-hasPermi="['saas:mkt:verify:manage']" @click="remove(row)">删除</el-button>
             </template>
           </el-table-column>
+
+          <template #empty>
+            <TableEmptyState />
+          </template>
         </el-table>
         <el-empty v-if="!codes.length" description="选一个批次，或先生成核销码" :image-size="70" />
       </el-card>

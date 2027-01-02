@@ -98,6 +98,10 @@
             <span v-else>-</span>
           </template>
         </el-table-column>
+
+        <template #empty>
+          <TableEmptyState />
+        </template>
       </el-table>
 
       <Pagination
@@ -111,6 +115,7 @@
 </template>
 
 <script setup lang="ts">
+import { PALETTE } from '@/styles/palette'
 import { ref, reactive, computed, onMounted } from 'vue'
 import { formatDate } from '@/utils/formatTime'
 import {
@@ -145,10 +150,10 @@ const queryParams = reactive({
 })
 
 const statCards = computed(() => [
-  { key: 'pool', label: '公海客户', count: poolStat.value.poolCount ?? 0, color: 'linear-gradient(90deg,#2157ac,#2e6bd6)' },
-  { key: 'today', label: '今日新进公海', count: poolStat.value.unassignedToday ?? 0, color: '#F59E0B' },
-  { key: 'private', label: '已分配（私海）', count: poolStat.value.privateCount ?? 0, color: '#0FA99A' },
-  { key: 'mine', label: '我的客户', count: poolStat.value.myCount ?? 0, color: '#8A8A9E' }
+  { key: 'pool', label: '公海客户', count: poolStat.value.poolCount ?? 0, color: `linear-gradient(90deg,${PALETTE['2157ac']},${PALETTE['2e6bd6']})` },
+  { key: 'today', label: '今日新进公海', count: poolStat.value.unassignedToday ?? 0, color: PALETTE['f59e0b'] },
+  { key: 'private', label: '已分配（私海）', count: poolStat.value.privateCount ?? 0, color: PALETTE['0fa99a'] },
+  { key: 'mine', label: '我的客户', count: poolStat.value.myCount ?? 0, color: PALETTE['8a8a9e'] }
 ])
 
 const getList = async () => {
@@ -232,15 +237,15 @@ onMounted(() => {
 .stat-card {
   position: relative;
   padding: 16px 24px 16px;
-  background: var(--container-bg, #fff);
-  border: 1px solid var(--border-base, #e8e8ef);
+  background: var(--container-bg, var(--color-palette-ffffff));
+  border: 1px solid var(--border-base, var(--color-palette-e8e8ef));
   border-radius: 12px;
   overflow: hidden;
 }
 
 .stat-label {
   font-size: 13px;
-  color: var(--text-secondary, #8a8a9e);
+  color: var(--text-secondary, var(--color-palette-8a8a9e));
   margin-bottom: 8px;
 }
 
@@ -248,7 +253,7 @@ onMounted(() => {
   font-size: 26px;
   font-weight: 600;
   line-height: 1.2;
-  color: var(--text-primary, #17407f);
+  color: var(--text-primary, var(--color-palette-17407f));
   font-variant-numeric: tabular-nums;
 }
 
@@ -264,7 +269,7 @@ onMounted(() => {
 /* ============ 表格单元格 ============ */
 .cell-main {
   font-weight: 500;
-  color: var(--text-primary, #17407f);
+  color: var(--text-primary, var(--color-palette-17407f));
   display: flex;
   align-items: center;
   gap: 8px;
@@ -272,7 +277,7 @@ onMounted(() => {
 
 .cell-sub {
   font-size: 12px;
-  color: var(--text-secondary, #8a8a9e);
+  color: var(--text-secondary, var(--color-palette-8a8a9e));
   margin-top: 4px;
 }
 
@@ -282,14 +287,14 @@ onMounted(() => {
 
 .unit-txt {
   font-size: 11px;
-  color: var(--text-secondary, #8a8a9e);
+  color: var(--text-secondary, var(--color-palette-8a8a9e));
   margin-left: 4px;
 }
 
 /* 回退显示创建时间时弱化一下，和真实的「进入公海」时间区分开 */
 .fallback-time {
-  color: var(--text-secondary, #8a8a9e);
-  border-bottom: 1px dashed var(--border-base, #e8e8ef);
+  color: var(--text-secondary, var(--color-palette-8a8a9e));
+  border-bottom: 1px dashed var(--border-base, var(--color-palette-e8e8ef));
   cursor: help;
 }
 
@@ -297,7 +302,7 @@ onMounted(() => {
   display: inline-block;
   margin-left: 8px;
   font-size: 11px;
-  color: var(--text-secondary, #8a8a9e);
+  color: var(--text-secondary, var(--color-palette-8a8a9e));
   background: var(--surface-subtle);
   border-radius: 4px;
   padding: 0 4px;

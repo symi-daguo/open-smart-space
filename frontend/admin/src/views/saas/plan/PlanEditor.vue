@@ -593,12 +593,12 @@ const submit = async () => {
   gap: 16px;
   padding: 12px 16px;
   background: var(--surface-subtle);
-  border: 1px solid #eceafd;
+  border: 1px solid var(--color-palette-eceafd);
   border-radius: 8px;
 
   .lbl {
     font-size: 13px;
-    color: var(--text-regular, #4a4a5c);
+    color: var(--text-regular, var(--color-palette-4a4a5c));
     white-space: nowrap;
   }
 
@@ -636,7 +636,7 @@ const submit = async () => {
 
 /* 左：选品 */
 .picker {
-  border: 1px solid var(--border-base, #e8e8ef);
+  border: 1px solid var(--border-base, var(--color-palette-e8e8ef));
   border-radius: 8px;
   padding: 12px;
   display: flex;
@@ -658,7 +658,7 @@ const submit = async () => {
 
   .lbl {
     font-size: 12px;
-    color: var(--text-secondary, #8a8a9e);
+    color: var(--text-secondary, var(--color-palette-8a8a9e));
     white-space: nowrap;
   }
 
@@ -675,7 +675,7 @@ const submit = async () => {
 .picker-hint {
   grid-column: 1 / -1;
   font-size: 11px;
-  color: var(--text-secondary, #8a8a9e);
+  color: var(--text-secondary, var(--color-palette-8a8a9e));
   text-align: center;
   padding: 4px 0 4px;
 }
@@ -691,7 +691,7 @@ const submit = async () => {
 
 .product-card {
   padding: 12px 12px;
-  border: 1px solid var(--border-light, #f2f2f7);
+  border: 1px solid var(--border-light, var(--color-palette-f2f2f7));
   border-radius: 8px;
   cursor: pointer;
   transition: border-color 0.15s ease, box-shadow 0.15s ease, transform 0.15s ease;
@@ -705,7 +705,7 @@ const submit = async () => {
   .p-name {
     font-size: 13px;
     font-weight: 500;
-    color: var(--text-primary, #1c1b2e);
+    color: var(--text-primary, var(--color-palette-1c1b2e));
     line-height: 1.35;
     display: -webkit-box;
     -webkit-line-clamp: 2;
@@ -715,7 +715,7 @@ const submit = async () => {
 
   .p-model {
     font-size: 11px;
-    color: var(--text-secondary, #8a8a9e);
+    color: var(--text-secondary, var(--color-palette-8a8a9e));
     margin-top: 4px;
   }
 
@@ -735,7 +735,7 @@ const submit = async () => {
     .p-nodiscount {
       font-size: 10px;
       color: var(--warning-text);
-      border: 1px solid #fde3b0;
+      border: 1px solid var(--color-palette-fde3b0);
       background: var(--state-warning-bg);
       border-radius: 4px;
       padding: 0 4px;
@@ -745,7 +745,7 @@ const submit = async () => {
 
 /* 右：清单 */
 .cart {
-  border: 1px solid var(--border-base, #e8e8ef);
+  border: 1px solid var(--border-base, var(--color-palette-e8e8ef));
   border-radius: 8px;
   display: flex;
   flex-direction: column;
@@ -758,15 +758,15 @@ const submit = async () => {
   justify-content: space-between;
   align-items: center;
   padding: 12px 16px;
-  border-bottom: 1px solid var(--border-light, #f2f2f7);
+  border-bottom: 1px solid var(--border-light, var(--color-palette-f2f2f7));
   font-size: 13px;
   font-weight: 600;
-  color: var(--text-primary, #1c1b2e);
+  color: var(--text-primary, var(--color-palette-1c1b2e));
 
   .cart-count {
     font-weight: 400;
     font-size: 12px;
-    color: var(--text-secondary, #8a8a9e);
+    color: var(--text-secondary, var(--color-palette-8a8a9e));
   }
 }
 
@@ -786,12 +786,12 @@ const submit = async () => {
     font-weight: 600;
     color: var(--accent-text);
     padding: 8px 0 4px;
-    border-bottom: 1px dashed #eceafd;
+    border-bottom: 1px dashed var(--color-palette-eceafd);
     margin-bottom: 8px;
 
     .room-sub {
       font-weight: 500;
-      color: var(--text-secondary, #8a8a9e);
+      color: var(--text-secondary, var(--color-palette-8a8a9e));
       font-variant-numeric: tabular-nums;
     }
   }
@@ -802,7 +802,7 @@ const submit = async () => {
   flex-direction: column;
   gap: 4px;
   padding: 8px 0;
-  border-bottom: 1px solid #fafafc;
+  border-bottom: 1px solid var(--color-palette-fafafc);
 
   .line-main {
     display: flex;
@@ -813,7 +813,7 @@ const submit = async () => {
 
   .line-name {
     font-size: 13px;
-    color: var(--text-primary, #1c1b2e);
+    color: var(--text-primary, var(--color-palette-1c1b2e));
     display: flex;
     align-items: center;
     gap: 8px;
@@ -835,12 +835,12 @@ const submit = async () => {
     }
 
     .now {
-      color: var(--text-primary, #1c1b2e);
+      color: var(--text-primary, var(--color-palette-1c1b2e));
       font-weight: 500;
     }
 
     .unit {
-      color: var(--text-secondary, #8a8a9e);
+      color: var(--text-secondary, var(--color-palette-8a8a9e));
       font-size: 11px;
     }
   }
@@ -858,7 +858,7 @@ const submit = async () => {
       margin-left: auto;
       font-size: 13px;
       font-weight: 600;
-      color: var(--text-primary, #1c1b2e);
+      color: var(--text-primary, var(--color-palette-1c1b2e));
       font-variant-numeric: tabular-nums;
     }
   }
@@ -872,9 +872,9 @@ const submit = async () => {
   margin-top: 8px;
   padding: 8px 12px;
   font-size: 12px;
-  color: #b45309;
+  color: var(--color-palette-b45309);
   background: var(--state-warning-bg);
-  border: 1px solid #fde68a;
+  border: 1px solid var(--color-palette-fde68a);
   border-radius: 8px;
 }
 
@@ -886,7 +886,7 @@ const submit = async () => {
   gap: 24px;
   padding: 12px 16px;
   background: var(--surface-subtle);
-  border: 1px solid #eceafd;
+  border: 1px solid var(--color-palette-eceafd);
   border-radius: 8px;
 
   .sum-item {
@@ -897,13 +897,13 @@ const submit = async () => {
 
     .k {
       font-size: 11px;
-      color: var(--text-secondary, #8a8a9e);
+      color: var(--text-secondary, var(--color-palette-8a8a9e));
     }
 
     .v {
       font-size: 15px;
       font-weight: 500;
-      color: var(--text-primary, #1c1b2e);
+      color: var(--text-primary, var(--color-palette-1c1b2e));
       font-variant-numeric: tabular-nums;
 
       &.minus {

@@ -59,13 +59,13 @@ withDefaults(
   gap: 8px;
   height: 100%;
   padding: 16px 16px;
-  background: var(--el-bg-color, #fff);
-  border: 1px solid var(--el-border-color-lighter, #ebeef5);
+  background: var(--el-bg-color, var(--color-palette-ffffff));
+  border: 1px solid var(--el-border-color-lighter, var(--color-palette-ebeef5));
   border-radius: 8px;
   transition: border-color 0.2s;
 
   &:hover {
-    border-color: var(--el-border-color, #dcdfe6);
+    border-color: var(--el-border-color, var(--color-palette-dcdfe6));
   }
 
   &__head {
@@ -76,19 +76,19 @@ withDefaults(
 
   &__label {
     font-size: 13px;
-    color: var(--el-text-color-secondary, #909399);
+    color: var(--el-text-color-secondary, var(--color-palette-909399));
   }
 
   &__icon {
     font-size: 15px;
-    color: var(--el-text-color-placeholder, #c0c4cc);
+    color: var(--el-text-color-placeholder, var(--color-palette-c0c4cc));
   }
 
   &__value {
     font-size: 28px;
     font-weight: 700;
     line-height: 1.15;
-    color: var(--el-text-color-primary, #303133);
+    color: var(--el-text-color-primary, var(--color-palette-303133));
     font-variant-numeric: tabular-nums;
   }
 
@@ -96,22 +96,22 @@ withDefaults(
     margin-left: 4px;
     font-size: 14px;
     font-weight: 500;
-    color: var(--el-text-color-secondary, #909399);
+    color: var(--el-text-color-secondary, var(--color-palette-909399));
   }
 
   &__hint {
     font-size: 12px;
     line-height: 1.5;
-    color: var(--el-text-color-placeholder, #a8abb2);
+    color: var(--el-text-color-placeholder, var(--color-palette-a8abb2));
   }
 
   /* 门店设备断电是常态，橙色只表示「该看一眼」，不是告警 */
   &--warn &__value {
-    color: #e6a23c;
+    color: var(--color-palette-e6a23c);
   }
 
   &--danger &__value {
-    color: #f56c6c;
+    color: var(--color-palette-f56c6c);
   }
 }
 </style>

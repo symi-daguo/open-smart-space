@@ -1364,9 +1364,9 @@ defineExpose({ captureSnapshot, isTwinReady })
       display: none !important;
     }
   }
-  --tw-accent: #2f7cf6;
-  --tw-ink: #1f2a3d;
-  --tw-sub: #64748b;
+  --tw-accent: var(--color-palette-2f7cf6);
+  --tw-ink: var(--color-palette-1f2a3d);
+  --tw-sub: var(--color-palette-64748b);
   --tw-line: rgba(148, 163, 184, 0.24);
   --tw-surface: rgba(255, 255, 255, 0.9);
   position: absolute;
@@ -1375,7 +1375,7 @@ defineExpose({ captureSnapshot, isTwinReady })
   overflow: hidden;
   color: var(--tw-ink);
   font-family: system-ui, -apple-system, 'PingFang SC', 'Microsoft YaHei', sans-serif;
-  background: radial-gradient(120% 90% at 50% 0%, #f7f9fc 0%, #e7edf4 56%, #dde6f0 100%);
+  background: radial-gradient(120% 90% at 50% 0%, var(--color-palette-f7f9fc) 0%, var(--color-palette-e7edf4) 56%, var(--color-palette-dde6f0) 100%);
   user-select: none;
   -webkit-user-select: none;
 
@@ -1428,8 +1428,8 @@ defineExpose({ captureSnapshot, isTwinReady })
     border-radius: 50%;
     display: grid;
     place-items: center;
-    background: linear-gradient(135deg, #2f7cf6, #5aa0ff);
-    color: #fff;
+    background: linear-gradient(135deg, var(--color-palette-2f7cf6), var(--color-palette-5aa0ff));
+    color: var(--color-palette-ffffff);
     flex-shrink: 0;
     box-shadow: 0 4px 10px -4px rgba(47, 124, 246, 0.7);
   }
@@ -1464,7 +1464,7 @@ defineExpose({ captureSnapshot, isTwinReady })
   font-weight: 600;
   white-space: nowrap;
   background: rgba(100, 116, 139, 0.1);
-  color: #526071;
+  color: var(--color-palette-526071);
   &__dot {
     width: 6px;
     height: 6px;
@@ -1473,15 +1473,15 @@ defineExpose({ captureSnapshot, isTwinReady })
   }
   &.is-demo {
     background: rgba(255, 180, 84, 0.16);
-    color: #a16207;
+    color: var(--color-palette-a16207);
   }
   &.is-live {
     background: rgba(52, 199, 89, 0.14);
-    color: #15803d;
+    color: var(--color-palette-15803d);
   }
   &.is-mixed {
     background: rgba(47, 124, 246, 0.12);
-    color: #1d4ed8;
+    color: var(--color-palette-1d4ed8);
   }
 }
 
@@ -1504,15 +1504,15 @@ defineExpose({ captureSnapshot, isTwinReady })
     border: none;
     border-radius: 999px;
     background: transparent;
-    color: #5b6b80;
+    color: var(--color-palette-5b6b80);
     font-size: 12.5px;
     font-weight: 600;
     cursor: pointer;
     transition: background 0.18s, color 0.18s, box-shadow 0.18s;
     white-space: nowrap;
     &.is-active {
-      background: linear-gradient(135deg, #2f7cf6, #5aa0ff);
-      color: #fff;
+      background: linear-gradient(135deg, var(--color-palette-2f7cf6), var(--color-palette-5aa0ff));
+      color: var(--color-palette-ffffff);
       box-shadow: 0 4px 10px -4px rgba(47, 124, 246, 0.65);
     }
     &:hover:not(.is-active) {
@@ -1553,7 +1553,7 @@ defineExpose({ captureSnapshot, isTwinReady })
   border: none;
   border-radius: 999px;
   background: transparent;
-  color: #526071;
+  color: var(--color-palette-526071);
   font-size: 12px;
   font-weight: 600;
   cursor: pointer;
@@ -1610,7 +1610,7 @@ defineExpose({ captureSnapshot, isTwinReady })
     border: none;
     border-radius: 13px;
     background: transparent;
-    color: #5b6b80;
+    color: var(--color-palette-5b6b80);
     cursor: pointer;
     transition: background 0.16s, color 0.16s;
     flex-shrink: 0;
@@ -1622,8 +1622,8 @@ defineExpose({ captureSnapshot, isTwinReady })
       background: rgba(47, 124, 246, 0.12);
       color: var(--tw-accent);
       .twin-rail__ico {
-        background: linear-gradient(135deg, #2f7cf6, #5aa0ff);
-        color: #fff;
+        background: linear-gradient(135deg, var(--color-palette-2f7cf6), var(--color-palette-5aa0ff));
+        color: var(--color-palette-ffffff);
         box-shadow: 0 4px 10px -4px rgba(47, 124, 246, 0.7);
       }
     }
@@ -1691,7 +1691,7 @@ defineExpose({ captureSnapshot, isTwinReady })
     gap: 7px;
     padding: 11px 12px;
     border-bottom: 1px solid var(--tw-line);
-    color: #334155;
+    color: var(--color-palette-334155);
     font-size: 13px;
     b {
       flex: 1;
@@ -1740,7 +1740,7 @@ defineExpose({ captureSnapshot, isTwinReady })
     display: grid;
     place-items: center;
     background: rgba(148, 163, 184, 0.14);
-    color: #64748b;
+    color: var(--color-palette-64748b);
     flex-shrink: 0;
     &.is-on {
       background: rgba(47, 124, 246, 0.14);
@@ -1770,7 +1770,7 @@ defineExpose({ captureSnapshot, isTwinReady })
     }
   }
   &__arrow {
-    color: #b6c2d2;
+    color: var(--color-palette-b6c2d2);
     flex-shrink: 0;
   }
   &__empty {
@@ -1787,7 +1787,7 @@ defineExpose({ captureSnapshot, isTwinReady })
   border-radius: 8px;
   border: none;
   background: transparent;
-  color: #7a889b;
+  color: var(--color-palette-7a889b);
   display: grid;
   place-items: center;
   cursor: pointer;
@@ -1845,7 +1845,7 @@ defineExpose({ captureSnapshot, isTwinReady })
     border-radius: 12px;
     background: transparent;
     cursor: pointer;
-    color: #526071;
+    color: var(--color-palette-526071);
     transition: background 0.15s;
     &:hover {
       background: rgba(47, 124, 246, 0.08);
@@ -1893,7 +1893,7 @@ defineExpose({ captureSnapshot, isTwinReady })
     border-radius: 14px;
     border: 1px solid rgba(255, 255, 255, 0.72);
     background: rgba(255, 255, 255, 0.86);
-    color: #334155;
+    color: var(--color-palette-334155);
     display: grid;
     place-items: center;
     cursor: pointer;
@@ -1902,8 +1902,8 @@ defineExpose({ captureSnapshot, isTwinReady })
     touch-action: none;
     user-select: none;
     &:active {
-      background: #2f7cf6;
-      color: #fff;
+      background: var(--color-palette-2f7cf6);
+      color: var(--color-palette-ffffff);
     }
     &--up {
       grid-column: 2;
@@ -1934,7 +1934,7 @@ defineExpose({ captureSnapshot, isTwinReady })
   padding: 5px 14px;
   border-radius: 999px;
   background: rgba(255, 255, 255, 0.7);
-  color: #64748b;
+  color: var(--color-palette-64748b);
   font-size: 11.5px;
   font-weight: 500;
   white-space: nowrap;
@@ -1956,7 +1956,7 @@ defineExpose({ captureSnapshot, isTwinReady })
   padding: 5px 10px;
   border-radius: 9px;
   background: rgba(23, 32, 46, 0.88);
-  color: #fff;
+  color: var(--color-palette-ffffff);
   font-size: 11.5px;
   font-weight: 600;
   white-space: nowrap;
@@ -1980,7 +1980,7 @@ defineExpose({ captureSnapshot, isTwinReady })
 .twin-search {
   width: min(520px, 100%);
   border-radius: 20px;
-  background: #fff;
+  background: var(--color-palette-ffffff);
   box-shadow: 0 24px 60px -20px rgba(15, 23, 42, 0.45);
   overflow: hidden;
 
@@ -1990,7 +1990,7 @@ defineExpose({ captureSnapshot, isTwinReady })
     gap: 9px;
     padding: 13px 16px;
     border-bottom: 1px solid var(--tw-line);
-    color: #7a889b;
+    color: var(--color-palette-7a889b);
     input {
       flex: 1;
       border: none;
@@ -2000,7 +2000,7 @@ defineExpose({ captureSnapshot, isTwinReady })
       background: transparent;
       user-select: text;
       &::placeholder {
-        color: #9aa7b8;
+        color: var(--color-palette-9aa7b8);
       }
     }
     kbd {
@@ -2008,8 +2008,8 @@ defineExpose({ captureSnapshot, isTwinReady })
       font-size: 10.5px;
       padding: 2px 6px;
       border-radius: 6px;
-      background: #eef2f8;
-      color: #7a889b;
+      background: var(--color-palette-eef2f8);
+      color: var(--color-palette-7a889b);
     }
   }
   &__list {
@@ -2062,8 +2062,8 @@ defineExpose({ captureSnapshot, isTwinReady })
   &__tag {
     font-size: 10.5px;
     font-weight: 600;
-    color: #64748b;
-    background: #eef2f8;
+    color: var(--color-palette-64748b);
+    background: var(--color-palette-eef2f8);
     border-radius: 999px;
     padding: 2px 8px;
   }
@@ -2080,7 +2080,7 @@ defineExpose({ captureSnapshot, isTwinReady })
   max-height: calc(100vh - 120px);
   overflow-y: auto;
   border-radius: 22px;
-  background: #fff;
+  background: var(--color-palette-ffffff);
   box-shadow: 0 24px 60px -20px rgba(15, 23, 42, 0.45);
   padding: 16px 18px 18px;
   user-select: text;
@@ -2112,7 +2112,7 @@ defineExpose({ captureSnapshot, isTwinReady })
   &__card {
     padding: 12px;
     border-radius: 14px;
-    background: #f6f8fc;
+    background: var(--color-palette-f6f8fc);
     border: 1px solid rgba(148, 163, 184, 0.18);
     display: flex;
     flex-direction: column;
@@ -2124,7 +2124,7 @@ defineExpose({ captureSnapshot, isTwinReady })
       gap: 6px;
       font-size: 13px;
       font-weight: 650;
-      color: #334155;
+      color: var(--color-palette-334155);
     }
     p {
       margin: 0;
@@ -2138,7 +2138,7 @@ defineExpose({ captureSnapshot, isTwinReady })
       background: rgba(148, 163, 184, 0.18);
       padding: 1px 5px;
       border-radius: 5px;
-      color: #334155;
+      color: var(--color-palette-334155);
     }
   }
   &__row {
@@ -2150,20 +2150,20 @@ defineExpose({ captureSnapshot, isTwinReady })
   &__label {
     font-size: 12px;
     font-weight: 600;
-    color: #334155;
+    color: var(--color-palette-334155);
   }
   &__note {
-    color: #1d4ed8 !important;
+    color: var(--color-palette-1d4ed8) !important;
     font-weight: 600;
   }
   &__tip {
-    color: #a16207 !important;
+    color: var(--color-palette-a16207) !important;
   }
   &__diag {
     margin-top: 12px;
     padding: 12px;
     border-radius: 14px;
-    background: #f6f8fc;
+    background: var(--color-palette-f6f8fc);
     border: 1px solid rgba(148, 163, 184, 0.18);
     h4 {
       margin: 0 0 8px;
@@ -2172,7 +2172,7 @@ defineExpose({ captureSnapshot, isTwinReady })
       gap: 6px;
       font-size: 13px;
       font-weight: 650;
-      color: #334155;
+      color: var(--color-palette-334155);
     }
   }
   &__stats {
@@ -2203,23 +2203,23 @@ defineExpose({ captureSnapshot, isTwinReady })
       align-items: baseline;
       gap: 6px;
       line-height: 1.5;
-      color: #526071;
+      color: var(--color-palette-526071);
       b {
         font-size: 10px;
         letter-spacing: 0.02em;
       }
       code {
         font-size: 10.5px;
-        color: #64748b;
+        color: var(--color-palette-64748b);
       }
       &.is-error b {
-        color: #dc2626;
+        color: var(--color-palette-dc2626);
       }
       &.is-warn b {
-        color: #d97706;
+        color: var(--color-palette-d97706);
       }
       &.is-info b {
-        color: #2563eb;
+        color: var(--color-palette-2563eb);
       }
     }
   }
@@ -2230,8 +2230,8 @@ defineExpose({ captureSnapshot, isTwinReady })
   padding: 0 14px;
   border: none;
   border-radius: 11px;
-  background: linear-gradient(135deg, #2f7cf6, #5aa0ff);
-  color: #fff;
+  background: linear-gradient(135deg, var(--color-palette-2f7cf6), var(--color-palette-5aa0ff));
+  color: var(--color-palette-ffffff);
   font-size: 12.5px;
   font-weight: 650;
   cursor: pointer;
@@ -2247,7 +2247,7 @@ defineExpose({ captureSnapshot, isTwinReady })
     cursor: default;
   }
   &:focus-visible {
-    outline: 2px solid #2f7cf6;
+    outline: 2px solid var(--color-palette-2f7cf6);
     outline-offset: 2px;
   }
 }
@@ -2257,17 +2257,17 @@ defineExpose({ captureSnapshot, isTwinReady })
   padding: 0 12px;
   border-radius: 11px;
   border: 1px solid rgba(148, 163, 184, 0.34);
-  background: #fff;
-  color: #475569;
+  background: var(--color-palette-ffffff);
+  color: var(--color-palette-475569);
   font-size: 12.5px;
   font-weight: 600;
   cursor: pointer;
   &:hover {
-    background: #f1f5fb;
-    color: #1f2a3d;
+    background: var(--color-palette-f1f5fb);
+    color: var(--color-palette-1f2a3d);
   }
   &:focus-visible {
-    outline: 2px solid #2f7cf6;
+    outline: 2px solid var(--color-palette-2f7cf6);
     outline-offset: 1px;
   }
 }
@@ -2279,16 +2279,16 @@ defineExpose({ captureSnapshot, isTwinReady })
   padding: 0 10px;
   border-radius: 10px;
   border: 1px dashed rgba(100, 116, 139, 0.4);
-  background: #fff;
-  color: #526071;
+  background: var(--color-palette-ffffff);
+  color: var(--color-palette-526071);
   font-size: 12px;
   cursor: pointer;
   overflow: hidden;
   white-space: nowrap;
   text-overflow: ellipsis;
   &:hover {
-    border-color: #2f7cf6;
-    color: #2f7cf6;
+    border-color: var(--color-palette-2f7cf6);
+    color: var(--color-palette-2f7cf6);
   }
   input {
     display: none;
@@ -2300,12 +2300,12 @@ defineExpose({ captureSnapshot, isTwinReady })
   padding: 0 8px;
   border-radius: 9px;
   border: 1px solid rgba(148, 163, 184, 0.34);
-  background: #fff;
-  color: #334155;
+  background: var(--color-palette-ffffff);
+  color: var(--color-palette-334155);
   font-size: 12px;
   outline: none;
   &:focus-visible {
-    border-color: #2f7cf6;
+    border-color: var(--color-palette-2f7cf6);
     box-shadow: 0 0 0 2px rgba(47, 124, 246, 0.2);
   }
 }
@@ -2322,20 +2322,20 @@ defineExpose({ captureSnapshot, isTwinReady })
   gap: 10px;
   background: rgba(240, 244, 249, 0.72);
   backdrop-filter: blur(6px);
-  color: #4b5a6f;
+  color: var(--color-palette-4b5a6f);
   font-size: 13px;
   p {
     margin: 0;
   }
   &--error {
-    color: #4b5a6f;
+    color: var(--color-palette-4b5a6f);
     padding: 20px;
     text-align: center;
   }
   &__title {
     font-size: 15px;
     font-weight: 700;
-    color: #1f2a3d;
+    color: var(--color-palette-1f2a3d);
   }
   &__desc {
     max-width: 360px;
@@ -2349,7 +2349,7 @@ defineExpose({ captureSnapshot, isTwinReady })
   height: 30px;
   border-radius: 50%;
   border: 3px solid rgba(47, 124, 246, 0.2);
-  border-top-color: #2f7cf6;
+  border-top-color: var(--color-palette-2f7cf6);
   animation: twin-spin 0.8s linear infinite;
 }
 
@@ -2458,19 +2458,19 @@ defineExpose({ captureSnapshot, isTwinReady })
   border: 0;
   border-radius: 9px;
   background: transparent;
-  color: #475569;
+  color: var(--color-palette-475569);
   font-size: 13px;
   font-weight: 600;
   cursor: pointer;
   transition: background 0.16s ease, color 0.16s ease, box-shadow 0.16s ease;
 }
 .twin-seg__btn:hover {
-  color: #1f2a3d;
+  color: var(--color-palette-1f2a3d);
   background: rgba(255, 255, 255, 0.6);
 }
 .twin-seg__btn.is-active {
-  background: #ffffff;
-  color: #1d4ed8;
+  background: var(--color-palette-ffffff);
+  color: var(--color-palette-1d4ed8);
   box-shadow: 0 2px 8px rgba(47, 124, 246, 0.18);
 }
 .twin-scene .twin-model__card p {

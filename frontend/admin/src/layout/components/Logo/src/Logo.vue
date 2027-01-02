@@ -19,7 +19,7 @@ const brandStore = useBrandStore()
  * 侧栏 Logo 图：浅色版 / 深色版各一张
  *
  * 为什么用「两张图 + CSS 切换」而不是 JS 判断 store：
- *   深色主题下侧栏是 #141414，深色图形的 logo 贴上去几乎看不见；
+ *   深色主题下侧栏是 palette-141414，深色图形的 logo 贴上去几乎看不见；
  *   反过来浅色图形贴白底也一样。所以要分两套。
  *   但判断用 CSS（html.dark）而不是 appStore.getIsDark ——
  *   class 是唯一真相源，store 状态和 DOM 有可能不同步

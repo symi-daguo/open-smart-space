@@ -144,6 +144,10 @@ onMounted(load)
             <el-button link type="danger" size="small" v-hasPermi="['saas:edu-course:delete']" @click="remove(row)">删除</el-button>
           </template>
         </el-table-column>
+
+        <template #empty>
+          <TableEmptyState />
+        </template>
       </el-table>
 
       <el-pagination

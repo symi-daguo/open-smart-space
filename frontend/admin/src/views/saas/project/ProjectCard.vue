@@ -77,6 +77,7 @@
 </template>
 
 <script setup lang="ts">
+import { PALETTE } from '@/styles/palette'
 import { computed } from 'vue'
 import { PROJECT_STATUS, type ProjectVO } from '@/api/saas/project'
 import { nextTaskLabel } from './project-utils'
@@ -110,10 +111,10 @@ const userName = (id?: number | string) => {
 
 const progressColor = computed(() => {
   const p = props.project.progress || 0
-  if (p >= 100) return '#10b981'
-  if (p >= 60) return '#2157ac'
-  if (p > 0) return '#f59e0b'
-  return '#c9cad6'
+  if (p >= 100) return PALETTE['10b981']
+  if (p >= 60) return PALETTE['2157ac']
+  if (p > 0) return PALETTE['f59e0b']
+  return PALETTE['c9cad6']
 })
 
 const onCommand = (cmd: string) => {
@@ -135,9 +136,9 @@ const onCommand = (cmd: string) => {
 .project-card {
   display: flex;
   flex-direction: column;
-  border: 1px solid var(--symi-border, #e6dfd3);
+  border: 1px solid var(--symi-border, var(--color-palette-e6dfd3));
   border-radius: var(--symi-radius, 14px);
-  background: var(--symi-surface, #fffdf9);
+  background: var(--symi-surface, var(--color-palette-fffdf9));
   overflow: hidden;
   cursor: pointer;
   transition: box-shadow 0.15s ease, transform 0.15s ease;
@@ -168,7 +169,7 @@ const onCommand = (cmd: string) => {
 
 .card-name {
   font-weight: 600;
-  color: var(--symi-ink, #1f2937);
+  color: var(--symi-ink, var(--color-palette-1f2937));
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
@@ -176,19 +177,19 @@ const onCommand = (cmd: string) => {
 
 .card-sub {
   font-size: 12px;
-  color: var(--symi-muted, #6b7280);
+  color: var(--symi-muted, var(--color-palette-6b7280));
 }
 
 .card-line {
   display: flex;
   gap: 8px;
   font-size: 13px;
-  color: var(--symi-ink, #1f2937);
+  color: var(--symi-ink, var(--color-palette-1f2937));
 }
 
 .line-label {
   width: 36px;
-  color: var(--symi-muted, #6b7280);
+  color: var(--symi-muted, var(--color-palette-6b7280));
 }
 
 .card-next {
@@ -196,11 +197,11 @@ const onCommand = (cmd: string) => {
   align-items: center;
   gap: 6px;
   font-size: 12px;
-  color: var(--symi-muted, #6b7280);
+  color: var(--symi-muted, var(--color-palette-6b7280));
 }
 
 .next-icon {
-  color: var(--symi-brand, #2157ac);
+  color: var(--symi-brand, var(--color-palette-2157ac));
 }
 
 .card-actions {

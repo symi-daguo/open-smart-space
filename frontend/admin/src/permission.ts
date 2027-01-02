@@ -1,5 +1,5 @@
 import router from './router'
-import type { RouteRecordRaw } from 'vue-router'
+import type { RouteLocationNormalizedLoaded, RouteRecordRaw } from 'vue-router'
 import { isRelogin } from '@/config/axios/service'
 import { getAccessToken } from '@/utils/auth'
 import { useTitle } from '@/hooks/web/useTitle'
@@ -9,6 +9,37 @@ import { useDictStoreWithOut } from '@/store/modules/dict'
 import { useUserStoreWithOut } from '@/store/modules/user'
 import { usePermissionStoreWithOut } from '@/store/modules/permission'
 import { parseRouteLocation } from '@/utils/routeParams'
+
+// 已注册业务模块一级路径：登录后直接访问未授权的模块页面时，落到 403 而不是 404，
+// 让“无权限”与“地址写错”有明确区分（真实不存在的路径仍走 404）。
+const knownModulePrefixes = [
+  '/customer',
+  '/product',
+  '/plan',
+  '/contract',
+  '/project',
+  '/purchase',
+  '/stock',
+  '/iot',
+  '/aftersale',
+  '/fms',
+  '/stats',
+  '/kb',
+  '/agent',
+  '/org',
+  '/platform',
+  '/system',
+  '/infra',
+  '/edu',
+  '/bpm',
+  '/screen'
+]
+
+const isKnownModulePath = (path: string) =>
+  knownModulePrefixes.some((prefix) => path === prefix || path.startsWith(`${prefix}/`))
+
+const isWildcardNotFound = (to: RouteLocationNormalizedLoaded | { name?: unknown }) =>
+  to.name === '' || to.name === '404Page'
 
 const { start, done } = useNProgress()
 
@@ -95,6 +126,10 @@ router.beforeEach(async (to, from, next) => {
             : { ...redirectLocation, replace: true }
         next(nextData)
       } else {
+        if (isWildcardNotFound(to) && isKnownModulePath(to.path)) {
+          next({ path: '/403', query: { from: to.fullPath }, replace: true })
+          return
+        }
         next()
       }
     }

@@ -22,6 +22,7 @@
 </template>
 
 <script setup lang="ts">
+import { PALETTE } from '@/styles/palette'
 import { onBeforeUnmount, onMounted, ref } from 'vue'
 
 /**
@@ -41,7 +42,7 @@ const props = defineProps({
   penWidth: { type: Number, default: 3 },
   /** 画板高度（px） */
   height: { type: Number, default: 200 },
-  color: { type: String, default: '#17407f' }
+  color: { type: String, default: PALETTE['17407f'] }
 })
 
 const emit = defineEmits<{ (e: 'change'): void }>()
@@ -202,9 +203,9 @@ defineExpose({ undo, clear, toDataURL, hasInk })
 .sign-pad {
   position: relative;
   width: 100%;
-  border: 1px dashed var(--border-strong, #d8d8e4);
+  border: 1px dashed var(--border-strong, var(--color-palette-d8d8e4));
   border-radius: 8px;
-  background: #fff;
+  background: var(--color-palette-ffffff);
   overflow: hidden;
 }
 
@@ -225,7 +226,7 @@ defineExpose({ undo, clear, toDataURL, hasInk })
   justify-content: center;
   gap: 8px;
   font-size: 13px;
-  color: var(--text-placeholder, #a8a8b8);
+  color: var(--text-placeholder, var(--color-palette-a8a8b8));
   pointer-events: none;
 }
 
@@ -234,7 +235,7 @@ defineExpose({ undo, clear, toDataURL, hasInk })
   left: 24px;
   right: 24px;
   bottom: 56px;
-  border-bottom: 1px dashed var(--border-base, #e7e7ef);
+  border-bottom: 1px dashed var(--border-base, var(--color-palette-e7e7ef));
   pointer-events: none;
 }
 </style>

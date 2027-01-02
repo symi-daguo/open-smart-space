@@ -136,6 +136,7 @@
 </template>
 
 <script setup lang="ts">
+import { PALETTE } from '@/styles/palette'
 import { computed, onMounted, ref } from 'vue'
 import { useTitle } from '@/hooks/web/useTitle'
 import { getStatsDashboard, type StatsDashboardVO } from '@/api/saas/stats'
@@ -182,9 +183,9 @@ const onlineRate = computed(() => {
 })
 
 const rateColor = computed(() => {
-  if (onlineRate.value < 20) return '#f56c6c'
-  if (onlineRate.value < 50) return '#e6a23c'
-  return '#2157ac'
+  if (onlineRate.value < 20) return PALETTE['f56c6c']
+  if (onlineRate.value < 50) return PALETTE['e6a23c']
+  return PALETTE['2157ac']
 })
 
 const trendRows = computed(() => data.value.trend ?? [])
@@ -195,12 +196,12 @@ const periodLabel = (period: string) => {
 }
 
 const trendSeries = computed(() => [
-  { name: '收入', data: trendRows.value.map((row) => Number(row.revenue ?? 0)), color: '#2157ac' },
-  { name: '支出', data: trendRows.value.map((row) => Number(row.cost ?? 0)), color: '#f56c6c' },
+  { name: '收入', data: trendRows.value.map((row) => Number(row.revenue ?? 0)), color: PALETTE['2157ac'] },
+  { name: '支出', data: trendRows.value.map((row) => Number(row.cost ?? 0)), color: PALETTE['f56c6c'] },
   {
     name: '收支结余',
     data: trendRows.value.map((row) => Number(row.grossProfit ?? 0)),
-    color: '#67c23a',
+    color: PALETTE['67c23a'],
     type: 'bar' as const
   }
 ])
@@ -233,14 +234,14 @@ onMounted(loadData)
   &__text {
     font-size: 14px;
     font-weight: 600;
-    color: var(--el-text-color-primary, #303133);
+    color: var(--el-text-color-primary, var(--color-palette-303133));
   }
 
   &__sub {
     margin-left: 8px;
     font-size: 12px;
     font-weight: 400;
-    color: var(--el-text-color-placeholder, #a8abb2);
+    color: var(--el-text-color-placeholder, var(--color-palette-a8abb2));
   }
 }
 
@@ -258,13 +259,13 @@ onMounted(loadData)
 
 .kpi {
   padding: 16px 24px;
-  background: var(--el-bg-color, #fff);
-  border: 1px solid var(--el-border-color-lighter, #ebeef5);
+  background: var(--el-bg-color, var(--color-palette-ffffff));
+  border: 1px solid var(--el-border-color-lighter, var(--color-palette-ebeef5));
   border-radius: 8px;
 
   &__label {
     font-size: 13px;
-    color: var(--el-text-color-secondary, #909399);
+    color: var(--el-text-color-secondary, var(--color-palette-909399));
   }
 
   &__value {
@@ -272,7 +273,7 @@ onMounted(loadData)
     font-size: 30px;
     font-weight: 700;
     line-height: 1.15;
-    color: var(--el-text-color-primary, #303133);
+    color: var(--el-text-color-primary, var(--color-palette-303133));
     font-variant-numeric: tabular-nums;
   }
 
@@ -280,13 +281,13 @@ onMounted(loadData)
     margin-left: 4px;
     font-size: 14px;
     font-weight: 500;
-    color: var(--el-text-color-secondary, #909399);
+    color: var(--el-text-color-secondary, var(--color-palette-909399));
   }
 
   &__hint {
     margin-top: 8px;
     font-size: 12px;
-    color: var(--el-text-color-placeholder, #a8abb2);
+    color: var(--el-text-color-placeholder, var(--color-palette-a8abb2));
   }
 
   &--primary &__value {
@@ -294,7 +295,7 @@ onMounted(loadData)
   }
 
   &--danger &__value {
-    color: #f56c6c;
+    color: var(--color-palette-f56c6c);
   }
 }
 
@@ -314,13 +315,13 @@ onMounted(loadData)
   margin-bottom: 12px;
   font-size: 15px;
   font-weight: 600;
-  color: var(--el-text-color-primary, #303133);
+  color: var(--el-text-color-primary, var(--color-palette-303133));
 
   &__hint {
     margin-left: 8px;
     font-size: 12px;
     font-weight: 400;
-    color: var(--el-text-color-placeholder, #a8abb2);
+    color: var(--el-text-color-placeholder, var(--color-palette-a8abb2));
   }
 }
 
@@ -335,22 +336,22 @@ onMounted(loadData)
   align-items: center;
   justify-content: space-between;
   padding: 12px 16px;
-  background: var(--el-fill-color-lighter, #fafafa);
+  background: var(--el-fill-color-lighter, var(--color-palette-fafafa));
   border-radius: 8px;
 
   &__name {
     font-size: 13px;
-    color: var(--el-text-color-regular, #606266);
+    color: var(--el-text-color-regular, var(--color-palette-606266));
   }
 
   &__value {
     font-size: 18px;
     font-weight: 600;
-    color: var(--el-text-color-primary, #303133);
+    color: var(--el-text-color-primary, var(--color-palette-303133));
     font-variant-numeric: tabular-nums;
 
     &.is-warn {
-      color: #e6a23c;
+      color: var(--color-palette-e6a23c);
     }
   }
 }
@@ -359,7 +360,7 @@ onMounted(loadData)
   margin-top: 12px;
   font-size: 12px;
   line-height: 1.6;
-  color: var(--el-text-color-placeholder, #a8abb2);
+  color: var(--el-text-color-placeholder, var(--color-palette-a8abb2));
 }
 
 .device-box {
@@ -370,13 +371,13 @@ onMounted(loadData)
   &__pct {
     font-size: 20px;
     font-weight: 700;
-    color: var(--el-text-color-primary, #303133);
+    color: var(--el-text-color-primary, var(--color-palette-303133));
   }
 
   &__sub {
     margin-top: 4px;
     font-size: 12px;
-    color: var(--el-text-color-secondary, #909399);
+    color: var(--el-text-color-secondary, var(--color-palette-909399));
   }
 
   &__legend {
@@ -384,12 +385,12 @@ onMounted(loadData)
     flex-direction: column;
     gap: 8px;
     font-size: 13px;
-    color: var(--el-text-color-regular, #606266);
+    color: var(--el-text-color-regular, var(--color-palette-606266));
   }
 
   &__tip {
     font-size: 12px;
-    color: var(--el-text-color-placeholder, #a8abb2);
+    color: var(--el-text-color-placeholder, var(--color-palette-a8abb2));
   }
 }
 </style>

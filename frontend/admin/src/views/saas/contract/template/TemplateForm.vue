@@ -204,13 +204,13 @@ defineExpose({ open })
   gap: 12px;
   margin-top: 12px;
   padding: 8px 12px;
-  border: 1px solid var(--border-base, #e7e7ef);
+  border: 1px solid var(--border-base, var(--color-palette-e7e7ef));
   border-radius: 8px;
-  background: var(--surface-subtle, #f7f7fa);
+  background: var(--surface-subtle, var(--color-palette-f7f7fa));
 }
 
 .pdf-icon {
-  color: #e5484d;
+  color: var(--color-palette-e5484d);
   font-size: 22px;
 }
 
@@ -221,7 +221,7 @@ defineExpose({ open })
 
 .pdf-name {
   font-size: 13px;
-  color: var(--text-primary, #17407f);
+  color: var(--text-primary, var(--color-palette-17407f));
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
@@ -230,12 +230,12 @@ defineExpose({ open })
 .pdf-meta {
   margin-top: 4px;
   font-size: 12px;
-  color: var(--text-secondary, #8a8a9e);
+  color: var(--text-secondary, var(--color-palette-8a8a9e));
 }
 
 .pdf-empty {
   margin-top: 8px;
   font-size: 12px;
-  color: var(--text-secondary, #8a8a9e);
+  color: var(--text-secondary, var(--color-palette-8a8a9e));
 }
 </style>

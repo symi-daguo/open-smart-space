@@ -206,7 +206,7 @@ const goMatrix = () =>
   &__name {
     font-size: 18px;
     font-weight: 700;
-    color: var(--symi-ink, #1f2937);
+    color: var(--symi-ink, var(--color-palette-1f2937));
     overflow: hidden;
     white-space: nowrap;
     text-overflow: ellipsis;
@@ -218,7 +218,7 @@ const goMatrix = () =>
     gap: 12px;
     margin-top: 6px;
     font-size: 12px;
-    color: var(--symi-muted, #6b7280);
+    color: var(--symi-muted, var(--color-palette-6b7280));
   }
 
   &__ring {
@@ -236,13 +236,13 @@ const goMatrix = () =>
 
   &__ring-track {
     fill: none;
-    stroke: var(--symi-border, #e6dfd3);
+    stroke: var(--symi-border, var(--color-palette-e6dfd3));
     stroke-width: 7;
   }
 
   &__ring-bar {
     fill: none;
-    stroke: var(--symi-brand, #2157ac);
+    stroke: var(--symi-brand, var(--color-palette-2157ac));
     stroke-width: 7;
     stroke-linecap: round;
     transition: stroke-dashoffset 0.3s ease;
@@ -256,7 +256,7 @@ const goMatrix = () =>
     justify-content: center;
     font-size: 14px;
     font-weight: 700;
-    color: var(--symi-ink, #1f2937);
+    color: var(--symi-ink, var(--color-palette-1f2937));
     font-variant-numeric: tabular-nums;
   }
 
@@ -271,21 +271,21 @@ const goMatrix = () =>
     align-items: center;
     gap: 5px;
     font-size: 13px;
-    color: var(--symi-ink, #1f2937);
+    color: var(--symi-ink, var(--color-palette-1f2937));
     font-variant-numeric: tabular-nums;
 
     &.is-overdue {
-      color: #f56c6c;
+      color: var(--color-palette-f56c6c);
     }
 
     &.is-near {
-      color: #e6a23c;
+      color: var(--color-palette-e6a23c);
     }
   }
 
   &__date-hint {
     font-size: 12px;
-    color: var(--symi-muted, #6b7280);
+    color: var(--symi-muted, var(--color-palette-6b7280));
   }
 
   &__next {
@@ -294,17 +294,17 @@ const goMatrix = () =>
     align-items: center;
     gap: 8px;
     font-size: 13px;
-    color: var(--symi-ink, #1f2937);
+    color: var(--symi-ink, var(--color-palette-1f2937));
   }
 
   &__next-label {
     font-size: 12px;
-    color: var(--symi-muted, #6b7280);
+    color: var(--symi-muted, var(--color-palette-6b7280));
   }
 
   &__next-task {
     &.is-idle {
-      color: var(--symi-muted, #6b7280);
+      color: var(--symi-muted, var(--color-palette-6b7280));
     }
   }
 

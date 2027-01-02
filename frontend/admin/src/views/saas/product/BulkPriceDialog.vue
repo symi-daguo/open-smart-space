@@ -110,6 +110,10 @@
           <span v-else class="block-reason">{{ row.reason || '校验未通过' }}</span>
         </template>
       </el-table-column>
+
+      <template #empty>
+        <TableEmptyState />
+      </template>
     </el-table>
     <div v-if="applyResult" class="apply-result">
       批次 {{ applyResult.batchId }} 已生效 {{ applyResult.appliedCount }} 个，跳过 {{ applyResult.blockedCount }} 个
@@ -235,7 +239,7 @@ defineExpose({ open })
 .mode-tip {
   margin: -6px 0 10px 2px;
   font-size: 12px;
-  color: var(--text-secondary, #8a8a9e);
+  color: var(--text-secondary, var(--color-palette-8a8a9e));
 }
 .action-row {
   display: flex;
@@ -244,7 +248,7 @@ defineExpose({ open })
 }
 .summary {
   font-size: 13px;
-  color: var(--text-regular, #4a4a5c);
+  color: var(--text-regular, var(--color-palette-4a4a5c));
 }
 .summary.warn {
   color: var(--el-color-warning);
@@ -252,7 +256,7 @@ defineExpose({ open })
 .sub {
   margin-left: 6px;
   font-size: 12px;
-  color: var(--text-secondary, #8a8a9e);
+  color: var(--text-secondary, var(--color-palette-8a8a9e));
 }
 .new-ok {
   font-weight: 600;

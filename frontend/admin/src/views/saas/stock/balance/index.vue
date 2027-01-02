@@ -166,6 +166,10 @@
             <span class="cell-sub">{{ row.updateTime ? formatDate(row.updateTime, 'YYYY-MM-DD HH:mm') : '—' }}</span>
           </template>
         </el-table-column>
+
+        <template #empty>
+          <TableEmptyState />
+        </template>
       </el-table>
 
       <Pagination
@@ -334,10 +338,10 @@ onMounted(async () => {
 
 .left-hint {
   font-size: 13px;
-  color: var(--text-secondary, #8a8a9e);
+  color: var(--text-secondary, var(--color-palette-8a8a9e));
 
   b {
-    color: var(--text-primary, #17407f);
+    color: var(--text-primary, var(--color-palette-17407f));
     font-variant-numeric: tabular-nums;
   }
 }
@@ -350,12 +354,12 @@ onMounted(async () => {
 
 .cell-main {
   font-weight: 500;
-  color: var(--text-primary, #17407f);
+  color: var(--text-primary, var(--color-palette-17407f));
 }
 
 .cell-sub {
   font-size: 12px;
-  color: var(--text-secondary, #8a8a9e);
+  color: var(--text-secondary, var(--color-palette-8a8a9e));
   margin-top: 4px;
 }
 
@@ -395,16 +399,16 @@ onMounted(async () => {
 .capital-title {
   font-size: 14px;
   font-weight: 600;
-  color: var(--text-primary, #17407f);
+  color: var(--text-primary, var(--color-palette-17407f));
 }
 
 .capital-sub {
   margin-top: 4px;
   font-size: 12px;
-  color: var(--text-secondary, #8a8a9e);
+  color: var(--text-secondary, var(--color-palette-8a8a9e));
 
   b {
-    color: var(--text-primary, #17407f);
+    color: var(--text-primary, var(--color-palette-17407f));
     font-variant-numeric: tabular-nums;
   }
 }
@@ -435,7 +439,7 @@ onMounted(async () => {
   overflow: hidden;
   white-space: nowrap;
   text-overflow: ellipsis;
-  color: var(--text-primary, #17407f);
+  color: var(--text-primary, var(--color-palette-17407f));
 }
 
 .capital-track {
@@ -448,19 +452,19 @@ onMounted(async () => {
 .capital-fill {
   height: 100%;
   border-radius: 999px;
-  background: linear-gradient(90deg, #2157ac, #2e6bd6);
+  background: linear-gradient(90deg, var(--color-palette-2157ac), var(--color-palette-2e6bd6));
 }
 
 .capital-percent {
   text-align: right;
   font-variant-numeric: tabular-nums;
-  color: var(--text-primary, #17407f);
+  color: var(--text-primary, var(--color-palette-17407f));
   font-weight: 600;
 }
 
 .capital-amount {
   text-align: right;
   font-variant-numeric: tabular-nums;
-  color: var(--text-secondary, #8a8a9e);
+  color: var(--text-secondary, var(--color-palette-8a8a9e));
 }
 </style>

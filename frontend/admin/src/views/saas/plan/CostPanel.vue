@@ -72,6 +72,10 @@
           <el-tag v-if="row.priceIsStale" type="warning" size="small" effect="light">未维护成本价</el-tag>
         </template>
       </el-table-column>
+
+      <template #empty>
+        <TableEmptyState />
+      </template>
     </el-table>
 
     <el-empty v-else-if="!loading" description="这个方案还没有明细" :image-size="80" />
@@ -149,19 +153,19 @@ watch(
   padding: 12px 16px;
   border-radius: 8px;
   background: var(--surface-subtle);
-  border: 1px solid #ededf3;
+  border: 1px solid var(--color-palette-ededf3);
 }
 
 .stat-label {
   font-size: 12px;
-  color: var(--text-secondary, #8a8a9e);
+  color: var(--text-secondary, var(--color-palette-8a8a9e));
 }
 
 .stat-value {
   margin-top: 8px;
   font-size: 20px;
   font-weight: 600;
-  color: var(--text-primary, #1c1b2e);
+  color: var(--text-primary, var(--color-palette-1c1b2e));
   font-variant-numeric: tabular-nums;
 
   &.cost {
@@ -175,12 +179,12 @@ watch(
 
 .cell-main {
   font-weight: 500;
-  color: var(--text-primary, #1c1b2e);
+  color: var(--text-primary, var(--color-palette-1c1b2e));
 }
 
 .cell-sub {
   font-size: 12px;
-  color: var(--text-secondary, #8a8a9e);
+  color: var(--text-secondary, var(--color-palette-8a8a9e));
   margin-top: 4px;
 }
 
@@ -199,7 +203,7 @@ watch(
 }
 
 .text-muted {
-  color: var(--text-secondary, #8a8a9e);
+  color: var(--text-secondary, var(--color-palette-8a8a9e));
   font-size: 12px;
 }
 </style>

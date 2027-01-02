@@ -179,7 +179,7 @@ const submit = () => {
 .re-title {
   font-size: 13px;
   font-weight: 600;
-  color: var(--text-primary, #1c1b2e);
+  color: var(--text-primary, var(--color-palette-1c1b2e));
 }
 
 .re-shape {
@@ -191,7 +191,7 @@ const submit = () => {
 
 .re-meta {
   font-size: 12px;
-  color: var(--text-secondary, #8a8a9e);
+  color: var(--text-secondary, var(--color-palette-8a8a9e));
 }
 
 .re-area {
@@ -202,14 +202,14 @@ const submit = () => {
 
 .re-unit {
   font-size: 12px;
-  color: var(--text-secondary, #8a8a9e);
+  color: var(--text-secondary, var(--color-palette-8a8a9e));
 }
 
 .re-tip {
   margin: -4px 0 8px 64px;
   font-size: 11px;
   line-height: 1.5;
-  color: #b45309;
+  color: var(--color-palette-b45309);
 }
 
 .re-actions {

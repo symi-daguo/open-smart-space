@@ -78,28 +78,28 @@ const money = (value?: number) =>
 
   &__label {
     font-size: 13px;
-    color: var(--el-text-color-secondary, #909399);
+    color: var(--el-text-color-secondary, var(--color-palette-909399));
 
     &--tip {
       cursor: help;
-      border-bottom: 1px dashed var(--el-border-color, #dcdfe6);
+      border-bottom: 1px dashed var(--el-border-color, var(--color-palette-dcdfe6));
     }
   }
 
   &__value {
     font-size: 18px;
     font-weight: 700;
-    color: var(--el-text-color-primary, #303133);
+    color: var(--el-text-color-primary, var(--color-palette-303133));
     font-variant-numeric: tabular-nums;
 
     &--muted {
-      color: var(--el-text-color-placeholder, #a8abb2);
+      color: var(--el-text-color-placeholder, var(--color-palette-a8abb2));
     }
   }
 }
 
 .month-note {
   font-size: 11px;
-  color: var(--el-text-color-placeholder, #a8abb2);
+  color: var(--el-text-color-placeholder, var(--color-palette-a8abb2));
 }
 </style>

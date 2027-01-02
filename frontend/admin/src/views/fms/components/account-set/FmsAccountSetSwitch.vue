@@ -1,8 +1,17 @@
 <!-- FMS 账套切换器：恢复账套缓存、切换当前账套，并加载当前会计期间 -->
 <template>
-  <div v-if="isFmsRoute" class="mr-8px w-285px flex-shrink-0 lt-xl:w-190px">
+  <div
+    v-if="isFmsRoute"
+    :class="
+      variant === 'filter'
+        ? 'fms-account-filter'
+        : 'mr-8px w-285px flex-shrink-0 lt-xl:w-190px'
+    "
+  >
+    <span v-if="variant === 'filter'" class="fms-account-filter__label">当前账套</span>
     <el-select
       v-model="selectedAccountSetId"
+      aria-label="切换当前账套"
       :disabled="switching"
       :loading="loading"
       class="w-full"
@@ -22,7 +31,8 @@
           </span>
           <span
             v-if="currentMonthText"
-            class="flex-shrink-0 border-l border-l-[var(--el-border-color)] border-l-solid pl-8px text-12px text-[var(--el-text-color-secondary)] lt-xl:hidden"
+            class="flex-shrink-0 border-l border-l-[var(--el-border-color)] border-l-solid pl-8px text-12px text-[var(--el-text-color-secondary)]"
+            :class="variant === 'header' ? 'lt-xl:hidden' : ''"
           >
             {{ currentMonthText }}
           </span>
@@ -57,6 +67,8 @@ import { useFmsStore } from '@/views/fms/store/fms'
 import FmsAccountSetGuide from './FmsAccountSetGuide.vue'
 
 defineOptions({ name: 'FmsAccountSetSwitch' })
+
+withDefaults(defineProps<{ variant?: 'header' | 'filter' }>(), { variant: 'header' })
 
 // ==================== 路由与状态 ====================
 
@@ -232,3 +244,31 @@ function formatCurrentMonth(currentMonth?: string) {
   return match ? `${match[1]} 年第 ${match[2]} 期` : currentMonth || ''
 }
 </script>
+
+<style scoped>
+.fms-account-filter {
+  display: flex;
+  align-items: center;
+  width: 100%;
+  gap: 8px;
+  margin-bottom: 12px;
+}
+
+.fms-account-filter__label {
+  flex: none;
+  font-size: var(--text-sm, 13px);
+  font-weight: 500;
+  color: var(--color-text-regular, var(--el-text-color-regular));
+  white-space: nowrap;
+}
+
+.fms-account-filter :deep(.el-select) {
+  flex: 1 1 auto;
+  width: auto;
+  min-width: 0;
+}
+
+.fms-account-filter :deep(.el-select__wrapper) {
+  min-height: var(--touch-min, 44px);
+}
+</style>

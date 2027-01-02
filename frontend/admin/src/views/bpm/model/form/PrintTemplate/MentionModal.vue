@@ -66,7 +66,7 @@ onMounted(() => {
 <template>
   <div
     id="mention-modal"
-    class="absolute border border-[#ccc] border-solid bg-white p-5px"
+    class="absolute border border-[var(--color-palette-cccccc)] border-solid bg-white p-5px"
     :style="{ top: top, left: left }"
   >
     <input

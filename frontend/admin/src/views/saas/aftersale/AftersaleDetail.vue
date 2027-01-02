@@ -95,7 +95,7 @@
             <el-timeline-item
               v-for="log in logs"
               :key="log.id"
-              :color="AFTERSALE_ACTION[log.action]?.color || '#c9cad6'"
+              :color="AFTERSALE_ACTION[log.action]?.color || $palette['c9cad6']"
               :timestamp="formatDate(log.createTime, 'YYYY-MM-DD HH:mm')"
               placement="top"
             >
@@ -431,7 +431,7 @@ onMounted(() => {
   .ticket-no {
     font-size: 20px;
     font-weight: 700;
-    color: var(--text-primary, #17407f);
+    color: var(--text-primary, var(--color-palette-17407f));
     font-variant-numeric: tabular-nums;
   }
 
@@ -443,7 +443,7 @@ onMounted(() => {
 
   .close-btn {
     font-size: 18px;
-    color: var(--text-secondary, #8a8a9e);
+    color: var(--text-secondary, var(--color-palette-8a8a9e));
   }
 }
 
@@ -453,17 +453,17 @@ onMounted(() => {
   .block-title {
     font-size: 13px;
     font-weight: 600;
-    color: var(--text-primary, #17407f);
+    color: var(--text-primary, var(--color-palette-17407f));
     margin-bottom: 8px;
     padding-left: 8px;
-    border-left: 3px solid #2157ac;
+    border-left: 3px solid var(--color-palette-2157ac);
   }
 }
 
 .problem {
   white-space: pre-wrap;
   line-height: 1.7;
-  color: var(--text-primary, #17407f);
+  color: var(--text-primary, var(--color-palette-17407f));
   background: var(--surface-subtle);
   border-radius: 8px;
   padding: 12px 12px;
@@ -483,7 +483,7 @@ onMounted(() => {
 }
 
 .free {
-  color: #10b981;
+  color: var(--color-palette-10b981);
   font-weight: 600;
 }
 
@@ -494,13 +494,13 @@ onMounted(() => {
   .log-title {
     font-size: 13px;
     font-weight: 600;
-    color: var(--text-primary, #17407f);
+    color: var(--text-primary, var(--color-palette-17407f));
   }
 
   .log-sub {
     margin-top: 4px;
     font-size: 12px;
-    color: var(--text-secondary, #8a8a9e);
+    color: var(--text-secondary, var(--color-palette-8a8a9e));
   }
 
   .log-remark {
@@ -510,7 +510,7 @@ onMounted(() => {
 
 .tip {
   font-size: 12px;
-  color: var(--text-secondary, #8a8a9e);
+  color: var(--text-secondary, var(--color-palette-8a8a9e));
   line-height: 1.4;
 }
 

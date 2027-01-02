@@ -206,21 +206,21 @@ defineExpose({ open })
 .result {
   padding: 12px 16px;
   border-radius: 8px;
-  border: 1px solid var(--border-base, #e7e7ef);
-  background: var(--surface-subtle, #f7f7fa);
+  border: 1px solid var(--border-base, var(--color-palette-e7e7ef));
+  background: var(--surface-subtle, var(--color-palette-f7f7fa));
 
   &.is-ok {
-    border-color: #a7e8c4;
+    border-color: var(--color-palette-a7e8c4);
     background: var(--state-success-bg);
   }
 
   &.is-bad {
-    border-color: #f5b5b5;
+    border-color: var(--color-palette-f5b5b5);
     background: var(--state-danger-bg);
   }
 
   &.is-none {
-    border-color: #e7d5a7;
+    border-color: var(--color-palette-e7d5a7);
     background: var(--state-warning-bg);
   }
 }
@@ -234,15 +234,15 @@ defineExpose({ open })
 }
 
 .is-ok .result-head {
-  color: #0f9d58;
+  color: var(--color-palette-0f9d58);
 }
 
 .is-bad .result-head {
-  color: #d93025;
+  color: var(--color-palette-d93025);
 }
 
 .is-none .result-head {
-  color: #b45309;
+  color: var(--color-palette-b45309);
 }
 
 .result-body {
@@ -262,13 +262,13 @@ defineExpose({ open })
   > span {
     width: 60px;
     flex-shrink: 0;
-    color: var(--text-secondary, #8a8a9e);
+    color: var(--text-secondary, var(--color-palette-8a8a9e));
   }
 
   > b {
     min-width: 0;
     font-weight: 500;
-    color: var(--text-primary, #17407f);
+    color: var(--text-primary, var(--color-palette-17407f));
   }
 }
 
@@ -278,21 +278,21 @@ defineExpose({ open })
 }
 
 .upload-icon {
-  color: var(--text-placeholder, #a8a8b8);
+  color: var(--text-placeholder, var(--color-palette-a8a8b8));
 }
 
 .upload-text {
   margin-top: 8px;
   font-size: 13px;
-  color: var(--text-secondary, #8a8a9e);
+  color: var(--text-secondary, var(--color-palette-8a8a9e));
 }
 
 .file-info {
   margin-top: 12px;
   padding: 12px 12px;
-  border: 1px solid var(--border-base, #e7e7ef);
+  border: 1px solid var(--border-base, var(--color-palette-e7e7ef));
   border-radius: 8px;
-  background: var(--surface-subtle, #f7f7fa);
+  background: var(--surface-subtle, var(--color-palette-f7f7fa));
   display: flex;
   flex-direction: column;
   gap: 8px;

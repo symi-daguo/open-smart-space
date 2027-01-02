@@ -111,8 +111,10 @@
             </el-table-column>
 
             <template #empty>
+<TableEmptyState>
               <el-empty :description="`「${currentGroup?.dictLabel || ''}」还没有选项`" />
-            </template>
+            </TableEmptyState>
+</template>
           </el-table>
         </el-col>
       </el-row>
@@ -287,7 +289,7 @@ onMounted(getGroups)
   display: flex;
   flex-direction: column;
   gap: 8px;
-  border-right: 1px solid var(--border-base, #eef0f5);
+  border-right: 1px solid var(--border-base, var(--color-palette-eef0f5));
   padding-right: 12px;
 }
 
@@ -317,7 +319,7 @@ onMounted(getGroups)
 
 .group-count {
   font-size: 12px;
-  color: var(--text-secondary, #8a8a9e);
+  color: var(--text-secondary, var(--color-palette-8a8a9e));
   font-variant-numeric: tabular-nums;
 }
 
@@ -332,17 +334,17 @@ onMounted(getGroups)
 
 .sub-hint {
   font-size: 12px;
-  color: var(--text-secondary, #8a8a9e);
+  color: var(--text-secondary, var(--color-palette-8a8a9e));
 }
 
 .cell-main {
   font-weight: 500;
-  color: var(--text-primary, #17407f);
+  color: var(--text-primary, var(--color-palette-17407f));
 }
 
 .form-hint {
   margin-left: 8px;
   font-size: 12px;
-  color: var(--text-secondary, #8a8a9e);
+  color: var(--text-secondary, var(--color-palette-8a8a9e));
 }
 </style>

@@ -309,6 +309,10 @@ onMounted(() => {
             </el-tooltip>
           </template>
         </el-table-column>
+
+        <template #empty>
+          <TableEmptyState />
+        </template>
       </el-table>
     </el-card>
 
@@ -415,6 +419,10 @@ onMounted(() => {
             />
           </template>
         </el-table-column>
+
+        <template #empty>
+          <TableEmptyState />
+        </template>
       </el-table>
     </el-card>
   </div>

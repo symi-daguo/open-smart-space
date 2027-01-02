@@ -235,7 +235,7 @@ defineExpose({ open })
   margin-top: 4px;
   font-size: 12px;
   line-height: 1.5;
-  color: var(--el-text-color-placeholder, #a8abb2);
+  color: var(--el-text-color-placeholder, var(--color-palette-a8abb2));
 
   &.inline {
     width: auto;
@@ -243,7 +243,7 @@ defineExpose({ open })
   }
 
   b {
-    color: var(--el-text-color-regular, #606266);
+    color: var(--el-text-color-regular, var(--color-palette-606266));
   }
 }
 
@@ -261,7 +261,7 @@ defineExpose({ open })
     height: 56px;
     object-fit: contain;
     padding: 4px;
-    border: 1px solid var(--el-border-color-lighter, #ebeef5);
+    border: 1px solid var(--el-border-color-lighter, var(--color-palette-ebeef5));
     border-radius: 8px;
   }
 }

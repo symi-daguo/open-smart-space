@@ -198,12 +198,12 @@ const handleActivate = async () => {
 .section-title {
   font-size: 13px;
   font-weight: 600;
-  color: var(--text-primary, #17407f);
+  color: var(--text-primary, var(--color-palette-17407f));
 }
 
 .bind-hint {
   font-size: 12px;
-  color: var(--text-secondary, #8a8a9e);
+  color: var(--text-secondary, var(--color-palette-8a8a9e));
   line-height: 1.6;
 }
 
@@ -216,13 +216,13 @@ const handleActivate = async () => {
 }
 
 .scene-item {
-  border: 1px solid var(--el-border-color-lighter, #ebeef5);
+  border: 1px solid var(--el-border-color-lighter, var(--color-palette-ebeef5));
   border-radius: 8px;
   padding: 8px 10px;
   cursor: pointer;
 
   &.active {
-    border-color: var(--el-color-primary, #1d6ce0);
+    border-color: var(--el-color-primary, var(--color-palette-1d6ce0));
     background: rgba(29, 108, 224, 0.06);
   }
 }
@@ -236,17 +236,17 @@ const handleActivate = async () => {
 .scene-name {
   font-size: 13px;
   font-weight: 500;
-  color: var(--text-primary, #17407f);
+  color: var(--text-primary, var(--color-palette-17407f));
 }
 
 .scene-sub {
   font-size: 12px;
-  color: var(--text-secondary, #8a8a9e);
+  color: var(--text-secondary, var(--color-palette-8a8a9e));
   margin-top: 3px;
 }
 
 .scene-detail {
-  border-top: 1px solid var(--el-border-color-lighter, #ebeef5);
+  border-top: 1px solid var(--el-border-color-lighter, var(--color-palette-ebeef5));
   padding-top: 10px;
   display: flex;
   flex-direction: column;
@@ -262,11 +262,11 @@ const handleActivate = async () => {
 .meta-key {
   width: 64px;
   flex-shrink: 0;
-  color: var(--text-secondary, #8a8a9e);
+  color: var(--text-secondary, var(--color-palette-8a8a9e));
 }
 
 .meta-val {
-  color: var(--text-primary, #17407f);
+  color: var(--text-primary, var(--color-palette-17407f));
   word-break: break-all;
 }
 
@@ -282,7 +282,7 @@ const handleActivate = async () => {
 }
 
 .activate-result {
-  border: 1px solid var(--el-border-color-lighter, #ebeef5);
+  border: 1px solid var(--el-border-color-lighter, var(--color-palette-ebeef5));
   border-radius: 8px;
   padding: 10px;
   display: flex;
@@ -295,12 +295,12 @@ const handleActivate = async () => {
   flex-wrap: wrap;
   gap: 12px;
   font-size: 12px;
-  color: var(--text-primary, #17407f);
+  color: var(--text-primary, var(--color-palette-17407f));
 }
 
 .result-unmapped {
   font-size: 12px;
-  color: #b8860b;
+  color: var(--color-palette-b8860b);
 }
 
 .result-rows {
@@ -319,14 +319,14 @@ const handleActivate = async () => {
 }
 
 .result-entity {
-  color: var(--text-primary, #17407f);
+  color: var(--text-primary, var(--color-palette-17407f));
 }
 
 .result-service {
-  color: var(--text-secondary, #8a8a9e);
+  color: var(--text-secondary, var(--color-palette-8a8a9e));
 }
 
 .result-error {
-  color: #f56c6c;
+  color: var(--color-palette-f56c6c);
 }
 </style>

@@ -280,6 +280,10 @@
             </el-button>
           </template>
         </el-table-column>
+
+        <template #empty>
+          <TableEmptyState />
+        </template>
       </el-table>
 
       <Pagination
@@ -344,6 +348,7 @@
 </template>
 
 <script setup lang="ts">
+import { PALETTE } from '@/styles/palette'
 import { ref, reactive, computed, onMounted } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
 import download from '@/utils/download'
@@ -491,15 +496,15 @@ const statCards = computed(() => {
   const all = list.value
   const by = (s: number) => all.filter((x) => x.status === s).length
   const cards = [
-    { key: 'all', label: '本页合计', value: undefined, count: all.length, color: 'linear-gradient(90deg,#2157ac,#2e6bd6)' },
-    { key: 's1', label: '资源客户', value: 1, count: by(1), color: '#8A8A9E' },
-    { key: 's2', label: '意向客户', value: 2, count: by(2), color: '#F59E0B' },
-    { key: 's3', label: '签约客户', value: 3, count: by(3), color: '#0FA99A' }
+    { key: 'all', label: '本页合计', value: undefined, count: all.length, color: `linear-gradient(90deg,${PALETTE['2157ac']},${PALETTE['2e6bd6']})` },
+    { key: 's1', label: '资源客户', value: 1, count: by(1), color: PALETTE['8a8a9e'] },
+    { key: 's2', label: '意向客户', value: 2, count: by(2), color: PALETTE['f59e0b'] },
+    { key: 's3', label: '签约客户', value: 3, count: by(3), color: PALETTE['0fa99a'] }
   ]
   if (canPool) {
     cards.push(
-      { key: 'pool', label: '公海客户', value: CARD_POOL, count: poolStat.value.poolCount ?? 0, color: '#8A8A9E' },
-      { key: 'mine', label: '我的客户', value: CARD_MINE, count: poolStat.value.myCount ?? 0, color: '#0FA99A' }
+      { key: 'pool', label: '公海客户', value: CARD_POOL, count: poolStat.value.poolCount ?? 0, color: PALETTE['8a8a9e'] },
+      { key: 'mine', label: '我的客户', value: CARD_MINE, count: poolStat.value.myCount ?? 0, color: PALETTE['0fa99a'] }
     )
   }
   return cards
@@ -750,8 +755,8 @@ onMounted(async () => {
 .stat-card {
   position: relative;
   padding: 16px 24px 16px;
-  background: var(--container-bg, #fff);
-  border: 1px solid var(--border-base, #e8e8ef);
+  background: var(--container-bg, var(--color-palette-ffffff));
+  border: 1px solid var(--border-base, var(--color-palette-e8e8ef));
   /* 卡片统一 8px 圆角（规范 4/8/12/999，卡层级用 8） */
   border-radius: 8px;
   cursor: pointer;
@@ -764,14 +769,14 @@ onMounted(async () => {
   }
 
   &.is-active {
-    border-color: var(--brand-primary, #2157ac);
+    border-color: var(--brand-primary, var(--color-palette-2157ac));
     box-shadow: 0 0 0 2px rgba(33, 87, 172, 0.12);
   }
 }
 
 .stat-label {
   font-size: 13px;
-  color: var(--text-secondary, #8a8a9e);
+  color: var(--text-secondary, var(--color-palette-8a8a9e));
   margin-bottom: 8px;
 }
 
@@ -779,7 +784,7 @@ onMounted(async () => {
   font-size: 26px;
   font-weight: 600;
   line-height: 1.2;
-  color: var(--text-primary, #17407f);
+  color: var(--text-primary, var(--color-palette-17407f));
   font-variant-numeric: tabular-nums;
 }
 
@@ -805,18 +810,18 @@ onMounted(async () => {
 
 .batch-txt {
   font-size: 13px;
-  color: var(--text-secondary, #8a8a9e);
+  color: var(--text-secondary, var(--color-palette-8a8a9e));
 }
 
 /* ============ 表格内的两行单元格 ============ */
 .cell-main {
   font-weight: 500;
-  color: var(--text-primary, #17407f);
+  color: var(--text-primary, var(--color-palette-17407f));
 }
 
 .cell-sub {
   font-size: 12px;
-  color: var(--text-secondary, #8a8a9e);
+  color: var(--text-secondary, var(--color-palette-8a8a9e));
   margin-top: 4px;
 }
 
@@ -827,7 +832,7 @@ onMounted(async () => {
 
 .unit-txt {
   font-size: 11px;
-  color: var(--text-secondary, #8a8a9e);
+  color: var(--text-secondary, var(--color-palette-8a8a9e));
   margin-left: 4px;
 }
 
@@ -835,7 +840,7 @@ onMounted(async () => {
   display: inline-block;
   margin-left: 8px;
   font-size: 11px;
-  color: var(--text-secondary, #8a8a9e);
+  color: var(--text-secondary, var(--color-palette-8a8a9e));
   background: var(--surface-subtle);
   border: 1px solid var(--border-subtle);
   border-radius: 4px;

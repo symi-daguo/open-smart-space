@@ -89,17 +89,17 @@
             :y1="calibLine.y1"
             :x2="calibLine.x2"
             :y2="calibLine.y2"
-            stroke="#e8590c"
+            stroke="var(--color-palette-e8590c)"
             :stroke-width="2 / zoom"
             stroke-dasharray="8 4"
           />
-          <circle :cx="calibLine.x1" :cy="calibLine.y1" :r="4 / zoom" fill="#e8590c" />
-          <circle :cx="calibLine.x2" :cy="calibLine.y2" :r="4 / zoom" fill="#e8590c" />
+          <circle :cx="calibLine.x1" :cy="calibLine.y1" :r="4 / zoom" fill="var(--color-palette-e8590c)" />
+          <circle :cx="calibLine.x2" :cy="calibLine.y2" :r="4 / zoom" fill="var(--color-palette-e8590c)" />
           <text
             :x="(calibLine.x1 + calibLine.x2) / 2"
             :y="(calibLine.y1 + calibLine.y2) / 2 - 8 / zoom"
             :font-size="13 / zoom"
-            fill="#e8590c"
+            fill="var(--color-palette-e8590c)"
             text-anchor="middle"
           >
             {{ Math.round(Math.hypot(calibLine.x2 - calibLine.x1, calibLine.y2 - calibLine.y1)) }} px
@@ -312,6 +312,7 @@
 </template>
 
 <script setup lang="ts">
+import { PALETTE } from '@/styles/palette'
 /**
  * 设计器画布（原生 DOM + SVG，不引 fabric/konva）
  *
@@ -520,14 +521,14 @@ const WALL_MATERIAL_COLORS: Record<string, string> = {
   // 原来 drywall/concrete/rc 取的是 --el-text-color-* 系列（深灰到近黑），
   // 在白色户型图上像线框、压过房间与点位，用户原话「黑色墙体设计有问题」。
   // 改成低饱和暖灰系：墙是背景结构，靠明暗区分就够，不该抢主体。
-  drywall: '#b8b4ac',
-  brick: '#b45309',
-  concrete: '#9ca3af',
-  rc: '#6b7280',
-  glass: '#7dd3fc',
-  low_e: '#38bdf8',
-  wood_door: '#a16207',
-  metal_door: '#94a3b8'
+  drywall: PALETTE['b8b4ac'],
+  brick: PALETTE['b45309'],
+  concrete: PALETTE['9ca3af'],
+  rc: PALETTE['6b7280'],
+  glass: PALETTE['7dd3fc'],
+  low_e: PALETTE['38bdf8'],
+  wood_door: PALETTE['a16207'],
+  metal_door: PALETTE['94a3b8']
 }
 
 /** 材质建议色（用户没自定义颜色时用它） */
@@ -596,7 +597,7 @@ const onWallDown = (e: MouseEvent, wall: any) => {
 const isSelected = (type: string, id: any) =>
   props.selectedType === type && String(props.selectedId) === String(id)
 const fillOf = (room: DesignerRoom) => (isSelected('room', room.id) ? ROOM_FILL_SELECTED : ROOM_FILL)
-const strokeOf = (room: DesignerRoom) => (isSelected('room', room.id) ? '#312e81' : ROOM_STROKE)
+const strokeOf = (room: DesignerRoom) => (isSelected('room', room.id) ? PALETTE['312e81'] : ROOM_STROKE)
 
 /** 拖动中的房间整体平移（画布内预览，松手才落库） */
 const roomOffset = (room: DesignerRoom) =>
@@ -664,8 +665,8 @@ defineExpose({ fit, zoomBy, wallAnchor, wallCursor, endWall })
   width: 100%;
   height: 100%;
   overflow: hidden;
-  background-color: #eef0f4;
-  background-image: radial-gradient(#d7dae2 1px, transparent 1px);
+  background-color: var(--color-palette-eef0f4);
+  background-image: radial-gradient(var(--color-palette-d7dae2) 1px, transparent 1px);
   background-size: 16px 16px;
   cursor: grab;
   /* 拖拽时不能选中文字，否则一拖就是一屏蓝色 */
@@ -692,7 +693,7 @@ defineExpose({ fit, zoomBy, wallAnchor, wallCursor, endWall })
 
 .floor-img {
   display: block;
-  background: #fff;
+  background: var(--color-palette-ffffff);
   -webkit-user-drag: none;
 }
 
@@ -720,30 +721,30 @@ defineExpose({ fit, zoomBy, wallAnchor, wallCursor, endWall })
   cursor: pointer;
 
   line {
-    stroke: #2563eb;
+    stroke: var(--color-palette-2563eb);
     stroke-width: 1.5;
   }
 
   circle {
-    fill: #2563eb;
+    fill: var(--color-palette-2563eb);
   }
 
   text {
-    fill: #17407f;
+    fill: var(--color-palette-17407f);
     pointer-events: none;
   }
 
   &.is-selected line {
-    stroke: #dc2626;
+    stroke: var(--color-palette-dc2626);
   }
 
   &.is-selected circle {
-    fill: #dc2626;
+    fill: var(--color-palette-dc2626);
   }
 }
 
 .dim-preview line {
-  stroke: #2563eb;
+  stroke: var(--color-palette-2563eb);
   stroke-width: 1.5;
   pointer-events: none;
 }
@@ -777,7 +778,7 @@ defineExpose({ fit, zoomBy, wallAnchor, wallCursor, endWall })
 }
 
 .room-label {
-  fill: #312e81;
+  fill: var(--color-palette-312e81);
   pointer-events: none;
   font-weight: 500;
 }
@@ -812,7 +813,7 @@ defineExpose({ fit, zoomBy, wallAnchor, wallCursor, endWall })
   justify-content: center;
   width: var(--point-size);
   height: var(--point-size);
-  background: #fff;
+  background: var(--color-palette-ffffff);
   border: 2px solid var(--accent-text);
   border-radius: 50%;
   box-shadow: 0 1px 4px rgb(28 27 46 / 20%);
@@ -872,9 +873,9 @@ defineExpose({ fit, zoomBy, wallAnchor, wallCursor, endWall })
   transform: translateX(-50%);
   padding: 8px 12px;
   font-size: 12px;
-  color: #312e81;
+  color: var(--color-palette-312e81);
   background: rgb(255 255 255 / 92%);
-  border: 1px solid #c7d2fe;
+  border: 1px solid var(--color-palette-c7d2fe);
   border-radius: 12px;
   pointer-events: none;
 }
@@ -886,9 +887,9 @@ defineExpose({ fit, zoomBy, wallAnchor, wallCursor, endWall })
   min-width: 118px;
   padding: 4px 8px;
   font-size: 11px;
-  color: var(--text-secondary, #6b7280);
+  color: var(--text-secondary, var(--color-palette-6b7280));
   background: rgb(255 255 255 / 92%);
-  border: 1px solid var(--border-color, #ebeef5);
+  border: 1px solid var(--border-color, var(--color-palette-ebeef5));
   border-radius: 8px;
   box-shadow: 0 2px 8px rgb(28 27 46 / 8%);
 }
@@ -908,7 +909,7 @@ defineExpose({ fit, zoomBy, wallAnchor, wallCursor, endWall })
 .fade-tip {
   font-size: 10px;
   line-height: 1.4;
-  color: var(--text-secondary, #9aa0ab);
+  color: var(--text-secondary, var(--color-palette-9aa0ab));
 }
 
 .zoom-badge {
@@ -917,7 +918,7 @@ defineExpose({ fit, zoomBy, wallAnchor, wallCursor, endWall })
   bottom: 12px;
   padding: 4px 12px;
   font-size: 12px;
-  color: var(--text-secondary, #6b7280);
+  color: var(--text-secondary, var(--color-palette-6b7280));
   background: rgb(255 255 255 / 90%);
   border-radius: 8px;
   pointer-events: none;

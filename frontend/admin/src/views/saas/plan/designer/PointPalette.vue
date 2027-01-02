@@ -233,7 +233,7 @@ const onDragStart = (e: DragEvent, payload: any) => {
   min-height: 0;
   padding: 12px;
   background: var(--surface-card);
-  border-right: 1px solid var(--border-color, #ebeef5);
+  border-right: 1px solid var(--border-color, var(--color-palette-ebeef5));
   overflow: hidden;
 }
 
@@ -255,12 +255,12 @@ const onDragStart = (e: DragEvent, payload: any) => {
   margin-bottom: 8px;
   font-size: 12px;
   font-weight: 600;
-  color: var(--text-primary, #1c1b2e);
+  color: var(--text-primary, var(--color-palette-1c1b2e));
 }
 
 .pp-hint {
   font-weight: 400;
-  color: var(--text-secondary, #8a8a9e);
+  color: var(--text-secondary, var(--color-palette-8a8a9e));
 }
 
 .pp-badge {
@@ -284,15 +284,15 @@ const onDragStart = (e: DragEvent, payload: any) => {
   gap: 4px;
   padding: 8px 0;
   font-size: 11px;
-  color: var(--text-secondary, #6b7280);
+  color: var(--text-secondary, var(--color-palette-6b7280));
   cursor: pointer;
-  border: 1px solid var(--border-color, #ebeef5);
+  border: 1px solid var(--border-color, var(--color-palette-ebeef5));
   border-radius: 8px;
   transition: all 0.12s ease;
 }
 
 .type-chip:hover {
-  border-color: #c7d2fe;
+  border-color: var(--color-palette-c7d2fe);
   background: var(--state-info-bg);
 }
 
@@ -349,7 +349,7 @@ const onDragStart = (e: DragEvent, payload: any) => {
 
 .prod-item:hover {
   background: var(--state-info-bg);
-  border-color: #c7d2fe;
+  border-color: var(--color-palette-c7d2fe);
 }
 
 .prod-item:active {
@@ -363,7 +363,7 @@ const onDragStart = (e: DragEvent, payload: any) => {
 
 .pi-name {
   font-size: 12px;
-  color: var(--text-primary, #1c1b2e);
+  color: var(--text-primary, var(--color-palette-1c1b2e));
   white-space: nowrap;
   overflow: hidden;
   text-overflow: ellipsis;
@@ -371,7 +371,7 @@ const onDragStart = (e: DragEvent, payload: any) => {
 
 .pi-sub {
   font-size: 11px;
-  color: var(--text-secondary, #8a8a9e);
+  color: var(--text-secondary, var(--color-palette-8a8a9e));
   /* 型号可能很长（如 ZX-CG-3000-PRO），不截断会把行撑高、把价格挤出去 */
   white-space: nowrap;
   overflow: hidden;
@@ -379,7 +379,7 @@ const onDragStart = (e: DragEvent, payload: any) => {
 }
 
 .pi-grip {
-  color: #c0c4cc;
+  color: var(--color-palette-c0c4cc);
 }
 
 /* 分页条：常驻底部，不随列表滚动。产品上万条，没有它就只能改关键字一页页试。 */
@@ -391,7 +391,7 @@ const onDragStart = (e: DragEvent, payload: any) => {
   flex-shrink: 0;
   margin-top: 8px;
   padding-top: 8px;
-  border-top: 1px solid var(--border-color, #ebeef5);
+  border-top: 1px solid var(--border-color, var(--color-palette-ebeef5));
 
   /* Element 的分页器在 208px 宽的容器里默认会换行并顶出边界，
      这里压小间距、隐藏多余的页码，只留「上/下页 + 当前页」。 */
@@ -423,7 +423,7 @@ const onDragStart = (e: DragEvent, payload: any) => {
 .pp-total {
   flex-shrink: 0;
   font-size: 11px;
-  color: var(--text-secondary, #8a8a9e);
+  color: var(--text-secondary, var(--color-palette-8a8a9e));
   white-space: nowrap;
 }
 
@@ -467,7 +467,7 @@ const onDragStart = (e: DragEvent, payload: any) => {
   font-size: 12px;
   cursor: grab;
   background: var(--state-warning-bg);
-  border: 1px dashed #f5c98b;
+  border: 1px dashed var(--color-palette-f5c98b);
   border-radius: 8px;
 }
 
@@ -477,10 +477,10 @@ const onDragStart = (e: DragEvent, payload: any) => {
   white-space: nowrap;
   overflow: hidden;
   text-overflow: ellipsis;
-  color: var(--text-primary, #1c1b2e);
+  color: var(--text-primary, var(--color-palette-1c1b2e));
 }
 
 .pend-qty {
-  color: var(--text-secondary, #8a8a9e);
+  color: var(--text-secondary, var(--color-palette-8a8a9e));
 }
 </style>

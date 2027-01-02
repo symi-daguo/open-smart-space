@@ -171,7 +171,7 @@ $screen-xl: 1200px;
 // Extra extra large screen / large desktop
 $screen-2xl: 1600px;
 
-$error-color: #ed6f6f;
+$error-color: var(--color-palette-ed6f6f);
 
 .#{$prefix-cls} {
   z-index: 3000;
@@ -184,8 +184,8 @@ $error-color: #ed6f6f;
   &__minute {
     display: flex;
     font-weight: 700;
-    color: #bababa;
-    background-color: #141313;
+    color: var(--color-palette-bababa);
+    background-color: var(--color-palette-141313);
     border-radius: 30px;
     justify-content: center;
     align-items: center;
@@ -255,7 +255,7 @@ $error-color: #ed6f6f;
       &-name {
         margin-top: 5px;
         font-weight: 500;
-        color: #bababa;
+        color: var(--color-palette-bababa);
       }
     }
 

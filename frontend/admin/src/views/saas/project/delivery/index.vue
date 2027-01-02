@@ -53,6 +53,10 @@
             <el-button link type="danger" @click="handleDelete(row)">删除</el-button>
           </template>
         </el-table-column>
+
+        <template #empty>
+          <TableEmptyState />
+        </template>
       </el-table>
     </ContentWrap>
 
@@ -145,8 +149,8 @@ onMounted(load)
 
 <style scoped>
 .stat-grid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 12px; margin-bottom: 12px; }
-.stat-card { background: #fff; border: 1px solid #e5e7eb; border-radius: 8px; padding: 14px 16px; }
-.stat-label { color: #6b7280; font-size: 12px; }
-.stat-value { font-size: 24px; font-weight: 600; margin-top: 6px; color: #111827; }
-.stat-card.warn .stat-value { color: #d97706; }
+.stat-card { background: var(--color-palette-ffffff); border: 1px solid var(--color-palette-e5e7eb); border-radius: 8px; padding: 14px 16px; }
+.stat-label { color: var(--color-palette-6b7280); font-size: 12px; }
+.stat-value { font-size: 24px; font-weight: 600; margin-top: 6px; color: var(--color-palette-111827); }
+.stat-card.warn .stat-value { color: var(--color-palette-d97706); }
 </style>

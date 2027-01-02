@@ -171,6 +171,7 @@
 </template>
 
 <script setup lang="ts">
+import { PALETTE } from '@/styles/palette'
 import { computed, nextTick, onBeforeUnmount, onMounted, ref } from 'vue'
 import { useRoute } from 'vue-router'
 import { getSharedPlan, submitShareActivity, type SharedPlanVO, type SharedScene } from '@/api/saas/plan/share'
@@ -305,11 +306,11 @@ const FALLBACK_THEME: DocThemeVO = {
   key: 'A',
   name: '素白',
   desc: '',
-  bg: '#FFFFFF',
-  surface: '#F7F8FA',
-  text: '#1F2328',
-  sub: '#6B7280',
-  accent: '#2F6F4E',
+  bg: PALETTE['ffffff'],
+  surface: PALETTE['f7f8fa'],
+  text: PALETTE['1f2328'],
+  sub: PALETTE['6b7280'],
+  accent: PALETTE['2f6f4e'],
   dark: false
 }
 
@@ -703,7 +704,7 @@ onMounted(async () => {
   display: flex;
   flex-direction: column;
   min-height: 100vh;
-  /* 跟画布、图纸白底统一：原来 --surface-page = #ebedf4，
+  /* 跟画布、图纸白底统一：原来 --surface-page = var(--color-palette-ebedf4)，
      和画布白底形成一圈灰框。深色主题由 html.dark 覆盖。 */
   background: var(--surface-page);
 }
@@ -980,7 +981,7 @@ onMounted(async () => {
     height: auto !important;
     max-height: none !important;
     overflow: visible !important;
-    background: #fff !important;
+    background: var(--color-palette-ffffff) !important;
   }
 }
 </style>

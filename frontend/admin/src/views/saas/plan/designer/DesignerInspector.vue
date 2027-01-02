@@ -513,6 +513,7 @@
 </template>
 
 <script setup lang="ts">
+import { PALETTE } from '@/styles/palette'
 /** 右侧属性面板：选中点位看属性、选中房间看轮廓、什么都没选看统计 */
 import { computed, reactive, ref, watch } from 'vue'
 import type { DesignerItem, DesignerOpening, DesignerRoom, DesignerWall } from '@/api/saas/plan/designer'
@@ -652,7 +653,7 @@ const WALL_TYPES = [
 ]
 
 /** 常用墙色：白墙、暖灰、水泥、木饰面、深色点缀 */
-const WALL_PRESET_COLORS = ['#b8b4ac', '#dcd9d3', '#9ca3af', '#6b7280', '#c8a882', '#3f3b36']
+const WALL_PRESET_COLORS = [PALETTE['b8b4ac'], PALETTE['dcd9d3'], PALETTE['9ca3af'], PALETTE['6b7280'], PALETTE['c8a882'], PALETTE['3f3b36']]
 
 /**
  * 材质建议色（与 DesignerCanvas 的 WALL_MATERIAL_COLORS 保持一致）
@@ -662,12 +663,12 @@ const WALL_PRESET_COLORS = ['#b8b4ac', '#dcd9d3', '#9ca3af', '#6b7280', '#c8a882
  * 抽成公共文件的收益小于多一层间接。
  */
 const MATERIAL_COLORS: Record<string, string> = {
-  drywall: '#b8b4ac',
-  brick: '#b45309',
-  concrete: '#9ca3af',
-  rc: '#6b7280',
-  glass: '#7dd3fc',
-  low_e: '#38bdf8'
+  drywall: PALETTE['b8b4ac'],
+  brick: PALETTE['b45309'],
+  concrete: PALETTE['9ca3af'],
+  rc: PALETTE['6b7280'],
+  glass: PALETTE['7dd3fc'],
+  low_e: PALETTE['38bdf8']
 }
 const wallMaterialColor = computed(
   () => MATERIAL_COLORS[props.selectedWall?.material || 'drywall'] || MATERIAL_COLORS.drywall
@@ -766,7 +767,7 @@ const resetApParams = () => emit('item-params', {})
   max-width: 320px;
   padding: 12px;
   background: var(--surface-card);
-  border-left: 1px solid var(--border-color, #ebeef5);
+  border-left: 1px solid var(--border-color, var(--color-palette-ebeef5));
   overflow-y: auto;
 }
 
@@ -777,13 +778,13 @@ const resetApParams = () => emit('item-params', {})
   margin-bottom: 12px;
   font-size: 13px;
   font-weight: 600;
-  color: var(--text-primary, #1c1b2e);
+  color: var(--text-primary, var(--color-palette-1c1b2e));
 }
 
 .ins-sub {
   margin: 12px 0 8px;
   font-size: 12px;
-  color: var(--text-secondary, #8a8a9e);
+  color: var(--text-secondary, var(--color-palette-8a8a9e));
 }
 
 .ins-select {
@@ -865,7 +866,7 @@ const resetApParams = () => emit('item-params', {})
 
 .ins-label {
   font-size: 12px;
-  color: var(--text-secondary, #8a8a9e);
+  color: var(--text-secondary, var(--color-palette-8a8a9e));
 }
 
 .ins-slider {
@@ -875,7 +876,7 @@ const resetApParams = () => emit('item-params', {})
 .ins-value {
   min-width: 34px;
   font-size: 12px;
-  color: var(--text-primary, #1c1b2e);
+  color: var(--text-primary, var(--color-palette-1c1b2e));
   text-align: right;
 }
 
@@ -888,7 +889,7 @@ const resetApParams = () => emit('item-params', {})
   margin-top: 8px;
   font-size: 11px;
   line-height: 1.6;
-  color: var(--text-secondary, #8a8a9e);
+  color: var(--text-secondary, var(--color-palette-8a8a9e));
 }
 
 .stat-row {
@@ -913,7 +914,7 @@ const resetApParams = () => emit('item-params', {})
 
 .stat-lbl {
   font-size: 11px;
-  color: var(--text-secondary, #8a8a9e);
+  color: var(--text-secondary, var(--color-palette-8a8a9e));
 }
 
 .unplaced-list {
@@ -945,12 +946,12 @@ const resetApParams = () => emit('item-params', {})
   white-space: nowrap;
   overflow: hidden;
   text-overflow: ellipsis;
-  color: var(--text-primary, #1c1b2e);
+  color: var(--text-primary, var(--color-palette-1c1b2e));
 }
 
 .u-act {
   font-size: 11px;
-  color: #b45309;
+  color: var(--color-palette-b45309);
 }
 
 .type-stats {
@@ -971,12 +972,12 @@ const resetApParams = () => emit('item-params', {})
 
 .ts-label {
   flex: 1;
-  color: var(--text-primary, #1c1b2e);
+  color: var(--text-primary, var(--color-palette-1c1b2e));
 }
 
 .ts-num {
   font-weight: 600;
-  color: var(--text-secondary, #6b7280);
+  color: var(--text-secondary, var(--color-palette-6b7280));
 }
 
 /* ============ 墙段属性 ============ */
@@ -998,7 +999,7 @@ const resetApParams = () => emit('item-params', {})
 
 .op-type {
   min-width: 24px;
-  color: var(--text-primary, #1c1b2e);
+  color: var(--text-primary, var(--color-palette-1c1b2e));
 }
 
 /* 状态标签做成可点的：这是「关门 → 开灯看还漏不漏光」的验证入口 */

@@ -53,6 +53,10 @@
           <span v-else class="cell-sub">—</span>
         </template>
       </el-table-column>
+
+      <template #empty>
+        <TableEmptyState />
+      </template>
     </el-table>
 
     <template #footer>
@@ -195,9 +199,9 @@ const submit = async () => {
   margin-bottom: 12px;
   border-radius: 8px;
   background: var(--surface-subtle);
-  border: 1px dashed #d8d6f5;
+  border: 1px dashed var(--color-palette-d8d6f5);
   font-size: 13px;
-  color: var(--text-regular, #4a4a5c);
+  color: var(--text-regular, var(--color-palette-4a4a5c));
 }
 
 .head-item {
@@ -206,11 +210,11 @@ const submit = async () => {
   gap: 8px;
 
   .label {
-    color: var(--text-secondary, #8a8a9e);
+    color: var(--text-secondary, var(--color-palette-8a8a9e));
   }
 
   b {
-    color: var(--text-primary, #17407f);
+    color: var(--text-primary, var(--color-palette-17407f));
     font-variant-numeric: tabular-nums;
   }
 }
@@ -219,7 +223,7 @@ const submit = async () => {
   margin-bottom: 12px;
   font-size: 12px;
   line-height: 1.6;
-  color: var(--text-secondary, #8a8a9e);
+  color: var(--text-secondary, var(--color-palette-8a8a9e));
 
   b {
     color: var(--danger-text);
@@ -228,12 +232,12 @@ const submit = async () => {
 
 .cell-main {
   font-weight: 500;
-  color: var(--text-primary, #17407f);
+  color: var(--text-primary, var(--color-palette-17407f));
 }
 
 .cell-sub {
   font-size: 12px;
-  color: var(--text-secondary, #8a8a9e);
+  color: var(--text-secondary, var(--color-palette-8a8a9e));
   margin-top: 4px;
 }
 

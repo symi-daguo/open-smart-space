@@ -273,7 +273,7 @@ defineExpose({ open })
   margin-top: 4px;
   font-size: 12px;
   line-height: 1.6;
-  color: var(--el-text-color-placeholder, #a8abb2);
+  color: var(--el-text-color-placeholder, var(--color-palette-a8abb2));
 }
 
 .cond-row {
@@ -284,6 +284,6 @@ defineExpose({ open })
 
 .cond-unit {
   font-size: 12px;
-  color: var(--el-text-color-secondary, #909399);
+  color: var(--el-text-color-secondary, var(--color-palette-909399));
 }
 </style>

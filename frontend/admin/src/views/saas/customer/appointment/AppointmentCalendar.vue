@@ -76,8 +76,8 @@ const countOf = (day: string) => props.counts[day] || 0
   line-height: 16px;
   text-align: center;
   font-size: 11px;
-  color: #fff;
-  background: var(--brand-primary, #2157ac);
+  color: var(--color-palette-ffffff);
+  background: var(--brand-primary, var(--color-palette-2157ac));
   border-radius: 8px;
 }
 

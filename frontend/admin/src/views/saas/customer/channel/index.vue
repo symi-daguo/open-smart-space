@@ -108,8 +108,10 @@
           </template>
         </el-table-column>
         <template #empty>
+<TableEmptyState>
           <el-empty :description="queryParams.channelId ? '该渠道下还没有客户' : '还没有客户'" />
-        </template>
+        </TableEmptyState>
+</template>
       </el-table>
 
       <Pagination
@@ -248,8 +250,8 @@ onMounted(() => {
   flex-wrap: wrap;
   gap: 24px;
   padding: 16px 24px;
-  background: var(--container-bg, #fff);
-  border: 1px solid var(--border-base, #e8e8ef);
+  background: var(--container-bg, var(--color-palette-ffffff));
+  border: 1px solid var(--border-base, var(--color-palette-e8e8ef));
   border-radius: 12px;
 }
 
@@ -261,13 +263,13 @@ onMounted(() => {
 
 .total-label {
   font-size: 12px;
-  color: var(--text-secondary, #8a8a9e);
+  color: var(--text-secondary, var(--color-palette-8a8a9e));
 }
 
 .total-value {
   font-size: 20px;
   font-weight: 600;
-  color: var(--text-primary, #17407f);
+  color: var(--text-primary, var(--color-palette-17407f));
   font-variant-numeric: tabular-nums;
 }
 
@@ -288,22 +290,22 @@ onMounted(() => {
 
 .sub-hint {
   font-size: 12px;
-  color: var(--text-secondary, #8a8a9e);
+  color: var(--text-secondary, var(--color-palette-8a8a9e));
 }
 
 .cell-main {
   font-weight: 500;
-  color: var(--text-primary, #17407f);
+  color: var(--text-primary, var(--color-palette-17407f));
 }
 
 .cell-sub {
   font-size: 12px;
-  color: var(--text-secondary, #8a8a9e);
+  color: var(--text-secondary, var(--color-palette-8a8a9e));
   margin-top: 4px;
 }
 
 .muted {
-  color: var(--text-secondary, #8a8a9e);
+  color: var(--text-secondary, var(--color-palette-8a8a9e));
 }
 
 .tabular-nums {

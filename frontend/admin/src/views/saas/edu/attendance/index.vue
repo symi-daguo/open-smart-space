@@ -200,6 +200,10 @@ onMounted(loadClasses)
             <el-input v-model="row.remark" size="small" placeholder="可选" />
           </template>
         </el-table-column>
+
+        <template #empty>
+          <TableEmptyState />
+        </template>
       </el-table>
 
       <el-empty

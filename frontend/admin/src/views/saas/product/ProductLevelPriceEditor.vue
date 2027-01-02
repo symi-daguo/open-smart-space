@@ -47,6 +47,10 @@
             </span>
           </template>
         </el-table-column>
+
+        <template #empty>
+          <TableEmptyState />
+        </template>
       </el-table>
       <div class="editor-hint">
         留空 = 按「折扣率 × 最低零售价」自动算；改等级折扣率时，未覆盖的产品会自动跟着变。
@@ -156,17 +160,17 @@ defineExpose({ refresh, save })
   margin-top: 8px;
   font-size: 12px;
   line-height: 1.6;
-  color: var(--text-secondary, #8a8a9e);
+  color: var(--text-secondary, var(--color-palette-8a8a9e));
 }
 
 .cell-main {
   font-weight: 500;
-  color: var(--text-primary, #17407f);
+  color: var(--text-primary, var(--color-palette-17407f));
 }
 
 .cell-sub {
   font-size: 11px;
-  color: var(--text-secondary, #8a8a9e);
+  color: var(--text-secondary, var(--color-palette-8a8a9e));
 }
 
 .price-auto {
@@ -175,7 +179,7 @@ defineExpose({ refresh, save })
 
 .price-final {
   font-weight: 600;
-  color: var(--text-primary, #17407f);
+  color: var(--text-primary, var(--color-palette-17407f));
 }
 
 .price-override {

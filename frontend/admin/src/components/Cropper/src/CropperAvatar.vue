@@ -135,7 +135,7 @@ $prefix-cls: #{$namespace}--cropper-avatar;
   -moz-osx-font-smoothing: grayscale;
   font-style: normal;
   line-height: 110px;
-  color: #eee;
+  color: var(--color-palette-eeeeee);
   cursor: pointer;
   background: rgb(0 0 0 / 50%);
   border-radius: 50%;

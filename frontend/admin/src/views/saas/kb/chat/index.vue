@@ -280,14 +280,14 @@ onMounted(loadConfigs)
   align-items: center;
   gap: 12px;
   padding-bottom: 12px;
-  border-bottom: 1px solid var(--border-color, #ebeef5);
+  border-bottom: 1px solid var(--border-color, var(--color-palette-ebeef5));
 }
 
 .kb-sel { width: 240px; }
 
 .kb-meta {
   font-size: 12px;
-  color: var(--text-secondary, #8a8a9e);
+  color: var(--text-secondary, var(--color-palette-8a8a9e));
 }
 
 .kb-new {
@@ -311,14 +311,14 @@ onMounted(loadConfigs)
 .kb-bubble {
   max-width: 78%;
   padding: 12px 16px;
-  background: var(--bg-content, #f7f8fa);
-  border: 1px solid var(--border-color, #ebeef5);
+  background: var(--bg-content, var(--color-palette-f7f8fa));
+  border: 1px solid var(--border-color, var(--color-palette-ebeef5));
   border-radius: 8px;
 }
 
 .kb-msg.is-user .kb-bubble {
-  background: var(--el-color-primary-light-9, #ecf5ff);
-  border-color: var(--el-color-primary-light-7, #b3d8ff);
+  background: var(--el-color-primary-light-9, var(--color-palette-ecf5ff));
+  border-color: var(--el-color-primary-light-7, var(--color-palette-b3d8ff));
 }
 
 .kb-text {
@@ -335,13 +335,13 @@ onMounted(loadConfigs)
 .kb-refs {
   padding-top: 8px;
   margin-top: 12px;
-  border-top: 1px dashed var(--border-color, #e5e7eb);
+  border-top: 1px dashed var(--border-color, var(--color-palette-e5e7eb));
 }
 
 .kb-refs-title {
   margin-bottom: 8px;
   font-size: 12px;
-  color: var(--text-secondary, #6b7280);
+  color: var(--text-secondary, var(--color-palette-6b7280));
 }
 
 .kb-ref {
@@ -350,7 +350,7 @@ onMounted(loadConfigs)
   gap: 8px;
   font-size: 12px;
   line-height: 1.9;
-  color: var(--text-secondary, #4b5563);
+  color: var(--text-secondary, var(--color-palette-4b5563));
 }
 
 .kb-ref-idx {
@@ -358,9 +358,9 @@ onMounted(loadConfigs)
   height: 16px;
   font-size: 11px;
   line-height: 16px;
-  color: var(--el-color-primary, #409eff);
+  color: var(--el-color-primary, var(--color-palette-409eff));
   text-align: center;
-  background: var(--el-color-primary-light-8, #d9ecff);
+  background: var(--el-color-primary-light-8, var(--color-palette-d9ecff));
   border-radius: 4px;
   flex-shrink: 0;
 }
@@ -377,7 +377,7 @@ onMounted(loadConfigs)
 .kb-cost {
   margin-top: 8px;
   font-size: 11px;
-  color: var(--text-secondary, #9ca3af);
+  color: var(--text-secondary, var(--color-palette-9ca3af));
 }
 
 .kb-hint,
@@ -389,7 +389,7 @@ onMounted(loadConfigs)
   padding: 32px 8px;
   font-size: 13px;
   line-height: 1.8;
-  color: var(--text-secondary, #8a8a9e);
+  color: var(--text-secondary, var(--color-palette-8a8a9e));
   text-align: center;
 }
 
@@ -399,7 +399,7 @@ onMounted(loadConfigs)
   gap: 12px;
   align-items: flex-end;
   padding-top: 12px;
-  border-top: 1px solid var(--border-color, #ebeef5);
+  border-top: 1px solid var(--border-color, var(--color-palette-ebeef5));
 }
 
 .kb-send { height: 54px; }

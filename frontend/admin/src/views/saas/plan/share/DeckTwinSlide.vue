@@ -290,6 +290,7 @@
 </template>
 
 <script setup lang="ts">
+import { PALETTE } from '@/styles/palette'
 import { computed, onBeforeUnmount, onMounted, ref, shallowRef, watch } from 'vue'
 import { Icon } from '@iconify/vue'
 import { buildTwinManifest } from '../twin/manifest'
@@ -473,9 +474,9 @@ const fanModes = [
   { id: 'high', label: '高' }
 ]
 const colorPresets = [
-  { k: 2700, label: '暖光', color: '#ffcf8b' },
-  { k: 4000, label: '中性', color: '#fff4e2' },
-  { k: 6000, label: '冷白', color: '#dcecff' }
+  { k: 2700, label: '暖光', color: PALETTE['ffcf8b'] },
+  { k: 4000, label: '中性', color: PALETTE['fff4e2'] },
+  { k: 6000, label: '冷白', color: PALETTE['dcecff'] }
 ]
 
 const modeBadgeLabel = computed(() => {
@@ -804,8 +805,8 @@ defineExpose({ captureSnapshot, isReady, selectItem, control, previewScene, choo
   min-height: 320px;
   overflow: hidden;
   container-type: size;
-  background: radial-gradient(120% 90% at 50% 8%, #f2f6fb 0%, #dfe8f2 46%, #b9c7d8 100%);
-  color: #14243a;
+  background: radial-gradient(120% 90% at 50% 8%, var(--color-palette-f2f6fb) 0%, var(--color-palette-dfe8f2) 46%, var(--color-palette-b9c7d8) 100%);
+  color: var(--color-palette-14243a);
   font-family: 'PingFang SC', 'Microsoft YaHei', system-ui, sans-serif;
   user-select: none;
 }
@@ -850,7 +851,7 @@ defineExpose({ captureSnapshot, isReady, selectItem, control, previewScene, choo
   border-radius: 999px;
   background: rgba(11, 23, 40, 0.62);
   border: 1px solid rgba(255, 255, 255, 0.16);
-  color: #fff;
+  color: var(--color-palette-ffffff);
   font-size: 12px;
   letter-spacing: 0.01em;
   backdrop-filter: blur(12px);
@@ -859,7 +860,7 @@ defineExpose({ captureSnapshot, isReady, selectItem, control, previewScene, choo
   width: 7px;
   height: 7px;
   border-radius: 50%;
-  background: #4ade80;
+  background: var(--color-palette-4ade80);
   box-shadow: 0 0 0 3px rgba(74, 222, 128, 0.22);
 }
 .dts__brand-name {
@@ -884,19 +885,19 @@ defineExpose({ captureSnapshot, isReady, selectItem, control, previewScene, choo
   border-radius: 999px;
   font-size: 11px;
   font-weight: 600;
-  color: #e8f2ff;
+  color: var(--color-palette-e8f2ff);
   background: rgba(11, 23, 40, 0.62);
   border: 1px solid rgba(255, 255, 255, 0.16);
   backdrop-filter: blur(12px);
   white-space: nowrap;
 }
 .dts__badge.is-ha {
-  color: #d1fae5;
+  color: var(--color-palette-d1fae5);
   border-color: rgba(74, 222, 128, 0.5);
   background: rgba(6, 78, 59, 0.66);
 }
 .dts__badge.is-demo {
-  color: #fef3c7;
+  color: var(--color-palette-fef3c7);
   border-color: rgba(251, 191, 36, 0.45);
   background: rgba(120, 53, 15, 0.58);
 }
@@ -915,25 +916,25 @@ defineExpose({ captureSnapshot, isReady, selectItem, control, previewScene, choo
   justify-content: center;
   gap: 10px;
   background: rgba(14, 25, 42, 0.42);
-  color: #fff;
+  color: var(--color-palette-ffffff);
   font-size: 13px;
   backdrop-filter: blur(2px);
   z-index: 4;
 }
 .dts__veil--error {
   background: rgba(247, 250, 253, 0.94);
-  color: #334155;
+  color: var(--color-palette-334155);
 }
 .dts__veil--error strong {
   font-size: 15px;
-  color: #0f172a;
+  color: var(--color-palette-0f172a);
 }
 .dts__spinner {
   width: 26px;
   height: 26px;
   border-radius: 50%;
   border: 2.5px solid rgba(255, 255, 255, 0.28);
-  border-top-color: #fff;
+  border-top-color: var(--color-palette-ffffff);
   animation: dts-spin 0.8s linear infinite;
 }
 @keyframes dts-spin {
@@ -982,14 +983,14 @@ defineExpose({ captureSnapshot, isReady, selectItem, control, previewScene, choo
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  color: #64748b;
-  background: #eef2f7;
+  color: var(--color-palette-64748b);
+  background: var(--color-palette-eef2f7);
   flex: none;
   transition: all 0.2s ease;
 }
 .dts__panel-avatar.is-on {
-  color: #b45309;
-  background: #fff4d6;
+  color: var(--color-palette-b45309);
+  background: var(--color-palette-fff4d6);
   box-shadow: 0 0 0 3px rgba(251, 191, 36, 0.18);
 }
 .dts__panel-meta {
@@ -1001,14 +1002,14 @@ defineExpose({ captureSnapshot, isReady, selectItem, control, previewScene, choo
 }
 .dts__panel-name {
   font-size: 13.5px;
-  color: #0f172a;
+  color: var(--color-palette-0f172a);
   white-space: nowrap;
   overflow: hidden;
   text-overflow: ellipsis;
 }
 .dts__panel-room {
   font-size: 11px;
-  color: #64748b;
+  color: var(--color-palette-64748b);
 }
 .dts__icon-btn {
   width: 26px;
@@ -1016,15 +1017,15 @@ defineExpose({ captureSnapshot, isReady, selectItem, control, previewScene, choo
   border-radius: 8px;
   border: none;
   background: transparent;
-  color: #64748b;
+  color: var(--color-palette-64748b);
   display: inline-flex;
   align-items: center;
   justify-content: center;
   cursor: pointer;
 }
 .dts__icon-btn:hover {
-  background: #eef2f7;
-  color: #0f172a;
+  background: var(--color-palette-eef2f7);
+  color: var(--color-palette-0f172a);
 }
 .dts__status-row {
   display: flex;
@@ -1033,23 +1034,23 @@ defineExpose({ captureSnapshot, isReady, selectItem, control, previewScene, choo
   margin-top: 11px;
   padding: 7px 9px;
   border-radius: 10px;
-  background: #f1f5f9;
+  background: var(--color-palette-f1f5f9);
   font-size: 11.5px;
 }
 .dts__status-dot {
   width: 6px;
   height: 6px;
   border-radius: 50%;
-  background: #94a3b8;
+  background: var(--color-palette-94a3b8);
 }
 .dts__status-dot.is-on {
-  background: #f59e0b;
+  background: var(--color-palette-f59e0b);
   box-shadow: 0 0 0 3px rgba(245, 158, 11, 0.18);
 }
 .dts__status-text {
   flex: 1;
   min-width: 0;
-  color: #1e293b;
+  color: var(--color-palette-1e293b);
   font-weight: 500;
   white-space: nowrap;
   overflow: hidden;
@@ -1063,12 +1064,12 @@ defineExpose({ captureSnapshot, isReady, selectItem, control, previewScene, choo
   white-space: nowrap;
 }
 .dts__source-tag.is-ha {
-  color: #047857;
-  background: #d1fae5;
+  color: var(--color-palette-047857);
+  background: var(--color-palette-d1fae5);
 }
 .dts__source-tag.is-local {
-  color: #475569;
-  background: #e2e8f0;
+  color: var(--color-palette-475569);
+  background: var(--color-palette-e2e8f0);
 }
 
 /* 控制区 */
@@ -1085,21 +1086,21 @@ defineExpose({ captureSnapshot, isReady, selectItem, control, previewScene, choo
   gap: 6px;
   height: 36px;
   border-radius: 11px;
-  border: 1px solid #cbd5e1;
-  background: #fff;
-  color: #334155;
+  border: 1px solid var(--color-palette-cbd5e1);
+  background: var(--color-palette-ffffff);
+  color: var(--color-palette-334155);
   font-size: 12px;
   font-weight: 600;
   cursor: pointer;
   transition: all 0.18s ease;
 }
 .dts__power:hover {
-  border-color: #94a3b8;
+  border-color: var(--color-palette-94a3b8);
 }
 .dts__power.is-on {
-  color: #92400e;
-  border-color: #fcd34d;
-  background: linear-gradient(180deg, #fffbeb, #fef3c7);
+  color: var(--color-palette-92400e);
+  border-color: var(--color-palette-fcd34d);
+  background: linear-gradient(180deg, var(--color-palette-fffbeb), var(--color-palette-fef3c7));
   box-shadow: 0 4px 12px rgba(245, 158, 11, 0.18);
 }
 .dts__field {
@@ -1113,17 +1114,17 @@ defineExpose({ captureSnapshot, isReady, selectItem, control, previewScene, choo
   justify-content: space-between;
   gap: 6px;
   font-size: 11px;
-  color: #64748b;
+  color: var(--color-palette-64748b);
 }
 .dts__field-label em {
   font-style: normal;
   font-weight: 600;
-  color: #1e293b;
+  color: var(--color-palette-1e293b);
 }
 .dts__field input[type='range'] {
   width: 100%;
   height: 4px;
-  accent-color: #1677ff;
+  accent-color: var(--color-palette-1677ff);
   cursor: pointer;
 }
 .dts__field input[type='range']:disabled {
@@ -1141,21 +1142,21 @@ defineExpose({ captureSnapshot, isReady, selectItem, control, previewScene, choo
   gap: 4px;
   padding: 5px 9px;
   border-radius: 999px;
-  border: 1px solid #dbe3ec;
-  background: #fff;
-  color: #475569;
+  border: 1px solid var(--color-palette-dbe3ec);
+  background: var(--color-palette-ffffff);
+  color: var(--color-palette-475569);
   font-size: 11px;
   cursor: pointer;
   transition: all 0.15s ease;
 }
 .dts__chip:hover:not(:disabled) {
-  border-color: #93c5fd;
-  color: #1d4ed8;
+  border-color: var(--color-palette-93c5fd);
+  color: var(--color-palette-1d4ed8);
 }
 .dts__chip.is-active {
-  color: #fff;
-  background: #1677ff;
-  border-color: #1677ff;
+  color: var(--color-palette-ffffff);
+  background: var(--color-palette-1677ff);
+  border-color: var(--color-palette-1677ff);
   font-weight: 600;
 }
 .dts__chip:disabled {
@@ -1174,21 +1175,21 @@ defineExpose({ captureSnapshot, isReady, selectItem, control, previewScene, choo
   gap: 4px;
   padding: 3px;
   border-radius: 10px;
-  background: #eef2f7;
+  background: var(--color-palette-eef2f7);
 }
 .dts__seg-btn {
   height: 28px;
   border: none;
   border-radius: 8px;
   background: transparent;
-  color: #475569;
+  color: var(--color-palette-475569);
   font-size: 11.5px;
   font-weight: 500;
   cursor: pointer;
 }
 .dts__seg-btn.is-active {
-  background: #fff;
-  color: #0f172a;
+  background: var(--color-palette-ffffff);
+  color: var(--color-palette-0f172a);
   font-weight: 600;
   box-shadow: 0 1px 3px rgba(15, 23, 42, 0.12);
 }
@@ -1199,15 +1200,15 @@ defineExpose({ captureSnapshot, isReady, selectItem, control, previewScene, choo
   gap: 8px;
   padding: 8px 10px;
   border-radius: 12px;
-  background: #f1f5f9;
+  background: var(--color-palette-f1f5f9);
 }
 .dts__round-btn {
   width: 30px;
   height: 30px;
   border-radius: 50%;
-  border: 1px solid #cbd5e1;
-  background: #fff;
-  color: #334155;
+  border: 1px solid var(--color-palette-cbd5e1);
+  background: var(--color-palette-ffffff);
+  color: var(--color-palette-334155);
   display: inline-flex;
   align-items: center;
   justify-content: center;
@@ -1225,12 +1226,12 @@ defineExpose({ captureSnapshot, isReady, selectItem, control, previewScene, choo
 }
 .dts__temp strong {
   font-size: 20px;
-  color: #0f172a;
+  color: var(--color-palette-0f172a);
   font-variant-numeric: tabular-nums;
 }
 .dts__temp span {
   font-size: 10px;
-  color: #64748b;
+  color: var(--color-palette-64748b);
 }
 .dts__readonly {
   display: flex;
@@ -1239,14 +1240,14 @@ defineExpose({ captureSnapshot, isReady, selectItem, control, previewScene, choo
   margin-top: 12px;
   padding: 8px 10px;
   border-radius: 10px;
-  background: #f1f5f9;
-  color: #64748b;
+  background: var(--color-palette-f1f5f9);
+  color: var(--color-palette-64748b);
   font-size: 11.5px;
 }
 .dts__models {
   margin-top: 14px;
   padding-top: 12px;
-  border-top: 1px dashed #dbe3ec;
+  border-top: 1px dashed var(--color-palette-dbe3ec);
   display: flex;
   flex-direction: column;
   gap: 7px;
@@ -1265,13 +1266,13 @@ defineExpose({ captureSnapshot, isReady, selectItem, control, previewScene, choo
   margin: 0;
   font-size: 14px;
   line-height: 1.4;
-  color: #0f172a;
+  color: var(--color-palette-0f172a);
 }
 .dts__overview-desc {
   margin: 0;
   font-size: 11.5px;
   line-height: 1.65;
-  color: #64748b;
+  color: var(--color-palette-64748b);
 }
 .dts__overview-stats {
   display: flex;
@@ -1281,12 +1282,12 @@ defineExpose({ captureSnapshot, isReady, selectItem, control, previewScene, choo
 .dts__overview-stats span {
   padding: 4px 8px;
   border-radius: 8px;
-  background: #f1f5f9;
-  color: #64748b;
+  background: var(--color-palette-f1f5f9);
+  color: var(--color-palette-64748b);
   font-size: 10.5px;
 }
 .dts__overview-stats strong {
-  color: #0f172a;
+  color: var(--color-palette-0f172a);
 }
 .dts__device-list {
   display: flex;
@@ -1308,7 +1309,7 @@ defineExpose({ captureSnapshot, isReady, selectItem, control, previewScene, choo
   transition: background 0.15s ease;
 }
 .dts__device-row:hover {
-  background: #eef4fb;
+  background: var(--color-palette-eef4fb);
 }
 .dts__device-icon {
   width: 24px;
@@ -1317,37 +1318,37 @@ defineExpose({ captureSnapshot, isReady, selectItem, control, previewScene, choo
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  background: #eef2f7;
-  color: #64748b;
+  background: var(--color-palette-eef2f7);
+  color: var(--color-palette-64748b);
   flex: none;
 }
 .dts__device-icon.is-on {
-  background: #fff4d6;
-  color: #b45309;
+  background: var(--color-palette-fff4d6);
+  color: var(--color-palette-b45309);
 }
 .dts__device-name {
   flex: 1;
   min-width: 0;
   font-size: 11.5px;
-  color: #1e293b;
+  color: var(--color-palette-1e293b);
   white-space: nowrap;
   overflow: hidden;
   text-overflow: ellipsis;
 }
 .dts__device-room {
   font-size: 10px;
-  color: #94a3b8;
+  color: var(--color-palette-94a3b8);
   white-space: nowrap;
 }
 .dts__device-state {
   font-size: 10px;
-  color: #94a3b8;
+  color: var(--color-palette-94a3b8);
   white-space: nowrap;
   min-width: 26px;
   text-align: right;
 }
 .dts__device-state.is-on {
-  color: #b45309;
+  color: var(--color-palette-b45309);
   font-weight: 600;
 }
 
@@ -1387,7 +1388,7 @@ defineExpose({ captureSnapshot, isReady, selectItem, control, previewScene, choo
   border-radius: 999px;
   border: 1px solid rgba(255, 255, 255, 0.22);
   background: rgba(255, 255, 255, 0.88);
-  color: #1e293b;
+  color: var(--color-palette-1e293b);
   font-size: 11.5px;
   font-weight: 500;
   cursor: pointer;
@@ -1395,7 +1396,7 @@ defineExpose({ captureSnapshot, isReady, selectItem, control, previewScene, choo
   transition: all 0.16s ease;
 }
 .dts__scene-btn:hover:not(:disabled) {
-  background: #fff;
+  background: var(--color-palette-ffffff);
   transform: translateY(-1px);
   box-shadow: 0 6px 16px rgba(15, 23, 42, 0.18);
 }
@@ -1418,7 +1419,7 @@ defineExpose({ captureSnapshot, isReady, selectItem, control, previewScene, choo
   border-radius: 999px;
   border: 1px solid rgba(255, 255, 255, 0.22);
   background: rgba(11, 23, 40, 0.62);
-  color: #f8fafc;
+  color: var(--color-palette-f8fafc);
   font-size: 11px;
   cursor: pointer;
   backdrop-filter: blur(10px);
@@ -1428,7 +1429,7 @@ defineExpose({ captureSnapshot, isReady, selectItem, control, previewScene, choo
   background: rgba(15, 28, 48, 0.82);
 }
 .dts__tool-btn.is-active {
-  color: #0b1728;
+  color: var(--color-palette-0b1728);
   background: rgba(255, 255, 255, 0.92);
   border-color: transparent;
   font-weight: 600;
@@ -1436,16 +1437,16 @@ defineExpose({ captureSnapshot, isReady, selectItem, control, previewScene, choo
 .dts__btn {
   padding: 7px 14px;
   border-radius: 10px;
-  border: 1px solid #cbd5e1;
-  background: #fff;
-  color: #334155;
+  border: 1px solid var(--color-palette-cbd5e1);
+  background: var(--color-palette-ffffff);
+  color: var(--color-palette-334155);
   font-size: 12px;
   cursor: pointer;
 }
 .dts__btn--primary {
-  border-color: #1677ff;
-  background: #1677ff;
-  color: #fff;
+  border-color: var(--color-palette-1677ff);
+  background: var(--color-palette-1677ff);
+  color: var(--color-palette-ffffff);
 }
 .dts__toast {
   position: absolute;
@@ -1455,7 +1456,7 @@ defineExpose({ captureSnapshot, isReady, selectItem, control, previewScene, choo
   padding: 8px 16px;
   border-radius: 999px;
   background: rgba(15, 23, 42, 0.88);
-  color: #fff;
+  color: var(--color-palette-ffffff);
   font-size: 12px;
   white-space: nowrap;
   z-index: 6;

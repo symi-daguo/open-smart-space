@@ -198,6 +198,10 @@ onMounted(async () => {
             </el-button>
           </template>
         </el-table-column>
+
+        <template #empty>
+          <TableEmptyState />
+        </template>
       </el-table>
 
       <el-pagination

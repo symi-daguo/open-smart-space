@@ -69,7 +69,7 @@ watch(
 
 .overdue-tip {
   font-size: 13px;
-  color: var(--text-secondary, #8a8a9e);
+  color: var(--text-secondary, var(--color-palette-8a8a9e));
   margin-bottom: 12px;
 }
 
@@ -78,7 +78,7 @@ watch(
   flex-direction: column;
   gap: 4px;
   padding: 10px 0;
-  border-bottom: 1px solid var(--border-subtle, #f0f0f5);
+  border-bottom: 1px solid var(--border-subtle, var(--color-palette-f0f0f5));
 }
 
 .overdue-main {
@@ -89,16 +89,16 @@ watch(
 
 .overdue-name {
   font-weight: 500;
-  color: var(--text-primary, #17407f);
+  color: var(--text-primary, var(--color-palette-17407f));
 }
 
 .overdue-owner {
   font-size: 12px;
-  color: var(--text-secondary, #8a8a9e);
+  color: var(--text-secondary, var(--color-palette-8a8a9e));
 }
 
 .overdue-time {
   font-size: 12px;
-  color: var(--text-secondary, #8a8a9e);
+  color: var(--text-secondary, var(--color-palette-8a8a9e));
 }
 </style>

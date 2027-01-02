@@ -28,7 +28,7 @@ const licenseUrl = getLicenseUrl()
     transition: color 0.2s ease;
 
     &:hover {
-      color: var(--el-color-primary, #2157ac);
+      color: var(--el-color-primary, var(--color-palette-2157ac));
     }
   }
 }

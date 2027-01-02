@@ -418,11 +418,11 @@ defineOptions({ name: 'DeviceCard' })
    没有直接引 HA 的前端包（那是 Web Components，需要整套 HA 运行时），
    但交互模式保持一致，用户从 HA 迁过来不用重新学。 */
 .dev-tile {
-  /* 跟随主题：原来写死 #fff，深色主题下设备卡片是一格格白块，
+  /* 跟随主题：原来写死 var(--color-palette-ffffff)，深色主题下设备卡片是一格格白块，
      和周围深色内容区拼在一起很突兀。--el-bg-color / --el-border-color-lighter
      都是 Element Plus 的主题变量，浅色深色自动切换。 */
-  background: var(--el-bg-color, #fff);
-  border: 1px solid var(--el-border-color-lighter, #e7e9ef);
+  background: var(--el-bg-color, var(--color-palette-ffffff));
+  border: 1px solid var(--el-border-color-lighter, var(--color-palette-e7e9ef));
   border-radius: 12px;
   padding: 12px 16px 8px;
   transition: box-shadow 0.18s, border-color 0.18s;
@@ -432,18 +432,18 @@ defineOptions({ name: 'DeviceCard' })
 }
 .dev-tile:hover {
   box-shadow: 0 2px 12px rgba(31, 41, 55, 0.08);
-  border-color: var(--el-border-color, #d6dae4);
+  border-color: var(--el-border-color, var(--color-palette-d6dae4));
 }
 .dev-tile.is-off .tile-icon {
-  background: var(--el-fill-color-light, #f2f3f7);
-  color: var(--el-text-color-placeholder, #9aa1b0);
+  background: var(--el-fill-color-light, var(--color-palette-f2f3f7));
+  color: var(--el-text-color-placeholder, var(--color-palette-9aa1b0));
 }
 .dev-tile.is-unavailable {
   opacity: 0.62;
 }
 .dev-tile.is-unavailable .tile-icon {
-  background: var(--el-fill-color-light, #f5f5f5);
-  color: var(--el-text-color-disabled, #c0c4cc);
+  background: var(--el-fill-color-light, var(--color-palette-f5f5f5));
+  color: var(--el-text-color-disabled, var(--color-palette-c0c4cc));
 }
 
 .tile-row {
@@ -458,7 +458,7 @@ defineOptions({ name: 'DeviceCard' })
   height: 38px;
   border-radius: 8px;
   background: var(--state-warning-bg);
-  color: #f0a020;
+  color: var(--color-palette-f0a020);
   display: flex;
   align-items: center;
   justify-content: center;
@@ -492,7 +492,7 @@ defineOptions({ name: 'DeviceCard' })
   color: var(--text-secondary);
 }
 .tile-meta.offline {
-  color: #e6a23c;
+  color: var(--color-palette-e6a23c);
 }
 
 /* 只读角标：和「离线」区分开，一个讲权限一个讲状态 */
@@ -576,7 +576,7 @@ defineOptions({ name: 'DeviceCard' })
   display: flex;
   align-items: center;
   justify-content: space-between;
-  border-top: 1px dashed #f0f1f5;
+  border-top: 1px dashed var(--color-palette-f0f1f5);
   padding-top: 4px;
 }
 .entity {

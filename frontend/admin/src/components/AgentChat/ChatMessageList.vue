@@ -222,7 +222,7 @@ const cancel = (msg: ChatMsg, act: AgentPendingVO) => emit('cancel', msg, act)
   }
 
   &__msg.is-user &__bubble {
-    color: #fff;
+    color: var(--color-palette-ffffff);
     background: var(--el-color-primary);
   }
 

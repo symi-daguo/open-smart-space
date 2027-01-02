@@ -79,7 +79,7 @@
               :height="imageH"
               :rx="Math.round(imageW * 0.055)"
               :ry="Math.round(imageW * 0.055)"
-              fill="#fff"
+              fill="var(--color-palette-ffffff)"
               filter="url(#edgeFadeBlur)"
             />
           </mask>
@@ -189,7 +189,7 @@
           y="0"
           :width="imageW"
           :height="imageH"
-          fill="#0d1018"
+          fill="var(--color-palette-0d1018)"
           :fill-opacity="floorplanDim"
           mask="url(#edgeFadeMask)"
           pointer-events="none"
@@ -286,7 +286,7 @@
             :y="d.y"
             :width="d.w"
             :height="d.h"
-            fill="#05060c"
+            fill="var(--color-palette-05060c)"
             fill-opacity="0.36"
             rx="8"
           />
@@ -426,6 +426,7 @@
 </template>
 
 <script setup lang="ts">
+import { PALETTE } from '@/styles/palette'
 
 /**
  * 房间级光效（未亮房间压暗 + 亮房间提亮）—— 默认关闭
@@ -581,7 +582,7 @@ const imageH = computed(() => Number(props.floorplan?.imageHeight) || 800)
  * 绘图可见范围：所有房间的外包围盒 + 4% 留边
  *
  * <p><b>为什么必须裁</b>：效果图（客户上传/生成的渲染图）四周自带一圈纯色留白，
- * 实测 #b6b7b7 中灰。那圈灰是**图片内容**，不是页面背景 ——
+ * 实测 palette-b6b7b7 中灰。那圈灰是**图片内容**，不是页面背景 ——
  * 只要它还在，无论画布怎么调色、边缘怎么羽化，客户看到的永远是「一块灰底方纸」。
  * 之前试过把画布调成同色、试过径向淡出、试过圆角羽化，都没真正去掉那一圈。
  *
@@ -917,15 +918,15 @@ const washedRooms = computed(() => {
  */
 const lightColorOf = (kelvin: number): string => {
   if (kelvin < 3000) {
-    return '#ffb066'
+    return PALETTE['ffb066']
   }
   if (kelvin < 3800) {
-    return '#ffcf9e'
+    return PALETTE['ffcf9e']
   }
   if (kelvin < 4500) {
-    return '#ffe8d0'
+    return PALETTE['ffe8d0']
   }
-  return '#e6f2ff'
+  return PALETTE['e6f2ff']
 }
 
 const roomGlows = computed(() => {
@@ -1136,7 +1137,7 @@ const vpointVars = computed(() => {
   const g = clampGlow(props.iconGlow)
   // 圆底：白 (255,255,255,0.96) → 深色玻璃 (20,23,33,0.92)
   const bg = `rgba(${Math.round(lerp(255, 20, g))}, ${Math.round(lerp(255, 23, g))}, ${Math.round(lerp(255, 33, g))}, ${lerp(0.96, 0.92, g).toFixed(3)})`
-  // 图标色：#4b5563 (75,85,99) → #f8fafc (248,250,252)
+  // 图标色：palette-4b5563 (75,85,99) → palette-f8fafc (248,250,252)
   const fg = `rgb(${Math.round(lerp(75, 248, g))}, ${Math.round(lerp(85, 250, g))}, ${Math.round(lerp(99, 252, g))})`
   // 外圈光：强度 0 → rgba(255,214,140,0.55)，基础投影常驻
   const ring = `0 0 0 ${lerp(0, 3, g).toFixed(2)}px rgba(255, 214, 140, ${lerp(0, 0.55, g).toFixed(3)}), 0 2px 8px rgb(28 27 46 / 12%)`
@@ -1154,7 +1155,7 @@ const vpointVars = computed(() => {
  * 舞台底色 + 点位视觉变量
  *
  * <p>底色由页面按主题传入（见 props.stageBg）：演示页的平面图 / 斜视 / 3D 三档
- * 必须同一个底色。之前斜视档被页面单独写死成 #0d1119，同主题下三档三种底色，
+ * 必须同一个底色。之前斜视档被页面单独写死成 palette-0d1119，同主题下三档三种底色，
  * 切一次视角就闪一下。
  */
 const viewportStyle = computed(() => ({
@@ -1276,14 +1277,14 @@ const wallHeightPx = (w: DesignerWall) => {
 
 const WALL_COLORS: Record<string, string> = {
   // 比设计器里的暖灰再亮一档：这里是「展示」，墙面要干净，靠明暗区分顶面/侧面
-  drywall: '#e6e8f0',
-  brick: '#d9b8a5',
-  concrete: '#dcdde6',
-  rc: '#cfd1dd',
-  glass: '#cfe0f2',
-  low_e: '#bfd8ef'
+  drywall: PALETTE['e6e8f0'],
+  brick: PALETTE['d9b8a5'],
+  concrete: PALETTE['dcdde6'],
+  rc: PALETTE['cfd1dd'],
+  glass: PALETTE['cfe0f2'],
+  low_e: PALETTE['bfd8ef']
 }
-const wallColor = (w: DesignerWall) => (w.color || '').trim() || WALL_COLORS[w.material || 'drywall'] || '#e6e0d5'
+const wallColor = (w: DesignerWall) => (w.color || '').trim() || WALL_COLORS[w.material || 'drywall'] || PALETTE['e6e0d5']
 const wallOpacity = (w: DesignerWall) => {
   const v = Number(w.opacity)
   return Number.isFinite(v) ? Math.min(1, Math.max(0.1, v)) : 1
@@ -1563,7 +1564,7 @@ defineExpose({ fit })
 
 <style lang="scss" scoped>
 /*
- * 深色主题下用比页面稍亮一档的深灰，而不是跟着 #0a0a0a。
+ * 深色主题下用比页面稍亮一档的深灰，而不是跟着 var(--color-palette-0a0a0a)。
  * 户型图本身是白底图片，压在纯黑上对比过强、看久了刺眼；
  * 稍亮一档像是「图纸放在深色桌面上」，图纸边界也自然。
  */
@@ -1631,33 +1632,33 @@ html.dark .house-svg {
 /*
  * 画布底色：跟户型图 PNG 的白底对齐
  *
- * 原来是 `var(--surface-card)` = #ebedf4（浅灰蓝），而客户上传的户型图基本都是白底 PNG，
+ * 原来是 `var(--surface-card)` = var(--color-palette-ebedf4)（浅灰蓝），而客户上传的户型图基本都是白底 PNG，
  * 于是画布区成了一块明显的「白纸放在灰桌上」。用户原话
  * 「总是有这样一个宽屏的背景框，不是完美融入到 web 底背景的」。
  *
- * 统一成 #fff 后，图纸白底和画布底色一致，视觉上只剩户型图本身。
+ * 统一成 var(--color-palette-ffffff) 后，图纸白底和画布底色一致，视觉上只剩户型图本身。
  * 深色主题由 html.dark 覆盖回深色。
  */
 .viewer-viewport {
-  background: #fff;
+  background: var(--color-palette-ffffff);
   /*
    * 没有底图时的「矢量渲染」配色（房间填充 / 描边 / 房名）。
    *
-   * 之前没有底图时房间填 #f8f9fc —— 和白画布几乎同色，画出来就是「几个白块」，
+   * 之前没有底图时房间填 var(--color-palette-f8f9fc) —— 和白画布几乎同色，画出来就是「几个白块」，
    * 客户认不出户型。现在给一个比底色略亮的纸面色 + 可见描边 + 房名，
    * 即使方案只有矢量数据，也能看出每间房在哪、叫什么。
    */
-  --vs-room-fill: #fff;
-  /* 描边要能被看见：对 #f4f6fb 约 2.4:1，房间轮廓才成形，而不是一片白块 */
-  --vs-room-stroke: #94a0b8;
-  --vs-room-name: #46506a;
+  --vs-room-fill: var(--color-palette-ffffff);
+  /* 描边要能被看见：对 var(--color-palette-f4f6fb) 约 2.4:1，房间轮廓才成形，而不是一片白块 */
+  --vs-room-stroke: var(--color-palette-94a0b8);
+  --vs-room-name: var(--color-palette-46506a);
 }
 
 /* 夜景主题：底色是深的，房间与房名整组反过来 */
 .viewer-viewport.is-dark {
-  --vs-room-fill: #232b3b;
-  --vs-room-stroke: #55617a;
-  --vs-room-name: #cbd4e4;
+  --vs-room-fill: var(--color-palette-232b3b);
+  --vs-room-stroke: var(--color-palette-55617a);
+  --vs-room-name: var(--color-palette-cbd4e4);
 }
 
 .viewer-viewport {
@@ -1680,7 +1681,7 @@ html.dark .house-svg {
   /*
    * 和页面同一个底色变量。
    *
-   * 之前这里是写死的白→浅灰渐变，而页面底色是 --surface-page（#ebedf4），
+   * 之前这里是写死的白→浅灰渐变，而页面底色是 --surface-page（var(--color-palette-ebedf4)），
    * 两者不是同一个颜色 —— 演示区在页面上像贴了一块不同的纸。
    * 统一走变量后，浅色主题自动同色，深色主题也跟着变。
    */
@@ -1716,15 +1717,15 @@ html.dark .house-svg {
 /*
  * 矢量渲染（没有底图）时给图纸一层「纸面色」。
  *
- * 没有底图时 SVG 内部是空的，房间块直接压在页面底色上 —— 白块和 #eef1f7 只差 1.03:1，
- * 看着像图没加载出来。给一张比底色略亮的纸，房间块（#fff）+ 描边 + 房名才有层次。
+ * 没有底图时 SVG 内部是空的，房间块直接压在页面底色上 —— 白块和 var(--color-palette-eef1f7) 只差 1.03:1，
+ * 看着像图没加载出来。给一张比底色略亮的纸，房间块（var(--color-palette-ffffff)）+ 描边 + 房名才有层次。
  */
 .house-svg.is-vector {
-  background: #f4f6fb;
+  background: var(--color-palette-f4f6fb);
 }
 
 .viewer-viewport.is-dark .house-svg.is-vector {
-  background: #1a2130;
+  background: var(--color-palette-1a2130);
 }
 
 /*
@@ -1800,7 +1801,7 @@ html.dark .house-svg {
   z-index: 1;
 
   display: flex;
-  color: var(--vpoint-fg, #4b5563);
+  color: var(--vpoint-fg, var(--color-palette-4b5563));
   filter: var(--vpoint-shadow, none);
 
   /* 图标跟随点位尺寸：22px 的圆里放 17px 图标会顶满边框 */
@@ -1845,12 +1846,12 @@ html.dark .vpoint-img {
 
 .vpoint.is-on .vpoint-ico {
   /* 开着的状态由上面的紫色外圈表达；图标色仍随 iconGlow 提亮，保证可读 */
-  color: var(--vpoint-fg, #4f46e5);
+  color: var(--vpoint-fg, var(--color-palette-4f46e5));
   filter: var(--vpoint-shadow, none);
 }
 
 .vpoint.is-active .vpoint-inner {
-  border-color: #1c1b2e;
+  border-color: var(--color-palette-1c1b2e);
   box-shadow: 0 0 0 4px rgb(28 27 46 / 14%);
 }
 
@@ -1872,9 +1873,9 @@ html.dark .vpoint-img {
   justify-content: center;
   width: 13px;
   height: 13px;
-  color: #fff;
-  background: #c3c6d4;
-  border: 1.5px solid #fff;
+  color: var(--color-palette-ffffff);
+  background: var(--color-palette-c3c6d4);
+  border: 1.5px solid var(--color-palette-ffffff);
   border-radius: 50%;
 }
 
@@ -1917,7 +1918,7 @@ html.dark .vpoint-img {
 
   .sub {
     font-size: 12px;
-    color: #4a5468;
+    color: var(--color-palette-4a5468);
   }
 }
 
@@ -1927,7 +1928,7 @@ html.dark .vpoint-img {
   }
 
   .sub {
-    color: #c2cbdb;
+    color: var(--color-palette-c2cbdb);
   }
 }
 
@@ -1959,7 +1960,7 @@ html.dark .vpoint-img {
  */
 
 /* 浅色：跟随页面底色；深色：比页面稍亮一档的深灰 ——
-   户型图是白底图片，压在 #0a0a0a 上对比过强、看久了刺眼，
+   户型图是白底图片，压在 var(--color-palette-0a0a0a) 上对比过强、看久了刺眼，
    稍亮一档像是「图纸放在深色桌面上」。 */
 /* 环境亮度：浅色直接用，深色再压一档（白图纸在暗色界面里要收一点） */
 .house-svg {

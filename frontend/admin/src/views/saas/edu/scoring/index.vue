@@ -535,6 +535,10 @@ onUnmounted(() => {
                 <el-button link type="danger" size="small" v-hasPermi="['saas:scoring:manage']" @click="removeSession(row)">删除</el-button>
               </template>
             </el-table-column>
+
+            <template #empty>
+              <TableEmptyState />
+            </template>
           </el-table>
           <el-empty v-if="!sessions.length" description="还没有场次，先「新增场次」" />
         </el-tab-pane>
@@ -575,6 +579,10 @@ onUnmounted(() => {
                 {{ row.baseN ? (row.finalScore / row.baseN / 5).toFixed(2) : '-' }}
               </template>
             </el-table-column>
+
+            <template #empty>
+              <TableEmptyState />
+            </template>
           </el-table>
           <el-empty v-if="!results.length" description="还没结算，点右上「结算出榜」" />
         </el-tab-pane>
@@ -652,6 +660,10 @@ onUnmounted(() => {
             </el-button>
           </template>
         </el-table-column>
+
+        <template #empty>
+          <TableEmptyState />
+        </template>
       </el-table>
       <el-empty v-if="!scoreList.length" description="这场还没有人打分" />
     </el-dialog>
@@ -717,7 +729,7 @@ onUnmounted(() => {
 .qr-img {
   width: 260px;
   height: 260px;
-  background: #fff;
+  background: var(--color-palette-ffffff);
   padding: 8px;
   border-radius: 6px;
 }

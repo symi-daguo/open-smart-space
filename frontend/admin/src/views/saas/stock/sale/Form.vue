@@ -151,6 +151,10 @@
           <el-button link type="danger" @click="removeRow($index)">删除</el-button>
         </template>
       </el-table-column>
+
+      <template #empty>
+        <TableEmptyState />
+      </template>
     </el-table>
 
     <div v-if="!readonly" class="mt-8px">
@@ -412,10 +416,10 @@ const submit = async () => {
   border-radius: 8px;
   background: var(--surface-subtle);
   font-size: 13px;
-  color: var(--text-regular, #4a4a5c);
+  color: var(--text-regular, var(--color-palette-4a4a5c));
 
   b {
-    color: var(--text-primary, #17407f);
+    color: var(--text-primary, var(--color-palette-17407f));
     font-variant-numeric: tabular-nums;
   }
 
@@ -431,7 +435,7 @@ const submit = async () => {
 
 .cell-sub {
   font-size: 12px;
-  color: var(--text-secondary, #8a8a9e);
+  color: var(--text-secondary, var(--color-palette-8a8a9e));
   margin-top: 4px;
 }
 

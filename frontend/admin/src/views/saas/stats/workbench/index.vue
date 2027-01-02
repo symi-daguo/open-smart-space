@@ -253,6 +253,7 @@
 </template>
 
 <script setup lang="ts">
+import { PALETTE } from '@/styles/palette'
 import { computed, onMounted, ref } from 'vue'
 import { useTitle } from '@/hooks/web/useTitle'
 import {
@@ -431,12 +432,12 @@ const trendSeries = computed(() => [
   {
     name: '营收',
     data: (data.value.trend || []).map((row) => Number(row.revenue ?? 0)),
-    color: '#2157ac'
+    color: PALETTE['2157ac']
   },
   {
     name: '回款',
     data: (data.value.trend || []).map((row) => Number(row.receipt ?? 0)),
-    color: '#67c23a'
+    color: PALETTE['67c23a']
   }
 ])
 
@@ -614,15 +615,15 @@ onMounted(() => {
     background-image:
       radial-gradient(
         ellipse 62% 42% at 8% -4%,
-        color-mix(in srgb, var(--brand-primary-base, #2157ac) 20%, transparent),
+        color-mix(in srgb, var(--brand-primary-base, var(--color-palette-2157ac)) 20%, transparent),
         transparent 72%
       ),
       radial-gradient(ellipse 52% 46% at 102% 102%, rgba(15, 169, 154, 0.13), transparent 72%),
       linear-gradient(rgba(138, 148, 195, 0.075) 1px, transparent 1px),
       linear-gradient(90deg, rgba(138, 148, 195, 0.075) 1px, transparent 1px);
     background-size: auto, auto, 48px 48px, 48px 48px;
-    mask-image: linear-gradient(180deg, #000 0%, #000 88%, transparent 100%);
-    -webkit-mask-image: linear-gradient(180deg, #000 0%, #000 88%, transparent 100%);
+    mask-image: linear-gradient(180deg, var(--color-palette-000000) 0%, var(--color-palette-000000) 88%, transparent 100%);
+    -webkit-mask-image: linear-gradient(180deg, var(--color-palette-000000) 0%, var(--color-palette-000000) 88%, transparent 100%);
   }
 
   > * {
@@ -660,7 +661,7 @@ onMounted(() => {
     padding-left: 12px;
     font-size: 14px;
     font-weight: 600;
-    color: var(--el-text-color-primary, #303133);
+    color: var(--el-text-color-primary, var(--color-palette-303133));
 
     &::before {
       content: '';
@@ -672,8 +673,8 @@ onMounted(() => {
       border-radius: 3px;
       background: linear-gradient(
         180deg,
-        var(--brand-primary-base, #2157ac),
-        var(--brand-accent, #0fa99a)
+        var(--brand-primary-base, var(--color-palette-2157ac)),
+        var(--brand-accent, var(--color-palette-0fa99a))
       );
     }
   }
@@ -682,7 +683,7 @@ onMounted(() => {
     margin-left: 8px;
     font-size: 12px;
     font-weight: 400;
-    color: var(--el-text-color-placeholder, #a8abb2);
+    color: var(--el-text-color-placeholder, var(--color-palette-a8abb2));
   }
 }
 
@@ -723,8 +724,8 @@ onMounted(() => {
 
 .kpi {
   padding: 12px 14px;
-  background: var(--el-bg-color, #fff);
-  border: 1px solid var(--el-border-color-lighter, #ebeef5);
+  background: var(--el-bg-color, var(--color-palette-ffffff));
+  border: 1px solid var(--el-border-color-lighter, var(--color-palette-ebeef5));
   border-radius: 8px;
   /*
    * 左侧 3px 语义竖条：项目里 plan/config、AftersaleDetail 的卡片都有，
@@ -754,7 +755,7 @@ onMounted(() => {
 
   &__label {
     font-size: 12px;
-    color: var(--el-text-color-secondary, #909399);
+    color: var(--el-text-color-secondary, var(--color-palette-909399));
   }
 
   &__value {
@@ -762,7 +763,7 @@ onMounted(() => {
     font-size: 24px;
     font-weight: 700;
     line-height: 1.15;
-    color: var(--el-text-color-primary, #303133);
+    color: var(--el-text-color-primary, var(--color-palette-303133));
     font-variant-numeric: tabular-nums;
   }
 
@@ -772,18 +773,18 @@ onMounted(() => {
     gap: 8px;
     margin-top: 6px;
     font-size: 11px;
-    color: var(--el-text-color-placeholder, #a8abb2);
+    color: var(--el-text-color-placeholder, var(--color-palette-a8abb2));
   }
 
   &__rate {
     font-variant-numeric: tabular-nums;
 
     &.is-up {
-      color: #67c23a;
+      color: var(--color-palette-67c23a);
     }
 
     &.is-down {
-      color: #f56c6c;
+      color: var(--color-palette-f56c6c);
     }
   }
 }
@@ -815,13 +816,13 @@ onMounted(() => {
   &__title {
     font-size: 14px;
     font-weight: 600;
-    color: var(--el-text-color-primary, #303133);
+    color: var(--el-text-color-primary, var(--color-palette-303133));
   }
 
   &__hint {
     flex: 1;
     font-size: 12px;
-    color: var(--el-text-color-placeholder, #a8abb2);
+    color: var(--el-text-color-placeholder, var(--color-palette-a8abb2));
   }
 }
 
@@ -842,16 +843,16 @@ onMounted(() => {
   min-height: 40px;
   padding: 8px 12px;
   font-size: 12px;
-  color: var(--el-text-color-primary, #303133);
+  color: var(--el-text-color-primary, var(--color-palette-303133));
   cursor: pointer;
-  background: var(--symi-surface-2, #faf7f1);
-  border: 1px solid var(--symi-border, #e6dfd3);
+  background: var(--symi-surface-2, var(--color-palette-faf7f1));
+  border: 1px solid var(--symi-border, var(--color-palette-e6dfd3));
   border-radius: 10px;
 
   &:hover,
   &:focus-visible {
-    border-color: var(--symi-brand, #2157ac);
-    outline: 2px solid color-mix(in srgb, var(--symi-brand, #2157ac) 35%, transparent);
+    border-color: var(--symi-brand, var(--color-palette-2157ac));
+    outline: 2px solid color-mix(in srgb, var(--symi-brand, var(--color-palette-2157ac)) 35%, transparent);
     outline-offset: 1px;
   }
 }
@@ -863,7 +864,7 @@ onMounted(() => {
 .wb-days__amount,
 .wb-categories__amount {
   font-size: 11px;
-  color: var(--symi-muted, #6b7280);
+  color: var(--symi-muted, var(--color-palette-6b7280));
   font-variant-numeric: tabular-nums;
 }
 
@@ -885,19 +886,19 @@ onMounted(() => {
     align-items: baseline;
     justify-content: space-between;
     padding: 10px 12px;
-    background: var(--symi-surface-2, #faf7f1);
+    background: var(--symi-surface-2, var(--color-palette-faf7f1));
     border-radius: 10px;
   }
 
   &__label {
     font-size: 13px;
-    color: var(--symi-muted, #6b7280);
+    color: var(--symi-muted, var(--color-palette-6b7280));
   }
 
   &__value {
     font-size: 15px;
     font-weight: 700;
-    color: var(--symi-ink, #1f2937);
+    color: var(--symi-ink, var(--color-palette-1f2937));
     font-variant-numeric: tabular-nums;
   }
 
@@ -905,7 +906,7 @@ onMounted(() => {
     margin: 4px 0 0;
     font-size: 12px;
     line-height: 1.6;
-    color: var(--symi-muted, #6b7280);
+    color: var(--symi-muted, var(--color-palette-6b7280));
   }
 }
 
@@ -913,7 +914,7 @@ onMounted(() => {
   margin-top: 4px;
   font-size: 13px;
   font-weight: 600;
-  color: var(--symi-ink, #1f2937);
+  color: var(--symi-ink, var(--color-palette-1f2937));
 }
 
 .drill__list {
@@ -931,9 +932,9 @@ onMounted(() => {
   justify-content: space-between;
   gap: 12px;
   padding: 8px 10px;
-  border: 1px solid var(--symi-border, #e6dfd3);
+  border: 1px solid var(--symi-border, var(--color-palette-e6dfd3));
   border-radius: 10px;
-  background: var(--symi-surface, #fffdf9);
+  background: var(--symi-surface, var(--color-palette-fffdf9));
 
   &__main {
     display: flex;
@@ -945,7 +946,7 @@ onMounted(() => {
   &__title {
     font-size: 13px;
     font-weight: 600;
-    color: var(--symi-ink, #1f2937);
+    color: var(--symi-ink, var(--color-palette-1f2937));
     overflow: hidden;
     text-overflow: ellipsis;
     white-space: nowrap;
@@ -953,7 +954,7 @@ onMounted(() => {
 
   &__sub {
     font-size: 12px;
-    color: var(--symi-muted, #6b7280);
+    color: var(--symi-muted, var(--color-palette-6b7280));
     overflow: hidden;
     text-overflow: ellipsis;
     white-space: nowrap;
@@ -963,14 +964,14 @@ onMounted(() => {
     flex-shrink: 0;
     font-size: 13px;
     font-weight: 700;
-    color: var(--symi-ink, #1f2937);
+    color: var(--symi-ink, var(--color-palette-1f2937));
     font-variant-numeric: tabular-nums;
   }
 }
 
 .drill__more {
   font-size: 12px;
-  color: var(--symi-muted, #6b7280);
+  color: var(--symi-muted, var(--color-palette-6b7280));
   text-align: center;
   padding: 4px 0;
 }

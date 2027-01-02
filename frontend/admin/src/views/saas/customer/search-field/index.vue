@@ -111,8 +111,10 @@
         </el-table-column>
 
         <template #empty>
+<TableEmptyState>
           <el-empty description="还没有配置筛选条件，点右上角「新增筛选条件」开始" />
-        </template>
+        </TableEmptyState>
+</template>
       </el-table>
     </ContentWrap>
 
@@ -207,17 +209,17 @@ onMounted(getList)
 
 .sub-hint {
   font-size: 12px;
-  color: var(--text-secondary, #8a8a9e);
+  color: var(--text-secondary, var(--color-palette-8a8a9e));
 }
 
 .cell-main {
   font-weight: 500;
-  color: var(--text-primary, #17407f);
+  color: var(--text-primary, var(--color-palette-17407f));
 }
 
 .cell-sub {
   font-size: 12px;
-  color: var(--text-secondary, #8a8a9e);
+  color: var(--text-secondary, var(--color-palette-8a8a9e));
   margin-top: 4px;
 }
 
@@ -226,6 +228,6 @@ onMounted(getList)
 }
 
 .muted {
-  color: var(--text-secondary, #8a8a9e);
+  color: var(--text-secondary, var(--color-palette-8a8a9e));
 }
 </style>

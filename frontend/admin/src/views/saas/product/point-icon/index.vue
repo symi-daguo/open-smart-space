@@ -93,7 +93,7 @@
                 -->
                 <Icon v-if="icon.iconKey" :icon="icon.iconKey" :size="30" />
                 <img v-else-if="previewUrl(icon)" :src="previewUrl(icon)" alt="" />
-                <el-icon v-else :size="24" color="#b1b3c0"><Picture /></el-icon>
+                <el-icon v-else :size="24" color="var(--color-palette-b1b3c0)"><Picture /></el-icon>
                 <span v-if="icon.enabled === false" class="disabled-flag">停用</span>
               </div>
               <div class="icon-name" :title="icon.name">{{ icon.name }}</div>
@@ -252,17 +252,17 @@ onMounted(getList)
 
 .left-hint {
   font-size: 13px;
-  color: var(--el-text-color-regular, #606266);
+  color: var(--el-text-color-regular, var(--color-palette-606266));
 
   b {
-    color: var(--el-text-color-primary, #303133);
+    color: var(--el-text-color-primary, var(--color-palette-303133));
   }
 }
 
 .sub-hint {
   margin-left: 12px;
   font-size: 12px;
-  color: var(--el-text-color-placeholder, #a8abb2);
+  color: var(--el-text-color-placeholder, var(--color-palette-a8abb2));
 }
 
 .icon-body {
@@ -284,7 +284,7 @@ onMounted(getList)
   margin-bottom: 12px;
   font-size: 13px;
   font-weight: 600;
-  color: var(--el-text-color-primary, #303133);
+  color: var(--el-text-color-primary, var(--color-palette-303133));
 }
 
 .type-count {
@@ -305,13 +305,13 @@ onMounted(getList)
 .icon-card {
   padding: 12px 12px 8px;
   text-align: center;
-  background: var(--el-bg-color, #fff);
-  border: 1px solid var(--el-border-color-lighter, #ebeef5);
+  background: var(--el-bg-color, var(--color-palette-ffffff));
+  border: 1px solid var(--el-border-color-lighter, var(--color-palette-ebeef5));
   border-radius: 8px;
   transition: border-color 0.12s ease;
 
   &:hover {
-    border-color: #c7d2fe;
+    border-color: var(--color-palette-c7d2fe);
   }
 }
 
@@ -337,15 +337,15 @@ onMounted(getList)
   padding: 0 8px;
   font-size: 10px;
   line-height: 16px;
-  color: #fff;
-  background: #c0c4cc;
+  color: var(--color-palette-ffffff);
+  background: var(--color-palette-c0c4cc);
   border-radius: 4px;
 }
 
 .icon-name {
   overflow: hidden;
   font-size: 13px;
-  color: var(--el-text-color-primary, #303133);
+  color: var(--el-text-color-primary, var(--color-palette-303133));
   white-space: nowrap;
   text-overflow: ellipsis;
 }
@@ -355,21 +355,21 @@ onMounted(getList)
   overflow: hidden;
   font-family: var(--el-font-family-mono, ui-monospace, monospace);
   font-size: 11px;
-  color: var(--el-text-color-placeholder, #a8abb2);
+  color: var(--el-text-color-placeholder, var(--color-palette-a8abb2));
   white-space: nowrap;
   text-overflow: ellipsis;
 }
 
 .icon-actions {
   margin-top: 8px;
-  border-top: 1px dashed var(--el-border-color-lighter, #ebeef5);
+  border-top: 1px dashed var(--el-border-color-lighter, var(--color-palette-ebeef5));
   padding-top: 4px;
 }
 
 .page-more {
   padding: 8px 0;
   font-size: 12px;
-  color: var(--el-text-color-secondary, #909399);
+  color: var(--el-text-color-secondary, var(--color-palette-909399));
   text-align: center;
 }
 </style>

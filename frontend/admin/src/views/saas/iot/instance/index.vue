@@ -141,6 +141,10 @@
             </el-button>
           </template>
         </el-table-column>
+
+        <template #empty>
+          <TableEmptyState />
+        </template>
       </el-table>
 
       <Pagination
@@ -437,10 +441,10 @@ onMounted(getList)
 
 .left-hint {
   font-size: 13px;
-  color: var(--text-secondary, #8a8a9e);
+  color: var(--text-secondary, var(--color-palette-8a8a9e));
 
   b {
-    color: var(--text-primary, #17407f);
+    color: var(--text-primary, var(--color-palette-17407f));
     font-variant-numeric: tabular-nums;
   }
 }
@@ -453,24 +457,24 @@ onMounted(getList)
 
 .cell-main {
   font-weight: 500;
-  color: var(--text-primary, #17407f);
+  color: var(--text-primary, var(--color-palette-17407f));
 }
 
 .cell-sub {
   font-size: 12px;
-  color: var(--text-secondary, #8a8a9e);
+  color: var(--text-secondary, var(--color-palette-8a8a9e));
   margin-top: 4px;
 }
 
 .form-hint {
   margin-left: 12px;
   font-size: 12px;
-  color: var(--text-secondary, #8a8a9e);
+  color: var(--text-secondary, var(--color-palette-8a8a9e));
 }
 
 .frp-result {
   margin-top: 8px;
-  border: 1px solid var(--el-border-color-lighter, #ebeef5);
+  border: 1px solid var(--el-border-color-lighter, var(--color-palette-ebeef5));
   border-radius: 8px;
   overflow: hidden;
 }
@@ -480,9 +484,9 @@ onMounted(getList)
   align-items: center;
   justify-content: space-between;
   padding: 8px 12px;
-  background: var(--el-fill-color-light, #f5f7fa);
+  background: var(--el-fill-color-light, var(--color-palette-f5f7fa));
   font-size: 12px;
-  color: var(--text-secondary, #8a8a9e);
+  color: var(--text-secondary, var(--color-palette-8a8a9e));
 }
 
 .frp-result__body {
@@ -494,12 +498,12 @@ onMounted(getList)
   font-size: 12px;
   line-height: 1.6;
   white-space: pre;
-  color: var(--text-primary, #17407f);
+  color: var(--text-primary, var(--color-palette-17407f));
 }
 
 .ha-stack-guide {
   font-size: 13px;
-  color: var(--text-primary, #17407f);
+  color: var(--text-primary, var(--color-palette-17407f));
   line-height: 1.8;
 
   ol {
@@ -510,7 +514,7 @@ onMounted(getList)
   code {
     font-family: Menlo, Consolas, monospace;
     font-size: 12px;
-    background: var(--el-fill-color-light, #f5f7fa);
+    background: var(--el-fill-color-light, var(--color-palette-f5f7fa));
     border-radius: 4px;
     padding: 1px 5px;
   }

@@ -25,8 +25,8 @@
           v-for="(tempPoint, index) in tempPoints"
           :key="index"
           :style="{
-            'background-color': '#1abd6c',
-            color: '#fff',
+            'background-color': $palette['1abd6c'],
+            color: $palette['ffffff'],
             'z-index': 9999,
             width: '20px',
             height: '20px',
@@ -58,6 +58,7 @@
   </div>
 </template>
 <script setup type="text/babel">
+import { PALETTE } from '@/styles/palette'
 /**
  * VerifyPoints
  * @description 点选
@@ -172,8 +173,8 @@ const canvasClick = (e) => {
       }
       reqCheck(data).then((res) => {
         if (res.repCode == '0000') {
-          barAreaColor.value = '#4cae4c'
-          barAreaBorderColor.value = '#5cb85c'
+          barAreaColor.value = PALETTE['4cae4c']
+          barAreaBorderColor.value = PALETTE['5cb85c']
           text.value = t('captcha.success')
           bindingClick.value = false
           if (mode.value == 'pop') {
@@ -185,8 +186,8 @@ const canvasClick = (e) => {
           proxy.$parent.$emit('success', { captchaVerification })
         } else {
           proxy.$parent.$emit('error', proxy)
-          barAreaColor.value = '#d9534f'
-          barAreaBorderColor.value = '#d9534f'
+          barAreaColor.value = PALETTE['d9534f']
+          barAreaBorderColor.value = PALETTE['d9534f']
           text.value = t('captcha.fail')
           setTimeout(() => {
             refresh()
@@ -212,8 +213,8 @@ const createPoint = function (pos) {
 }
 const refresh = async function () {
   tempPoints.splice(0, tempPoints.length)
-  barAreaColor.value = '#000'
-  barAreaBorderColor.value = '#ddd'
+  barAreaColor.value = PALETTE['000000']
+  barAreaBorderColor.value = PALETTE['dddddd']
   bindingClick.value = true
   fontPos.splice(0, fontPos.length)
   checkPosArr.splice(0, checkPosArr.length)

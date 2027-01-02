@@ -120,7 +120,7 @@ const brandMark = computed(() => (props.brand || '方').slice(0, 1))
   height: var(--dp-ord);
   font-size: var(--dp-fs-body);
   font-weight: 700;
-  color: #fff;
+  color: var(--color-palette-ffffff);
   background: var(--dp-accent);
   border-radius: var(--dp-radius-sm);
 }

@@ -149,7 +149,7 @@
         :cy="item.y"
         :r="pointR"
         :fill="palette.accent"
-        stroke="#FFFFFF"
+        stroke="var(--color-palette-ffffff)"
         stroke-width="1.5"
       />
     </svg>
@@ -160,6 +160,7 @@
 </template>
 
 <script setup lang="ts">
+import { PALETTE } from '@/styles/palette'
 import { computed } from 'vue'
 import { assetUrl } from '@/utils/assetUrl'
 import { computeBounds } from './floorplanBounds'
@@ -226,41 +227,41 @@ const formatArea = (v: any) => String(Number(Number(v).toFixed(1)))
 const PALETTES = {
   light: {
     dark: false,
-    wall: '#1F1F1F',
-    floorWood: '#E8B76B',
-    grainWood: '#D19A4F',
-    floorTile: '#F5EBC8',
-    grainTile: '#E7DAB2',
-    floorGrey: '#DCE3E5',
-    grainGrey: '#C5CFD2',
-    label: '#2E2E2E',
-    labelDim: '#6E6E6E',
-    labelHalo: '#FFFFFF',
-    furniture: '#FFFFFF',
-    furnitureSoft: '#EDE7DC',
-    furnitureDeep: '#7A5A3C',
-    wood: '#C89B6A',
-    plant: '#7FB069',
-    accent: '#2F6F4E'
+    wall: PALETTE['1f1f1f'],
+    floorWood: PALETTE['e8b76b'],
+    grainWood: PALETTE['d19a4f'],
+    floorTile: PALETTE['f5ebc8'],
+    grainTile: PALETTE['e7dab2'],
+    floorGrey: PALETTE['dce3e5'],
+    grainGrey: PALETTE['c5cfd2'],
+    label: PALETTE['2e2e2e'],
+    labelDim: PALETTE['6e6e6e'],
+    labelHalo: PALETTE['ffffff'],
+    furniture: PALETTE['ffffff'],
+    furnitureSoft: PALETTE['ede7dc'],
+    furnitureDeep: PALETTE['7a5a3c'],
+    wood: PALETTE['c89b6a'],
+    plant: PALETTE['7fb069'],
+    accent: PALETTE['2f6f4e']
   },
   dark: {
     dark: true,
-    wall: '#33333A',
-    floorWood: '#4A3A22',
-    grainWood: '#5C4829',
-    floorTile: '#3B3628',
-    grainTile: '#4A4433',
-    floorGrey: '#2C3236',
-    grainGrey: '#3A4247',
-    label: '#EFEADF',
-    labelDim: '#A39C90',
-    labelHalo: '#08090B',
-    furniture: '#5A5A62',
-    furnitureSoft: '#43434A',
-    furnitureDeep: '#8A6A48',
-    wood: '#8A6A48',
-    plant: '#4E7A46',
-    accent: '#7FB3FF'
+    wall: PALETTE['33333a'],
+    floorWood: PALETTE['4a3a22'],
+    grainWood: PALETTE['5c4829'],
+    floorTile: PALETTE['3b3628'],
+    grainTile: PALETTE['4a4433'],
+    floorGrey: PALETTE['2c3236'],
+    grainGrey: PALETTE['3a4247'],
+    label: PALETTE['efeadf'],
+    labelDim: PALETTE['a39c90'],
+    labelHalo: PALETTE['08090b'],
+    furniture: PALETTE['5a5a62'],
+    furnitureSoft: PALETTE['43434a'],
+    furnitureDeep: PALETTE['8a6a48'],
+    wood: PALETTE['8a6a48'],
+    plant: PALETTE['4e7a46'],
+    accent: PALETTE['7fb3ff']
   }
 }
 
@@ -325,11 +326,11 @@ const glowId = `pfr-glow-${uid}`
   width: 100%;
   height: 100%;
   overflow: hidden;
-  background: #ffffff;
+  background: var(--color-palette-ffffff);
   border-radius: 8px;
 
   &.is-dark {
-    background: #08090b;
+    background: var(--color-palette-08090b);
   }
 }
 

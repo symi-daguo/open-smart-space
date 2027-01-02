@@ -260,7 +260,7 @@ const eachCube = (callback: (x: number, y: number, cube: Cube) => void) => {
       display: flex;
       width: 16px;
       height: 16px;
-      background-color: #fff;
+      background-color: var(--color-palette-ffffff);
       border-radius: 50%;
       align-items: center;
       justify-content: center;

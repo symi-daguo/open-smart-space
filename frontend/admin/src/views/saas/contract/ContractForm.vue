@@ -322,7 +322,7 @@ defineExpose({ open })
   align-items: center;
   font-size: 14px;
   font-weight: 600;
-  color: var(--text-primary, #17407f);
+  color: var(--text-primary, var(--color-palette-17407f));
   margin: 4px 0 16px;
 
   .bar {
@@ -331,14 +331,14 @@ defineExpose({ open })
     height: 14px;
     margin-right: 8px;
     border-radius: 4px;
-    background: linear-gradient(180deg, #2157ac, #2e6bd6);
+    background: linear-gradient(180deg, var(--color-palette-2157ac), var(--color-palette-2e6bd6));
   }
 }
 
 .field-page {
   margin-left: 8px;
   font-size: 11px;
-  color: var(--text-placeholder, #a8a8b8);
+  color: var(--text-placeholder, var(--color-palette-a8a8b8));
   white-space: nowrap;
 }
 </style>

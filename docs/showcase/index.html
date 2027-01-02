@@ -9,7 +9,7 @@
 <meta property="og:title" content="Open Smart Space · 开放智能空间平台">
 <meta property="og:description" content="从客户接待、方案设计到施工交付与 3D 场景联动，一套可本地部署的开源系统。提供真实界面预览，先了解再部署。">
 <meta property="og:type" content="website">
-<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%232f5bea'/%3E%3Cg fill='%23fff'%3E%3Crect x='7' y='7' width='8' height='8' rx='1.6'/%3E%3Crect x='17' y='7' width='8' height='5' rx='1.6'/%3E%3Crect x='17' y='14' width='8' height='11' rx='1.6'/%3E%3Crect x='7' y='17' width='8' height='8' rx='1.6'/%3E%3C/g%3E%3C/svg%3E">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%232157ac'/%3E%3Cg fill='%23fff'%3E%3Crect x='7' y='7' width='8' height='8' rx='1.6'/%3E%3Crect x='17' y='7' width='8' height='5' rx='1.6'/%3E%3Crect x='17' y='14' width='8' height='11' rx='1.6'/%3E%3Crect x='7' y='17' width='8' height='8' rx='1.6'/%3E%3C/g%3E%3C/svg%3E">
 <style>
   :root{
     --dark:#070b16;
@@ -22,8 +22,8 @@
     --line-strong:#d3dbea;
     --bg:#f4f6fb;
     --card:#ffffff;
-    --blue:#2f5bea;
-    --blue-2:#5b8cff;
+    --blue:#2157ac;
+    --blue-2:#2f6bc4;
     --blue-soft:#eef3ff;
     --orange:#ff8a3d;
     --green:#18a058;
@@ -31,7 +31,7 @@
     --radius-sm:10px;
     --wrap:1180px;
     --touch-min:44px;
-    --focus-ring:#2f5bea;
+    --focus-ring:#2157ac;
     --focus-ring-on-dark:#9bc0ff;
     --duration-fast:.12s;
     --duration-base:.2s;
@@ -59,7 +59,7 @@
   .site-header.is-scrolled{background:rgba(7,11,22,.88);border-bottom-color:rgba(255,255,255,.08);-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px)}
   .header-inner{height:68px;display:flex;align-items:center;justify-content:space-between;gap:20px}
   .brand{display:inline-flex;align-items:center;gap:11px;color:#fff;flex:none}
-  .brand-mark{width:34px;height:34px;border-radius:10px;background:linear-gradient(145deg,#4b7bff,#2448c9);display:grid;place-items:center;color:#fff;box-shadow:0 6px 18px rgba(47,91,234,.38)}
+  .brand-mark{width:34px;height:34px;border-radius:10px;background:linear-gradient(145deg,#2f6bc4,#2157ac);display:grid;place-items:center;color:#fff;box-shadow:0 6px 18px rgba(33,87,172,.38)}
   .brand-mark svg{width:20px;height:20px}
   .brand-text{display:flex;flex-direction:column;line-height:1.2}
   .brand-text strong{font-size:15px;font-weight:700;letter-spacing:.01em}
@@ -75,8 +75,8 @@
   .btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;border-radius:12px;min-height:var(--touch-min);padding:12px 20px;font-size:14.5px;font-weight:600;line-height:1.2;border:1px solid transparent;cursor:pointer;transition:transform .2s,box-shadow .2s,background .2s,border-color .2s,color .2s;white-space:nowrap}
   .btn svg{width:16px;height:16px;flex:none}
   .btn:hover{transform:translateY(-2px)}
-  .btn-primary{background:linear-gradient(135deg,#4f7dff,#2f5bea);color:#fff;box-shadow:0 12px 32px rgba(47,91,234,.36)}
-  .btn-primary:hover{box-shadow:0 16px 40px rgba(47,91,234,.48)}
+  .btn-primary{background:linear-gradient(135deg,#2b63b8,#2157ac);color:#fff;box-shadow:0 12px 32px rgba(33,87,172,.36)}
+  .btn-primary:hover{box-shadow:0 16px 40px rgba(33,87,172,.48)}
   .btn-secondary{background:rgba(255,255,255,.06);border-color:rgba(255,255,255,.16);color:#eef3ff}
   .btn-secondary:hover{background:rgba(255,255,255,.1);border-color:rgba(255,255,255,.26)}
   .btn-ghost{border-color:rgba(255,255,255,.15);background:rgba(255,255,255,.04);color:#edf2ff;font-weight:500}
@@ -115,7 +115,7 @@
   .hero-open img{width:100%;height:auto;transition:transform .6s cubic-bezier(.2,.7,.2,1)}
   .hero-open:hover img{transform:scale(1.012)}
   .shot-hint{position:absolute;right:18px;bottom:18px;display:inline-flex;align-items:center;gap:7px;padding:8px 12px;border-radius:999px;background:rgba(7,12,24,.78);border:1px solid rgba(255,255,255,.18);color:#fff;font-size:12.5px;letter-spacing:.02em;-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px);transition:background .2s}
-  .hero-open:hover .shot-hint{background:rgba(47,91,234,.88)}
+  .hero-open:hover .shot-hint{background:rgba(33,87,172,.88)}
   .shot-hint svg{width:13px;height:13px}
   .hero-shot figcaption{margin-top:14px;text-align:center;font-size:12.5px;color:rgba(168,188,222,.72);letter-spacing:.02em}
   .hero-metrics{margin-top:58px;border-top:1px solid rgba(255,255,255,.09);display:grid;grid-template-columns:repeat(4,1fr);padding:30px 0 44px}
@@ -138,7 +138,7 @@
   .tour-tab{position:relative;display:flex;gap:13px;width:100%;text-align:left;padding:18px 16px 18px 18px;border:1px solid transparent;border-radius:14px;background:transparent;cursor:pointer;transition:background .2s,border-color .2s,box-shadow .2s}
   .tour-tab:hover{background:rgba(255,255,255,.66)}
   .tour-tab.is-active{background:#fff;border-color:#d9e3f5;box-shadow:0 10px 30px rgba(15,23,42,.07)}
-  .tour-tab.is-active::before{content:"";position:absolute;left:0;top:18px;bottom:18px;width:3px;border-radius:0 3px 3px 0;background:linear-gradient(180deg,#4f7dff,#2f5bea)}
+  .tour-tab.is-active::before{content:"";position:absolute;left:0;top:18px;bottom:18px;width:3px;border-radius:0 3px 3px 0;background:linear-gradient(180deg,#2f6bc4,#2157ac)}
   .tour-tab .idx{font-size:11.5px;font-weight:700;color:var(--blue);letter-spacing:.06em;padding-top:3px;font-variant-numeric:tabular-nums;flex:none}
   .tour-tab strong{display:block;font-size:16px;font-weight:700;letter-spacing:-.01em;line-height:1.4}
   .tour-tab small{display:block;margin-top:4px;font-size:12.8px;line-height:1.6;color:var(--muted)}
@@ -151,7 +151,7 @@
   .tour-stage[data-orient="portrait"] .stage-img{width:auto;max-width:min(100%,380px);max-height:540px;margin:0 auto;border-radius:18px;box-shadow:0 22px 54px rgba(0,0,0,.38)}
   .stage-count{position:absolute;left:22px;top:22px;padding:5px 10px;border-radius:999px;background:rgba(7,12,24,.7);border:1px solid rgba(255,255,255,.14);color:#e9efff;font-size:11.5px;letter-spacing:.04em;font-variant-numeric:tabular-nums;-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px)}
   .zoom-pill{position:absolute;right:22px;bottom:22px;display:inline-flex;align-items:center;gap:6px;padding:7px 11px;border-radius:999px;background:rgba(7,12,24,.74);border:1px solid rgba(255,255,255,.16);color:#fff;font-size:12px;letter-spacing:.02em;-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px);transition:background .2s}
-  .tour-stage:hover .zoom-pill{background:rgba(47,91,234,.9)}
+  .tour-stage:hover .zoom-pill{background:rgba(33,87,172,.9)}
   .zoom-pill svg{width:13px;height:13px}
   .panel-meta{display:flex;justify-content:space-between;align-items:flex-start;gap:22px;padding:18px 8px 6px}
   .panel-copy{min-width:0}
@@ -160,7 +160,7 @@
   .thumbs{display:flex;gap:8px;flex:none;align-items:center}
   .thumb{width:64px;height:44px;padding:0;border:2px solid transparent;border-radius:8px;background:#0a1020;overflow:hidden;cursor:pointer;opacity:.56;transition:opacity .2s,border-color .2s,transform .2s}
   .thumb:hover{opacity:.9;transform:translateY(-1px)}
-  .thumb.is-active{opacity:1;border-color:var(--blue);box-shadow:0 0 0 2px rgba(47,91,234,.16)}
+  .thumb.is-active{opacity:1;border-color:var(--blue);box-shadow:0 0 0 2px rgba(33,87,172,.16)}
   .thumb img{width:100%;height:100%;object-fit:cover;object-position:center}
   .thumb.thumb-portrait img{object-fit:contain;background:#eef2f8}
 
@@ -336,7 +336,7 @@
     <div class="hero-bg" aria-hidden="true"></div>
     <div class="wrap">
       <div class="hero-copy reveal">
-        <div class="eyebrow"><span class="dot" aria-hidden="true"></span>开源 · AGPL-3.0 · v1.2.6</div>
+        <div class="eyebrow"><span class="dot" aria-hidden="true"></span>开源 · AGPL-3.0 · v1.2.7</div>
         <h1>让智能空间项目<br><span class="grad">从方案到交付，关键环节可见</span></h1>
         <p class="hero-sub">Open Smart Space 把客户接待、方案设计、报价合同、项目施工、进销存、财务售后、设备 IoT 与 3D 数字孪生，收进同一套系统。</p>
         <p class="hero-note">支持先看界面预览，再本地部署。</p>
@@ -573,7 +573,7 @@
         <article class="feature reveal">
           <div class="feature-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="7" y="3" width="10" height="18" rx="2.4"/><path d="M11 18h2"/></svg></div>
           <h3>移动端与 H5</h3>
-          <p>390px 移动工作台、门店语音采集 H5、能力诊断 H5 与宣传落地页，现场采集与汇报同样顺手。</p>
+          <p>390px 移动工作台、44px 触控、FMS 筛选行账套切换、门店语音采集 H5、能力诊断 H5 与宣传落地页，现场采集与汇报同样顺手。</p>
         </article>
       </div>
     </div>
@@ -656,7 +656,7 @@ mvn -B -DskipTests -Dmaven.test.skip=true package
       </nav>
     </div>
     <div class="footer-base">
-      <span>© 2026 Open Smart Space contributors · AGPL-3.0 License · 页面截图均来自本地演示环境</span>
+      <span>© 2026 Open Smart Space contributors · AGPL-3.0 License · v1.2.7 · 页面截图均来自本地演示环境</span>
       <span>SYMI 亖米 · <a href="https://www.cnsymi.cn/" target="_blank" rel="noopener">官方网站</a> · <a href="https://beian.miit.gov.cn/" target="_blank" rel="noopener">苏ICP备2023018707号-5A</a></span>
     </div>
   </div>

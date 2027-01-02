@@ -213,6 +213,10 @@
               </div>
             </template>
           </el-table-column>
+
+          <template #empty>
+            <TableEmptyState />
+          </template>
         </el-table>
         <Pagination
           :total="total"

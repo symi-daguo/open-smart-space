@@ -96,6 +96,10 @@
             >
           </template>
         </el-table-column>
+
+        <template #empty>
+          <TableEmptyState />
+        </template>
       </el-table>
     </ContentWrap>
 
@@ -410,27 +414,27 @@ onMounted(() => {
 .kb-key {
   font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
   font-size: 12px;
-  color: var(--text-primary, #1f2937);
+  color: var(--text-primary, var(--color-palette-1f2937));
 }
 
 .kb-key.is-empty {
-  color: var(--text-secondary, #9ca3af);
+  color: var(--text-secondary, var(--color-palette-9ca3af));
 }
 
 .kb-muted {
-  color: var(--text-secondary, #8a8a9e);
+  color: var(--text-secondary, var(--color-palette-8a8a9e));
 }
 
 .kb-tip {
   margin-top: 4px;
   font-size: 12px;
   line-height: 1.5;
-  color: var(--text-secondary, #8a8a9e);
+  color: var(--text-secondary, var(--color-palette-8a8a9e));
 }
 
 /* 限制类提示（比如「暂不支持改回公共库」）要能和普通说明区分开 */
 .kb-tip.is-warn {
-  color: var(--warning-text, #b45309);
+  color: var(--warning-text, var(--color-palette-b45309));
 }
 
 /* 单选两个选项各占一行，副标题才排得开 */
@@ -450,21 +454,21 @@ onMounted(() => {
 .kb-builtin-card {
   width: 100%;
   padding: 12px 16px;
-  background: var(--surface-subtle, #f7f7fa);
-  border: 1px solid var(--border-base, #e7e7ef);
+  background: var(--surface-subtle, var(--color-palette-f7f7fa));
+  border: 1px solid var(--border-base, var(--color-palette-e7e7ef));
   border-radius: 8px;
 }
 
 .kb-builtin-title {
   font-size: 13px;
   font-weight: 600;
-  color: var(--text-primary, #17407f);
+  color: var(--text-primary, var(--color-palette-17407f));
 }
 
 .kb-builtin-desc {
   margin: 4px 0 10px;
   font-size: 12px;
   line-height: 1.6;
-  color: var(--text-secondary, #8a8a9e);
+  color: var(--text-secondary, var(--color-palette-8a8a9e));
 }
 </style>

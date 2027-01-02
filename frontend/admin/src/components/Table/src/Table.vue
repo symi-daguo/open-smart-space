@@ -5,7 +5,6 @@ import {
   ElTableColumn,
   ElPagination,
   ElImage,
-  ElEmpty,
   ElCard
 } from 'element-plus'
 import type { ComponentSize, ElTooltipProps, TableInstance } from 'element-plus'
@@ -25,6 +24,7 @@ import { getSlot } from '@/utils/tsxHelper'
 import TableActions from './components/TableActions.vue'
 import { Icon } from '@/components/Icon'
 import { DictTag } from '@/components/DictTag'
+import TableEmptyState from '@/components/TableEmptyState/index.vue'
 
 export default defineComponent({
   name: 'Table',
@@ -719,7 +719,7 @@ export default defineComponent({
                 })
               ) : (
                 <div class="flex flex-1 justify-center">
-                  <ElEmpty description="暂无数据" />
+                  <TableEmptyState />
                 </div>
               )}
             </div>

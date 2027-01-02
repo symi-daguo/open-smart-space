@@ -99,6 +99,10 @@
               </el-button>
             </template>
           </el-table-column>
+
+          <template #empty>
+            <TableEmptyState />
+          </template>
         </el-table>
         <div class="items-foot">
           <el-button size="small" plain @click="addItem">
@@ -285,7 +289,7 @@ const submit = async () => {
   flex-wrap: wrap;
   padding: 12px 16px;
   background: var(--surface-subtle);
-  border: 1px solid #eceafd;
+  border: 1px solid var(--color-palette-eceafd);
   border-radius: 8px;
 
   .head-item {
@@ -301,7 +305,7 @@ const submit = async () => {
 
   .lbl {
     font-size: 12px;
-    color: var(--text-secondary, #8a8a9e);
+    color: var(--text-secondary, var(--color-palette-8a8a9e));
     white-space: nowrap;
 
     &.required::before {
@@ -334,7 +338,7 @@ const submit = async () => {
 }
 
 .items {
-  border: 1px solid var(--border-base, #e8e8ef);
+  border: 1px solid var(--border-base, var(--color-palette-e8e8ef));
   border-radius: 8px;
 }
 
@@ -342,14 +346,14 @@ const submit = async () => {
   display: flex;
   justify-content: space-between;
   padding: 12px 16px;
-  border-bottom: 1px solid var(--border-light, #f2f2f7);
+  border-bottom: 1px solid var(--border-light, var(--color-palette-f2f2f7));
   font-size: 13px;
   font-weight: 600;
 
   .items-count {
     font-weight: 400;
     font-size: 12px;
-    color: var(--text-secondary, #8a8a9e);
+    color: var(--text-secondary, var(--color-palette-8a8a9e));
   }
 }
 
@@ -361,7 +365,7 @@ const submit = async () => {
 
   .sum {
     font-size: 13px;
-    color: var(--text-secondary, #8a8a9e);
+    color: var(--text-secondary, var(--color-palette-8a8a9e));
 
     b {
       margin-left: 8px;

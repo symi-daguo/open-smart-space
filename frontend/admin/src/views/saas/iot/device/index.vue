@@ -244,6 +244,10 @@
             </el-button>
           </template>
         </el-table-column>
+
+        <template #empty>
+          <TableEmptyState />
+        </template>
       </el-table>
 
       <Pagination
@@ -561,7 +565,7 @@ onMounted(async () => {
   align-items: center;
   gap: 24px;
   padding-bottom: 12px;
-  border-bottom: 1px solid var(--el-border-color-lighter, #ebeef5);
+  border-bottom: 1px solid var(--el-border-color-lighter, var(--color-palette-ebeef5));
   flex-wrap: wrap;
 }
 
@@ -572,7 +576,7 @@ onMounted(async () => {
 
   .stat-label {
     font-size: 13px;
-    color: var(--text-secondary, #8a8a9e);
+    color: var(--text-secondary, var(--color-palette-8a8a9e));
   }
 
   .stat-value {
@@ -592,7 +596,7 @@ onMounted(async () => {
   /* 「（模拟）」跟在数字后面，和数字同一个基线，不抢视觉重心 */
   .stat-sim {
     font-size: 12px;
-    color: var(--warning-text, #e6a23c);
+    color: var(--warning-text, var(--color-palette-e6a23c));
   }
 }
 
@@ -614,28 +618,28 @@ onMounted(async () => {
 
 .left-hint {
   font-size: 13px;
-  color: var(--text-secondary, #8a8a9e);
+  color: var(--text-secondary, var(--color-palette-8a8a9e));
 
   b {
-    color: var(--text-primary, #17407f);
+    color: var(--text-primary, var(--color-palette-17407f));
     font-variant-numeric: tabular-nums;
   }
 
   .sub-hint {
     margin-left: 8px;
     font-size: 12px;
-    color: #b0b0c0;
+    color: var(--color-palette-b0b0c0);
   }
 }
 
 .cell-main {
   font-weight: 500;
-  color: var(--text-primary, #17407f);
+  color: var(--text-primary, var(--color-palette-17407f));
 }
 
 .cell-sub {
   font-size: 12px;
-  color: var(--text-secondary, #8a8a9e);
+  color: var(--text-secondary, var(--color-palette-8a8a9e));
   margin-top: 4px;
 }
 

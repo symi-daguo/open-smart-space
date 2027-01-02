@@ -152,6 +152,10 @@
             </el-button>
           </template>
         </el-table-column>
+
+        <template #empty>
+          <TableEmptyState />
+        </template>
       </el-table>
 
       <Pagination
@@ -191,6 +195,10 @@
             <el-table-column label="延迟" width="80" align="center">
               <template #default="{ row }">{{ row.delayMs || 0 }}ms</template>
             </el-table-column>
+
+            <template #empty>
+              <TableEmptyState />
+            </template>
           </el-table>
           <div class="pv-json-title">实际发送的请求体</div>
           <pre class="json-view">{{ prettyPayload }}</pre>
@@ -287,6 +295,10 @@
                 <span class="err-text">{{ row.error || '—' }}</span>
               </template>
             </el-table-column>
+
+            <template #empty>
+              <TableEmptyState />
+            </template>
           </el-table>
         </div>
       </div>
@@ -574,30 +586,30 @@ onMounted(async () => {
 
 .stat-card {
   background: var(--surface-card);
-  border: 1px solid var(--border-base, #e8e8ef);
+  border: 1px solid var(--border-base, var(--color-palette-e8e8ef));
   border-radius: 8px;
   padding: 16px 16px;
 }
 
 .stat-label {
   font-size: 12px;
-  color: var(--text-secondary, #8a8a9e);
+  color: var(--text-secondary, var(--color-palette-8a8a9e));
 }
 
 .stat-value {
   font-size: 26px;
   font-weight: 600;
   line-height: 1.4;
-  color: var(--text-primary, #17407f);
+  color: var(--text-primary, var(--color-palette-17407f));
   font-variant-numeric: tabular-nums;
 }
 
 .stat-sub {
   font-size: 12px;
-  color: var(--text-secondary, #8a8a9e);
+  color: var(--text-secondary, var(--color-palette-8a8a9e));
 
   .ok {
-    color: #16a34a;
+    color: var(--color-palette-16a34a);
   }
 
   .bad {
@@ -614,12 +626,12 @@ onMounted(async () => {
 
 .cell-main {
   font-weight: 500;
-  color: var(--text-primary, #17407f);
+  color: var(--text-primary, var(--color-palette-17407f));
 }
 
 .cell-sub {
   font-size: 12px;
-  color: var(--text-secondary, #8a8a9e);
+  color: var(--text-secondary, var(--color-palette-8a8a9e));
   margin-top: 4px;
 }
 
@@ -639,19 +651,19 @@ onMounted(async () => {
 .pv-name {
   font-size: 15px;
   font-weight: 600;
-  color: var(--text-primary, #17407f);
+  color: var(--text-primary, var(--color-palette-17407f));
 }
 
 .pv-sub {
   font-size: 12px;
-  color: var(--text-secondary, #8a8a9e);
+  color: var(--text-secondary, var(--color-palette-8a8a9e));
 }
 
 .pv-error {
   font-size: 13px;
-  color: #b45309;
+  color: var(--color-palette-b45309);
   background: var(--state-warning-bg);
-  border: 1px solid #fde68a;
+  border: 1px solid var(--color-palette-fde68a);
   border-radius: 8px;
   padding: 12px 12px;
 }
@@ -659,15 +671,15 @@ onMounted(async () => {
 .pv-json-title {
   font-size: 12px;
   font-weight: 600;
-  color: var(--text-secondary, #8a8a9e);
+  color: var(--text-secondary, var(--color-palette-8a8a9e));
   margin-top: 4px;
 }
 
 .json-view {
   max-height: 260px;
   overflow: auto;
-  background: #0f172a;
-  color: #e2e8f0;
+  background: var(--color-palette-0f172a);
+  color: var(--color-palette-e2e8f0);
   border-radius: 8px;
   padding: 12px 16px;
   font-size: 12px;
@@ -681,7 +693,7 @@ onMounted(async () => {
 }
 
 .result-box {
-  border: 1px solid var(--border-base, #e8e8ef);
+  border: 1px solid var(--border-base, var(--color-palette-e8e8ef));
   border-radius: 8px;
   padding: 12px 16px;
 }
@@ -698,7 +710,7 @@ onMounted(async () => {
   line-height: 1.7;
   color: var(--danger-text);
   background: var(--state-danger-bg);
-  border: 1px solid #fecaca;
+  border: 1px solid var(--color-palette-fecaca);
   border-radius: 8px;
   padding: 8px 12px;
 }

@@ -44,6 +44,10 @@
                 <el-button link type="danger" @click="handleDelete(row)">删除</el-button>
               </template>
             </el-table-column>
+
+            <template #empty>
+              <TableEmptyState />
+            </template>
           </el-table>
         </el-tab-pane>
         <el-tab-pane label="经营地图" name="map">
@@ -53,6 +57,10 @@
             <el-table-column prop="projectCount" label="项目数" width="130" />
             <el-table-column prop="campaignCount" label="获客活动数" width="140" />
             <el-table-column prop="campaignLeadCount" label="累计线索数" width="140" />
+
+            <template #empty>
+              <TableEmptyState />
+            </template>
           </el-table>
         </el-tab-pane>
       </el-tabs>

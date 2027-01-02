@@ -65,6 +65,10 @@
             <el-button link type="danger" @click="removeFormula(scope.$index)">删除</el-button>
           </template>
         </el-table-column>
+
+        <template #empty>
+          <TableEmptyState />
+        </template>
       </el-table>
 
       <el-alert

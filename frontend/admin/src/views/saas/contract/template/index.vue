@@ -118,6 +118,10 @@
             </el-button>
           </template>
         </el-table-column>
+
+        <template #empty>
+          <TableEmptyState />
+        </template>
       </el-table>
 
       <Pagination
@@ -235,20 +239,20 @@ onMounted(getList)
 <style lang="scss" scoped>
 .cell-main {
   font-weight: 500;
-  color: var(--text-primary, #17407f);
+  color: var(--text-primary, var(--color-palette-17407f));
 }
 
 .cell-sub {
   margin-top: 4px;
   font-size: 12px;
-  color: var(--text-secondary, #8a8a9e);
+  color: var(--text-secondary, var(--color-palette-8a8a9e));
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
 }
 
 .warn-text {
-  color: #d97706;
+  color: var(--color-palette-d97706);
 }
 
 .demo-tag {

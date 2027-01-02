@@ -387,7 +387,7 @@ export default {
     exception: {
       backLogin: '返回登录',
       backHome: '返回首页',
-      subTitle403: '抱歉，您无权访问此页面。',
+      subTitle403: '抱歉，您暂无权限访问此页面。请联系管理员开通对应菜单或数据权限，或检查访问地址是否正确。',
       subTitle404: '抱歉，您访问的页面不存在。',
       subTitle500: '抱歉，服务器报告错误。',
       noDataTitle: '当前页无数据',

@@ -152,8 +152,8 @@ export default {
   position: relative;
   top: 50%;
   left: 50%;
-  background-color: #fff;
-  border: 1px solid #e4e7eb;
+  background-color: var(--color-palette-ffffff);
+  border: 1px solid var(--color-palette-e4e7eb);
   border-radius: 5px;
   transform: translate(-50%, -50%);
   box-shadow: 0 0 10px rgb(0 0 0 / 30%);
@@ -165,9 +165,9 @@ export default {
   padding: 0 15px;
   font-size: 16px;
   line-height: 40px;
-  color: #45494c;
+  color: var(--color-palette-45494c);
   text-align: left;
-  border-bottom: 1px solid #e4e7eb;
+  border-bottom: 1px solid var(--color-palette-e4e7eb);
   box-sizing: border-box;
 }
 
@@ -206,18 +206,18 @@ export default {
   width: 100%;
   height: 30px;
   line-height: 30px;
-  color: #fff;
+  color: var(--color-palette-ffffff);
   text-indent: 10px;
 }
 
 .suc-bg {
   background-color: rgb(92 184 92 / 50%);
-  filter: progid:DXImageTransform.Microsoft.gradient(startcolorstr=#7f5CB85C, endcolorstr=#7f5CB85C);
+  filter: progid:DXImageTransform.Microsoft.gradient(startcolorstr=var(--color-palette-7f5cb85c), endcolorstr=var(--color-palette-7f5cb85c));
 }
 
 .err-bg {
   background-color: rgb(217 83 79 / 50%);
-  filter: progid:DXImageTransform.Microsoft.gradient(startcolorstr=#7fD9534F, endcolorstr=#7fD9534F);
+  filter: progid:DXImageTransform.Microsoft.gradient(startcolorstr=var(--color-palette-7fd9534f), endcolorstr=var(--color-palette-7fd9534f));
 }
 
 .tips-enter,
@@ -238,7 +238,7 @@ export default {
   font-size: 20px;
   text-align: center;
   cursor: pointer;
-  border: 1px solid #ddd;
+  border: 1px solid var(--color-palette-dddddd);
 }
 
 .cerify-code-panel {
@@ -268,7 +268,7 @@ export default {
 }
 
 .verify-change-code {
-  color: #337ab7;
+  color: var(--color-palette-337ab7);
   cursor: pointer;
 }
 
@@ -276,8 +276,8 @@ export default {
   width: 200px;
   height: 30px;
   margin-top: 10px;
-  color: #fff;
-  background-color: #337ab7;
+  color: var(--color-palette-ffffff);
+  background-color: var(--color-palette-337ab7);
   border: none;
   border-radius: 8px;
 }
@@ -286,8 +286,8 @@ export default {
 .verify-bar-area {
   position: relative;
   text-align: center;
-  background: #fff;
-  border: 1px solid #ddd;
+  background: var(--color-palette-ffffff);
+  border: 1px solid var(--color-palette-dddddd);
   border-radius: 8px;
   box-sizing: content-box;
 }
@@ -297,15 +297,15 @@ export default {
   top: 0;
   left: 0;
   cursor: pointer;
-  background: #fff;
+  background: var(--color-palette-ffffff);
   border-radius: 8px;
-  box-shadow: 0 0 2px #888;
+  box-shadow: 0 0 2px var(--color-palette-888888);
   box-sizing: content-box;
 }
 
 .verify-bar-area .verify-move-block:hover {
-  color: #fff;
-  background-color: #337ab7;
+  color: var(--color-palette-ffffff);
+  background-color: var(--color-palette-337ab7);
 }
 
 .verify-bar-area .verify-left-bar {
@@ -313,8 +313,8 @@ export default {
   top: -1px;
   left: -1px;
   cursor: pointer;
-  background: #f0fff0;
-  border: 1px solid #ddd;
+  background: var(--color-palette-f0fff0);
+  border: 1px solid var(--color-palette-dddddd);
   border-radius: 8px;
   box-sizing: content-box;
 }
@@ -322,8 +322,8 @@ export default {
 .verify-img-panel {
   position: relative;
   margin: 0;
-  border-top: 1px solid #ddd;
-  border-bottom: 1px solid #ddd;
+  border-top: 1px solid var(--color-palette-dddddd);
+  border-bottom: 1px solid var(--color-palette-dddddd);
   border-radius: 3px;
   box-sizing: content-box;
 }
@@ -342,14 +342,14 @@ export default {
 
 .verify-img-panel .icon-refresh {
   font-size: 20px;
-  color: #fff;
+  color: var(--color-palette-ffffff);
 }
 
 .verify-img-panel .verify-gap {
   position: relative;
   z-index: 2;
-  background-color: #fff;
-  border: 1px solid #fff;
+  background-color: var(--color-palette-ffffff);
+  border: 1px solid var(--color-palette-ffffff);
 }
 
 .verify-bar-area .verify-move-block .verify-sub-block {
@@ -357,7 +357,7 @@ export default {
   z-index: 3;
   text-align: center;
 
-  /* border: 1px solid #fff; */
+  /* border: 1px solid var(--color-palette-ffffff); */
 }
 
 .verify-bar-area .verify-move-block .verify-icon {

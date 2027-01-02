@@ -10,6 +10,10 @@
       <el-table-column align="right" label="借方" prop="debitAmount" min-width="130" />
       <el-table-column align="right" label="贷方" prop="creditAmount" min-width="130" />
       <el-table-column align="right" label="差额" prop="differenceAmount" min-width="130" />
+
+      <template #empty>
+        <TableEmptyState />
+      </template>
     </el-table>
     <template #footer>
       <el-button type="primary" @click="dialogVisible = false">我知道了</el-button>

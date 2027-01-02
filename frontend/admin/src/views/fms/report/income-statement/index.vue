@@ -59,6 +59,10 @@
       <el-table-column label="本期金额" min-width="180" align="right">
         <template #default="scope">{{ formatMoney(scope.row.currentAmount) }}</template>
       </el-table-column>
+
+      <template #empty>
+        <TableEmptyState />
+      </template>
     </el-table>
   </ContentWrap>
 

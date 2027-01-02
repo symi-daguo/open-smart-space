@@ -117,6 +117,10 @@
                 </el-button>
               </template>
             </el-table-column>
+
+            <template #empty>
+              <TableEmptyState />
+            </template>
           </el-table>
 
           <Pagination
@@ -204,6 +208,10 @@
                 <div v-if="row.notifyError" class="cell-sub">{{ row.notifyError }}</div>
               </template>
             </el-table-column>
+
+            <template #empty>
+              <TableEmptyState />
+            </template>
           </el-table>
 
           <Pagination

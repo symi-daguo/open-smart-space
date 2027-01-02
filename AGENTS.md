@@ -80,7 +80,7 @@
 - **最小权限**：仅授权需要的工具；`tools/list` 返回的清单是当前可用工具的依据，工具权限 = Key 授权 ∩ 板块开启；
 - **隐私与脱敏**：不输出 API Key、HA 令牌、内网地址、服务器路径、堆栈、客户手机号与图纸；
 - **单位与坐标**：3D 空间包默认 Y 向上、单位米（`coordinate_system = three.js-y-up`）；平面设计稿坐标为原图像素；
-- **版本**：本文件对应 v1.2.6（在 v1.2.5 伙伴需求通用化补齐基础上，新增根目录 `DESIGN.md` 设计契约与 `frontend/admin/src/styles/tokens.css` 语义 Token 单一来源，修复后台首屏 / 异常页无障碍与展示页 244 张表口径，新增 `scripts/check-ui-design.py` 设计契约门禁；无新表、无新迁移、无新增依赖，MCP 工具 61 个、全库 244 张表）。
+- **版本**：本文件对应 v1.2.7（在 v1.2.6 `DESIGN.md` 与 `tokens.css` 设计契约基础上，完成审查遗留 5 项：`.vue` 裸 hex 清零与 401 项 palette 同源、`/fms` ≤1024px 筛选行账套选择器与 44px 顶栏、≥2560 内容 2080px 居中、展示页强调色统一 `#2157ac`、`TableEmptyState` / `NetworkStatusBar` / `RouteErrorBoundary` / `uiFeedback` 五态全覆盖并输出 156 路由矩阵；无新表、无新迁移、无新增依赖，MCP 工具 61 个、全库 244 张表）。
 
 ## 5. 开源边界与定制 3D 空间服务
 
@@ -91,7 +91,7 @@
 
 ## 6. 参考文档
 
-- [`DESIGN.md`](DESIGN.md)：唯一 Web 界面设计契约（Token 单一来源 `frontend/admin/src/styles/tokens.css`、组件状态、响应式断点、五态、WCAG 2.2 AA、验收与例外）；任何前端页面 / 样式改动前先读，改动后跑 `python3 scripts/check-ui-design.py`
+- [`DESIGN.md`](DESIGN.md)：唯一 Web 界面设计契约（Token 单一来源 `frontend/admin/src/styles/tokens.css` + 历史颜色 `palette.ts`、组件状态、响应式断点、五态、WCAG 2.2 AA、验收与例外）；任何前端页面 / 样式改动前先读，改动后跑 `python3 scripts/check-ui-design.py`
 - [`docs/3d-space-package.md`](docs/3d-space-package.md)：包结构、`shell` 扩展 schema、导入校验、`handoff` 字段与定制说明
 - [`docs/agent-mcp.md`](docs/agent-mcp.md)：MCP 协议、鉴权、工具目录（61 个）、错误码、客户端配置
 - [`docs/deployment.md`](docs/deployment.md)、[`docs/modules.md`](docs/modules.md)：部署与板块边界
@@ -100,7 +100,7 @@
 
 ## 7. 管理后台体验与数据权限（v1.1.2 基线）
 
-- **设计契约（v1.2.6）**：UI 以根目录 `DESIGN.md` 为唯一契约，语义 token 只从 `frontend/admin/src/styles/tokens.css` 引用；禁止新增裸 hex / px 魔法数字（3D 画布、配色器、品牌预览等渲染值例外，见 `DESIGN.md §16`）；设计契约门禁 `scripts/check-ui-design.py` 已接入 CI。
+- **设计契约（v1.2.7）**：UI 以根目录 [`DESIGN.md`](DESIGN.md) v1.1 为唯一契约；语义 token 只从 `frontend/admin/src/styles/tokens.css` 引用，`.vue` 禁止任何裸 hex（历史颜色统一走 `--color-palette-<key>` / `PALETTE['<key>']`，`palette.ts` 与 `tokens.css` 同源并由门禁校验）；`/fms` ≤1024px 账套选择器在页面筛选行渲染（`variant="filter"`）、顶栏操作项 44×44；1920 及以下内容 fluid 全宽、≥2560 最大 2080px 居中；表格空插槽统一 `<TableEmptyState>`，全局 `NetworkStatusBar` + `RouteErrorBoundary` + `uiFeedback` 承载错误 / 无权限 / 离线 / 超时并保留已加载内容；`scripts/check-ui-design.py` 已扩展覆盖 palette 同源、零裸 hex、全部 `el-table` 五态、FMS 响应式、2080 最大宽、五态矩阵与展示页主色；五态路由矩阵见 [`docs/ui-audit/v1.2.7-five-state-matrix.md`](docs/ui-audit/v1.2.7-five-state-matrix.md)。
 - **v1.1.2 数据范围加固**：空部门（`dept_id IS NULL`）非超管一律拒绝（`assertSameDept(null)` 抛业务错误，搜索空部门仅超管可见）；`resolveScopeDeptId` 未挂部门非超管固定收束 `0L`；SELF 按归属人列收窄、无归属人列安全空集；未挂部门账号查询收束 `dept 0`、写入拒绝、工作台顶层 `StatsWorkbenchRespVO.warning` 提示且不下发全租户计数；部门树 `/tree`、`/overview`、`/get`、`/users`、`/descendant-ids` 按 `visibleDeptIds()` 手动裁剪并绕开框架部门规则二次过滤；成员负荷 / 任务明细按项目部门 + 成员部门双重收束。逐域矩阵与残余低风险见 [`docs/data-scope-audit.md`](docs/data-scope-audit.md)，空部门回填脚本 `scripts/backfill-empty-dept.sql`。
 - **四组导航**：主导航按「经营增长 / 履约交付 / 资产与知识 / 组织与系统」分组，无可见菜单的组自动隐藏；组折叠状态存 `localStorage`，侧栏整体折叠状态持久化（移动端抽屉不写缓存）。
 - **全局搜索 `⌘/Ctrl+K`**：顶栏入口与快捷键打开命令面板，页面结果来自当前账号可见路由，实体结果调用只读 `GET /admin-api/saas/search/global?keyword=&limit=`；按权限码（`saas:customer:query` / `saas:project:query` / `saas:product:query`）与部门数据范围过滤，手机号脱敏，ID 一律字符串；无权限类型不查询不返回。任务搜索经归属项目过滤；客户 / 项目名称只回填当前账号可见部门的数据。

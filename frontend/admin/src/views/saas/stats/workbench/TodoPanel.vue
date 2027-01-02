@@ -148,12 +148,12 @@ const go = (item: TodoItem) => {
   &__title {
     font-size: 14px;
     font-weight: 600;
-    color: var(--el-text-color-primary, #303133);
+    color: var(--el-text-color-primary, var(--color-palette-303133));
   }
 
   &__hint {
     font-size: 12px;
-    color: var(--el-text-color-placeholder, #a8abb2);
+    color: var(--el-text-color-placeholder, var(--color-palette-a8abb2));
   }
 }
 
@@ -173,18 +173,18 @@ const go = (item: TodoItem) => {
   font: inherit;
   text-align: left;
   cursor: pointer;
-  background: var(--el-bg-color, #fff);
-  border: 1px solid var(--el-border-color-lighter, #ebeef5);
+  background: var(--el-bg-color, var(--color-palette-ffffff));
+  border: 1px solid var(--el-border-color-lighter, var(--color-palette-ebeef5));
   border-radius: 8px;
   transition: all 0.12s ease;
 
   &:hover {
     background: var(--state-info-bg);
-    border-color: #c7d2fe;
+    border-color: var(--color-palette-c7d2fe);
   }
 
   &:focus-visible {
-    outline: 2px solid color-mix(in srgb, var(--symi-brand, #2157ac) 35%, transparent);
+    outline: 2px solid color-mix(in srgb, var(--symi-brand, var(--color-palette-2157ac)) 35%, transparent);
     outline-offset: 1px;
   }
 
@@ -194,14 +194,14 @@ const go = (item: TodoItem) => {
 
   &__name {
     font-size: 13px;
-    color: var(--el-text-color-primary, #303133);
+    color: var(--el-text-color-primary, var(--color-palette-303133));
   }
 
   &__hint {
     flex: 1;
     overflow: hidden;
     font-size: 11px;
-    color: var(--el-text-color-placeholder, #a8abb2);
+    color: var(--el-text-color-placeholder, var(--color-palette-a8abb2));
     white-space: nowrap;
     text-overflow: ellipsis;
   }
@@ -209,27 +209,27 @@ const go = (item: TodoItem) => {
   &__value {
     font-size: 18px;
     font-weight: 700;
-    color: #e6a23c;
+    color: var(--color-palette-e6a23c);
     font-variant-numeric: tabular-nums;
   }
 
   &__arrow {
-    color: #c0c4cc;
+    color: var(--color-palette-c0c4cc);
   }
 
   /* 0 是「没事可做」，用灰色；0 还标成橙色会让人以为有 0 件事在等他 */
   &.is-empty &__value {
-    color: var(--el-text-color-placeholder, #a8abb2);
+    color: var(--el-text-color-placeholder, var(--color-palette-a8abb2));
   }
 
   &.is-unknown &__value {
-    color: var(--el-text-color-placeholder, #a8abb2);
+    color: var(--el-text-color-placeholder, var(--color-palette-a8abb2));
   }
 }
 
 .todo-note {
   padding-top: 8px;
   font-size: 11px;
-  color: var(--el-text-color-placeholder, #a8abb2);
+  color: var(--el-text-color-placeholder, var(--color-palette-a8abb2));
 }
 </style>

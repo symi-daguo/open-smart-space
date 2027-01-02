@@ -45,6 +45,10 @@
           </el-button>
         </template>
       </el-table-column>
+
+      <template #empty>
+        <TableEmptyState />
+      </template>
     </el-table>
   </div>
 </template>
@@ -82,7 +86,7 @@ const advance = async (issueId: string | number, status: number) => {
   align-items: center;
   font-size: 13px;
   font-weight: 500;
-  color: var(--text-primary, #17407f);
+  color: var(--text-primary, var(--color-palette-17407f));
   margin-bottom: 12px;
 }
 </style>

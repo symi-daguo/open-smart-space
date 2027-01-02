@@ -106,6 +106,10 @@
             </el-button>
           </template>
         </el-table-column>
+
+        <template #empty>
+          <TableEmptyState />
+        </template>
       </el-table>
 
       <Pagination
@@ -190,6 +194,10 @@
             </el-button>
           </template>
         </el-table-column>
+
+        <template #empty>
+          <TableEmptyState />
+        </template>
       </el-table>
     </ContentWrap>
 
@@ -486,12 +494,12 @@ onMounted(refreshAll)
 .stat-card {
   padding: 16px 16px;
   border-radius: 8px;
-  background: var(--el-bg-color, #fff);
-  border: 1px solid var(--el-border-color-lighter, #ebeef5);
+  background: var(--el-bg-color, var(--color-palette-ffffff));
+  border: 1px solid var(--el-border-color-lighter, var(--color-palette-ebeef5));
 
   &__label {
     font-size: 13px;
-    color: var(--text-secondary, #8a8a9e);
+    color: var(--text-secondary, var(--color-palette-8a8a9e));
   }
 
   &__value {
@@ -499,7 +507,7 @@ onMounted(refreshAll)
     font-size: 26px;
     font-weight: 600;
     line-height: 1.2;
-    color: var(--text-primary, #17407f);
+    color: var(--text-primary, var(--color-palette-17407f));
     font-variant-numeric: tabular-nums;
   }
 
@@ -510,15 +518,15 @@ onMounted(refreshAll)
   }
 
   &--ok &__value {
-    color: var(--el-color-success, #67c23a);
+    color: var(--el-color-success, var(--color-palette-67c23a));
   }
 
   &--bad &__value {
-    color: var(--el-color-danger, #f56c6c);
+    color: var(--el-color-danger, var(--color-palette-f56c6c));
   }
 
   &--warn &__value {
-    color: var(--el-color-warning, #e6a23c);
+    color: var(--el-color-warning, var(--color-palette-e6a23c));
   }
 }
 
@@ -531,10 +539,10 @@ onMounted(refreshAll)
 
 .left-hint {
   font-size: 13px;
-  color: var(--text-secondary, #8a8a9e);
+  color: var(--text-secondary, var(--color-palette-8a8a9e));
 
   b {
-    color: var(--text-primary, #17407f);
+    color: var(--text-primary, var(--color-palette-17407f));
     font-variant-numeric: tabular-nums;
   }
 }
@@ -547,12 +555,12 @@ onMounted(refreshAll)
 
 .cell-main {
   font-weight: 500;
-  color: var(--text-primary, #17407f);
+  color: var(--text-primary, var(--color-palette-17407f));
 }
 
 .cell-sub {
   font-size: 12px;
-  color: var(--text-secondary, #8a8a9e);
+  color: var(--text-secondary, var(--color-palette-8a8a9e));
   margin-top: 4px;
 }
 
@@ -564,7 +572,7 @@ onMounted(refreshAll)
   float: right;
   margin-left: 12px;
   font-size: 12px;
-  color: var(--text-secondary, #8a8a9e);
+  color: var(--text-secondary, var(--color-palette-8a8a9e));
 }
 
 .usage-row {
@@ -576,23 +584,23 @@ onMounted(refreshAll)
 
 .usage-name {
   font-weight: 500;
-  color: var(--text-primary, #17407f);
+  color: var(--text-primary, var(--color-palette-17407f));
 }
 
 .usage-meta {
   margin-top: 8px;
   font-size: 13px;
-  color: var(--text-secondary, #8a8a9e);
+  color: var(--text-secondary, var(--color-palette-8a8a9e));
 
   b {
-    color: var(--text-primary, #17407f);
+    color: var(--text-primary, var(--color-palette-17407f));
   }
 }
 
 .used-title {
   margin: 16px 0 8px;
   font-size: 13px;
-  color: var(--text-secondary, #8a8a9e);
+  color: var(--text-secondary, var(--color-palette-8a8a9e));
 }
 
 .used-tags {

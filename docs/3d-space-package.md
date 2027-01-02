@@ -1,6 +1,6 @@
 # 3D 空间包（Home Package 1.0）与 Agent 接管闭环
 
-> 版本：随 v1.2.6 维护 · 面向「客户提供图纸 → 项目方加工成 3D 空间包 → 客户导入 → 客户自己的 Agent 接管」的交付方式。
+> 版本：随 v1.2.7 维护 · 面向「客户提供图纸 → 项目方加工成 3D 空间包 → 客户导入 → 客户自己的 Agent 接管」的交付方式。
 > 本文档同时面向人类实施人员与外部 Agent；外部 Agent 在 MCP 中可先调用 `workspace.guide` 获取精简版流程。
 > 仓库自带最小可导入样例生成脚本：`python3 scripts/space-package/gen_minimal_package.py`（无需外部模型即可生成合法 ZIP，便于联调与学习字段契约）。
 

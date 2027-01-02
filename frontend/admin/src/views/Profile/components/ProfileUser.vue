@@ -108,8 +108,8 @@ onMounted(async () => {
   padding: 11px 0;
   margin-bottom: -1px;
   font-size: 13px;
-  border-top: 1px solid #e7eaec;
-  border-bottom: 1px solid #e7eaec;
+  border-top: 1px solid var(--color-palette-e7eaec);
+  border-bottom: 1px solid var(--color-palette-e7eaec);
 }
 
 .pull-right {

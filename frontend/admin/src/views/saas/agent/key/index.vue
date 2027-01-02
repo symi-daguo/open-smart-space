@@ -172,8 +172,10 @@
           </template>
         </el-table-column>
         <template #empty>
+<TableEmptyState>
           <el-empty description="还没有 API Key，点右上角「生成 Key」开始接入 Agent" />
-        </template>
+        </TableEmptyState>
+</template>
       </el-table>
 
       <Pagination
@@ -313,6 +315,10 @@
                 <el-switch v-model="row.needConfirm" />
               </template>
             </el-table-column>
+
+            <template #empty>
+              <TableEmptyState />
+            </template>
           </el-table>
           <div class="row-actions">
             <el-button
@@ -694,7 +700,7 @@ onMounted(async () => {
   margin-top: 4px;
   font-size: 12px;
   line-height: 1.5;
-  color: var(--text-secondary, #8a8a9e);
+  color: var(--text-secondary, var(--color-palette-8a8a9e));
 }
 
 .mcp-card {
@@ -747,22 +753,22 @@ onMounted(async () => {
 
 .sub-hint {
   font-size: 12px;
-  color: var(--text-secondary, #8a8a9e);
+  color: var(--text-secondary, var(--color-palette-8a8a9e));
 }
 
 .cell-main {
   font-weight: 500;
-  color: var(--text-primary, #17407f);
+  color: var(--text-primary, var(--color-palette-17407f));
 }
 
 .cell-sub {
   font-size: 12px;
-  color: var(--text-secondary, #8a8a9e);
+  color: var(--text-secondary, var(--color-palette-8a8a9e));
   margin-top: 4px;
 }
 
 .muted {
-  color: var(--text-secondary, #8a8a9e);
+  color: var(--text-secondary, var(--color-palette-8a8a9e));
 }
 
 .tabular-nums {
@@ -789,7 +795,7 @@ onMounted(async () => {
   gap: 12px;
   margin: 16px 0 8px;
   padding: 12px;
-  background: var(--el-fill-color-light, #f5f7fa);
+  background: var(--el-fill-color-light, var(--color-palette-f5f7fa));
   border-radius: 8px;
 }
 
@@ -804,7 +810,7 @@ onMounted(async () => {
   display: flex;
   gap: 24px;
   font-size: 12px;
-  color: var(--text-secondary, #8a8a9e);
+  color: var(--text-secondary, var(--color-palette-8a8a9e));
 }
 
 .settings-body {
@@ -828,10 +834,10 @@ onMounted(async () => {
 .form-hint {
   margin-left: 8px;
   font-size: 12px;
-  color: var(--text-secondary, #8a8a9e);
+  color: var(--text-secondary, var(--color-palette-8a8a9e));
 }
 
-/* el-alert 的 warning 说明文字在亮色下是浅橙（#e6a23c），白底对比度仅 1.87。
+/* el-alert 的 warning 说明文字在亮色下是浅橙（var(--color-palette-e6a23c)），白底对比度仅 1.87。
    标题保留 warning 图标与底色（语义不丢），说明文字加深到常规色。
    用 .el-alert 前缀提升特异性，否则会被 el-alert 自身的内联变量盖掉。 */
 :deep(.el-alert .el-alert__description) {

@@ -134,7 +134,7 @@ const submit = async () => {
   margin-top: 4px;
   font-size: 12px;
   line-height: 1.5;
-  color: var(--text-secondary, #8a8a9e);
+  color: var(--text-secondary, var(--color-palette-8a8a9e));
 }
 
 .opt-hint {

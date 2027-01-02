@@ -133,6 +133,10 @@
               :formatter="dateFormatter"
               width="180"
             />
+
+            <template #empty>
+              <TableEmptyState />
+            </template>
           </el-table>
           <Pagination
             :total="total"

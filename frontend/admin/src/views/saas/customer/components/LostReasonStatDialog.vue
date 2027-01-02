@@ -77,14 +77,14 @@ watch(
 
 .stat-total {
   font-size: 13px;
-  color: var(--text-secondary, #8a8a9e);
+  color: var(--text-secondary, var(--color-palette-8a8a9e));
   margin-bottom: 16px;
 }
 
 .total-num {
   font-size: 18px;
   font-weight: 600;
-  color: var(--text-primary, #17407f);
+  color: var(--text-primary, var(--color-palette-17407f));
 }
 
 .stat-row {
@@ -100,24 +100,24 @@ watch(
 }
 
 .stat-label {
-  color: var(--text-primary, #17407f);
+  color: var(--text-primary, var(--color-palette-17407f));
 }
 
 .stat-count {
-  color: var(--text-secondary, #8a8a9e);
+  color: var(--text-secondary, var(--color-palette-8a8a9e));
   font-variant-numeric: tabular-nums;
 }
 
 .stat-bar {
   height: 8px;
   border-radius: 4px;
-  background: var(--surface-subtle, #f2f3f8);
+  background: var(--surface-subtle, var(--color-palette-f2f3f8));
   overflow: hidden;
 }
 
 .stat-bar-inner {
   height: 100%;
   border-radius: 4px;
-  background: linear-gradient(90deg, #2157ac, #2e6bd6);
+  background: linear-gradient(90deg, var(--color-palette-2157ac), var(--color-palette-2e6bd6));
 }
 </style>

@@ -53,8 +53,8 @@ const caps = computed(() => {
   flex-wrap: wrap;
   gap: 12px;
   padding: 10px 14px;
-  background: var(--surface-page, #f5f6fa);
-  border: 1px solid var(--border-light, #ebeef5);
+  background: var(--surface-page, var(--color-palette-f5f6fa));
+  border: 1px solid var(--border-light, var(--color-palette-ebeef5));
   border-radius: 8px;
 }
 
@@ -63,29 +63,29 @@ const caps = computed(() => {
   align-items: center;
   gap: 6px;
   font-size: 13px;
-  color: var(--text-regular, #333);
+  color: var(--text-regular, var(--color-palette-333333));
 }
 
 .cap-dot {
   width: 8px;
   height: 8px;
   border-radius: 50%;
-  background: var(--text-secondary, #909399);
+  background: var(--text-secondary, var(--color-palette-909399));
 
   &.is-available {
-    background: var(--el-color-success, #67c23a);
+    background: var(--el-color-success, var(--color-palette-67c23a));
   }
 
   &.is-unavailable {
-    background: var(--el-color-danger, #f56c6c);
+    background: var(--el-color-danger, var(--color-palette-f56c6c));
   }
 
   &.is-not_configured {
-    background: var(--text-secondary, #909399);
+    background: var(--text-secondary, var(--color-palette-909399));
   }
 }
 
 .cap-label {
-  color: var(--text-secondary, #909399);
+  color: var(--text-secondary, var(--color-palette-909399));
 }
 </style>

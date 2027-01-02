@@ -502,7 +502,7 @@ const handleStage = async (action: 'start' | 'finish' | 'settle') => {
 .form-hint {
   margin-top: 4px;
   font-size: 12px;
-  color: var(--text-secondary, #8a8a9e);
+  color: var(--text-secondary, var(--color-palette-8a8a9e));
 }
 .num {
   font-variant-numeric: tabular-nums;
@@ -513,7 +513,7 @@ const handleStage = async (action: 'start' | 'finish' | 'settle') => {
   padding: 12px 16px;
   border-radius: 8px;
   background: var(--surface-subtle);
-  border: 1px dashed #d8d6f5;
+  border: 1px dashed var(--color-palette-d8d6f5);
 }
 
 .box-title {
@@ -521,7 +521,7 @@ const handleStage = async (action: 'start' | 'finish' | 'settle') => {
   align-items: center;
   font-size: 13px;
   font-weight: 500;
-  color: var(--text-primary, #17407f);
+  color: var(--text-primary, var(--color-palette-17407f));
   margin-bottom: 12px;
 }
 
@@ -536,7 +536,7 @@ const handleStage = async (action: 'start' | 'finish' | 'settle') => {
   align-items: center;
   margin-top: 16px;
   font-size: 12px;
-  color: #d97706;
+  color: var(--color-palette-d97706);
 }
 
 :deep(.el-dialog__body) {

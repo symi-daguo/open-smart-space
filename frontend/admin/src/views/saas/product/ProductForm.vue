@@ -725,7 +725,7 @@ const submitForm = async () => {
   align-items: center;
   font-size: 14px;
   font-weight: 600;
-  color: var(--text-primary, #17407f);
+  color: var(--text-primary, var(--color-palette-17407f));
   margin: 8px 0 16px;
 
   .bar {
@@ -734,14 +734,14 @@ const submitForm = async () => {
     height: 14px;
     margin-right: 8px;
     border-radius: 4px;
-    background: linear-gradient(180deg, #2157ac, #2e6bd6);
+    background: linear-gradient(180deg, var(--color-palette-2157ac), var(--color-palette-2e6bd6));
   }
 
   .title-hint {
     margin-left: 12px;
     font-size: 12px;
     font-weight: 400;
-    color: var(--text-secondary, #8a8a9e);
+    color: var(--text-secondary, var(--color-palette-8a8a9e));
   }
 }
 
@@ -751,7 +751,7 @@ const submitForm = async () => {
   margin-top: 4px;
   font-size: 12px;
   line-height: 1.5;
-  color: var(--text-secondary, #8a8a9e);
+  color: var(--text-secondary, var(--color-palette-8a8a9e));
 }
 
 /* 毛利实时提示条 */.price-preview {
@@ -761,14 +761,14 @@ const submitForm = async () => {
   margin: -4px 0 20px 104px;
   padding: 12px 16px;
   background: var(--surface-subtle);
-  border: 1px dashed #d8d6f5;
+  border: 1px dashed var(--color-palette-d8d6f5);
   border-radius: 8px;
   font-size: 13px;
-  color: var(--text-regular, #4a4a5c);
+  color: var(--text-regular, var(--color-palette-4a4a5c));
 
   b {
     font-variant-numeric: tabular-nums;
-    color: var(--text-primary, #17407f);
+    color: var(--text-primary, var(--color-palette-17407f));
   }
 
   .warn {
@@ -792,19 +792,19 @@ const submitForm = async () => {
   column-gap: 12px;
   align-items: center;
   padding: 12px 16px;
-  border: 1px solid var(--border-light, #f2f2f7);
+  border: 1px solid var(--border-light, var(--color-palette-f2f2f7));
   border-radius: 8px;
 
   .sw-label {
     font-size: 13px;
     font-weight: 500;
-    color: var(--text-primary, #17407f);
+    color: var(--text-primary, var(--color-palette-17407f));
   }
 
   .sw-desc {
     grid-column: 2;
     font-size: 11px;
-    color: var(--text-secondary, #8a8a9e);
+    color: var(--text-secondary, var(--color-palette-8a8a9e));
     line-height: 1.4;
   }
 }
@@ -839,13 +839,13 @@ const submitForm = async () => {
   text-align: right;
   font-variant-numeric: tabular-nums;
   font-weight: 600;
-  color: var(--text-primary, #17407f);
+  color: var(--text-primary, var(--color-palette-17407f));
 }
 .bundle-total {
   text-align: right;
   font-size: 13px;
-  color: var(--text-regular, #4a4a5c);
-  b { font-size: 15px; color: var(--text-primary, #17407f); }
+  color: var(--text-regular, var(--color-palette-4a4a5c));
+  b { font-size: 15px; color: var(--text-primary, var(--color-palette-17407f)); }
 }
 .ml-12px { margin-left: 12px; }
 </style>

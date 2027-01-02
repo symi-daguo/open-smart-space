@@ -311,7 +311,7 @@ const handleUnbind = async () => {
 .selected-title {
   font-size: 15px;
   font-weight: 600;
-  color: var(--text-primary, #17407f);
+  color: var(--text-primary, var(--color-palette-17407f));
 }
 
 .selected-meta {
@@ -329,16 +329,16 @@ const handleUnbind = async () => {
 .meta-key {
   width: 64px;
   flex-shrink: 0;
-  color: var(--text-secondary, #8a8a9e);
+  color: var(--text-secondary, var(--color-palette-8a8a9e));
 }
 
 .meta-val {
-  color: var(--text-primary, #17407f);
+  color: var(--text-primary, var(--color-palette-17407f));
   word-break: break-all;
 }
 
 .panel-section {
-  border-top: 1px solid var(--el-border-color-lighter, #ebeef5);
+  border-top: 1px solid var(--el-border-color-lighter, var(--color-palette-ebeef5));
   padding-top: 10px;
 }
 
@@ -346,7 +346,7 @@ const handleUnbind = async () => {
   font-size: 13px;
   font-weight: 600;
   margin-bottom: 8px;
-  color: var(--text-primary, #17407f);
+  color: var(--text-primary, var(--color-palette-17407f));
 }
 
 .transform-form {
@@ -360,7 +360,7 @@ const handleUnbind = async () => {
 
 .bind-hint {
   font-size: 12px;
-  color: var(--text-secondary, #8a8a9e);
+  color: var(--text-secondary, var(--color-palette-8a8a9e));
   line-height: 1.6;
   margin-bottom: 8px;
 }
@@ -382,14 +382,14 @@ const handleUnbind = async () => {
 }
 
 .candidate {
-  border: 1px solid var(--el-border-color-lighter, #ebeef5);
+  border: 1px solid var(--el-border-color-lighter, var(--color-palette-ebeef5));
   border-radius: 8px;
   padding: 8px 10px;
   cursor: pointer;
   transition: border-color 0.16s ease, background 0.16s ease;
 
   &.active {
-    border-color: var(--el-color-primary, #1d6ce0);
+    border-color: var(--el-color-primary, var(--color-palette-1d6ce0));
     background: rgba(29, 108, 224, 0.06);
   }
 }
@@ -403,12 +403,12 @@ const handleUnbind = async () => {
 .candidate-name {
   font-size: 13px;
   font-weight: 500;
-  color: var(--text-primary, #17407f);
+  color: var(--text-primary, var(--color-palette-17407f));
 }
 
 .candidate-sub {
   font-size: 12px;
-  color: var(--text-secondary, #8a8a9e);
+  color: var(--text-secondary, var(--color-palette-8a8a9e));
   margin-top: 3px;
 }
 
@@ -421,7 +421,7 @@ const handleUnbind = async () => {
 
 .gap {
   font-size: 11px;
-  color: #b8860b;
+  color: var(--color-palette-b8860b);
   background: rgba(245, 166, 35, 0.12);
   border-radius: 4px;
   padding: 1px 6px;

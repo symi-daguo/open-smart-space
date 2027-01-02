@@ -57,6 +57,10 @@
           <span v-else-if="row.daysToExpire != null" class="cell-sub">{{ row.daysToExpire }} 天后到期</span>
         </template>
       </el-table-column>
+
+      <template #empty>
+        <TableEmptyState />
+      </template>
     </el-table>
 
     <template #footer>
@@ -131,6 +135,6 @@ const submit = async () => {
 <style lang="scss" scoped>
 .cell-sub {
   font-size: 12px;
-  color: var(--text-secondary, #8a8a9e);
+  color: var(--text-secondary, var(--color-palette-8a8a9e));
 }
 </style>

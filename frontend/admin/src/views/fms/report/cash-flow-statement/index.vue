@@ -205,6 +205,10 @@
           <span v-else>{{ formatMoney(scope.row.currentAmount) }}</span>
         </template>
       </el-table-column>
+
+      <template #empty>
+        <TableEmptyState />
+      </template>
     </el-table>
     <div
       v-if="adjustmentMode"

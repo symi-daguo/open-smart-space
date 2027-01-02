@@ -338,7 +338,7 @@ const onConfirmed = () => {
 <style lang="scss" scoped>
 .cell-sub {
   font-size: 12px;
-  color: var(--text-secondary, #8a8a9e);
+  color: var(--text-secondary, var(--color-palette-8a8a9e));
   margin-left: 4px;
 }
 
@@ -351,7 +351,7 @@ const onConfirmed = () => {
 
 .photo-label {
   font-size: 12px;
-  color: var(--text-secondary, #8a8a9e);
+  color: var(--text-secondary, var(--color-palette-8a8a9e));
   margin-bottom: 8px;
 }
 
@@ -360,7 +360,7 @@ const onConfirmed = () => {
   height: 84px;
   border-radius: 8px;
   margin-right: 8px;
-  border: 1px solid var(--border-base, #f0f1f6);
+  border: 1px solid var(--border-base, var(--color-palette-f0f1f6));
 }
 
 :deep(.el-dialog__body) {

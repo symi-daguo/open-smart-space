@@ -23,6 +23,7 @@
 </template>
 
 <script lang="ts" setup>
+import { PALETTE } from '@/styles/palette'
 import { OperateLogVO } from '@/api/system/operatelog'
 import { formatDate } from '@/utils/formatTime'
 import { DICT_TYPE, getDictLabel, getDictObj } from '@/utils/dict'
@@ -43,15 +44,15 @@ const getUserTypeColor = (type: number) => {
   const dict = getDictObj(DICT_TYPE.USER_TYPE, type)
   switch (dict?.colorType) {
     case 'success':
-      return '#67C23A'
+      return PALETTE['67c23a']
     case 'info':
-      return '#909399'
+      return PALETTE['909399']
     case 'warning':
-      return '#E6A23C'
+      return PALETTE['e6a23c']
     case 'danger':
-      return '#F56C6C'
+      return PALETTE['f56c6c']
   }
-  return '#409EFF'
+  return PALETTE['409eff']
 }
 </script>
 
@@ -76,13 +77,13 @@ const getUserTypeColor = (type: number) => {
     align-items: center;
     min-height: 30px;
     padding: 10px;
-    background-color: #fff;
+    background-color: var(--color-palette-ffffff);
 
     &::before {
       position: absolute;
       top: 10px;
       left: 13px; /* 将伪元素水平居中 */
-      border-color: transparent #fff transparent transparent; /* 尖角颜色，左侧朝向 */
+      border-color: transparent var(--color-palette-ffffff) transparent transparent; /* 尖角颜色，左侧朝向 */
       border-style: solid;
       border-width: 8px; /* 调整尖角大小 */
       content: ''; /* 必须设置 content 属性 */
@@ -97,7 +98,7 @@ const getUserTypeColor = (type: number) => {
   width: 20px;
   height: 20px;
   font-size: 10px;
-  color: #fff;
+  color: var(--color-palette-ffffff);
   border-radius: 50%;
   justify-content: center;
   align-items: center;

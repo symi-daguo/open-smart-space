@@ -91,6 +91,10 @@
             <el-button link type="danger" @click="handleDelete(row)" v-hasPermi="['saas:customer:delete']">删除</el-button>
           </template>
         </el-table-column>
+
+        <template #empty>
+          <TableEmptyState />
+        </template>
       </el-table>
       <Pagination
         :total="total"
@@ -1085,12 +1089,12 @@ onMounted(() => {
   font-weight: 600;
   line-height: 1.2;
 }
-.stat-card.blue .stat-value { color: #2563eb; }
-.stat-card.gray .stat-value { color: #64748b; }
-.stat-card.cyan .stat-value { color: #0891b2; }
-.stat-card.amber .stat-value { color: #d97706; }
-.stat-card.green .stat-value { color: #16a34a; }
-.stat-card.red .stat-value { color: #dc2626; }
+.stat-card.blue .stat-value { color: var(--color-palette-2563eb); }
+.stat-card.gray .stat-value { color: var(--color-palette-64748b); }
+.stat-card.cyan .stat-value { color: var(--color-palette-0891b2); }
+.stat-card.amber .stat-value { color: var(--color-palette-d97706); }
+.stat-card.green .stat-value { color: var(--color-palette-16a34a); }
+.stat-card.red .stat-value { color: var(--color-palette-dc2626); }
 .sub-text {
   font-size: 12px;
   color: var(--el-text-color-secondary);
@@ -1138,7 +1142,7 @@ onMounted(() => {
   font-weight: 500;
 }
 .journey-amount {
-  color: #d97706;
+  color: var(--color-palette-d97706);
   font-weight: 600;
 }
 .flex-1 {

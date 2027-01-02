@@ -141,16 +141,18 @@
         <!-- 空态要能指导操作：这里只显示 scope=2 的产品，「没数据」的真实原因是没人设过公开，
              默认的「暂无数据」会让人以为是筛选筛选错了或者加载失败 -->
         <template #empty>
-          <el-empty description="暂无公开产品" :image-size="80">
-            <div class="empty-guide">
-              <template v-if="canChangeScope">
-                到「产品列表」编辑任意产品，把「可见范围」设为「公开」，它就会出现在这里。
-              </template>
-              <template v-else>
-                公司还未上架公开产品，请联系平台管理员设置产品可见范围。
-              </template>
-            </div>
-          </el-empty>
+          <TableEmptyState>
+            <el-empty description="暂无公开产品" :image-size="80">
+              <div class="empty-guide">
+                <template v-if="canChangeScope">
+                  到「产品列表」编辑任意产品，把「可见范围」设为「公开」，它就会出现在这里。
+                </template>
+                <template v-else>
+                  公司还未上架公开产品，请联系平台管理员设置产品可见范围。
+                </template>
+              </div>
+            </el-empty>
+          </TableEmptyState>
         </template>
       </el-table>
 
@@ -290,10 +292,10 @@ onMounted(async () => {
 
 .left-hint {
   font-size: 13px;
-  color: var(--text-secondary, #8a8a9e);
+  color: var(--text-secondary, var(--color-palette-8a8a9e));
 
   b {
-    color: var(--text-primary, #17407f);
+    color: var(--text-primary, var(--color-palette-17407f));
     font-variant-numeric: tabular-nums;
   }
 }
@@ -306,12 +308,12 @@ onMounted(async () => {
 
 .cell-main {
   font-weight: 500;
-  color: var(--text-primary, #17407f);
+  color: var(--text-primary, var(--color-palette-17407f));
 }
 
 .cell-sub {
   font-size: 12px;
-  color: var(--text-secondary, #8a8a9e);
+  color: var(--text-secondary, var(--color-palette-8a8a9e));
   margin-top: 4px;
 }
 
@@ -338,6 +340,6 @@ onMounted(async () => {
   max-width: 420px;
   font-size: 13px;
   line-height: 1.6;
-  color: var(--text-secondary, #8a8a9e);
+  color: var(--text-secondary, var(--color-palette-8a8a9e));
 }
 </style>

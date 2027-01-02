@@ -197,6 +197,10 @@
             </div>
           </template>
         </el-table-column>
+
+        <template #empty>
+          <TableEmptyState />
+        </template>
       </el-table>
       </div>
 
@@ -261,6 +265,7 @@
 </template>
 
 <script setup lang="ts">
+import { PALETTE } from '@/styles/palette'
 import { ref, reactive, computed, onMounted, watch } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
 import { useTitle } from '@/hooks/web/useTitle'
@@ -342,10 +347,10 @@ const taskStatusCfg = (status?: number) => TASK_STATUS[(status ?? 0) as keyof ty
 
 const progressColor = (progress?: number) => {
   const p = progress || 0
-  if (p >= 100) return '#10b981'
-  if (p >= 60) return '#2157ac'
-  if (p > 0) return '#f59e0b'
-  return '#c9cad6'
+  if (p >= 100) return PALETTE['10b981']
+  if (p >= 60) return PALETTE['2157ac']
+  if (p > 0) return PALETTE['f59e0b']
+  return PALETTE['c9cad6']
 }
 
 const getList = async () => {
@@ -516,18 +521,18 @@ onMounted(async () => {
 
 .cell-main {
   font-weight: 500;
-  color: var(--text-primary, #17407f);
+  color: var(--text-primary, var(--color-palette-17407f));
 }
 
 .cell-sub {
   font-size: 12px;
-  color: var(--text-secondary, #8a8a9e);
+  color: var(--text-secondary, var(--color-palette-8a8a9e));
   margin-top: 4px;
 }
 
 .task-item {
   padding: 12px 4px;
-  border-bottom: 1px solid var(--border-base, #f0f1f6);
+  border-bottom: 1px solid var(--border-base, var(--color-palette-f0f1f6));
 
   &:last-child {
     border-bottom: none;
@@ -544,13 +549,13 @@ onMounted(async () => {
 .task-project {
   font-size: 14px;
   font-weight: 500;
-  color: var(--text-primary, #17407f);
+  color: var(--text-primary, var(--color-palette-17407f));
 }
 
 .task-sub {
   margin-top: 4px;
   font-size: 12px;
-  color: var(--text-secondary, #8a8a9e);
+  color: var(--text-secondary, var(--color-palette-8a8a9e));
 }
 
 .view-switch {

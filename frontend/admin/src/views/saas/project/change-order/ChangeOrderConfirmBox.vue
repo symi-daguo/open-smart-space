@@ -82,7 +82,7 @@ const submit = async () => {
   padding: 16px;
   border-radius: 8px;
   background: var(--surface-subtle);
-  border: 1px dashed #d8d6f5;
+  border: 1px dashed var(--color-palette-d8d6f5);
 }
 
 .box-title {
@@ -90,7 +90,7 @@ const submit = async () => {
   align-items: center;
   font-size: 13px;
   font-weight: 500;
-  color: var(--text-primary, #17407f);
+  color: var(--text-primary, var(--color-palette-17407f));
   margin-bottom: 12px;
 }
 
@@ -104,6 +104,6 @@ const submit = async () => {
   align-items: center;
   margin-top: 12px;
   font-size: 12px;
-  color: #d97706;
+  color: var(--color-palette-d97706);
 }
 </style>

@@ -74,6 +74,10 @@
             <el-tag v-else type="info" size="small" effect="plain">未授权</el-tag>
           </template>
         </el-table-column>
+
+        <template #empty>
+          <TableEmptyState />
+        </template>
       </el-table>
     </div>
   </el-dialog>

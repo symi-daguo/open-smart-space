@@ -4,6 +4,7 @@
 -->
 
 <script lang="ts" setup>
+import { PALETTE } from '@/styles/palette'
 import { computed, onMounted, reactive, ref } from 'vue'
 import { ElMessage, ElMessageBox } from 'element-plus'
 import { InfoFilled } from '@element-plus/icons-vue'
@@ -49,9 +50,9 @@ const form = reactive<BrandConfigVO>({
 
 /** 从 colorConfig JSON 里解出三色，供取色器编辑 */
 const colors = reactive({
-  primary: '#2157ac',
-  primaryEnd: '#2e6bd6',
-  accent: '#0FA99A'
+  primary: PALETTE['2157ac'],
+  primaryEnd: PALETTE['2e6bd6'],
+  accent: PALETTE['0fa99a']
 })
 
 const syncColorsFromConfig = () => {
@@ -256,7 +257,7 @@ onMounted(load)
               <BrandImageField
                 v-model="form.logoDark"
                 recommend="240x240"
-                hint="深色主题下自动切到这张。深色背景（#141414）上使用，图形本身要浅色。不传则深色主题继续用浅色底 Logo。"
+                hint="深色主题下自动切到这张。深色背景上使用，图形本身要浅色。不传则深色主题继续用浅色底 Logo。"
               />
             </el-form-item>
 
@@ -416,13 +417,13 @@ onMounted(load)
   }
 
   strong {
-    color: var(--text-primary, #17407f);
+    color: var(--text-primary, var(--color-palette-17407f));
   }
 }
 
 .panel {
   border-radius: 8px;
-  border: 1px solid #ececf3;
+  border: 1px solid var(--color-palette-ececf3);
   margin-bottom: 16px;
 }
 
@@ -434,7 +435,7 @@ onMounted(load)
   .panel-title {
     font-size: 15px;
     font-weight: 600;
-    color: var(--text-primary, #17407f);
+    color: var(--text-primary, var(--color-palette-17407f));
   }
 
   .panel-sub {
@@ -468,11 +469,11 @@ onMounted(load)
 
   .name {
     font-size: 13px;
-    color: var(--text-regular, #4a4a5c);
+    color: var(--text-regular, var(--color-palette-4a4a5c));
   }
 
   &:hover {
-    border-color: #c7c3f5;
+    border-color: var(--color-palette-c7c3f5);
   }
 
   &.active {
@@ -498,16 +499,16 @@ onMounted(load)
 
   .color-hint {
     font-size: 12px;
-    color: #a0a0b2;
+    color: var(--color-palette-a0a0b2);
   }
 }
 
 /* ---------------- 预览区 ---------------- */
 .preview {
-  --pv-primary: #2157ac;
-  --pv-primary-end: #2e6bd6;
-  --pv-accent: #0FA99A;
-  --pv-gradient: linear-gradient(135deg, #2157ac, #2e6bd6);
+  --pv-primary: var(--color-palette-2157ac);
+  --pv-primary-end: var(--color-palette-2e6bd6);
+  --pv-accent: var(--color-palette-0fa99a);
+  --pv-gradient: linear-gradient(135deg, var(--color-palette-2157ac), var(--color-palette-2e6bd6));
 }
 
 .browser {
@@ -515,10 +516,10 @@ onMounted(load)
      客户在这里看的是「品牌配色套到浅色门店后台是什么样」——
      跟着深色主题变会让预览失去意义。所以这三处（.browser / .mock-*）
      不接 --el-* 变量，是唯一允许写死浅色的地方。 */
-  border: 1px solid #e6e6ef;
+  border: 1px solid var(--color-palette-e6e6ef);
   border-radius: 8px;
   overflow: hidden;
-  background: #f5f6fa;
+  background: var(--color-palette-f5f6fa);
 }
 
 .browser-bar {
@@ -527,8 +528,8 @@ onMounted(load)
   gap: 8px;
   height: 32px;
   padding: 0 12px;
-  background: #eceef3;
-  border-bottom: 1px solid #e0e2ea;
+  background: var(--color-palette-eceef3);
+  border-bottom: 1px solid var(--color-palette-e0e2ea);
 
   .traffic {
     width: 8px;
@@ -536,13 +537,13 @@ onMounted(load)
     border-radius: 50%;
   }
   .red {
-    background: #ff5f57;
+    background: var(--color-palette-ff5f57);
   }
   .yellow {
-    background: #febc2e;
+    background: var(--color-palette-febc2e);
   }
   .green {
-    background: #28c840;
+    background: var(--color-palette-28c840);
   }
 
   .tab {
@@ -551,7 +552,7 @@ onMounted(load)
     gap: 8px;
     margin-left: 8px;
     padding: 4px 12px;
-    background: #fff;
+    background: var(--color-palette-ffffff);
     border-radius: 4px 5px 0 0;
     max-width: 180px;
   }
@@ -565,7 +566,7 @@ onMounted(load)
 
   .tab-text {
     font-size: 11px;
-    color: #17407f;
+    color: var(--color-palette-17407f);
     overflow: hidden;
     text-overflow: ellipsis;
     white-space: nowrap;
@@ -579,8 +580,8 @@ onMounted(load)
 
 .mock-sider {
   width: 116px;
-  background: #fff;
-  border-right: 1px solid #ececf3;
+  background: var(--color-palette-ffffff);
+  border-right: 1px solid var(--color-palette-ececf3);
   flex-shrink: 0;
 }
 
@@ -590,7 +591,7 @@ onMounted(load)
   gap: 8px;
   height: 36px;
   padding: 0 8px;
-  background: #17407f;
+  background: var(--color-palette-17407f);
 
   .mock-logo-mark {
     width: 12px;
@@ -602,7 +603,7 @@ onMounted(load)
 
   .mock-logo-text {
     font-size: 10px;
-    color: #fff;
+    color: var(--color-palette-ffffff);
     font-weight: 600;
     overflow: hidden;
     text-overflow: ellipsis;
@@ -617,12 +618,12 @@ onMounted(load)
 .mock-item {
   padding: 8px 8px;
   font-size: 10px;
-  color: #4a4a5c;
+  color: var(--color-palette-4a4a5c);
   border-radius: 4px;
   margin-bottom: 4px;
 
   &.active {
-    background: #e8f0fe;
+    background: var(--color-palette-e8f0fe);
     color: var(--pv-primary);
     font-weight: 500;
   }
@@ -637,7 +638,7 @@ onMounted(load)
 .mock-title {
   font-size: 14px;
   font-weight: 600;
-  color: #17407f;
+  color: var(--color-palette-17407f);
 }
 
 .mock-slogan {
@@ -659,21 +660,21 @@ onMounted(load)
 
   &.primary {
     background: var(--pv-gradient);
-    color: #fff;
+    color: var(--color-palette-ffffff);
   }
 
   &.plain {
-    background: #fff;
-    border: 1px solid #e0e2ea;
-    color: #4a4a5c;
+    background: var(--color-palette-ffffff);
+    border: 1px solid var(--color-palette-e0e2ea);
+    color: var(--color-palette-4a4a5c);
   }
 }
 
 .mock-card {
   margin-top: 12px;
   padding: 8px 12px;
-  background: #fff;
-  border: 1px solid #ececf3;
+  background: var(--color-palette-ffffff);
+  border: 1px solid var(--color-palette-ececf3);
   border-radius: 8px;
 }
 
@@ -712,8 +713,8 @@ onMounted(load)
   padding: 12px 12px;
   /* 这里是「当前生效值」的信息展示，不是预览，必须跟随主题；
      深色下原来是浅色块，看着像另一个卡片 */
-  background: var(--el-fill-color-lighter, #fafafd);
-  border: 1px dashed var(--el-border-color-lighter, #e0e2ea);
+  background: var(--el-fill-color-lighter, var(--color-palette-fafafd));
+  border: 1px dashed var(--el-border-color-lighter, var(--color-palette-e0e2ea));
   border-radius: 8px;
 }
 

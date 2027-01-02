@@ -161,27 +161,27 @@ defineExpose({ open })
   gap: 18px;
   padding: 10px 14px;
   margin-bottom: 12px;
-  background: var(--el-fill-color-lighter, #f7f7fa);
-  border: 1px solid var(--el-border-color-lighter, #ebeef5);
+  background: var(--el-fill-color-lighter, var(--color-palette-f7f7fa));
+  border: 1px solid var(--el-border-color-lighter, var(--color-palette-ebeef5));
   border-radius: 8px;
   font-size: 13px;
 }
 
 .meta-item {
-  color: var(--el-text-color-regular, #606266);
+  color: var(--el-text-color-regular, var(--color-palette-606266));
 
   b {
-    color: var(--el-text-color-primary, #303133);
+    color: var(--el-text-color-primary, var(--color-palette-303133));
     font-variant-numeric: tabular-nums;
   }
 }
 
 .meta-desc {
-  color: var(--el-text-color-secondary, #909399);
+  color: var(--el-text-color-secondary, var(--color-palette-909399));
 }
 
 .warn-text {
-  color: var(--el-color-warning, #e6a23c);
+  color: var(--el-color-warning, var(--color-palette-e6a23c));
 }
 
 .preview-body {
@@ -194,8 +194,8 @@ defineExpose({ open })
   flex: 1;
   min-width: 0;
   overflow: hidden;
-  background: var(--el-fill-color, #f5f7fa);
-  border: 1px solid var(--el-border-color-lighter, #ebeef5);
+  background: var(--el-fill-color, var(--color-palette-f5f7fa));
+  border: 1px solid var(--el-border-color-lighter, var(--color-palette-ebeef5));
   border-radius: 8px;
 }
 
@@ -210,7 +210,7 @@ defineExpose({ open })
   flex-direction: column;
   width: 330px;
   flex-shrink: 0;
-  border: 1px solid var(--el-border-color-lighter, #ebeef5);
+  border: 1px solid var(--el-border-color-lighter, var(--color-palette-ebeef5));
   border-radius: 8px;
   overflow: hidden;
 }
@@ -222,13 +222,13 @@ defineExpose({ open })
   padding: 9px 12px;
   font-size: 13px;
   font-weight: 600;
-  color: var(--el-text-color-primary, #303133);
-  background: var(--el-fill-color-lighter, #f7f7fa);
-  border-bottom: 1px solid var(--el-border-color-lighter, #ebeef5);
+  color: var(--el-text-color-primary, var(--color-palette-303133));
+  background: var(--el-fill-color-lighter, var(--color-palette-f7f7fa));
+  border-bottom: 1px solid var(--el-border-color-lighter, var(--color-palette-ebeef5));
 }
 
 .tip-icon {
-  color: var(--el-text-color-placeholder, #a8abb2);
+  color: var(--el-text-color-placeholder, var(--color-palette-a8abb2));
   cursor: help;
 }
 
@@ -241,8 +241,8 @@ defineExpose({ open })
 .field-item {
   padding: 8px 10px;
   margin-bottom: 6px;
-  background: var(--el-bg-color, #fff);
-  border: 1px solid var(--el-border-color-lighter, #ebeef5);
+  background: var(--el-bg-color, var(--color-palette-ffffff));
+  border: 1px solid var(--el-border-color-lighter, var(--color-palette-ebeef5));
   border-radius: 6px;
 
   &:last-child {
@@ -264,8 +264,8 @@ defineExpose({ open })
   height: 18px;
   flex-shrink: 0;
   font-size: 11px;
-  color: var(--el-text-color-secondary, #909399);
-  background: var(--el-fill-color, #f5f7fa);
+  color: var(--el-text-color-secondary, var(--color-palette-909399));
+  background: var(--el-fill-color, var(--color-palette-f5f7fa));
   border-radius: 50%;
 }
 
@@ -274,7 +274,7 @@ defineExpose({ open })
   min-width: 0;
   overflow: hidden;
   font-size: 13px;
-  color: var(--el-text-color-primary, #303133);
+  color: var(--el-text-color-primary, var(--color-palette-303133));
   text-overflow: ellipsis;
   white-space: nowrap;
 }
@@ -287,7 +287,7 @@ defineExpose({ open })
   margin-top: 4px;
   padding-left: 26px;
   font-size: 12px;
-  color: var(--el-text-color-secondary, #909399);
+  color: var(--el-text-color-secondary, var(--color-palette-909399));
 
   code {
     overflow: hidden;

@@ -383,7 +383,7 @@ const submitForm = async () => {
   align-items: center;
   font-size: 14px;
   font-weight: 600;
-  color: var(--text-primary, #17407f);
+  color: var(--text-primary, var(--color-palette-17407f));
   margin: 4px 0 16px;
 
   .bar {
@@ -392,7 +392,7 @@ const submitForm = async () => {
     height: 14px;
     margin-right: 8px;
     border-radius: 4px;
-    background: linear-gradient(180deg, #2157ac, #2e6bd6);
+    background: linear-gradient(180deg, var(--color-palette-2157ac), var(--color-palette-2e6bd6));
   }
 }
 

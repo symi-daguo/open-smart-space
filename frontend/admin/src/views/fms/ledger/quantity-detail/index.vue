@@ -78,6 +78,10 @@
           <template #default="scope">{{ formatMoney(scope.row.balance) }}</template>
         </el-table-column>
       </el-table-column>
+
+      <template #empty>
+        <TableEmptyState />
+      </template>
     </el-table>
   </ContentWrap>
 </template>

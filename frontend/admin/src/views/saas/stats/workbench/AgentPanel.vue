@@ -45,6 +45,7 @@
         @cancel="dropAction"
       >
         <template #empty>
+<TableEmptyState>
           <!--
             首屏只放一句简短引导 + 快捷问题。
             之前首屏就挂一条橙色警告条（「模型配置处于关闭状态」），一进来就是告警色，
@@ -63,7 +64,8 @@
               <button v-for="q in QUICK_ASKS" :key="q" @click="ask(q)">{{ q }}</button>
             </div>
           </div>
-        </template>
+        </TableEmptyState>
+</template>
       </ChatMessageList>
     </div>
 

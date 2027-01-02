@@ -167,14 +167,14 @@ const submitForm = async () => {
 <style lang="scss" scoped>
 .cell-main {
   font-weight: 500;
-  color: var(--text-primary, #17407f);
+  color: var(--text-primary, var(--color-palette-17407f));
 }
 
 .form-hint {
   margin-top: 4px;
   font-size: 12px;
   line-height: 1.5;
-  color: var(--text-secondary, #8a8a9e);
+  color: var(--text-secondary, var(--color-palette-8a8a9e));
 
   &.inline {
     margin: 0 0 0 12px;

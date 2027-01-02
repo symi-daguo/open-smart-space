@@ -111,8 +111,8 @@
           v-show="!hasNoTrend"
           :labels="trendLabels"
           :series="[
-            { name: '新建工单', data: trendCreated, color: '#2157ac' },
-            { name: '完工工单', data: trendFinished, color: '#67c23a' }
+            { name: '新建工单', data: trendCreated, color: $palette['2157ac'] },
+            { name: '完工工单', data: trendFinished, color: $palette['67c23a'] }
           ]"
           height="280px"
         />
@@ -146,7 +146,7 @@
               {
                 name: '工单数',
                 data: sourceRows.map((row) => Number(row.cnt ?? 0)),
-                color: '#e6a23c',
+                color: $palette['e6a23c'],
                 type: 'bar'
               }
             ]"
@@ -179,6 +179,10 @@
             </div>
           </template>
         </el-table-column>
+
+        <template #empty>
+          <TableEmptyState />
+        </template>
       </el-table>
       <el-empty v-if="!loading && data.workerRank.length === 0" :image-size="60" description="区间内没有派单记录" />
     </ContentWrap>
@@ -222,6 +226,10 @@
             <span class="is-strong">{{ row.overdueHours ?? 0 }} 小时</span>
           </template>
         </el-table-column>
+
+        <template #empty>
+          <TableEmptyState />
+        </template>
       </el-table>
       <el-empty
         v-if="!loading && data.overdue.length === 0"
@@ -376,17 +384,17 @@ onMounted(async () => {
 .is-strong {
   font-weight: 600;
   font-variant-numeric: tabular-nums;
-  color: var(--el-color-warning, #e6a23c);
+  color: var(--el-color-warning, var(--color-palette-e6a23c));
 }
 
 .cell-sub {
   font-size: 12px;
-  color: var(--el-text-color-secondary, #909399);
+  color: var(--el-text-color-secondary, var(--color-palette-909399));
 }
 
 /* 口径说明里的加粗不要抢视线，只用来标出「哪个数字按什么口径算」 */
 .stats-note b {
   font-weight: 600;
-  color: var(--el-text-color-secondary, #909399);
+  color: var(--el-text-color-secondary, var(--color-palette-909399));
 }
 </style>

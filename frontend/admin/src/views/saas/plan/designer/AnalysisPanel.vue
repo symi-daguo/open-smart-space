@@ -661,8 +661,8 @@ const pct = (v: number) => (Number(v) * 100).toFixed(1)
   height: 100%;
   display: flex;
   flex-direction: column;
-  border-left: 1px solid var(--border-color, #e5e7eb);
-  background: var(--bg-color, #fff);
+  border-left: 1px solid var(--border-color, var(--color-palette-e5e7eb));
+  background: var(--bg-color, var(--color-palette-ffffff));
   overflow: hidden;
 }
 
@@ -671,13 +671,13 @@ const pct = (v: number) => (Number(v) * 100).toFixed(1)
   align-items: center;
   justify-content: space-between;
   padding: 10px 12px;
-  border-bottom: 1px solid var(--border-color, #e5e7eb);
+  border-bottom: 1px solid var(--border-color, var(--color-palette-e5e7eb));
 }
 
 .ap-title {
   font-size: 13px;
   font-weight: 600;
-  color: var(--text-primary, #1c1b2e);
+  color: var(--text-primary, var(--color-palette-1c1b2e));
 }
 
 .ap-tabs {
@@ -703,13 +703,13 @@ const pct = (v: number) => (Number(v) * 100).toFixed(1)
 
 .ap-stat {
   font-size: 12px;
-  color: var(--text-secondary, #8a8a9e);
-  background: var(--bg-color-secondary, #f5f6fa);
+  color: var(--text-secondary, var(--color-palette-8a8a9e));
+  background: var(--bg-color-secondary, var(--color-palette-f5f6fa));
   border-radius: 6px;
   padding: 4px 8px;
 
   &.is-bad {
-    color: #dc2626;
+    color: var(--color-palette-dc2626);
   }
 }
 
@@ -722,11 +722,11 @@ const pct = (v: number) => (Number(v) * 100).toFixed(1)
   grid-template-columns: 1.4fr 0.8fr 0.8fr 0.8fr 0.8fr;
   gap: 4px;
   font-size: 12px;
-  color: var(--text-primary, #1c1b2e);
+  color: var(--text-primary, var(--color-palette-1c1b2e));
   padding: 4px 0;
 
   &.ap-row-head {
-    color: var(--text-secondary, #8a8a9e);
+    color: var(--text-secondary, var(--color-palette-8a8a9e));
     font-size: 11px;
   }
 
@@ -749,7 +749,7 @@ const pct = (v: number) => (Number(v) * 100).toFixed(1)
   align-items: center;
   gap: 4px;
   font-size: 11px;
-  color: var(--text-secondary, #8a8a9e);
+  color: var(--text-secondary, var(--color-palette-8a8a9e));
 
   i {
     width: 12px;
@@ -763,12 +763,12 @@ const pct = (v: number) => (Number(v) * 100).toFixed(1)
   margin: 8px 0;
   font-size: 11px;
   line-height: 1.6;
-  color: var(--text-secondary, #8a8a9e);
+  color: var(--text-secondary, var(--color-palette-8a8a9e));
 }
 
 .ap-empty {
   font-size: 12px;
-  color: var(--text-secondary, #8a8a9e);
+  color: var(--text-secondary, var(--color-palette-8a8a9e));
   padding: 12px 0;
 }
 
@@ -776,7 +776,7 @@ const pct = (v: number) => (Number(v) * 100).toFixed(1)
   font-size: 12px;
   font-weight: 600;
   margin: 10px 0 6px;
-  color: var(--text-primary, #1c1b2e);
+  color: var(--text-primary, var(--color-palette-1c1b2e));
 }
 
 .ap-ap-list {
@@ -788,15 +788,15 @@ const pct = (v: number) => (Number(v) * 100).toFixed(1)
   justify-content: space-between;
   font-size: 12px;
   padding: 3px 0;
-  color: var(--text-primary, #1c1b2e);
+  color: var(--text-primary, var(--color-palette-1c1b2e));
 }
 
 .ap-ap-meta {
-  color: var(--text-secondary, #8a8a9e);
+  color: var(--text-secondary, var(--color-palette-8a8a9e));
 }
 
 .ap-circuit {
-  border: 1px solid var(--border-color, #e5e7eb);
+  border: 1px solid var(--border-color, var(--color-palette-e5e7eb));
   border-radius: 8px;
   padding: 8px;
   margin-bottom: 8px;
@@ -818,7 +818,7 @@ const pct = (v: number) => (Number(v) * 100).toFixed(1)
   align-items: center;
   gap: 6px;
   font-size: 12px;
-  color: var(--text-secondary, #8a8a9e);
+  color: var(--text-secondary, var(--color-palette-8a8a9e));
 }
 
 .ap-breaker {
@@ -831,7 +831,7 @@ const pct = (v: number) => (Number(v) * 100).toFixed(1)
 
 .ap-circuit-rooms {
   font-size: 11px;
-  color: var(--text-secondary, #8a8a9e);
+  color: var(--text-secondary, var(--color-palette-8a8a9e));
   margin: 4px 0;
 }
 
@@ -843,7 +843,7 @@ const pct = (v: number) => (Number(v) * 100).toFixed(1)
 
 .ap-item {
   font-size: 11px;
-  background: var(--bg-color-secondary, #f5f6fa);
+  background: var(--bg-color-secondary, var(--color-palette-f5f6fa));
   border-radius: 4px;
   padding: 2px 6px;
 }
@@ -857,7 +857,7 @@ const pct = (v: number) => (Number(v) * 100).toFixed(1)
 .ap-circuit-issues {
   margin-top: 4px;
   font-size: 11px;
-  color: #dc2626;
+  color: var(--color-palette-dc2626);
 }
 
 .ap-skipped {
@@ -866,7 +866,7 @@ const pct = (v: number) => (Number(v) * 100).toFixed(1)
 
 .ap-skipped-item {
   font-size: 11px;
-  color: var(--text-secondary, #8a8a9e);
+  color: var(--text-secondary, var(--color-palette-8a8a9e));
   padding: 2px 0;
 }
 
@@ -879,6 +879,6 @@ const pct = (v: number) => (Number(v) * 100).toFixed(1)
 
 .ap-report-status {
   font-size: 12px;
-  color: var(--text-secondary, #8a8a9e);
+  color: var(--text-secondary, var(--color-palette-8a8a9e));
 }
 </style>

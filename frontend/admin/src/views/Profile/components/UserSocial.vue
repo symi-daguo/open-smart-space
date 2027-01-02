@@ -19,6 +19,10 @@
         </template>
       </template>
     </el-table-column>
+
+    <template #empty>
+      <TableEmptyState />
+    </template>
   </el-table>
 </template>
 <script lang="ts" setup>

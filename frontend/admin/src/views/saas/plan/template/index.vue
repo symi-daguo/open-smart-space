@@ -248,7 +248,7 @@ onMounted(() => {
   align-items: center;
   margin-top: 12px;
   font-size: 12px;
-  color: var(--text-secondary, #8a8a9e);
+  color: var(--text-secondary, var(--color-palette-8a8a9e));
 }
 
 .tpl-wrap {
@@ -268,8 +268,8 @@ onMounted(() => {
   flex-direction: column;
   gap: 12px;
   padding: 16px;
-  background: var(--bg-card, #fff);
-  border: 1px solid var(--border-color, #ebeef5);
+  background: var(--bg-card, var(--color-palette-ffffff));
+  border: 1px solid var(--border-color, var(--color-palette-ebeef5));
   border-radius: 8px;
   transition: box-shadow 0.2s;
 
@@ -287,7 +287,7 @@ onMounted(() => {
 
 .tpl-name {
   font-weight: 600;
-  color: var(--text-primary, #17407f);
+  color: var(--text-primary, var(--color-palette-17407f));
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
@@ -295,7 +295,7 @@ onMounted(() => {
 
 .tpl-desc {
   font-size: 12px;
-  color: var(--text-secondary, #8a8a9e);
+  color: var(--text-secondary, var(--color-palette-8a8a9e));
   min-height: 18px;
   overflow: hidden;
   text-overflow: ellipsis;
@@ -306,7 +306,7 @@ onMounted(() => {
   display: flex;
   gap: 16px;
   font-size: 12px;
-  color: var(--text-secondary, #8a8a9e);
+  color: var(--text-secondary, var(--color-palette-8a8a9e));
 }
 
 .meta-item {
@@ -334,7 +334,7 @@ onMounted(() => {
   align-items: center;
   justify-content: space-between;
   padding-top: 8px;
-  border-top: 1px dashed var(--border-color, #ebeef5);
+  border-top: 1px dashed var(--border-color, var(--color-palette-ebeef5));
 }
 
 .tpl-time {
@@ -344,6 +344,6 @@ onMounted(() => {
 
 .apply-tpl-name {
   font-weight: 500;
-  color: var(--text-primary, #17407f);
+  color: var(--text-primary, var(--color-palette-17407f));
 }
 </style>

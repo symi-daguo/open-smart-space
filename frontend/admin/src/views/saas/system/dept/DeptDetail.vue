@@ -86,6 +86,10 @@
             {{ row.createTime ? formatDate(row.createTime, 'YYYY-MM-DD HH:mm') : '—' }}
           </template>
         </el-table-column>
+
+        <template #empty>
+          <TableEmptyState />
+        </template>
       </el-table>
     </template>
     <!--
@@ -142,14 +146,14 @@ const emit = defineEmits<{
   margin-bottom: 6px;
   font-size: 15px;
   font-weight: 600;
-  color: var(--el-text-color-primary, #303133);
+  color: var(--el-text-color-primary, var(--color-palette-303133));
 }
 
 .empty-tip {
   max-width: 380px;
   font-size: 13px;
   line-height: 1.7;
-  color: var(--el-text-color-secondary, #909399);
+  color: var(--el-text-color-secondary, var(--color-palette-909399));
 }
 
 .breadcrumb {
@@ -171,7 +175,7 @@ const emit = defineEmits<{
   .name {
     font-size: 18px;
     font-weight: 600;
-    color: var(--text-primary, #17407f);
+    color: var(--text-primary, var(--color-palette-17407f));
   }
 }
 
@@ -191,13 +195,13 @@ const emit = defineEmits<{
 .user-head {
   margin-bottom: 8px;
   font-weight: 600;
-  color: var(--text-primary, #17407f);
+  color: var(--text-primary, var(--color-palette-17407f));
 }
 
 .user-hint {
   margin-left: 12px;
   font-size: 12px;
   font-weight: 400;
-  color: var(--text-secondary, #8a8a9e);
+  color: var(--text-secondary, var(--color-palette-8a8a9e));
 }
 </style>

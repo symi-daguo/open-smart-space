@@ -1,4 +1,5 @@
 <script lang="ts" setup>
+import { PALETTE } from '@/styles/palette'
 import { ElMessage } from 'element-plus'
 import { useClipboard } from '@vueuse/core'
 
@@ -38,7 +39,7 @@ const normalizeHex = (color?: string) => {
   return /^[0-9a-fA-F]{6}$/.test(raw) ? `#${raw}`.toLowerCase() : ''
 }
 
-// 色块 schema 用 #fff 三元简写；把缓存里的 #ffffff 归一成简写，保证 aria-pressed 精确回显
+// 色块 schema 用 palette-ffffff 三元简写；把缓存里的 palette-ffffff 归一成简写，保证 aria-pressed 精确回显
 const toPickerColor = (color?: string) => {
   const hex = normalizeHex(color)
   if (!hex) return ''
@@ -95,24 +96,24 @@ const isLightColor = (color: string) => {
   return 0.2126 * r + 0.7152 * g + 0.0722 * b > 160
 }
 
-const currentPrimaryColor = () => normalizeHex(appStore.getTheme.elColorPrimary) || '#2157ac'
+const currentPrimaryColor = () => normalizeHex(appStore.getTheme.elColorPrimary) || PALETTE['2157ac']
 
 // 菜单主题应用：菜单选中背景 / 选中文字随当前主色推导，而不是写死品牌蓝
 const applyMenuTheme = (color: string) => {
   if (!color) return
   const isLight = isLightColor(color)
   const primary = currentPrimaryColor()
-  const activeBg = isLight ? mix('#ffffff', primary, 0.9) : hexToRGB(primary, 0.35)
+  const activeBg = isLight ? mix(PALETTE['ffffff'], primary, 0.9) : hexToRGB(primary, 0.35)
   appStore.setTheme({
     leftMenuBgColor: color,
-    leftMenuBgLightColor: isLight ? '#f5f6fa' : 'rgba(255, 255, 255, 0.08)',
+    leftMenuBgLightColor: isLight ? PALETTE['f5f6fa'] : 'rgba(255, 255, 255, 0.08)',
     leftMenuBgActiveColor: activeBg,
     leftMenuCollapseBgActiveColor: activeBg,
-    leftMenuTextColor: isLight ? '#4a4a5c' : '#e6ebf5',
-    leftMenuTextActiveColor: isLight ? primary : '#ffffff',
-    leftMenuBorderColor: isLight ? '#e8e8ef' : 'rgba(255, 255, 255, 0.08)',
-    logoTitleTextColor: isLight ? '#1f2937' : '#ffffff',
-    logoBorderColor: isLight ? '#e8e8ef' : 'inherit'
+    leftMenuTextColor: isLight ? PALETTE['4a4a5c'] : PALETTE['e6ebf5'],
+    leftMenuTextActiveColor: isLight ? primary : PALETTE['ffffff'],
+    leftMenuBorderColor: isLight ? PALETTE['e8e8ef'] : 'rgba(255, 255, 255, 0.08)',
+    logoTitleTextColor: isLight ? PALETTE['1f2937'] : PALETTE['ffffff'],
+    logoBorderColor: isLight ? PALETTE['e8e8ef'] : 'inherit'
   })
   appStore.setCssVarTheme()
 }
@@ -134,9 +135,9 @@ const setHeaderTheme = (color: string) => {
   const isLight = isLightColor(color)
   appStore.setTheme({
     topHeaderBgColor: color,
-    topHeaderTextColor: isLight ? '#1f2937' : '#e6ebf5',
+    topHeaderTextColor: isLight ? PALETTE['1f2937'] : PALETTE['e6ebf5'],
     topHeaderHoverColor: isLight ? 'rgba(31, 41, 55, 0.08)' : 'rgba(255, 255, 255, 0.12)',
-    topToolBorderColor: isLight ? '#e5e7eb' : 'inherit'
+    topToolBorderColor: isLight ? PALETTE['e5e7eb'] : 'inherit'
   })
   appStore.setCssVarTheme()
 }
@@ -272,15 +273,15 @@ const clear = () => {
       <ColorRadioPicker
         v-model="systemTheme"
         :schema="[
-          '#409eff',
-          '#5b5bd6',
-          '#009688',
-          '#536dfe',
-          '#ff5c93',
-          '#ee4f12',
-          '#0096c7',
-          '#9c27b0',
-          '#ff9800'
+          $palette['409eff'],
+          $palette['5b5bd6'],
+          $palette['009688'],
+          $palette['536dfe'],
+          $palette['ff5c93'],
+          $palette['ee4f12'],
+          $palette['0096c7'],
+          $palette['9c27b0'],
+          $palette['ff9800']
         ]"
         @change="setSystemTheme"
       />
@@ -290,14 +291,14 @@ const clear = () => {
       <ColorRadioPicker
         v-model="headerTheme"
         :schema="[
-          '#fff',
-          '#151515',
-          '#5172dc',
-          '#e74c3c',
-          '#24292e',
-          '#394664',
-          '#009688',
-          '#383f45'
+          $palette['ffffff'],
+          $palette['151515'],
+          $palette['5172dc'],
+          $palette['e74c3c'],
+          $palette['24292e'],
+          $palette['394664'],
+          $palette['009688'],
+          $palette['383f45']
         ]"
         @change="setHeaderTheme"
       />
@@ -308,14 +309,14 @@ const clear = () => {
         <ColorRadioPicker
           v-model="menuTheme"
           :schema="[
-            '#fff',
-            '#001529',
-            '#212121',
-            '#273352',
-            '#191b24',
-            '#383f45',
-            '#001628',
-            '#344058'
+            $palette['ffffff'],
+            $palette['001529'],
+            $palette['212121'],
+            $palette['273352'],
+            $palette['191b24'],
+            $palette['383f45'],
+            $palette['001628'],
+            $palette['344058']
           ]"
           @change="setMenuTheme"
         />

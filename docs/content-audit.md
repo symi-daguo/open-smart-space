@@ -251,3 +251,11 @@ python3 scripts/check-release-privacy.py --verbose  # 打印通过统计
 - **新增内容脱敏**：`DESIGN.md`、`docs/ui-audit/v1.2.6-design-standardization.md`、`docs/modules.md`、`docs/ui-*-standard.md` 与 `CHANGELOG.md` 只含通用设计术语、组件/路由/版本号与中性验收数据，不含真实客户、伙伴名称、人名、电话、邮箱、内网地址、服务器路径、密钥或本地绝对路径；验收截图与脚本不进入仓库。
 - **展示页复核**：`docs/showcase/index.html` 保持 `lang="zh-CN"`、跳转主链接、语义化章节、11 张中性演示截图与 AGPL-3.0 声明；版本标记 v1.2.6 与 244 张表口径与仓库一致；不含旧版 241 表、旧演示名称或真实业务数据。
 - **门禁**：内容门禁、发布隐私门禁、许可证头门禁、设计契约门禁与未跟踪公开新文件同规则扫描均 0 命中（最终结果见 CHANGELOG 1.2.6）。
+
+### 9.17 v1.2.7 UI 收口与五态覆盖脱敏复核
+
+- **范围**：仅 `frontend/admin` 样式 / 交互基础设施 / 权限守卫文案、展示页 HTML、设计 / 验收文档、门禁脚本与版本号；不改数据库、接口契约与业务逻辑，不新增依赖；两份私有未跟踪文件保持未跟踪、未修改、未提交。
+- **新增内容脱敏**：`palette.ts` / `tokens.css` 仅含 401 个中性颜色键值与 Token，不含品牌素材或客户配色；`uiFeedback.ts`、`NetworkStatusBar.vue`、`RouteErrorBoundary.vue`、`TableEmptyState`、`useMediaQuery` 仅含通用状态文案与路由路径；`docs/ui-audit/v1.2.7-*.md`、`DESIGN.md`、README、CHANGELOG、AGENTS 与 standards 文档只含通用组件 / 路由 / 版本号与中性验收数据，不含真实客户、伙伴名称、人名、电话、邮箱、内网地址、服务器密码、密钥或本地绝对路径。
+- **展示页复核**：`docs/showcase/index.html` 保持 `lang="zh-CN"`、跳转主链接、语义化章节、11 张中性演示截图与 AGPL-3.0 声明；版本 v1.2.7、数据表 244 张口径与仓库一致；强调色统一品牌主色 `#2157ac`，无旧色 `#2f5bea` / `#4f7dff`、旧版本 v1.2.6 或旧表数 241。
+- **清理复核**：颜色迁移 codemod、路由清单、验收脚本与截图均留在仓库外临时目录并在发布前删除；未在仓库新增无效文件、日志、截图或构建产物；`git status` 除两份私有文件外仅包含本次版本化改动。
+- **门禁**：设计契约门禁 56/56 PASS；内容门禁、发布隐私门禁、许可证头门禁与未跟踪公开新文件同规则扫描均 0 命中（最终结果见 CHANGELOG 1.2.7）。

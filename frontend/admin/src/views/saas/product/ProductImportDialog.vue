@@ -146,6 +146,10 @@
           <el-table-column prop="field" label="字段" width="140" show-overflow-tooltip />
           <el-table-column prop="value" label="原值" min-width="140" show-overflow-tooltip />
           <el-table-column prop="reason" label="原因" min-width="200" show-overflow-tooltip />
+
+          <template #empty>
+            <TableEmptyState />
+          </template>
         </el-table>
         <div v-if="precheck.errorCount > 100" class="hint mt-6px">
           仅显示前 100 条，共 {{ precheck.errorCount }} 条
@@ -163,6 +167,10 @@
               min-width="120"
               show-overflow-tooltip
             />
+
+            <template #empty>
+              <TableEmptyState />
+            </template>
           </el-table>
         </el-collapse-item>
       </el-collapse>
@@ -212,6 +220,10 @@
           <el-table :data="result.failedDetails.slice(0, 100)" size="small" border max-height="240">
             <el-table-column prop="row" label="行号" width="80" align="center" />
             <el-table-column prop="reason" label="原因" min-width="240" show-overflow-tooltip />
+
+            <template #empty>
+              <TableEmptyState />
+            </template>
           </el-table>
           <div v-if="result.failedDetails.length > 100" class="hint mt-6px">
             仅显示前 100 条，共 {{ result.failedDetails.length }} 条
@@ -426,13 +438,13 @@ defineExpose({ open })
 
 .upload-tip {
   font-size: 12px;
-  color: var(--text-secondary, #8a8a9e);
+  color: var(--text-secondary, var(--color-palette-8a8a9e));
   margin-top: 8px;
 }
 
 /* 10000 行上限：客户导一万多条时不看这个提示会反复失败，所以给足视觉重量 */
 .upload-tip--warn {
-  color: var(--el-color-warning, #e6a23c);
+  color: var(--el-color-warning, var(--color-palette-e6a23c));
   font-weight: 500;
 }
 
@@ -440,7 +452,7 @@ defineExpose({ open })
 .merge-option {
   margin-top: 16px;
   padding: 12px 16px;
-  border: 1px dashed #e0dff2;
+  border: 1px dashed var(--color-palette-e0dff2);
   border-radius: 8px;
   background: var(--surface-subtle);
 
@@ -449,7 +461,7 @@ defineExpose({ open })
     padding-left: 24px;
     font-size: 12px;
     line-height: 1.6;
-    color: var(--text-secondary, #8a8a9e);
+    color: var(--text-secondary, var(--color-palette-8a8a9e));
   }
 }
 
@@ -459,14 +471,14 @@ defineExpose({ open })
   gap: 12px;
   margin-top: 16px;
   padding: 12px 16px;
-  border: 1px solid #e6e6f0;
+  border: 1px solid var(--color-palette-e6e6f0);
   border-radius: 8px;
   background: var(--surface-subtle);
 }
 
 .file-icon {
   font-size: 20px;
-  color: #5b6ef5;
+  color: var(--color-palette-5b6ef5);
 }
 
 .file-meta {
@@ -476,7 +488,7 @@ defineExpose({ open })
 
 .file-name {
   font-size: 13px;
-  color: var(--text-primary, #17407f);
+  color: var(--text-primary, var(--color-palette-17407f));
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
@@ -484,7 +496,7 @@ defineExpose({ open })
 
 .file-size {
   font-size: 12px;
-  color: var(--text-secondary, #8a8a9e);
+  color: var(--text-secondary, var(--color-palette-8a8a9e));
   margin-top: 4px;
 }
 
@@ -506,19 +518,19 @@ defineExpose({ open })
   padding: 12px 16px;
   border-radius: 8px;
   background: var(--surface-subtle);
-  border: 1px solid #ececf4;
+  border: 1px solid var(--color-palette-ececf4);
 }
 
 .stat-label {
   font-size: 12px;
-  color: var(--text-secondary, #8a8a9e);
+  color: var(--text-secondary, var(--color-palette-8a8a9e));
 }
 
 .stat-num {
   font-size: 24px;
   font-weight: 600;
   line-height: 1.4;
-  color: var(--text-primary, #17407f);
+  color: var(--text-primary, var(--color-palette-17407f));
   font-variant-numeric: tabular-nums;
 
   &.is-success {
@@ -535,7 +547,7 @@ defineExpose({ open })
 .block-title {
   font-size: 13px;
   font-weight: 600;
-  color: var(--text-primary, #17407f);
+  color: var(--text-primary, var(--color-palette-17407f));
   margin: 16px 0 12px;
 
   .hint {
@@ -555,7 +567,7 @@ defineExpose({ open })
 
 .hint {
   font-size: 12px;
-  color: var(--text-secondary, #8a8a9e);
+  color: var(--text-secondary, var(--color-palette-8a8a9e));
 }
 
 .mt-6px {
@@ -579,7 +591,7 @@ defineExpose({ open })
 .importing-text {
   margin-top: 16px;
   font-size: 14px;
-  color: var(--text-primary, #17407f);
+  color: var(--text-primary, var(--color-palette-17407f));
 }
 
 .sample-collapse {

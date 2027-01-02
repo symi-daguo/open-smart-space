@@ -43,6 +43,7 @@
 </template>
 
 <script setup lang="ts">
+import { PALETTE } from '@/styles/palette'
 import { computed, ref } from 'vue'
 
 /**
@@ -76,8 +77,8 @@ const props = withDefaults(
 
 const imgError = ref(false)
 
-const brand = 'var(--symi-brand, #2157ac)'
-const bg = 'var(--symi-surface-2, #faf7f1)'
+const brand = `var(--symi-brand, ${PALETTE['2157ac']})`
+const bg = `var(--symi-surface-2, ${PALETTE['faf7f1']})`
 
 const lineColor = brand
 const bgColor = bg
@@ -130,8 +131,8 @@ const sun = computed(() => {
   position: relative;
   width: 100%;
   overflow: hidden;
-  background: var(--symi-surface-2, #faf7f1);
-  border: 1px solid var(--symi-border, #e6dfd3);
+  background: var(--symi-surface-2, var(--color-palette-faf7f1));
+  border: 1px solid var(--symi-border, var(--color-palette-e6dfd3));
   border-radius: var(--symi-radius, 14px);
 
   &.is-hero {

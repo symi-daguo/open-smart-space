@@ -290,13 +290,13 @@ defineExpose({ open })
 .sign-project {
   font-size: 15px;
   font-weight: 600;
-  color: var(--text-primary, #17407f);
+  color: var(--text-primary, var(--color-palette-17407f));
 }
 
 .sign-sub {
   margin-top: 4px;
   font-size: 12px;
-  color: var(--text-secondary, #8a8a9e);
+  color: var(--text-secondary, var(--color-palette-8a8a9e));
 }
 
 .sign-steps {
@@ -312,22 +312,22 @@ defineExpose({ open })
   margin-top: 4px;
   font-size: 12px;
   line-height: 1.5;
-  color: var(--text-secondary, #8a8a9e);
+  color: var(--text-secondary, var(--color-palette-8a8a9e));
 }
 
 .field-page {
   margin-left: 8px;
   font-size: 12px;
-  color: var(--text-secondary, #8a8a9e);
+  color: var(--text-secondary, var(--color-palette-8a8a9e));
 }
 
 .confirm-row {
   display: flex;
   gap: 12px;
   padding: 12px 0;
-  border-bottom: 1px solid var(--border-base, #f0f1f6);
+  border-bottom: 1px solid var(--border-base, var(--color-palette-f0f1f6));
   font-size: 14px;
-  color: var(--text-primary, #17407f);
+  color: var(--text-primary, var(--color-palette-17407f));
 
   &:last-child {
     border-bottom: none;
@@ -336,7 +336,7 @@ defineExpose({ open })
 
 .confirm-label {
   flex: 0 0 84px;
-  color: var(--text-secondary, #8a8a9e);
+  color: var(--text-secondary, var(--color-palette-8a8a9e));
 }
 
 .result-box {
@@ -346,13 +346,13 @@ defineExpose({ open })
 .result-no {
   font-size: 14px;
   font-weight: 500;
-  color: var(--text-primary, #17407f);
+  color: var(--text-primary, var(--color-palette-17407f));
 }
 
 .result-tip {
   margin-top: 8px;
   font-size: 12px;
   line-height: 1.6;
-  color: var(--text-secondary, #8a8a9e);
+  color: var(--text-secondary, var(--color-palette-8a8a9e));
 }
 </style>

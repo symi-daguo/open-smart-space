@@ -83,6 +83,10 @@
             <el-switch v-model="row.enabled" @change="onSave(row)" />
           </template>
         </el-table-column>
+
+        <template #empty>
+          <TableEmptyState />
+        </template>
       </el-table>
 
       <div class="cfg-foot">
@@ -256,7 +260,7 @@ onMounted(() => {
 .share-label {
   flex-shrink: 0;
   font-size: 13px;
-  color: var(--text-secondary, #8a8a9e);
+  color: var(--text-secondary, var(--color-palette-8a8a9e));
 }
 
 .share-input { width: 420px; }
@@ -272,5 +276,5 @@ onMounted(() => {
   margin-top: 16px;
 }
 
-.cfg-tip { font-size: 12px; color: var(--text-secondary, #8a8a9e); }
+.cfg-tip { font-size: 12px; color: var(--text-secondary, var(--color-palette-8a8a9e)); }
 </style>

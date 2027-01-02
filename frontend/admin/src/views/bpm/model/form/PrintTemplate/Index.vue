@@ -89,9 +89,9 @@ onBeforeUnmount(() => {
         :closable="false"
       />
     </div>
-    <div class="m-10px border border-[#ccc] border-solid">
+    <div class="m-10px border border-[var(--color-palette-cccccc)] border-solid">
       <Toolbar
-        class="border-b border-b-[#ccc] border-b-solid"
+        class="border-b border-b-[var(--color-palette-cccccc)] border-b-solid"
         :editor="editorRef"
         :editorId="editorId"
         :defaultConfig="toolbarConfig"

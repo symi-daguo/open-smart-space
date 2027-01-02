@@ -321,13 +321,13 @@ onMounted(load)
   margin-top: 4px;
   font-size: 12px;
   line-height: 1.6;
-  color: var(--text-secondary, #8a8a9e);
+  color: var(--text-secondary, var(--color-palette-8a8a9e));
 }
 
 .kb-tip-inline {
   margin-left: 10px;
   font-size: 12px;
-  color: var(--text-secondary, #8a8a9e);
+  color: var(--text-secondary, var(--color-palette-8a8a9e));
 }
 
 /* 测试结论：成功/失败两套配色都走主题的状态色，深色下不会出现白底块 */
@@ -340,15 +340,15 @@ onMounted(load)
   border-radius: 6px;
 
   &.is-ok {
-    color: var(--success-text, #047857);
-    background: var(--state-success-bg, #ecfdf5);
-    border: 1px solid var(--state-success-border, #a7f3d0);
+    color: var(--success-text, var(--color-palette-047857));
+    background: var(--state-success-bg, var(--color-palette-ecfdf5));
+    border: 1px solid var(--state-success-border, var(--color-palette-a7f3d0));
   }
 
   &.is-fail {
-    color: var(--danger-text, #b91c1c);
-    background: var(--state-danger-bg, #fef2f2);
-    border: 1px solid var(--state-danger-border, #fecaca);
+    color: var(--danger-text, var(--color-palette-b91c1c));
+    background: var(--state-danger-bg, var(--color-palette-fef2f2));
+    border: 1px solid var(--state-danger-border, var(--color-palette-fecaca));
   }
 }
 
@@ -357,11 +357,11 @@ onMounted(load)
   gap: 8px;
   font-size: 12px;
   line-height: 1.7;
-  color: var(--text-secondary, #8a8a9e);
+  color: var(--text-secondary, var(--color-palette-8a8a9e));
 }
 
 .kb-note-icon {
   margin-top: 2px;
-  color: var(--warning-text, #b45309);
+  color: var(--warning-text, var(--color-palette-b45309));
 }
 </style>

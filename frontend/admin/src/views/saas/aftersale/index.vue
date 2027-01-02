@@ -145,6 +145,10 @@
             </el-button>
           </template>
         </el-table-column>
+
+        <template #empty>
+          <TableEmptyState />
+        </template>
       </el-table>
 
       <Pagination
@@ -161,6 +165,7 @@
 </template>
 
 <script setup lang="ts">
+import { PALETTE } from '@/styles/palette'
 import { ref, reactive, computed, onMounted } from 'vue'
 import { useRoute } from 'vue-router'
 import { formatDate } from '@/utils/formatTime'
@@ -200,10 +205,10 @@ const queryParams = reactive({
 /** 4 张状态卡 + 1 张全部：已取消不进状态卡（取消的单不需要天天盯着），列表里仍可筛 */
 const statCards = computed(() => {
   const colorOf: Record<number, string> = {
-    1: '#ef4444',
-    2: '#f59e0b',
-    3: '#2157ac',
-    4: '#10b981'
+    1: PALETTE['ef4444'],
+    2: PALETTE['f59e0b'],
+    3: PALETTE['2157ac'],
+    4: PALETTE['10b981']
   }
   const countOf: Record<number, number> = {
     1: stat.value.pending,
@@ -229,7 +234,7 @@ const statCards = computed(() => {
     label: '全部工单',
     count: Number(stat.value.total || 0),
     hint: `今日新增 ${Number(stat.value.todayNew || 0)} 单`,
-    color: '#64748b'
+    color: PALETTE['64748b']
   })
   return cards
 })
@@ -350,7 +355,7 @@ onMounted(async () => {
   position: relative;
   padding: 16px 16px 16px;
   background: var(--surface-card);
-  border: 1px solid var(--border-base, #e8e8ef);
+  border: 1px solid var(--border-base, var(--color-palette-e8e8ef));
   border-radius: 8px;
   cursor: pointer;
   transition: border-color 0.15s ease, box-shadow 0.15s ease;
@@ -362,25 +367,25 @@ onMounted(async () => {
   }
 
   &.is-active {
-    border-color: #2157ac;
+    border-color: var(--color-palette-2157ac);
   }
 
   .stat-label {
     font-size: 12px;
-    color: var(--text-secondary, #8a8a9e);
+    color: var(--text-secondary, var(--color-palette-8a8a9e));
   }
 
   .stat-value {
     margin-top: 4px;
     font-size: 22px;
     font-weight: 700;
-    color: var(--text-primary, #17407f);
+    color: var(--text-primary, var(--color-palette-17407f));
     font-variant-numeric: tabular-nums;
 
     .unit {
       font-size: 12px;
       font-weight: 400;
-      color: var(--text-secondary, #8a8a9e);
+      color: var(--text-secondary, var(--color-palette-8a8a9e));
       margin-left: 4px;
     }
   }
@@ -388,7 +393,7 @@ onMounted(async () => {
   .stat-sub {
     margin-top: 4px;
     font-size: 11px;
-    color: var(--text-secondary, #8a8a9e);
+    color: var(--text-secondary, var(--color-palette-8a8a9e));
   }
 
   .stat-bar {
@@ -406,7 +411,7 @@ onMounted(async () => {
   align-items: center;
   padding: 0 4px 12px;
   font-size: 12px;
-  color: var(--text-secondary, #8a8a9e);
+  color: var(--text-secondary, var(--color-palette-8a8a9e));
 
   .today b {
     color: var(--accent-text);
@@ -415,7 +420,7 @@ onMounted(async () => {
 }
 
 .problem {
-  color: var(--text-primary, #17407f);
+  color: var(--text-primary, var(--color-palette-17407f));
 }
 
 .urgent {
@@ -425,7 +430,7 @@ onMounted(async () => {
 }
 
 .text-muted {
-  color: var(--text-secondary, #8a8a9e);
+  color: var(--text-secondary, var(--color-palette-8a8a9e));
   font-size: 12px;
 }
 

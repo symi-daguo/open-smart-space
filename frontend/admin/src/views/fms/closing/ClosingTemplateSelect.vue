@@ -67,6 +67,10 @@
           </template>
         </template>
       </el-table-column>
+
+      <template #empty>
+        <TableEmptyState />
+      </template>
     </el-table>
     <div class="mt-12px text-12px text-[var(--el-text-color-secondary)]">
       双击模板可直接进入结账方案表单

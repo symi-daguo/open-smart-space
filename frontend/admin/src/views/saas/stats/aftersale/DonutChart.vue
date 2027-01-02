@@ -15,6 +15,7 @@
 </template>
 
 <script setup lang="ts">
+import { PALETTE } from '@/styles/palette'
 import { computed, nextTick, onMounted, watch } from 'vue'
 import * as echarts from 'echarts'
 import { formatAmount } from '@/utils/format'
@@ -64,8 +65,8 @@ const emit = defineEmits<{
   (e: 'itemClick', payload: { name: string; value: number }): void
 }>()
 
-/** 与 TrendChart 同一套主色（#2157ac 系），两页并排放不会像两个产品 */
-const COLORS = ['#2157ac', '#f56c6c', '#67c23a', '#e6a23c', '#0ea5e9', '#8b5cf6', '#94a3b8']
+/** 与 TrendChart 同一套主色（palette-2157ac 系），两页并排放不会像两个产品 */
+const COLORS = [PALETTE['2157ac'], PALETTE['f56c6c'], PALETTE['67c23a'], PALETTE['e6a23c'], PALETTE['0ea5e9'], PALETTE['8b5cf6'], PALETTE['94a3b8']]
 
 const total = computed(() =>
   (props.data || []).reduce((sum, item) => sum + Number(item.value ?? 0), 0)
@@ -105,7 +106,7 @@ const buildOption = () => ({
         itemHeight: 10,
         itemGap: 12,
         icon: 'roundRect',
-        textStyle: { color: cssVar('--el-text-color-regular', '#606266'), fontSize: 12 }
+        textStyle: { color: cssVar('--el-text-color-regular', PALETTE['606266']), fontSize: 12 }
       },
       series: [
         {
@@ -113,7 +114,7 @@ const buildOption = () => ({
           radius: ['46%', '68%'],
           center: ['34%', '50%'],
           avoidLabelOverlap: true,
-          itemStyle: { borderColor: cssVar('--el-bg-color', '#ffffff'), borderWidth: 2 },
+          itemStyle: { borderColor: cssVar('--el-bg-color', PALETTE['ffffff']), borderWidth: 2 },
           label: { show: false },
           labelLine: { show: false },
           data: (props.data || []).map((item) => ({

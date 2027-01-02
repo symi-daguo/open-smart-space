@@ -223,11 +223,11 @@ onMounted(async () => {
 
 .form-tip {
   font-size: 12px;
-  color: var(--text-secondary, #8a8a9e);
+  color: var(--text-secondary, var(--color-palette-8a8a9e));
   margin-left: 8px;
 
   &.is-error {
-    color: #f56c6c;
+    color: var(--color-palette-f56c6c);
   }
 }
 
@@ -253,11 +253,11 @@ onMounted(async () => {
 
 .preview-label {
   font-size: 13px;
-  color: var(--text-secondary, #8a8a9e);
+  color: var(--text-secondary, var(--color-palette-8a8a9e));
 }
 
 .preview-hint {
   font-size: 12px;
-  color: var(--text-secondary, #8a8a9e);
+  color: var(--text-secondary, var(--color-palette-8a8a9e));
 }
 </style>

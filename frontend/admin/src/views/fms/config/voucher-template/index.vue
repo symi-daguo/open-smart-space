@@ -61,6 +61,10 @@
             </div>
           </template>
         </el-table-column>
+
+        <template #empty>
+          <TableEmptyState />
+        </template>
       </el-table>
     </ContentWrap>
 
@@ -91,6 +95,10 @@
             </el-button>
           </template>
         </el-table-column>
+
+        <template #empty>
+          <TableEmptyState />
+        </template>
       </el-table>
     </ContentWrap>
   </div>

@@ -227,7 +227,7 @@ const submitForm = async () => {
 .form-hint {
   font-size: 12px;
   line-height: 1.5;
-  color: var(--text-secondary, #8a8a9e);
+  color: var(--text-secondary, var(--color-palette-8a8a9e));
   margin-top: 4px;
 
   &.inline {

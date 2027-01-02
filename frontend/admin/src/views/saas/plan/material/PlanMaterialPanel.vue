@@ -93,6 +93,10 @@
             <el-button link type="danger" @click="removeRow($index)">删除</el-button>
           </template>
         </el-table-column>
+
+        <template #empty>
+          <TableEmptyState />
+        </template>
       </el-table>
 
       <div class="panel-foot">
@@ -108,7 +112,9 @@
       </div>
     </template>
 
-    <el-empty v-else description="先在上方选择一个方案，再来配材料" />
+    <TableEmptyState v-else>
+      <el-empty description="先在上方选择一个方案，再来配材料" />
+    </TableEmptyState>
   </ContentWrap>
 </template>
 
@@ -267,7 +273,7 @@ defineExpose({ reload: loadRows })
 
 .lbl {
   font-size: 13px;
-  color: var(--text-secondary, #8a8a9e);
+  color: var(--text-secondary, var(--color-palette-8a8a9e));
 }
 
 .head-right {
@@ -278,10 +284,10 @@ defineExpose({ reload: loadRows })
 
 .sum-item {
   font-size: 13px;
-  color: var(--text-secondary, #8a8a9e);
+  color: var(--text-secondary, var(--color-palette-8a8a9e));
 
   b {
-    color: var(--text-primary, #17407f);
+    color: var(--text-primary, var(--color-palette-17407f));
     font-variant-numeric: tabular-nums;
   }
 }
@@ -317,6 +323,6 @@ defineExpose({ reload: loadRows })
 .opt-sub {
   float: right;
   font-size: 12px;
-  color: var(--text-secondary, #8a8a9e);
+  color: var(--text-secondary, var(--color-palette-8a8a9e));
 }
 </style>

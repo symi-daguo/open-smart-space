@@ -100,7 +100,7 @@ $prefix-cls: #{$namespace}-layout-radio-picker;
 
 .#{$prefix-cls} {
   &__sidebar-nav {
-    border: 2px solid #e5e7eb;
+    border: 2px solid var(--color-palette-e5e7eb);
     border-radius: 4px;
 
     &::before {
@@ -110,7 +110,7 @@ $prefix-cls: #{$namespace}-layout-radio-picker;
       z-index: 1;
       width: 33%;
       height: 100%;
-      background-color: #273352;
+      background-color: var(--color-palette-273352);
       border-radius: 4px 0 0 4px;
       content: '';
     }
@@ -121,7 +121,7 @@ $prefix-cls: #{$namespace}-layout-radio-picker;
       left: 0;
       width: 100%;
       height: 25%;
-      background-color: #fff;
+      background-color: var(--color-palette-ffffff);
       border-radius: 4px 4px 0;
       content: '';
     }
@@ -129,7 +129,7 @@ $prefix-cls: #{$namespace}-layout-radio-picker;
 
   &__header-sidebar-nav,
   &__mixed-nav {
-    border: 2px solid #e5e7eb;
+    border: 2px solid var(--color-palette-e5e7eb);
     border-radius: 4px;
 
     &::before {
@@ -139,7 +139,7 @@ $prefix-cls: #{$namespace}-layout-radio-picker;
       z-index: 1;
       width: 100%;
       height: 33%;
-      background-color: #273352;
+      background-color: var(--color-palette-273352);
       border-radius: 4px 4px 0 0;
       content: '';
     }
@@ -150,14 +150,14 @@ $prefix-cls: #{$namespace}-layout-radio-picker;
       left: 0;
       width: 33%;
       height: 100%;
-      background-color: #fff;
+      background-color: var(--color-palette-ffffff);
       border-radius: 4px 0 0 4px;
       content: '';
     }
   }
 
   &__header-nav {
-    border: 2px solid #e5e7eb;
+    border: 2px solid var(--color-palette-e5e7eb);
     border-radius: 4px;
 
     &::before {
@@ -167,7 +167,7 @@ $prefix-cls: #{$namespace}-layout-radio-picker;
       z-index: 1;
       width: 100%;
       height: 33%;
-      background-color: #273352;
+      background-color: var(--color-palette-273352);
       border-radius: 4px 4px 0 0;
       content: '';
     }
@@ -175,7 +175,7 @@ $prefix-cls: #{$namespace}-layout-radio-picker;
 
   &__header-mixed-nav,
   &__sidebar-mixed-nav {
-    border: 2px solid #e5e7eb;
+    border: 2px solid var(--color-palette-e5e7eb);
     border-radius: 4px;
 
     &::before {
@@ -185,7 +185,7 @@ $prefix-cls: #{$namespace}-layout-radio-picker;
       z-index: 1;
       width: 100%;
       height: 33%;
-      background-color: #273352;
+      background-color: var(--color-palette-273352);
       border-radius: 4px 4px 0 0;
       content: '';
     }
@@ -196,7 +196,7 @@ $prefix-cls: #{$namespace}-layout-radio-picker;
       left: 0;
       width: 10%;
       height: 100%;
-      background-color: #fff;
+      background-color: var(--color-palette-ffffff);
       border-radius: 4px 0 0 4px;
       content: '';
     }
@@ -208,13 +208,13 @@ $prefix-cls: #{$namespace}-layout-radio-picker;
     left: 0;
     width: 33%;
     height: 67%;
-    background-color: #fff;
+    background-color: var(--color-palette-ffffff);
     border-radius: 0 0 0 4px;
     content: '';
   }
 
   &__header-mixed-nav::after {
-    background-color: #273352;
+    background-color: var(--color-palette-273352);
   }
 
   &__sidebar-mixed-nav::before {

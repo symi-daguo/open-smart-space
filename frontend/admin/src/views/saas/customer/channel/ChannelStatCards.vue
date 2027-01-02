@@ -93,8 +93,8 @@ const percent = (rate?: number) => `${((rate || 0) * 100).toFixed(1)}%`
 
 .channel-card {
   padding: 16px 16px 16px;
-  background: var(--container-bg, #fff);
-  border: 1px solid var(--border-base, #e8e8ef);
+  background: var(--container-bg, var(--color-palette-ffffff));
+  border: 1px solid var(--border-base, var(--color-palette-e8e8ef));
   border-radius: 12px;
   cursor: pointer;
   transition: box-shadow 0.2s ease, transform 0.2s ease;
@@ -105,7 +105,7 @@ const percent = (rate?: number) => `${((rate || 0) * 100).toFixed(1)}%`
   }
 
   &.is-active {
-    border-color: var(--brand-primary, #2157ac);
+    border-color: var(--brand-primary, var(--color-palette-2157ac));
     box-shadow: 0 0 0 2px rgba(33, 87, 172, 0.12);
   }
 
@@ -125,12 +125,12 @@ const percent = (rate?: number) => `${((rate || 0) * 100).toFixed(1)}%`
 .card-name {
   font-size: 15px;
   font-weight: 600;
-  color: var(--text-primary, #17407f);
+  color: var(--text-primary, var(--color-palette-17407f));
 }
 
 .card-code {
   font-size: 11px;
-  color: var(--text-secondary, #8a8a9e);
+  color: var(--text-secondary, var(--color-palette-8a8a9e));
   margin-left: auto;
 }
 
@@ -150,13 +150,13 @@ const percent = (rate?: number) => `${((rate || 0) * 100).toFixed(1)}%`
 .num {
   font-size: 17px;
   font-weight: 600;
-  color: var(--text-primary, #17407f);
+  color: var(--text-primary, var(--color-palette-17407f));
   font-variant-numeric: tabular-nums;
 }
 
 .num-label {
   font-size: 11px;
-  color: var(--text-secondary, #8a8a9e);
+  color: var(--text-secondary, var(--color-palette-8a8a9e));
 }
 
 .rate-row {
@@ -171,7 +171,7 @@ const percent = (rate?: number) => `${((rate || 0) * 100).toFixed(1)}%`
 
 .rate-txt {
   font-size: 12px;
-  color: var(--text-secondary, #8a8a9e);
+  color: var(--text-secondary, var(--color-palette-8a8a9e));
   white-space: nowrap;
 }
 

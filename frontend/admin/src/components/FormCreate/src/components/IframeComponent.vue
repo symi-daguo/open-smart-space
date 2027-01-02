@@ -64,7 +64,7 @@ const showPreview = computed(() => {
 
 .iframe-preview {
   overflow: hidden;
-  border: 1px solid #dcdfe6;
+  border: 1px solid var(--color-palette-dcdfe6);
   border-radius: 4px;
 }
 
@@ -76,8 +76,8 @@ const showPreview = computed(() => {
 .iframe-placeholder {
   display: flex;
   min-height: 200px;
-  background-color: #fafafa;
-  border: 1px dashed #dcdfe6;
+  background-color: var(--color-palette-fafafa);
+  border: 1px dashed var(--color-palette-dcdfe6);
   border-radius: 4px;
   align-items: center;
   justify-content: center;

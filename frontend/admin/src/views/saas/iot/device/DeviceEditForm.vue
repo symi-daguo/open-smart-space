@@ -258,19 +258,19 @@ defineExpose({ open })
   gap: 8px;
   font-size: 13px;
   font-weight: 600;
-  color: var(--text-primary, #17407f);
+  color: var(--text-primary, var(--color-palette-17407f));
   margin: 4px 0 12px;
 
   .bar {
     width: 3px;
     height: 14px;
     border-radius: 4px;
-    background: var(--el-color-primary, #2157ac);
+    background: var(--el-color-primary, var(--color-palette-2157ac));
   }
 
   .title-hint {
     font-weight: 400;
-    color: var(--text-secondary, #8a8a9e);
+    color: var(--text-secondary, var(--color-palette-8a8a9e));
     font-size: 12px;
   }
 }
@@ -280,7 +280,7 @@ defineExpose({ open })
 
   :deep(.el-descriptions__label) {
     width: 88px;
-    color: var(--text-secondary, #8a8a9e);
+    color: var(--text-secondary, var(--color-palette-8a8a9e));
   }
 }
 

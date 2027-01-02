@@ -1,4 +1,5 @@
 <script lang="ts" setup>
+import { PALETTE } from '@/styles/palette'
 import { computed, nextTick, onBeforeUnmount, PropType, ref, unref, watch } from 'vue'
 import QRCode, { QRCodeRenderersOptions } from 'qrcode'
 import { cloneDeep } from 'lodash-es'
@@ -180,7 +181,7 @@ const createLogoCode = (
   const logoOptions: QrcodeLogo = Object.assign(
     {
       logoSize: 0.15,
-      bgColor: '#ffffff',
+      bgColor: PALETTE['ffffff'],
       borderSize: 0.05,
       crossOrigin: 'anonymous',
       borderRadius: 8,
@@ -190,7 +191,7 @@ const createLogoCode = (
   )
   const {
     logoSize = 0.15,
-    bgColor = '#ffffff',
+    bgColor = PALETTE['ffffff'],
     borderSize = 0.05,
     crossOrigin = 'anonymous',
     borderRadius = 8,

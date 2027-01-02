@@ -116,7 +116,7 @@
                 :icon="item.icon"
                 :size="30"
                 class="anticon cursor-pointer"
-                color="#999"
+                color="var(--color-palette-999999)"
                 @click="doSocialLogin(item.type)"
               />
             </div>

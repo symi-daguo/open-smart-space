@@ -1001,7 +1001,7 @@ const inputChange = () => {
 }
 
 .sc-cron:deep(.el-tabs__item.is-active) .sc-cron-num h4 {
-  color: #fff;
+  color: var(--color-palette-ffffff);
   background: var(--el-color-primary);
 }
 

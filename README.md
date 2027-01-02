@@ -6,11 +6,13 @@
 
 **[在线浏览真实界面 →](https://www.cnsymi.cn/open-smart-space/)**　无需先部署，直接查看经营工作台（系统首页）、方案设计器、客户方案分享页、项目交付与移动端实拍。
 
-**版本 1.2.6** · 面向智能家居与门店连锁场景的开源一体化运营平台：客户、产品、方案设计与 3D 演示、3D 空间包、电子合同、项目施工、库存、采购、财务、售后、设备 IoT、知识库、Agent 授权、数据看板，以及可配置的白标品牌（另含可选教务 / 活动板块，默认关闭并排在侧栏底部）。
+**版本 1.2.7** · 面向智能家居与门店连锁场景的开源一体化运营平台：客户、产品、方案设计与 3D 演示、3D 空间包、电子合同、项目施工、库存、采购、财务、售后、设备 IoT、知识库、Agent 授权、数据看板，以及可配置的白标品牌（另含可选教务 / 活动板块，默认关闭并排在侧栏底部）。
 
 > 本仓库是**独立开源版本**：不以任何商业品牌作为默认值，不含第三方商业模块或个人 / 生产数据。
 > 默认品牌为中性占位「智能空间平台 / 平台」，可在后台「平台设置 → 品牌白标」中修改，产品代码不依赖任何品牌字面量。
 
+> **v1.2.7 Web 界面规范化收口**：完成 v1.2.6 审查报告遗留的 5 项问题——① 全部 `src/**/*.vue` 裸 hex 清零，迁移 2110 处颜色到 401 个命名 palette token（`frontend/admin/src/styles/palette.ts` 与 `tokens.css --color-palette-*` 同源，门禁校验）；② `/fms` 在 ≤1024px 不再于顶栏挂载账套选择器，改在页面筛选行显示「当前账套 + 会计期间」，顶栏操作项统一 44×44，移除 EX-004 的 FMS 例外；③ ≥2560 超宽屏内容区使用 `--layout-content-max-width: 2080px` 最大宽居中，1920 及以下保持流体全宽；④ 云端展示页强调色统一品牌主色 `#2157ac`（暗色区焦点环保留 `#9bc0ff`），按钮渐变同步加深满足对比度；⑤ 新增 `TableEmptyState` / `NetworkStatusBar` / `RouteErrorBoundary` / `uiFeedback` 五态基础设施——axios 按失败请求 URL 精确上报 offline / timeout / forbidden / error，212 个 `<el-table>` 全量注入 `#empty` 五态插槽（215 个插槽、180 个文件），156 个菜单路由逐条纳入 [`docs/ui-audit/v1.2.7-five-state-matrix.md`](docs/ui-audit/v1.2.7-five-state-matrix.md)，已注册模块无权限路径重定向 `/403?from=...`，`v-loading` 覆盖层统一补「正在加载，请稍候…」文案。同步更新 [`DESIGN.md`](DESIGN.md) v1.1、`scripts/check-ui-design.py` 门禁、README / CHANGELOG / AGENTS / docs 与展示页版本 v1.2.7；无新表、无新迁移、无新增依赖，全库仍 **244** 张表、MCP 工具 61 个。真实 Chrome 多视口与五态验收见 [`docs/ui-audit/v1.2.7-design-standardization.md`](docs/ui-audit/v1.2.7-design-standardization.md)。
+>
 > **v1.2.6 Web 界面设计规范落地**：新增根目录 [`DESIGN.md`](DESIGN.md) 作为唯一设计契约，Token 单一来源收敛为 `frontend/admin/src/styles/tokens.css`（`--color-*` / `--space-*` / `--radius-*` / `--shadow-*` / `--duration-*` / `--z-*` 语义层，兼容 `--symi-*` 别名并跟随品牌白标与深色主题）；修复历史 `--symi-*` 暖米色表面与全站冷灰白卡片不一致、卡片圆角 14px 与 8px 混用的问题。后台首屏 `index.html` 改为 `lang="zh-CN"`、品牌色 `theme-color`、语义化加载状态与 `prefers-reduced-motion` 降级；403/404/500 异常页补语义标题与可执行指引；非财务页 ≤1024px 顶栏、登录页与弹窗/抽屉表单控件统一到 44px 触控目标（登录页最小字号 12px），并修复非 FMS 页空账套选择器占位 140px；云端展示页修正数据表口径 `241 → 244` 并补齐触控目标 44px、焦点环、移动菜单关闭归还焦点、复制命令 `aria-live` 与灯箱描述。新增 `scripts/check-ui-design.py` 设计契约门禁并接入 CI，防止文档、Token、版本与展示页再次漂移。无新表、无新迁移、无新增依赖，全库仍 **244** 张表、MCP 工具 61 个；详见 [`CHANGELOG.md`](CHANGELOG.md) 与 [`docs/ui-audit/v1.2.6-design-standardization.md`](docs/ui-audit/v1.2.6-design-standardization.md)。
 >
 > **v1.2.5 伙伴需求通用化补齐与宽屏响应式收口**：对伙伴提交的业务需求（原始材料留在仓库外独立目录，不进仓库）完成 53 条逐项「板块/路由/API/表」匹配矩阵，以通用化、脱敏方式补齐 P0 缺口：客户跟进记录与超期提醒、丢单原因结构化、应收台账（定金/进度/尾款 + 收款登记 + 账龄 5 桶）、项目变更单（增/减/换品牌 + 客户确认）、方案「另存为新方案」、售后工单挂设备/SN/保修期/二次上门，并修复工作台/售后/首页环形图容器高度为 0 不绘制的问题；窄屏表格横向滚动条常显；宽屏 2560/1920/1440/1024/768/390 复测无页面级横向溢出。新增幂等迁移 `1.2.5.sql`（新表 3 张：`crm_follow_record` / `fin_receivable_plan` / `prj_change_order`，全库 **244** 张表），无新增依赖，MCP 工具仍 61 个。详见 `CHANGELOG.md`、[`docs/partner-requirements-matrix.md`](docs/partner-requirements-matrix.md)、[`docs/ui-responsive-standard.md`](docs/ui-responsive-standard.md)。
@@ -41,7 +43,7 @@
 > v1.1.0 已提供：四组侧栏与折叠记忆；`⌘/Ctrl+K` 全局搜索（页面 + 客户 / 项目 / 产品 / 接待 / 任务，手机号脱敏）；工作台当前项目主卡、趋势 / 品类下钻、成员负荷；项目卡片总览、总览抽屉、任务看板与交付时间轴。
 
 [![License: AGPL v3](https://img.shields.io/badge/License-AGPL_v3-blue.svg)](LICENSE)
-[![Version](https://img.shields.io/badge/version-1.2.6-informational.svg)](CHANGELOG.md)
+[![Version](https://img.shields.io/badge/version-1.2.7-informational.svg)](CHANGELOG.md)
 
 ## 功能板块
 
@@ -169,7 +171,7 @@ open-smart-space/
 │   ├── partner-requirements-matrix.md   伙伴通用需求 × 平台能力对照与 v1.2.5 处置矩阵（脱敏）
 │   └── ha-digital-twin/                 数字孪生立项规格包（TwinManifest 0.2.0 Schema 与 UI 规格，已脱敏）
 ├── backend/                             后端（Maven 多模块，JDK 25，端口 48080）
-│   ├── pom.xml                          聚合根（revision = 1.2.6）
+│   ├── pom.xml                          聚合根（revision = 1.2.7）
 │   ├── LICENSE                          上游 ruoyi-vue-pro 的 MIT 许可
 │   ├── config/
 │   │   └── application-local.yaml.example   本地配置模板（仅占位，无密钥）

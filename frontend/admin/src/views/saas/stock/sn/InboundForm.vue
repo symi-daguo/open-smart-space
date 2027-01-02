@@ -190,7 +190,7 @@ const submit = async () => {
 .form-hint {
   margin-top: 4px;
   font-size: 12px;
-  color: var(--text-secondary, #8a8a9e);
+  color: var(--text-secondary, var(--color-palette-8a8a9e));
 
   .ok {
     color: var(--success-text);

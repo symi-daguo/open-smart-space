@@ -72,6 +72,7 @@
   </div>
 </template>
 <script setup type="text/babel">
+import { PALETTE } from '@/styles/palette'
 /**
  * VerifySlide
  * @description 滑块
@@ -153,7 +154,7 @@ let secretKey = ref(''), //后端返回的ase加密秘钥
   leftBarWidth = ref(undefined),
   // 移动中样式
   moveBlockBackgroundColor = ref(undefined),
-  leftBarBorderColor = ref('#ddd'),
+  leftBarBorderColor = ref(PALETTE['dddddd']),
   iconColor = ref(undefined),
   iconClass = ref('icon-right'),
   status = ref(false), //鼠标状态
@@ -230,9 +231,9 @@ const start = (e) => {
   startMoveTime.value = +new Date() //开始滑动的时间
   if (isEnd.value == false) {
     text.value = ''
-    moveBlockBackgroundColor.value = '#337ab7'
-    leftBarBorderColor.value = '#337AB7'
-    iconColor.value = '#fff'
+    moveBlockBackgroundColor.value = PALETTE['337ab7']
+    leftBarBorderColor.value = PALETTE['337ab7']
+    iconColor.value = PALETTE['ffffff']
     e.stopPropagation()
     status.value = true
   }
@@ -282,9 +283,9 @@ const end = () => {
     }
     reqCheck(data).then((res) => {
       if (res.repCode == '0000') {
-        moveBlockBackgroundColor.value = '#5cb85c'
-        leftBarBorderColor.value = '#5cb85c'
-        iconColor.value = '#fff'
+        moveBlockBackgroundColor.value = PALETTE['5cb85c']
+        leftBarBorderColor.value = PALETTE['5cb85c']
+        iconColor.value = PALETTE['ffffff']
         iconClass.value = 'icon-check'
         showRefresh.value = false
         isEnd.value = true
@@ -309,9 +310,9 @@ const end = () => {
           proxy.$parent.$emit('success', { captchaVerification })
         }, 1000)
       } else {
-        moveBlockBackgroundColor.value = '#d9534f'
-        leftBarBorderColor.value = '#d9534f'
-        iconColor.value = '#fff'
+        moveBlockBackgroundColor.value = PALETTE['d9534f']
+        leftBarBorderColor.value = PALETTE['d9534f']
+        iconColor.value = PALETTE['ffffff']
         iconClass.value = 'icon-close'
         passFlag.value = false
         setTimeout(function () {
@@ -338,9 +339,9 @@ const refresh = async () => {
   leftBarWidth.value = undefined
   transitionWidth.value = 'width .3s'
 
-  leftBarBorderColor.value = '#ddd'
-  moveBlockBackgroundColor.value = '#fff'
-  iconColor.value = '#000'
+  leftBarBorderColor.value = PALETTE['dddddd']
+  moveBlockBackgroundColor.value = PALETTE['ffffff']
+  iconColor.value = PALETTE['000000']
   iconClass.value = 'icon-right'
   isEnd.value = false
 

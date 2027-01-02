@@ -140,6 +140,10 @@
               <span v-else class="is-zero">—</span>
             </template>
           </el-table-column>
+
+          <template #empty>
+            <TableEmptyState />
+          </template>
         </el-table>
       </ContentWrap>
 
@@ -198,6 +202,10 @@
                 </span>
               </template>
             </el-table-column>
+
+            <template #empty>
+              <TableEmptyState />
+            </template>
           </el-table>
         </ContentWrap>
       </div>
@@ -206,6 +214,7 @@
 </template>
 
 <script setup lang="ts">
+import { PALETTE } from '@/styles/palette'
 import { computed, nextTick, onBeforeUnmount, onMounted, ref } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
 import * as echarts from 'echarts'
@@ -268,9 +277,9 @@ const rateOf = (online: number, total: number) => {
 }
 
 const progressColor = (percentage: number) => {
-  if (percentage < 20) return '#f56c6c'
-  if (percentage < 50) return '#e6a23c'
-  return '#2157ac'
+  if (percentage < 20) return PALETTE['f56c6c']
+  if (percentage < 50) return PALETTE['e6a23c']
+  return PALETTE['2157ac']
 }
 
 // ============ 图表 ============
@@ -284,7 +293,7 @@ const renderDomainChart = () => {
   if (!domainChart) domainChart = echarts.init(domainChartRef.value)
   domainChart.setOption(
     {
-      color: ['#2157ac', '#79bbff', '#36cfc9', '#73d13d', '#ffc53d', '#ff9c6e', '#f56c6c', '#b37feb'],
+      color: [PALETTE['2157ac'], PALETTE['79bbff'], PALETTE['36cfc9'], PALETTE['73d13d'], PALETTE['ffc53d'], PALETTE['ff9c6e'], PALETTE['f56c6c'], PALETTE['b37feb']],
       tooltip: {
         trigger: 'item',
         formatter: (params: any) => {
@@ -300,7 +309,7 @@ const renderDomainChart = () => {
         icon: 'circle',
         itemWidth: 8,
         itemHeight: 8,
-        textStyle: { color: '#606266', fontSize: 12 }
+        textStyle: { color: PALETTE['606266'], fontSize: 12 }
       },
       series: [
         {
@@ -309,7 +318,7 @@ const renderDomainChart = () => {
           radius: ['46%', '68%'],
           center: ['50%', '43%'],
           avoidLabelOverlap: true,
-          itemStyle: { borderColor: '#fff', borderWidth: 2 },
+          itemStyle: { borderColor: PALETTE['ffffff'], borderWidth: 2 },
           label: { show: false },
           labelLine: { show: false },
           emphasis: {
@@ -400,12 +409,12 @@ onBeforeUnmount(() => {
     display: inline-flex;
     align-items: center;
     font-size: 13px;
-    color: var(--el-text-color-secondary, #909399);
+    color: var(--el-text-color-secondary, var(--color-palette-909399));
   }
 
   &__no {
     font-size: 12px;
-    color: var(--el-text-color-placeholder, #a8abb2);
+    color: var(--el-text-color-placeholder, var(--color-palette-a8abb2));
     font-variant-numeric: tabular-nums;
   }
 }
@@ -452,12 +461,12 @@ onBeforeUnmount(() => {
   &__title {
     font-size: 15px;
     font-weight: 600;
-    color: var(--el-text-color-primary, #303133);
+    color: var(--el-text-color-primary, var(--color-palette-303133));
   }
 
   &__hint {
     font-size: 12px;
-    color: var(--el-text-color-placeholder, #a8abb2);
+    color: var(--el-text-color-placeholder, var(--color-palette-a8abb2));
   }
 }
 
@@ -470,14 +479,14 @@ onBeforeUnmount(() => {
   display: inline-flex;
   align-items: center;
   gap: 8px;
-  color: var(--el-text-color-primary, #303133);
+  color: var(--el-text-color-primary, var(--color-palette-303133));
 
   &__icon {
     font-size: 13px;
-    color: var(--el-text-color-placeholder, #c0c4cc);
+    color: var(--el-text-color-placeholder, var(--color-palette-c0c4cc));
 
     &.is-leaf {
-      color: var(--el-color-primary, #2157ac);
+      color: var(--el-color-primary, var(--color-palette-2157ac));
     }
   }
 }
@@ -496,7 +505,7 @@ onBeforeUnmount(() => {
     flex: none;
     width: 44px;
     font-size: 12px;
-    color: var(--el-text-color-secondary, #909399);
+    color: var(--el-text-color-secondary, var(--color-palette-909399));
     font-variant-numeric: tabular-nums;
     text-align: right;
   }
@@ -504,22 +513,22 @@ onBeforeUnmount(() => {
 
 .num {
   font-variant-numeric: tabular-nums;
-  color: var(--el-text-color-primary, #303133);
+  color: var(--el-text-color-primary, var(--color-palette-303133));
 }
 
 .is-zero {
-  color: var(--el-text-color-placeholder, #c0c4cc);
+  color: var(--el-text-color-placeholder, var(--color-palette-c0c4cc));
 }
 
 .cell-main {
   font-weight: 500;
-  color: var(--el-text-color-primary, #303133);
+  color: var(--el-text-color-primary, var(--color-palette-303133));
 }
 
 .cell-sub {
   margin-top: 4px;
   font-size: 12px;
-  color: var(--el-text-color-secondary, #909399);
+  color: var(--el-text-color-secondary, var(--color-palette-909399));
 }
 
 .ml-8px {

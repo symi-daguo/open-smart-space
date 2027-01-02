@@ -188,15 +188,15 @@ onMounted(load)
     padding: 10px 12px;
     text-align: left;
     cursor: pointer;
-    background: var(--symi-surface, #fffdf9);
-    border: 1px solid var(--symi-border, #e6dfd3);
+    background: var(--symi-surface, var(--color-palette-fffdf9));
+    border: 1px solid var(--symi-border, var(--color-palette-e6dfd3));
     border-radius: var(--symi-radius, 14px);
     transition: border-color 0.12s ease;
 
     &:hover,
     &:focus-visible {
-      border-color: var(--symi-brand, #2157ac);
-      outline: 2px solid color-mix(in srgb, var(--symi-brand, #2157ac) 35%, transparent);
+      border-color: var(--symi-brand, var(--color-palette-2157ac));
+      outline: 2px solid color-mix(in srgb, var(--symi-brand, var(--color-palette-2157ac)) 35%, transparent);
       outline-offset: 1px;
     }
   }
@@ -207,7 +207,7 @@ onMounted(load)
 
   &__name {
     font-size: 13px;
-    color: var(--symi-ink, #1f2937);
+    color: var(--symi-ink, var(--color-palette-1f2937));
     overflow: hidden;
     white-space: nowrap;
     text-overflow: ellipsis;
@@ -216,14 +216,14 @@ onMounted(load)
   &__bar {
     height: 8px;
     overflow: hidden;
-    background: var(--symi-surface-2, #faf7f1);
+    background: var(--symi-surface-2, var(--color-palette-faf7f1));
     border-radius: 4px;
   }
 
   &__bar-fill {
     display: block;
     height: 100%;
-    background: var(--symi-brand, #2157ac);
+    background: var(--symi-brand, var(--color-palette-2157ac));
     border-radius: 4px;
   }
 
@@ -237,13 +237,13 @@ onMounted(load)
   &__unfinished {
     font-size: 15px;
     font-weight: 700;
-    color: var(--symi-brand, #2157ac);
+    color: var(--symi-brand, var(--color-palette-2157ac));
   }
 
   &__total,
   &__projects {
     font-size: 11px;
-    color: var(--symi-muted, #6b7280);
+    color: var(--symi-muted, var(--color-palette-6b7280));
   }
 
   &__filter {
@@ -262,7 +262,7 @@ onMounted(load)
     align-items: center;
     justify-content: space-between;
     padding: 10px 12px;
-    background: var(--symi-surface-2, #faf7f1);
+    background: var(--symi-surface-2, var(--color-palette-faf7f1));
     border-radius: 10px;
   }
 
@@ -275,7 +275,7 @@ onMounted(load)
 
   &__task-name {
     font-size: 13px;
-    color: var(--symi-ink, #1f2937);
+    color: var(--symi-ink, var(--color-palette-1f2937));
     overflow: hidden;
     white-space: nowrap;
     text-overflow: ellipsis;
@@ -283,7 +283,7 @@ onMounted(load)
 
   &__task-time {
     font-size: 11px;
-    color: var(--symi-muted, #6b7280);
+    color: var(--symi-muted, var(--color-palette-6b7280));
   }
 
   &__drawer-loading {

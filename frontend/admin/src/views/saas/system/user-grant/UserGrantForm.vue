@@ -223,12 +223,12 @@ const submitForm = async () => {
 }
 
 .node-name {
-  color: var(--text-primary, #17407f);
+  color: var(--text-primary, var(--color-palette-17407f));
 }
 
 .node-perm {
   font-size: 12px;
-  color: var(--text-secondary, #8a8a9e);
+  color: var(--text-secondary, var(--color-palette-8a8a9e));
   font-family: var(--el-font-family-mono, monospace);
 }
 
@@ -240,6 +240,6 @@ const submitForm = async () => {
   margin-top: 4px;
   font-size: 12px;
   line-height: 18px;
-  color: var(--text-secondary, #8a8a9e);
+  color: var(--text-secondary, var(--color-palette-8a8a9e));
 }
 </style>

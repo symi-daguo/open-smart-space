@@ -58,8 +58,10 @@
         </template>
       </el-table-column>
       <template #empty>
+<TableEmptyState>
         <el-empty description="还没有渠道，点右上角「新增渠道」开始" />
-      </template>
+      </TableEmptyState>
+</template>
     </el-table>
 
     <template #footer>
@@ -145,17 +147,17 @@ const handleDelete = async (row: CustomerChannelVO) => {
 .hint {
   font-size: 12px;
   line-height: 1.5;
-  color: var(--text-secondary, #8a8a9e);
+  color: var(--text-secondary, var(--color-palette-8a8a9e));
 }
 
 .cell-main {
   font-weight: 500;
-  color: var(--text-primary, #17407f);
+  color: var(--text-primary, var(--color-palette-17407f));
 }
 
 .cell-sub {
   font-size: 12px;
-  color: var(--text-secondary, #8a8a9e);
+  color: var(--text-secondary, var(--color-palette-8a8a9e));
   margin-top: 4px;
 }
 

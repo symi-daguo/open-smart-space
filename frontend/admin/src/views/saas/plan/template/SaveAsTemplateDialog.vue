@@ -89,7 +89,7 @@ defineExpose({ open })
 }
 
 .source-name {
-  color: var(--text-primary, #17407f);
+  color: var(--text-primary, var(--color-palette-17407f));
   font-weight: 500;
 }
 </style>

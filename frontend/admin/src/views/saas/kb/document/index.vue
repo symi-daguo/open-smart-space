@@ -195,6 +195,10 @@
             </el-button>
           </template>
         </el-table-column>
+
+        <template #empty>
+          <TableEmptyState />
+        </template>
       </el-table>
 
       <Pagination
@@ -464,14 +468,14 @@ onUnmounted(() => {
 .kb-upload-icon {
   margin-bottom: 6px;
   font-size: 40px;
-  color: var(--text-placeholder, #a8a8b8);
+  color: var(--text-placeholder, var(--color-palette-a8a8b8));
 }
 
 .kb-upload-tip {
   margin-top: 8px;
   font-size: 12px;
   line-height: 1.6;
-  color: var(--text-secondary, #8a8a9e);
+  color: var(--text-secondary, var(--color-palette-8a8a9e));
 }
 
 .kb-toolbar {
@@ -484,7 +488,7 @@ onUnmounted(() => {
 
 .kb-toolbar-tip {
   font-size: 12px;
-  color: var(--text-secondary, #8a8a9e);
+  color: var(--text-secondary, var(--color-palette-8a8a9e));
 }
 
 .kb-list-head {
@@ -493,19 +497,19 @@ onUnmounted(() => {
   justify-content: space-between;
   margin-bottom: 12px;
   font-size: 13px;
-  color: var(--text-secondary, #8a8a9e);
+  color: var(--text-secondary, var(--color-palette-8a8a9e));
 }
 
 .kb-polling {
   display: inline-flex;
   align-items: center;
-  color: var(--accent-text, #2157ac);
+  color: var(--accent-text, var(--color-palette-2157ac));
 }
 
 .kb-ext {
   font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
   font-size: 12px;
-  color: var(--text-regular, #4a4a5c);
+  color: var(--text-regular, var(--color-palette-4a4a5c));
 }
 
 .kb-status-tag {

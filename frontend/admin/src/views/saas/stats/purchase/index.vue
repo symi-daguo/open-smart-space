@@ -67,6 +67,10 @@
           <el-table-column label="金额" min-width="130" align="right">
             <template #default="{ row }">¥{{ money(row.amount) }}</template>
           </el-table-column>
+
+          <template #empty>
+            <TableEmptyState />
+          </template>
         </el-table>
         <el-empty
           v-if="!loading && data.byStatus.length === 0"
@@ -101,6 +105,10 @@
               </div>
             </template>
           </el-table-column>
+
+          <template #empty>
+            <TableEmptyState />
+          </template>
         </el-table>
         <el-empty
           v-if="!loading && data.topSuppliers.length === 0"
@@ -128,7 +136,7 @@
             {
               name: '采购金额',
               data: trendRows.map((row) => Number(row.amount ?? 0)),
-              color: '#e6a23c',
+              color: $palette['e6a23c'],
               type: 'bar'
             }
           ]"

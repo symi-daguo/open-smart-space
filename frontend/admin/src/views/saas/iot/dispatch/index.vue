@@ -113,6 +113,10 @@
             </el-button>
           </template>
         </el-table-column>
+
+        <template #empty>
+          <TableEmptyState />
+        </template>
       </el-table>
 
       <Pagination
@@ -165,6 +169,10 @@
               <span class="err-text">{{ row.error || '—' }}</span>
             </template>
           </el-table-column>
+
+          <template #empty>
+            <TableEmptyState />
+          </template>
         </el-table>
 
         <div class="section-title">实际下发的动作（payload 快照）</div>
@@ -303,17 +311,17 @@ onMounted(async () => {
 
 .cell-main {
   font-weight: 500;
-  color: var(--text-primary, #17407f);
+  color: var(--text-primary, var(--color-palette-17407f));
 }
 
 .cell-sub {
   font-size: 12px;
-  color: var(--text-secondary, #8a8a9e);
+  color: var(--text-secondary, var(--color-palette-8a8a9e));
   margin-top: 4px;
 }
 
 .ok {
-  color: #16a34a;
+  color: var(--color-palette-16a34a);
   font-weight: 600;
 }
 
@@ -324,11 +332,11 @@ onMounted(async () => {
 
 .sep {
   margin: 0 4px;
-  color: #c8c8d4;
+  color: var(--color-palette-c8c8d4);
 }
 
 .muted {
-  color: var(--text-secondary, #8a8a9e);
+  color: var(--text-secondary, var(--color-palette-8a8a9e));
 }
 
 .err-text {
@@ -350,7 +358,7 @@ onMounted(async () => {
 
   .head-text {
     font-size: 13px;
-    color: var(--text-primary, #17407f);
+    color: var(--text-primary, var(--color-palette-17407f));
   }
 }
 
@@ -359,7 +367,7 @@ onMounted(async () => {
   line-height: 1.7;
   color: var(--danger-text);
   background: var(--state-danger-bg);
-  border: 1px solid #fecaca;
+  border: 1px solid var(--color-palette-fecaca);
   border-radius: 8px;
   padding: 8px 12px;
 }
@@ -367,15 +375,15 @@ onMounted(async () => {
 .section-title {
   font-size: 13px;
   font-weight: 600;
-  color: var(--text-secondary, #8a8a9e);
+  color: var(--text-secondary, var(--color-palette-8a8a9e));
   margin-top: 4px;
 }
 
 .json-view {
   max-height: 260px;
   overflow: auto;
-  background: #0f172a;
-  color: #e2e8f0;
+  background: var(--color-palette-0f172a);
+  color: var(--color-palette-e2e8f0);
   border-radius: 8px;
   padding: 12px 16px;
   font-size: 12px;

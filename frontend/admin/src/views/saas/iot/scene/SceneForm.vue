@@ -125,6 +125,10 @@
               <el-button link size="small" @click="removeAction($index)">删</el-button>
             </template>
           </el-table-column>
+
+          <template #empty>
+            <TableEmptyState />
+          </template>
         </el-table>
 
         <div class="hint-row">
@@ -183,6 +187,10 @@
               <el-button link size="small" @click="variables.splice($index, 1)">删</el-button>
             </template>
           </el-table-column>
+
+          <template #empty>
+            <TableEmptyState />
+          </template>
         </el-table>
       </div>
 
@@ -487,7 +495,7 @@ const submit = async () => {
 }
 
 .section {
-  border: 1px solid var(--border-base, #e8e8ef);
+  border: 1px solid var(--border-base, var(--color-palette-e8e8ef));
   border-radius: 8px;
   padding: 12px 16px;
 }
@@ -502,22 +510,22 @@ const submit = async () => {
 .section-title {
   font-size: 14px;
   font-weight: 600;
-  color: var(--text-primary, #17407f);
+  color: var(--text-primary, var(--color-palette-17407f));
 
   .section-sub {
     margin-left: 8px;
     font-size: 12px;
     font-weight: 400;
-    color: var(--text-secondary, #8a8a9e);
+    color: var(--text-secondary, var(--color-palette-8a8a9e));
   }
 }
 
 .empty-tip {
   font-size: 12px;
   line-height: 1.8;
-  color: var(--text-secondary, #8a8a9e);
+  color: var(--text-secondary, var(--color-palette-8a8a9e));
   background: var(--surface-subtle);
-  border: 1px dashed var(--border-base, #e8e8ef);
+  border: 1px dashed var(--border-base, var(--color-palette-e8e8ef));
   border-radius: 8px;
   padding: 12px 16px;
 
@@ -543,7 +551,7 @@ const submit = async () => {
 }
 
 :deep(.is-invalid .el-input__inner) {
-  border-color: #f56c6c;
+  border-color: var(--color-palette-f56c6c);
 }
 
 .hint-row {
@@ -552,7 +560,7 @@ const submit = async () => {
   margin-top: 8px;
   font-size: 12px;
   line-height: 1.7;
-  color: var(--text-secondary, #8a8a9e);
+  color: var(--text-secondary, var(--color-palette-8a8a9e));
 
   .hint-icon {
     color: var(--text-secondary);

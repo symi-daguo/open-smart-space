@@ -88,6 +88,10 @@
               <span class="text-danger">{{ row.gapQty }}</span>
             </template>
           </el-table-column>
+
+          <template #empty>
+            <TableEmptyState />
+          </template>
         </el-table>
       </el-alert>
     </template>
@@ -139,12 +143,12 @@ const convertedText = computed(() => {
 }
 .option-sub {
   float: right;
-  color: var(--text-secondary, #8a8a9e);
+  color: var(--text-secondary, var(--color-palette-8a8a9e));
   font-size: 12px;
 }
 .cell-sub {
   font-size: 12px;
-  color: var(--text-secondary, #8a8a9e);
+  color: var(--text-secondary, var(--color-palette-8a8a9e));
 }
 .text-danger {
   /* 颜色由全局 .text-danger 提供（brand.css），此处只保留加粗 */

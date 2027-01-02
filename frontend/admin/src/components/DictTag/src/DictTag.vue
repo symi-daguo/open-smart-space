@@ -1,4 +1,5 @@
 <script lang="tsx">
+import { PALETTE } from '@/styles/palette'
 import { computed, defineComponent, PropType } from 'vue'
 import { isHexColor } from '@/utils/color'
 import { ElTag } from 'element-plus'
@@ -73,7 +74,7 @@ export default defineComponent({
               return (
                 // 添加标签的文字颜色为白色，解决自定义背景颜色时标签文字看不清的问题
                 <ElTag
-                  style={dict?.cssClass ? 'color: #fff' : ''}
+                  style={dict?.cssClass ? `color: ${PALETTE['ffffff']}` : ''}
                   type={tagType}
                   color={dict?.cssClass && isHexColor(dict?.cssClass) ? dict?.cssClass : ''}
                   disableTransitions={true}

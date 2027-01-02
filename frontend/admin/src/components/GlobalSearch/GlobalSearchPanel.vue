@@ -392,8 +392,8 @@ const retry = () => loadEntities()
   display: flex;
   flex-direction: column;
   overflow: hidden;
-  background: var(--symi-surface, #fffdf9);
-  border: 1px solid var(--symi-border, #e6dfd3);
+  background: var(--symi-surface, var(--color-palette-fffdf9));
+  border: 1px solid var(--symi-border, var(--color-palette-e6dfd3));
   border-radius: var(--symi-radius, 14px);
   box-shadow: var(--symi-shadow, 0 8px 24px rgb(31 41 55 / 8%));
 }
@@ -403,12 +403,12 @@ const retry = () => loadEntities()
   align-items: center;
   gap: 10px;
   padding: 12px 16px;
-  border-bottom: 1px solid var(--symi-border, #e6dfd3);
+  border-bottom: 1px solid var(--symi-border, var(--color-palette-e6dfd3));
 }
 
 .gs-input-icon {
   flex: none;
-  color: var(--symi-muted, #6b7280);
+  color: var(--symi-muted, var(--color-palette-6b7280));
   font-size: 18px;
 }
 
@@ -418,39 +418,39 @@ const retry = () => loadEntities()
   background: transparent;
   border: none;
   outline: none;
-  color: var(--symi-ink, #1f2937);
+  color: var(--symi-ink, var(--color-palette-1f2937));
   font-size: 15px;
 
   &::placeholder {
-    color: var(--symi-muted, #6b7280);
+    color: var(--symi-muted, var(--color-palette-6b7280));
   }
 }
 
 .gs-kbd {
   flex: none;
   padding: 2px 8px;
-  background: var(--symi-surface-2, #faf7f1);
-  border: 1px solid var(--symi-border, #e6dfd3);
+  background: var(--symi-surface-2, var(--color-palette-faf7f1));
+  border: 1px solid var(--symi-border, var(--color-palette-e6dfd3));
   border-radius: 6px;
-  color: var(--symi-muted, #6b7280);
+  color: var(--symi-muted, var(--color-palette-6b7280));
   font-size: 12px;
   cursor: pointer;
 }
 
 .gs-status {
   padding: 20px 16px;
-  color: var(--symi-muted, #6b7280);
+  color: var(--symi-muted, var(--color-palette-6b7280));
   font-size: 14px;
   text-align: center;
 
   &--error {
-    color: #dc2626;
+    color: var(--color-palette-dc2626);
   }
 }
 
 .gs-retry {
   margin-left: 8px;
-  color: var(--symi-brand, #2157ac);
+  color: var(--symi-brand, var(--color-palette-2157ac));
   background: none;
   border: none;
   cursor: pointer;
@@ -468,7 +468,7 @@ const retry = () => loadEntities()
 .gs-recent-title {
   font-size: 12px;
   font-weight: 600;
-  color: var(--symi-muted, #6b7280);
+  color: var(--symi-muted, var(--color-palette-6b7280));
 }
 
 .gs-recent-clear {
@@ -477,12 +477,12 @@ const retry = () => loadEntities()
   border: none;
   border-radius: 8px;
   background: none;
-  color: var(--symi-brand, #2157ac);
+  color: var(--symi-brand, var(--color-palette-2157ac));
   font-size: 12px;
   cursor: pointer;
 
   &:focus-visible {
-    outline: 2px solid color-mix(in srgb, var(--symi-brand, #2157ac) 35%, transparent);
+    outline: 2px solid color-mix(in srgb, var(--symi-brand, var(--color-palette-2157ac)) 35%, transparent);
     outline-offset: 1px;
   }
 }
@@ -504,7 +504,7 @@ const retry = () => loadEntities()
   cursor: pointer;
 
   &.is-active {
-    background: color-mix(in srgb, var(--symi-brand, #2157ac) 10%, transparent);
+    background: color-mix(in srgb, var(--symi-brand, var(--color-palette-2157ac)) 10%, transparent);
   }
 }
 
@@ -512,7 +512,7 @@ const retry = () => loadEntities()
   flex: none;
   width: 18px;
   height: 18px;
-  color: var(--symi-muted, #6b7280);
+  color: var(--symi-muted, var(--color-palette-6b7280));
   font-size: 18px;
 }
 
@@ -523,7 +523,7 @@ const retry = () => loadEntities()
 
 .gs-item-title {
   overflow: hidden;
-  color: var(--symi-ink, #1f2937);
+  color: var(--symi-ink, var(--color-palette-1f2937));
   font-size: 14px;
   text-overflow: ellipsis;
   white-space: nowrap;
@@ -532,7 +532,7 @@ const retry = () => loadEntities()
 .gs-item-sub {
   overflow: hidden;
   margin-top: 2px;
-  color: var(--symi-muted, #6b7280);
+  color: var(--symi-muted, var(--color-palette-6b7280));
   font-size: 12px;
   text-overflow: ellipsis;
   white-space: nowrap;
@@ -542,8 +542,8 @@ const retry = () => loadEntities()
   flex: none;
   padding: 2px 8px;
   border-radius: 6px;
-  background: var(--symi-surface-2, #faf7f1);
-  color: var(--symi-muted, #6b7280);
+  background: var(--symi-surface-2, var(--color-palette-faf7f1));
+  color: var(--symi-muted, var(--color-palette-6b7280));
   font-size: 12px;
 }
 

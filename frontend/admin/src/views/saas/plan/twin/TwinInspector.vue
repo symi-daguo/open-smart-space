@@ -417,6 +417,7 @@
 </template>
 
 <script setup lang="ts">
+import { PALETTE } from '@/styles/palette'
 import { computed, ref, watch } from 'vue'
 import { Icon } from '@iconify/vue'
 import { sourceLabel } from './subsystem'
@@ -433,12 +434,12 @@ const props = defineProps<{
 const emit = defineEmits<{ close: []; prev: []; next: [] }>()
 
 const COLOR_PRESETS = [
-  { label: '暖橙', hue: 32, hex: '#ff9f5a' },
-  { label: '暖白', hue: 42, saturation: 0.35, hex: '#ffe2b8' },
-  { label: '青绿', hue: 160, hex: '#4fe0b0' },
-  { label: '天蓝', hue: 205, hex: '#55b8ff' },
-  { label: '靛蓝', hue: 248, hex: '#7c7cff' },
-  { label: '玫红', hue: 320, hex: '#ff6ac2' }
+  { label: '暖橙', hue: 32, hex: PALETTE['ff9f5a'] },
+  { label: '暖白', hue: 42, saturation: 0.35, hex: PALETTE['ffe2b8'] },
+  { label: '青绿', hue: 160, hex: PALETTE['4fe0b0'] },
+  { label: '天蓝', hue: 205, hex: PALETTE['55b8ff'] },
+  { label: '靛蓝', hue: 248, hex: PALETTE['7c7cff'] },
+  { label: '玫红', hue: 320, hex: PALETTE['ff6ac2'] }
 ]
 
 const HV_MODES = [
@@ -693,9 +694,9 @@ const camZoom = ref(1)
 
 <style scoped lang="scss">
 .tw-insp {
-  --tw-accent: #2f7cf6;
-  --tw-ink: #1f2a3d;
-  --tw-sub: #64748b;
+  --tw-accent: var(--color-palette-2f7cf6);
+  --tw-ink: var(--color-palette-1f2a3d);
+  --tw-sub: var(--color-palette-64748b);
   --tw-line: rgba(148, 163, 184, 0.26);
   --tw-surface: rgba(255, 255, 255, 0.94);
   width: 332px;
@@ -730,8 +731,8 @@ const camZoom = ref(1)
     flex-shrink: 0;
     transition: background 0.2s, color 0.2s, box-shadow 0.2s;
     &.is-on {
-      background: linear-gradient(135deg, #2f7cf6, #5aa0ff);
-      color: #fff;
+      background: linear-gradient(135deg, var(--color-palette-2f7cf6), var(--color-palette-5aa0ff));
+      color: var(--color-palette-ffffff);
       box-shadow: 0 6px 14px -6px rgba(47, 124, 246, 0.7);
     }
   }
@@ -766,7 +767,7 @@ const camZoom = ref(1)
     padding: 7px 10px;
     border-radius: 10px;
     background: rgba(240, 106, 106, 0.1);
-    color: #c0392b;
+    color: var(--color-palette-c0392b);
     font-size: 12px;
     display: flex;
     align-items: center;
@@ -777,7 +778,7 @@ const camZoom = ref(1)
     padding: 7px 10px;
     border-radius: 10px;
     background: rgba(240, 106, 106, 0.1);
-    color: #c0392b;
+    color: var(--color-palette-c0392b);
     font-size: 12px;
     display: flex;
     align-items: center;
@@ -799,7 +800,7 @@ const camZoom = ref(1)
   &__esc {
     margin-left: auto;
     font-size: 11px;
-    color: #94a3b8;
+    color: var(--color-palette-94a3b8);
   }
 }
 
@@ -809,21 +810,21 @@ const camZoom = ref(1)
   border-radius: 10px;
   border: none;
   background: transparent;
-  color: #64748b;
+  color: var(--color-palette-64748b);
   display: grid;
   place-items: center;
   cursor: pointer;
   transition: background 0.16s, color 0.16s;
   &:hover:not(:disabled) {
     background: rgba(100, 116, 139, 0.1);
-    color: #1f2a3d;
+    color: var(--color-palette-1f2a3d);
   }
   &:disabled {
     opacity: 0.35;
     cursor: default;
   }
   &:focus-visible {
-    outline: 2px solid var(--tw-accent, #2f7cf6);
+    outline: 2px solid var(--tw-accent, var(--color-palette-2f7cf6));
     outline-offset: 1px;
   }
 }
@@ -849,7 +850,7 @@ const camZoom = ref(1)
   &__label {
     font-size: 13px;
     font-weight: 600;
-    color: #334155;
+    color: var(--color-palette-334155);
   }
   &__hint {
     font-size: 11.5px;
@@ -875,7 +876,7 @@ const camZoom = ref(1)
   height: 28px;
   border-radius: 999px;
   border: none;
-  background: #d7dee9;
+  background: var(--color-palette-d7dee9);
   position: relative;
   cursor: pointer;
   transition: background 0.2s;
@@ -895,12 +896,12 @@ const camZoom = ref(1)
     width: 22px;
     height: 22px;
     border-radius: 50%;
-    background: #fff;
+    background: var(--color-palette-ffffff);
     box-shadow: 0 2px 6px rgba(15, 23, 42, 0.24);
     transition: transform 0.2s cubic-bezier(0.34, 1.4, 0.64, 1);
   }
   &.is-on {
-    background: linear-gradient(135deg, #2f7cf6, #5aa0ff);
+    background: linear-gradient(135deg, var(--color-palette-2f7cf6), var(--color-palette-5aa0ff));
     .tw-switch__dot {
       transform: translateX(20px);
     }
@@ -914,7 +915,7 @@ const camZoom = ref(1)
   width: 100%;
   height: 8px;
   border-radius: 999px;
-  background: linear-gradient(to right, #2f7cf6 0%, #5aa0ff var(--pct), #e3e9f2 var(--pct), #e3e9f2 100%);
+  background: linear-gradient(to right, var(--color-palette-2f7cf6) 0%, var(--color-palette-5aa0ff) var(--pct), var(--color-palette-e3e9f2) var(--pct), var(--color-palette-e3e9f2) 100%);
   outline: none;
   cursor: pointer;
   &:disabled {
@@ -926,8 +927,8 @@ const camZoom = ref(1)
     width: 18px;
     height: 18px;
     border-radius: 50%;
-    background: #fff;
-    border: 2px solid #2f7cf6;
+    background: var(--color-palette-ffffff);
+    border: 2px solid var(--color-palette-2f7cf6);
     box-shadow: 0 2px 6px rgba(47, 124, 246, 0.35);
     cursor: pointer;
   }
@@ -935,28 +936,28 @@ const camZoom = ref(1)
     width: 16px;
     height: 16px;
     border-radius: 50%;
-    background: #fff;
-    border: 2px solid #2f7cf6;
+    background: var(--color-palette-ffffff);
+    border: 2px solid var(--color-palette-2f7cf6);
     cursor: pointer;
   }
   &--temp {
-    background: linear-gradient(to right, #ffd7a1 0%, #fff4e6 35%, #ffffff 50%, #e8f4ff 65%, #a9d3ff 100%);
+    background: linear-gradient(to right, var(--color-palette-ffd7a1) 0%, var(--color-palette-fff4e6) 35%, var(--color-palette-ffffff) 50%, var(--color-palette-e8f4ff) 65%, var(--color-palette-a9d3ff) 100%);
   }
   &--hue {
     background: linear-gradient(
       to right,
-      #ff3b30 0%,
-      #ffcc00 17%,
-      #34c759 33%,
-      #32ade6 50%,
-      #3b5bff 67%,
-      #af52de 83%,
-      #ff3b30 100%
+      var(--color-palette-ff3b30) 0%,
+      var(--color-palette-ffcc00) 17%,
+      var(--color-palette-34c759) 33%,
+      var(--color-palette-32ade6) 50%,
+      var(--color-palette-3b5bff) 67%,
+      var(--color-palette-af52de) 83%,
+      var(--color-palette-ff3b30) 100%
     );
   }
   &--hue::-webkit-slider-thumb,
   &--temp::-webkit-slider-thumb {
-    border-color: #fff;
+    border-color: var(--color-palette-ffffff);
     box-shadow: 0 1px 6px rgba(15, 23, 42, 0.35), 0 0 0 1.5px rgba(15, 23, 42, 0.12);
   }
 }
@@ -965,7 +966,7 @@ const camZoom = ref(1)
   display: inline-flex;
   padding: 3px;
   border-radius: 10px;
-  background: #eef2f8;
+  background: var(--color-palette-eef2f8);
   gap: 2px;
   &--compact {
     border-radius: 8px;
@@ -981,11 +982,11 @@ const camZoom = ref(1)
     padding: 5px 14px;
     font-size: 12px;
     font-weight: 600;
-    color: #64748b;
+    color: var(--color-palette-64748b);
     cursor: pointer;
     transition: background 0.16s, color 0.16s, box-shadow 0.16s;
     &.is-active {
-      background: #fff;
+      background: var(--color-palette-ffffff);
       color: var(--tw-accent);
       box-shadow: 0 2px 6px rgba(31, 42, 61, 0.12);
     }
@@ -1002,7 +1003,7 @@ const camZoom = ref(1)
   height: 10px;
   border-radius: 50%;
   margin-right: 2px;
-  box-shadow: 0 0 0 1.5px #fff, 0 0 0 2.5px rgba(15, 23, 42, 0.12);
+  box-shadow: 0 0 0 1.5px var(--color-palette-ffffff), 0 0 0 2.5px rgba(15, 23, 42, 0.12);
 }
 
 .tw-presets {
@@ -1013,7 +1014,7 @@ const camZoom = ref(1)
     width: 22px;
     height: 22px;
     border-radius: 50%;
-    border: 2px solid #fff;
+    border: 2px solid var(--color-palette-ffffff);
     box-shadow: 0 1px 5px rgba(15, 23, 42, 0.25);
     cursor: pointer;
     transition: transform 0.14s;
@@ -1048,14 +1049,14 @@ const camZoom = ref(1)
   padding: 0 10px;
   border-radius: 11px;
   border: 1px solid var(--tw-line);
-  background: #f7f9fc;
-  color: #334155;
+  background: var(--color-palette-f7f9fc);
+  color: var(--color-palette-334155);
   font-size: 12.5px;
   font-weight: 600;
   cursor: pointer;
   transition: background 0.16s, border-color 0.16s, color 0.16s;
   &:hover:not(:disabled) {
-    background: #edf4ff;
+    background: var(--color-palette-edf4ff);
     border-color: rgba(47, 124, 246, 0.4);
     color: var(--tw-accent);
   }
@@ -1081,7 +1082,7 @@ const camZoom = ref(1)
     background: linear-gradient(135deg, rgba(240, 106, 106, 0.12), rgba(240, 106, 106, 0.03));
     border-color: rgba(240, 106, 106, 0.28);
     .tw-hero__big {
-      color: #d64545;
+      color: var(--color-palette-d64545);
     }
   }
   &__metric {
@@ -1095,7 +1096,7 @@ const camZoom = ref(1)
     letter-spacing: -0.5px;
     line-height: 1;
     font-variant-numeric: tabular-nums;
-    color: #1f2a3d;
+    color: var(--color-palette-1f2a3d);
     &--text {
       font-size: 22px;
       letter-spacing: 0;
@@ -1130,7 +1131,7 @@ const camZoom = ref(1)
   color: var(--tw-accent);
   background: rgba(47, 124, 246, 0.12);
   &.is-danger {
-    color: #d64545;
+    color: var(--color-palette-d64545);
     background: rgba(240, 106, 106, 0.16);
   }
 }
@@ -1155,8 +1156,8 @@ const camZoom = ref(1)
   height: 50px;
   border-radius: 11px;
   border: 1px solid var(--tw-line);
-  background: #f7f9fc;
-  color: #475569;
+  background: var(--color-palette-f7f9fc);
+  color: var(--color-palette-475569);
   font-size: 11.5px;
   font-weight: 600;
   cursor: pointer;
@@ -1171,7 +1172,7 @@ const camZoom = ref(1)
     color: var(--tw-accent);
   }
   &:hover:not(:disabled):not(.is-active) {
-    background: #eef4ff;
+    background: var(--color-palette-eef4ff);
   }
   &:disabled {
     opacity: 0.45;
@@ -1188,7 +1189,7 @@ const camZoom = ref(1)
   padding: 8px 10px;
   border-radius: 10px;
   background: rgba(100, 116, 139, 0.08);
-  color: #64748b;
+  color: var(--color-palette-64748b);
   font-size: 11.5px;
   line-height: 1.55;
 }
@@ -1198,8 +1199,8 @@ const camZoom = ref(1)
   height: 150px;
   border-radius: 14px;
   overflow: hidden;
-  background: radial-gradient(circle at 50% 40%, #263349, #101827 78%);
-  color: #cfe3ff;
+  background: radial-gradient(circle at 50% 40%, var(--color-palette-263349), var(--color-palette-101827) 78%);
+  color: var(--color-palette-cfe3ff);
   &__grid {
     position: absolute;
     inset: 0;
@@ -1241,8 +1242,8 @@ const camZoom = ref(1)
     width: 6px;
     height: 6px;
     border-radius: 50%;
-    background: #ff5d5d;
-    box-shadow: 0 0 6px #ff5d5d;
+    background: var(--color-palette-ff5d5d);
+    box-shadow: 0 0 6px var(--color-palette-ff5d5d);
   }
   &__foot {
     position: absolute;

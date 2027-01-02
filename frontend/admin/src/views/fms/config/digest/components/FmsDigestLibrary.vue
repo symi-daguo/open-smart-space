@@ -65,6 +65,10 @@
           <el-button link type="primary" @click="selectDigest(scope.row)">套用</el-button>
         </template>
       </el-table-column>
+
+      <template #empty>
+        <TableEmptyState />
+      </template>
     </el-table>
     <div class="mt-10px text-12px text-[var(--el-text-color-secondary)]">
       双击摘要可直接套用到当前分录

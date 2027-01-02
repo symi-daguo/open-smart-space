@@ -5,9 +5,11 @@
 
 <template>
   <div v-loading="loading" class="pcl">
-    <el-empty v-if="!loading && !list.length" :description="emptyText">
-      <el-button v-if="!hasAny" type="primary" @click="$emit('create')">新建方案</el-button>
-    </el-empty>
+    <TableEmptyState v-if="!loading && !list.length">
+      <el-empty :description="emptyText">
+        <el-button v-if="!hasAny" type="primary" @click="$emit('create')">新建方案</el-button>
+      </el-empty>
+    </TableEmptyState>
 
     <div v-else class="pcl__grid">
       <PlanDeliveryCard

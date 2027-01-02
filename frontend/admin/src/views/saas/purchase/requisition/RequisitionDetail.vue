@@ -46,6 +46,10 @@
           <template #default="{ row }">¥{{ money(row.amount) }}</template>
         </el-table-column>
         <el-table-column label="备注" min-width="120" prop="remark" show-overflow-tooltip />
+
+        <template #empty>
+          <TableEmptyState />
+        </template>
       </el-table>
 
       <div class="section-title">审批留痕</div>
@@ -104,12 +108,12 @@ defineExpose({ open })
   margin-top: 8px;
   font-size: 13px;
   font-weight: 600;
-  color: var(--text-primary, #17407f);
+  color: var(--text-primary, var(--color-palette-17407f));
 }
 
 .cell-sub {
   font-size: 12px;
-  color: var(--text-secondary, #8a8a9e);
+  color: var(--text-secondary, var(--color-palette-8a8a9e));
   margin-left: 8px;
 }
 
@@ -123,6 +127,6 @@ defineExpose({ open })
 .log-opinion {
   margin-top: 4px;
   font-size: 12px;
-  color: var(--text-secondary, #8a8a9e);
+  color: var(--text-secondary, var(--color-palette-8a8a9e));
 }
 </style>

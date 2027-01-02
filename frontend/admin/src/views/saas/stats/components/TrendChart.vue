@@ -8,6 +8,7 @@
 </template>
 
 <script setup lang="ts">
+import { PALETTE } from '@/styles/palette'
 import { nextTick, onMounted, watch } from 'vue'
 import * as echarts from 'echarts'
 import { formatAmount, formatCount } from '@/utils/format'
@@ -49,18 +50,18 @@ const emit = defineEmits<{
   (e: 'itemClick', payload: { name: string; dataIndex: number; seriesName: string; value: number }): void
 }>()
 
-/** 与 IoT 看板同一套主色：#2157ac 系 */
-const DEFAULT_COLORS = ['#2157ac', '#f56c6c', '#67c23a', '#e6a23c']
+/** 与 IoT 看板同一套主色：palette-2157ac 系 */
+const DEFAULT_COLORS = [PALETTE['2157ac'], PALETTE['f56c6c'], PALETTE['67c23a'], PALETTE['e6a23c']]
 
 /**
  * 图表配置。init / setOption / resize / dispose / 主题重绘都交给 useEchart，
  * 这里只算配置，主题色每次现读 CSS 变量。
  */
 const buildOption = () => {
-  const AXIS_COLOR = cssVar('--el-text-color-secondary', '#909399')
-  const SPLIT_COLOR = cssVar('--el-border-color-lighter', '#ebeef5')
-  const LEGEND_COLOR = cssVar('--el-text-color-regular', '#606266')
-  const AXIS_LINE = cssVar('--el-border-color-light', '#e4e7ed')
+  const AXIS_COLOR = cssVar('--el-text-color-secondary', PALETTE['909399'])
+  const SPLIT_COLOR = cssVar('--el-border-color-lighter', PALETTE['ebeef5'])
+  const LEGEND_COLOR = cssVar('--el-text-color-regular', PALETTE['606266'])
+  const AXIS_LINE = cssVar('--el-border-color-light', PALETTE['e4e7ed'])
 
   return {
       grid: { left: 8, right: 20, top: 44, bottom: 6, containLabel: true },

@@ -208,7 +208,7 @@ onMounted(() => {
   padding-left: 8px;
   font-size: 14px;
   font-weight: 600;
-  color: var(--text-primary, #1c1b2e);
+  color: var(--text-primary, var(--color-palette-1c1b2e));
   border-left: 3px solid var(--accent-text);
 }
 
@@ -217,11 +217,11 @@ onMounted(() => {
   margin-top: 4px;
   font-size: 12px;
   line-height: 1.6;
-  color: var(--text-secondary, #8a8a9e);
+  color: var(--text-secondary, var(--color-palette-8a8a9e));
 }
 
 .unit {
   margin-left: 8px;
-  color: var(--text-secondary, #8a8a9e);
+  color: var(--text-secondary, var(--color-palette-8a8a9e));
 }
 </style>

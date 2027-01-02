@@ -45,6 +45,7 @@
 </template>
 
 <script setup lang="ts">
+import { PALETTE } from '@/styles/palette'
 import { computed, nextTick, onMounted, ref } from 'vue'
 import { useRoute } from 'vue-router'
 import { getPlanDoc, type DocThemeVO, type PlanDocVO } from '@/api/saas/plan/doc'
@@ -65,11 +66,11 @@ const theme = computed<DocThemeVO>(
       key: 'A',
       name: '素白',
       desc: '',
-      bg: '#FFFFFF',
-      surface: '#F7F8FA',
-      text: '#1F2328',
-      sub: '#6B7280',
-      accent: '#2F6F4E',
+      bg: PALETTE['ffffff'],
+      surface: PALETTE['f7f8fa'],
+      text: PALETTE['1f2328'],
+      sub: PALETTE['6b7280'],
+      accent: PALETTE['2f6f4e'],
       dark: false
     }
 )
@@ -171,7 +172,7 @@ onMounted(async () => {
   height: 190mm;
   margin: 12px auto;
   overflow: hidden;
-  background: #fff;
+  background: var(--color-palette-ffffff);
   box-shadow: 0 2px 12px rgb(0 0 0 / 8%);
   page-break-after: always;
   break-after: page;
@@ -202,7 +203,7 @@ onMounted(async () => {
 
 @media print {
   .docp {
-    background: #fff;
+    background: var(--color-palette-ffffff);
   }
 
   .docp__bar {
@@ -236,7 +237,7 @@ onMounted(async () => {
     height: auto !important;
     max-height: none !important;
     overflow: visible !important;
-    background: #fff !important;
+    background: var(--color-palette-ffffff) !important;
   }
 }
 </style>

@@ -68,6 +68,7 @@
 </template>
 
 <script setup lang="ts">
+import { PALETTE } from '@/styles/palette'
 import { computed, nextTick, onBeforeUnmount, onMounted, ref, watch } from 'vue'
 import DocBulletCards from './DocBulletCards.vue'
 import DocDataBlocks from './DocDataBlocks.vue'
@@ -176,8 +177,8 @@ const themeVars = computed(() => {
   const dark = !!t.dark
   /* 纸面：浅色主题把强调色压到 8% 混进底色，得到一层同色系的浅纸；深色直接用底色 */
   const paper = dark ? t.bg : `color-mix(in srgb, ${t.bg} 92%, ${t.accent})`
-  /* 卡片：浅色纯白；深色用主题 surface（#14171A → #1E2226 那一档） */
-  const card = dark ? t.surface : '#fff'
+  /* 卡片：浅色纯白；深色用主题 surface（palette-14171a → palette-1e2226 那一档） */
+  const card = dark ? t.surface : PALETTE['ffffff']
 
   return {
     '--dp-paper': paper,
@@ -185,11 +186,11 @@ const themeVars = computed(() => {
     /* 弱面：指标数据条的底色，比纸面亮/比卡片深的一档 */
     '--dp-weak': dark
       ? `color-mix(in srgb, ${t.accent} 12%, ${card})`
-      : `color-mix(in srgb, ${t.accent} 6%, #fff)`,
+      : `color-mix(in srgb, ${t.accent} 6%, ${PALETTE['ffffff']})`,
     /* 序号块底：只要一点点强调色，数字本身才是重点 */
     '--dp-accent-soft': dark
       ? `color-mix(in srgb, ${t.accent} 20%, ${card})`
-      : `color-mix(in srgb, ${t.accent} 10%, #fff)`,
+      : `color-mix(in srgb, ${t.accent} 10%, ${PALETTE['ffffff']})`,
     /* 金句条底：与纸面同族、再深一档 */
     '--dp-inset': dark
       ? `color-mix(in srgb, ${t.accent} 10%, ${t.bg})`

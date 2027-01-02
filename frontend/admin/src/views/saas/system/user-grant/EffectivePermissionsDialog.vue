@@ -94,17 +94,17 @@ defineExpose({ open })
   gap: 16px;
   margin-bottom: 12px;
   font-size: 13px;
-  color: var(--text-secondary, #8a8a9e);
+  color: var(--text-secondary, var(--color-palette-8a8a9e));
 }
 
 .summary-item {
   b {
     margin: 0 4px;
-    color: var(--text-primary, #17407f);
+    color: var(--text-primary, var(--color-palette-17407f));
   }
 
   &.warn {
-    color: var(--el-color-warning, #e6a23c);
+    color: var(--el-color-warning, var(--color-palette-e6a23c));
   }
 }
 

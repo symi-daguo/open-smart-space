@@ -85,6 +85,10 @@
           <template #default="scope">{{ formatMoney(getEndingAmount(scope.row)) }}</template>
         </el-table-column>
       </el-table-column>
+
+      <template #empty>
+        <TableEmptyState />
+      </template>
     </el-table>
   </ContentWrap>
 </template>

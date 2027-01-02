@@ -104,6 +104,10 @@
           >
         </template>
       </el-table-column>
+
+      <template #empty>
+        <TableEmptyState />
+      </template>
     </el-table>
     <el-text type="info" class="mt-10px block">
       借方和贷方的金额比例需要分别等于 100%，科目规则随方案保存为 JSON

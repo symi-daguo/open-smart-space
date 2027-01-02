@@ -187,15 +187,15 @@ const capabilityTags = ['客户管理', '方案报价', '项目交付', '知识�
 <style lang="scss" scoped>
 /* 品牌色由 brand store 注入 --brand-primary-base；这里只补渐变端点与主题变量 */
 .zz-auth {
-  /* 主色取自品牌 logo 实测主色 #2157AC（深蓝）；辅助色同色系递进，点缀保留青绿 */
-  --zz-primary: var(--brand-primary-base, #2157ac);
-  --zz-purple: #2e6bd6;
-  --zz-accent: #0fa99a;
+  /* 主色取自品牌 logo 实测主色 var(--color-palette-2157ac)（深蓝）；辅助色同色系递进，点缀保留青绿 */
+  --zz-primary: var(--brand-primary-base, var(--color-palette-2157ac));
+  --zz-purple: var(--color-palette-2e6bd6);
+  --zz-accent: var(--color-palette-0fa99a);
 
-  --zz-bg-1: #f5f8fe;
-  --zz-bg-2: #e6eefb;
-  --zz-ink: #12233f;
-  --zz-ink-2: #56688a;
+  --zz-bg-1: var(--color-palette-f5f8fe);
+  --zz-bg-2: var(--color-palette-e6eefb);
+  --zz-ink: var(--color-palette-12233f);
+  --zz-ink-2: var(--color-palette-56688a);
   --zz-line: rgba(18, 46, 92, 0.09);
   --zz-grid: rgba(18, 46, 92, 0.045);
   --zz-card-bg: rgba(255, 255, 255, 0.76);
@@ -230,8 +230,8 @@ const capabilityTags = ['客户管理', '方案报价', '项目交付', '知识�
     linear-gradient(var(--zz-grid) 1px, transparent 1px),
     linear-gradient(90deg, var(--zz-grid) 1px, transparent 1px);
   background-size: 58px 58px;
-  mask-image: radial-gradient(ellipse at 62% 48%, #000 12%, transparent 76%);
-  -webkit-mask-image: radial-gradient(ellipse at 62% 48%, #000 12%, transparent 76%);
+  mask-image: radial-gradient(ellipse at 62% 48%, var(--color-palette-000000) 12%, transparent 76%);
+  -webkit-mask-image: radial-gradient(ellipse at 62% 48%, var(--color-palette-000000) 12%, transparent 76%);
 }
 
 .zz-auth__glow {
@@ -552,10 +552,10 @@ const capabilityTags = ['客户管理', '方案报价', '项目交付', '知识�
 <style lang="scss">
 /* 深色主题：整页统一深底，卡片也是深色玻璃，不出现大白块 */
 .dark .zz-auth {
-  --zz-bg-1: #080b18;
-  --zz-bg-2: #11163a;
-  --zz-ink: #f3f5ff;
-  --zz-ink-2: #9aa4c8;
+  --zz-bg-1: var(--color-palette-080b18);
+  --zz-bg-2: var(--color-palette-11163a);
+  --zz-ink: var(--color-palette-f3f5ff);
+  --zz-ink-2: var(--color-palette-9aa4c8);
   --zz-line: rgba(255, 255, 255, 0.1);
   --zz-grid: rgba(255, 255, 255, 0.038);
   --zz-card-bg: rgba(16, 21, 45, 0.72);
@@ -574,6 +574,6 @@ const capabilityTags = ['客户管理', '方案报价', '项目交付', '知识�
 .dark .zz-auth .login-form {
   .el-divider__text { background-color: transparent; }
   .el-card { background-color: transparent; }
-  .el-checkbox__label { color: #c9d0ea; }
+  .el-checkbox__label { color: var(--color-palette-c9d0ea); }
 }
 </style>

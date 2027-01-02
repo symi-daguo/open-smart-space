@@ -38,6 +38,10 @@
       <el-table v-if="failureCount" :data="failureRows" border max-height="260px">
         <el-table-column label="导入行" min-width="220" prop="label" show-overflow-tooltip />
         <el-table-column label="失败原因" min-width="260" prop="reason" show-overflow-tooltip />
+
+        <template #empty>
+          <TableEmptyState />
+        </template>
       </el-table>
     </template>
 

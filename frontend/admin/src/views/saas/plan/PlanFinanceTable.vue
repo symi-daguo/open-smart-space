@@ -141,6 +141,10 @@
           </el-dropdown>
         </template>
       </el-table-column>
+
+      <template #empty>
+        <TableEmptyState />
+      </template>
     </el-table>
 
     <Pagination

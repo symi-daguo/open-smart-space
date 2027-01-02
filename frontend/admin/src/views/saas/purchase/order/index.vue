@@ -146,6 +146,10 @@
             </el-button>
           </template>
         </el-table-column>
+
+        <template #empty>
+          <TableEmptyState />
+        </template>
       </el-table>
 
       <Pagination
@@ -161,6 +165,7 @@
 </template>
 
 <script setup lang="ts">
+import { PALETTE } from '@/styles/palette'
 import { ref, reactive, computed, onMounted } from 'vue'
 import { formatDate } from '@/utils/formatTime'
 import { useTitle } from '@/hooks/web/useTitle'
@@ -202,10 +207,10 @@ const fmt = (v: any) => (v == null ? '0.00' : Number(v).toFixed(2))
 /** 4 张卡：草稿 / 待审核 / 已审核 / 已入库，金额口径与列表列一致 */
 const statCards = computed(() => {
   const colorOf: Record<number, string> = {
-    1: '#8A8A9E',
-    2: '#F59E0B',
-    3: '#0FA99A',
-    4: 'linear-gradient(90deg,#2157ac,#2e6bd6)'
+    1: PALETTE['8a8a9e'],
+    2: PALETTE['f59e0b'],
+    3: PALETTE['0fa99a'],
+    4: `linear-gradient(90deg,${PALETTE['2157ac']},${PALETTE['2e6bd6']})`
   }
   return [1, 2, 3, 4].map((status) => {
     const row = statistics.value.find((x) => Number(x.status) === status) || {}
@@ -330,7 +335,7 @@ onMounted(async () => {
   position: relative;
   padding: 16px 16px 16px;
   background: var(--surface-card);
-  border: 1px solid var(--border-base, #e8e8ef);
+  border: 1px solid var(--border-base, var(--color-palette-e8e8ef));
   border-radius: 8px;
   cursor: pointer;
   transition: border-color 0.15s ease, box-shadow 0.15s ease;
@@ -342,25 +347,25 @@ onMounted(async () => {
   }
 
   &.is-active {
-    border-color: #2157ac;
+    border-color: var(--color-palette-2157ac);
   }
 
   .stat-label {
     font-size: 12px;
-    color: var(--text-secondary, #8a8a9e);
+    color: var(--text-secondary, var(--color-palette-8a8a9e));
   }
 
   .stat-value {
     margin-top: 4px;
     font-size: 22px;
     font-weight: 700;
-    color: var(--text-primary, #17407f);
+    color: var(--text-primary, var(--color-palette-17407f));
     font-variant-numeric: tabular-nums;
 
     .unit {
       font-size: 12px;
       font-weight: 400;
-      color: var(--text-secondary, #8a8a9e);
+      color: var(--text-secondary, var(--color-palette-8a8a9e));
       margin-left: 4px;
     }
   }
@@ -383,11 +388,11 @@ onMounted(async () => {
 
 .amount {
   font-weight: 600;
-  color: var(--text-primary, #17407f);
+  color: var(--text-primary, var(--color-palette-17407f));
 }
 
 .text-muted {
-  color: var(--text-secondary, #8a8a9e);
+  color: var(--text-secondary, var(--color-palette-8a8a9e));
   font-size: 12px;
 }
 </style>

@@ -137,6 +137,10 @@
                 <span class="cell-sub">{{ row.version || '—' }}</span>
               </template>
             </el-table-column>
+
+            <template #empty>
+              <TableEmptyState />
+            </template>
           </el-table>
           <el-empty
             v-if="projectInstances.length === 0"
@@ -236,6 +240,10 @@
                 <span class="cell-sub">{{ row.lastError || row.location || '—' }}</span>
               </template>
             </el-table-column>
+
+            <template #empty>
+              <TableEmptyState />
+            </template>
           </el-table>
           <el-empty
             v-if="!instanceLoading && instances.length === 0"
@@ -507,30 +515,30 @@ onMounted(async () => {
 .stat {
   padding: 12px 16px;
   border-radius: 8px;
-  background: var(--el-fill-color-lighter, #f7f8fa);
+  background: var(--el-fill-color-lighter, var(--color-palette-f7f8fa));
 
   &--warn {
-    background: var(--el-color-warning-light-9, #fdf6ec);
+    background: var(--el-color-warning-light-9, var(--color-palette-fdf6ec));
   }
 }
 
 .stat__value {
   font-size: 22px;
   font-weight: 600;
-  color: var(--text-primary, #17407f);
+  color: var(--text-primary, var(--color-palette-17407f));
   font-variant-numeric: tabular-nums;
 }
 
 .stat__unit {
   font-size: 14px;
   font-weight: 400;
-  color: var(--text-secondary, #8a8a9e);
+  color: var(--text-secondary, var(--color-palette-8a8a9e));
 }
 
 .stat__label {
   margin-top: 4px;
   font-size: 12px;
-  color: var(--text-secondary, #8a8a9e);
+  color: var(--text-secondary, var(--color-palette-8a8a9e));
 }
 
 .stat__sub {
@@ -565,14 +573,14 @@ onMounted(async () => {
 .pane-title {
   font-size: 14px;
   font-weight: 600;
-  color: var(--text-primary, #17407f);
+  color: var(--text-primary, var(--color-palette-17407f));
 }
 
 .pane-sub,
 .pane-hint {
   margin-top: 4px;
   font-size: 12px;
-  color: var(--text-secondary, #8a8a9e);
+  color: var(--text-secondary, var(--color-palette-8a8a9e));
 }
 
 .pane-actions {
@@ -602,21 +610,21 @@ onMounted(async () => {
 
 .tree-node__count {
   font-size: 12px;
-  color: var(--accent-text, #2157ac);
+  color: var(--accent-text, var(--color-palette-2157ac));
 }
 
 .tree-node__count--empty {
-  color: #c8c9cc;
+  color: var(--color-palette-c8c9cc);
 }
 
 .cell-main {
   font-weight: 500;
-  color: var(--text-primary, #17407f);
+  color: var(--text-primary, var(--color-palette-17407f));
 }
 
 .cell-sub {
   font-size: 12px;
-  color: var(--text-secondary, #8a8a9e);
+  color: var(--text-secondary, var(--color-palette-8a8a9e));
   margin-top: 4px;
 }
 
@@ -624,6 +632,6 @@ onMounted(async () => {
   float: right;
   margin-left: 12px;
   font-size: 12px;
-  color: var(--text-secondary, #8a8a9e);
+  color: var(--text-secondary, var(--color-palette-8a8a9e));
 }
 </style>

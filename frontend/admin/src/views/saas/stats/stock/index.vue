@@ -85,6 +85,10 @@
             </div>
           </template>
         </el-table-column>
+
+        <template #empty>
+          <TableEmptyState />
+        </template>
       </el-table>
       <el-empty
         v-if="!loading && data.byWarehouse.length === 0"
@@ -121,6 +125,10 @@
             </span>
           </template>
         </el-table-column>
+
+        <template #empty>
+          <TableEmptyState />
+        </template>
       </el-table>
       <el-empty
         v-if="!loading && data.slowMoving.length === 0"
@@ -230,6 +238,6 @@ onMounted(async () => {
 @use '../stats-common.scss' as *;
 
 .is-warn {
-  color: #f56c6c;
+  color: var(--color-palette-f56c6c);
 }
 </style>

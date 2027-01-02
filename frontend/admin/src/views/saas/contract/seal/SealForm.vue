@@ -225,13 +225,13 @@ defineExpose({ open })
 .seal-upload :deep(.el-upload) {
   width: 128px;
   height: 128px;
-  border: 1px dashed var(--border-strong, #d8d8e4);
+  border: 1px dashed var(--border-strong, var(--color-palette-d8d8e4));
   border-radius: 8px;
   overflow: hidden;
   transition: border-color 0.2s;
 
   &:hover {
-    border-color: var(--brand-primary, #2157ac);
+    border-color: var(--brand-primary, var(--color-palette-2157ac));
   }
 }
 
@@ -242,12 +242,12 @@ defineExpose({ open })
   display: flex;
   align-items: center;
   justify-content: center;
-  background-color: #fff;
+  background-color: var(--color-palette-ffffff);
   /* 棋盘格：一眼看出 PNG 是否抠干净 */
-  background-image: linear-gradient(45deg, #f2f2f7 25%, transparent 25%),
-    linear-gradient(-45deg, #f2f2f7 25%, transparent 25%),
-    linear-gradient(45deg, transparent 75%, #f2f2f7 75%),
-    linear-gradient(-45deg, transparent 75%, #f2f2f7 75%);
+  background-image: linear-gradient(45deg, var(--color-palette-f2f2f7) 25%, transparent 25%),
+    linear-gradient(-45deg, var(--color-palette-f2f2f7) 25%, transparent 25%),
+    linear-gradient(45deg, transparent 75%, var(--color-palette-f2f2f7) 75%),
+    linear-gradient(-45deg, transparent 75%, var(--color-palette-f2f2f7) 75%);
   background-size: 16px 16px;
   background-position: 0 0, 0 8px, 8px -8px, -8px 0;
 
@@ -266,7 +266,7 @@ defineExpose({ open })
     justify-content: center;
     gap: 4px;
     font-size: 12px;
-    color: #fff;
+    color: var(--color-palette-ffffff);
     background: rgb(28 27 46 / 55%);
     opacity: 0;
     transition: opacity 0.2s;
@@ -286,7 +286,7 @@ defineExpose({ open })
   width: 100%;
   height: 100%;
   font-size: 12px;
-  color: var(--text-secondary, #8a8a9e);
+  color: var(--text-secondary, var(--color-palette-8a8a9e));
 }
 
 .upload-info {
@@ -297,11 +297,11 @@ defineExpose({ open })
 
 .dim-line {
   font-size: 13px;
-  color: var(--text-primary, #17407f);
+  color: var(--text-primary, var(--color-palette-17407f));
   font-variant-numeric: tabular-nums;
 
   &.muted {
-    color: var(--text-placeholder, #a8a8b8);
+    color: var(--text-placeholder, var(--color-palette-a8a8b8));
   }
 }
 
@@ -318,7 +318,7 @@ defineExpose({ open })
   margin-top: 8px;
   font-size: 12px;
   line-height: 1.6;
-  color: var(--text-secondary, #8a8a9e);
+  color: var(--text-secondary, var(--color-palette-8a8a9e));
 }
 
 .opacity-row {
@@ -335,7 +335,7 @@ defineExpose({ open })
 .opacity-value {
   width: 42px;
   font-size: 13px;
-  color: var(--text-primary, #17407f);
+  color: var(--text-primary, var(--color-palette-17407f));
   font-variant-numeric: tabular-nums;
 }
 </style>

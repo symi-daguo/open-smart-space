@@ -172,7 +172,7 @@ const select = (key: string) => {
   height: 30px;
   cursor: pointer;
   background: var(--surface-card);
-  border: 1px solid var(--border-color, #ebeef5);
+  border: 1px solid var(--border-color, var(--color-palette-ebeef5));
   border-radius: 4px;
   transition: all 0.12s ease;
 
@@ -183,7 +183,7 @@ const select = (key: string) => {
   }
 
   &:hover {
-    border-color: #c7d2fe;
+    border-color: var(--color-palette-c7d2fe);
     background: var(--state-info-bg);
   }
 
@@ -208,7 +208,7 @@ const select = (key: string) => {
   margin-top: 4px;
   overflow: hidden;
   font-size: 10px;
-  color: var(--text-secondary, #8a8a9e);
+  color: var(--text-secondary, var(--color-palette-8a8a9e));
   white-space: nowrap;
   text-overflow: ellipsis;
 }

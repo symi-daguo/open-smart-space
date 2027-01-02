@@ -22,6 +22,7 @@ import { setupGlobCom } from '@/components'
 import { setupElementPlus } from '@/plugins/elementPlus'
 
 // 引入全局样式
+import { PALETTE } from '@/styles/palette'
 import '@/styles/index.scss'
 import '@/styles/brand.css' // 品牌视觉覆盖：三区配色 + 靛蓝主色
 import '@/styles/a11y-print.scss' // 可访问性 / 打印基础样式（减少动态、焦点轮廓、后台打印）
@@ -83,6 +84,9 @@ const setupAll = async () => {
   setupStore(app)
 
   setupGlobCom(app)
+
+  // 设计 Token 调色板供模板表达式读取（如 :schema、:color 需要真实色值）
+  app.config.globalProperties.$palette = PALETTE
 
   setupElementPlus(app)
 

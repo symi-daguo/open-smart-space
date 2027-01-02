@@ -380,7 +380,7 @@ const onHandlePointerCancel = (e: PointerEvent) => {
   height: 26px;
   border-radius: 6px;
   background: rgba(255, 255, 255, 0.86);
-  border: 1px solid var(--el-border-color-lighter, #ebeef5);
+  border: 1px solid var(--el-border-color-lighter, var(--color-palette-ebeef5));
   cursor: grab;
   touch-action: none;
   display: inline-flex;
@@ -393,7 +393,7 @@ const onHandlePointerCancel = (e: PointerEvent) => {
     height: 14px;
     background-image: radial-gradient(currentColor 1.2px, transparent 1.2px);
     background-size: 5px 5px;
-    color: #8a909c;
+    color: var(--color-palette-8a909c);
   }
 
   &:active {
@@ -406,14 +406,14 @@ const onHandlePointerCancel = (e: PointerEvent) => {
 }
 
 .image-card--over {
-  outline: 2px solid var(--el-color-primary, #409eff);
+  outline: 2px solid var(--el-color-primary, var(--color-palette-409eff));
   outline-offset: 2px;
 }
 
 .empty-tip {
   padding: 16px 16px;
   font-size: 13px;
-  color: var(--text-secondary, #8a8a9e);
+  color: var(--text-secondary, var(--color-palette-8a8a9e));
   background: var(--surface-subtle);
   border: 1px dashed var(--border-base);
   border-radius: 8px;
@@ -427,17 +427,17 @@ const onHandlePointerCancel = (e: PointerEvent) => {
 
   .head-left {
     font-size: 13px;
-    color: var(--text-regular, #4a4a5c);
+    color: var(--text-regular, var(--color-palette-4a4a5c));
 
     b {
-      color: var(--text-primary, #17407f);
+      color: var(--text-primary, var(--color-palette-17407f));
     }
   }
 
   .head-hint {
     margin-left: 8px;
     font-size: 12px;
-    color: var(--text-secondary, #8a8a9e);
+    color: var(--text-secondary, var(--color-palette-8a8a9e));
   }
 }
 
@@ -449,10 +449,10 @@ const onHandlePointerCancel = (e: PointerEvent) => {
 
 .image-card {
   position: relative;
-  border: 1px solid var(--border-light, #f0f0f6);
+  border: 1px solid var(--border-light, var(--color-palette-f0f0f6));
   border-radius: 8px;
   overflow: hidden;
-  background: #fff;
+  background: var(--color-palette-ffffff);
   transition: box-shadow 0.15s ease;
 
   &:hover {
@@ -460,7 +460,7 @@ const onHandlePointerCancel = (e: PointerEvent) => {
   }
 
   &--main {
-    border-color: #f59e0b;
+    border-color: var(--color-palette-f59e0b);
   }
 
   &--ghost {
@@ -475,15 +475,15 @@ const onHandlePointerCancel = (e: PointerEvent) => {
   z-index: 2;
   padding: 4px 8px;
   font-size: 11px;
-  color: #fff;
-  background: linear-gradient(90deg, #f59e0b, #f97316);
+  color: var(--color-palette-ffffff);
+  background: linear-gradient(90deg, var(--color-palette-f59e0b), var(--color-palette-f97316));
   border-bottom-right-radius: 8px;
 }
 
 .thumb {
   height: 110px;
   cursor: zoom-in;
-  background: #f7f7fb;
+  background: var(--color-palette-f7f7fb);
 
   img {
     width: 100%;
@@ -499,7 +499,7 @@ const onHandlePointerCancel = (e: PointerEvent) => {
   justify-content: space-between;
   gap: 4px;
   padding: 8px 8px;
-  border-top: 1px solid var(--border-light, #f0f0f6);
+  border-top: 1px solid var(--border-light, var(--color-palette-f0f0f6));
 
   .el-select {
     flex: 1;

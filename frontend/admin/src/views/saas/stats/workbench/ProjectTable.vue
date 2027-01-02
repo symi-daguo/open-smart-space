@@ -36,6 +36,10 @@
       <el-table-column label="金额" width="120" align="right">
         <template #default="{ row }">¥{{ money(row.amount) }}</template>
       </el-table-column>
+
+      <template #empty>
+        <TableEmptyState />
+      </template>
     </el-table>
   </div>
 </template>
@@ -76,20 +80,20 @@ const goDetail = (row: WorkbenchProject) =>
   &__title {
     font-size: 14px;
     font-weight: 600;
-    color: var(--el-text-color-primary, #303133);
+    color: var(--el-text-color-primary, var(--color-palette-303133));
   }
 
   &__hint {
     flex: 1;
     font-size: 12px;
-    color: var(--el-text-color-placeholder, #a8abb2);
+    color: var(--el-text-color-placeholder, var(--color-palette-a8abb2));
   }
 }
 
 .progress-text {
   margin-left: 8px;
   font-size: 11px;
-  color: var(--el-text-color-secondary, #909399);
+  color: var(--el-text-color-secondary, var(--color-palette-909399));
   font-variant-numeric: tabular-nums;
 }
 </style>

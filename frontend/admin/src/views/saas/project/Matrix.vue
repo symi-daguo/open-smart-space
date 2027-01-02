@@ -112,6 +112,7 @@
 </template>
 
 <script setup lang="ts">
+import { PALETTE } from '@/styles/palette'
 import { ref, computed } from 'vue'
 import { TASK_STATUS, getTaskMatrix, getProject, updateTaskStatus, type ProjectTaskVO, type TaskMatrix, type ProjectVO } from '@/api/saas/project'
 import { nextTaskLabel } from './project-utils'
@@ -146,10 +147,10 @@ const currentTaskId = ref<number>()
 
 const progressColor = computed(() => {
   const p = matrix.value.progress
-  if (p >= 100) return '#10b981'
-  if (p >= 60) return '#2157ac'
-  if (p > 0) return '#f59e0b'
-  return '#c9cad6'
+  if (p >= 100) return PALETTE['10b981']
+  if (p >= 60) return PALETTE['2157ac']
+  if (p > 0) return PALETTE['f59e0b']
+  return PALETTE['c9cad6']
 })
 
 /** 状态配置查询：模板里不能直接 TASK_STATUS[number]，TS 会报没有数字索引签名 */
@@ -158,8 +159,8 @@ const statusCfg = (status?: number) => TASK_STATUS[(status ?? 0) as keyof typeof
 const cellStyle = (task: ProjectTaskVO) => {
   const cfg = statusCfg(task.status)
   return {
-    background: cfg?.color || '#c9cad6',
-    color: cfg?.text || '#5c5d6e'
+    background: cfg?.color || PALETTE['c9cad6'],
+    color: cfg?.text || PALETTE['5c5d6e']
   }
 }
 
@@ -223,13 +224,13 @@ const submitStatus = async () => {
 .project-name {
   font-size: 18px;
   font-weight: 600;
-  color: var(--text-primary, #17407f);
+  color: var(--text-primary, var(--color-palette-17407f));
 }
 
 .header-sub {
   margin-top: 4px;
   font-size: 12px;
-  color: var(--text-secondary, #8a8a9e);
+  color: var(--text-secondary, var(--color-palette-8a8a9e));
 }
 
 .header-context {
@@ -238,7 +239,7 @@ const submitStatus = async () => {
   gap: 4px 14px;
   margin-top: 6px;
   font-size: 12px;
-  color: var(--text-secondary, #8a8a9e);
+  color: var(--text-secondary, var(--color-palette-8a8a9e));
 }
 
 .matrix-body {
@@ -253,12 +254,12 @@ const submitStatus = async () => {
   gap: 16px;
   margin-bottom: 16px;
   font-size: 12px;
-  color: var(--text-secondary, #8a8a9e);
+  color: var(--text-secondary, var(--color-palette-8a8a9e));
 }
 
 .legend-title {
   font-weight: 500;
-  color: var(--text-primary, #17407f);
+  color: var(--text-primary, var(--color-palette-17407f));
 }
 
 .legend-item {
@@ -276,7 +277,7 @@ const submitStatus = async () => {
 
 .legend-tip {
   margin-left: auto;
-  color: var(--text-secondary, #8a8a9e);
+  color: var(--text-secondary, var(--color-palette-8a8a9e));
 }
 
 /* 8 行 × N 列的矩阵：用 CSS Grid，不引第三方的表，省一层依赖 */
@@ -284,10 +285,10 @@ const submitStatus = async () => {
   display: grid;
   gap: 8px;
   min-width: max-content;
-  border: 1px solid var(--border-base, #e8e8ef);
+  border: 1px solid var(--border-base, var(--color-palette-e8e8ef));
   border-radius: 8px;
   padding: 8px;
-  background: var(--bg-page, #fafbfd);
+  background: var(--bg-page, var(--color-palette-fafbfd));
 }
 
 .grid-corner,
@@ -298,7 +299,7 @@ const submitStatus = async () => {
   height: 38px;
   font-size: 12px;
   font-weight: 600;
-  color: var(--text-secondary, #8a8a9e);
+  color: var(--text-secondary, var(--color-palette-8a8a9e));
   background: var(--surface-card);
   border-radius: 8px;
 }
@@ -313,7 +314,7 @@ const submitStatus = async () => {
   border-radius: 8px;
   font-size: 13px;
   font-weight: 500;
-  color: var(--text-primary, #17407f);
+  color: var(--text-primary, var(--color-palette-17407f));
 }
 
 .stage-index {
@@ -323,9 +324,9 @@ const submitStatus = async () => {
   width: 18px;
   height: 18px;
   border-radius: 50%;
-  background: #eef0f7;
+  background: var(--color-palette-eef0f7);
   font-size: 11px;
-  color: var(--text-secondary, #8a8a9e);
+  color: var(--text-secondary, var(--color-palette-8a8a9e));
   flex-shrink: 0;
 }
 
@@ -351,7 +352,7 @@ const submitStatus = async () => {
 
   &.is-empty {
     background: var(--surface-subtle) !important;
-    color: #b9bac8 !important;
+    color: var(--color-palette-b9bac8) !important;
     cursor: not-allowed;
   }
 }
@@ -360,7 +361,7 @@ const submitStatus = async () => {
   margin-bottom: 16px;
   font-size: 14px;
   font-weight: 500;
-  color: var(--text-primary, #17407f);
+  color: var(--text-primary, var(--color-palette-17407f));
 }
 
 .status-group {
@@ -373,7 +374,7 @@ const submitStatus = async () => {
   margin-top: 16px;
   font-size: 12px;
   line-height: 1.6;
-  color: var(--text-secondary, #8a8a9e);
+  color: var(--text-secondary, var(--color-palette-8a8a9e));
 }
 
 :deep(.el-dialog__body) {

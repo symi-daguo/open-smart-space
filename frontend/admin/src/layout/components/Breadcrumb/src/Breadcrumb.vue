@@ -154,11 +154,11 @@ $prefix-cls: #{$elNamespace}-breadcrumb;
       transition: color var(--transition-time-02);
 
       &:hover {
-        color: #fff;
+        color: var(--color-palette-ffffff);
       }
 
       &:focus-visible {
-        outline: 2px solid #fff;
+        outline: 2px solid var(--color-palette-ffffff);
         outline-offset: 2px;
       }
     }
@@ -169,7 +169,7 @@ $prefix-cls: #{$elNamespace}-breadcrumb;
       color: var(--top-header-text-color);
 
       &:hover {
-        color: #fff;
+        color: var(--color-palette-ffffff);
       }
     }
   }

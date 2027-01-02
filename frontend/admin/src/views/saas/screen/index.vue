@@ -146,6 +146,7 @@
 </template>
 
 <script setup lang="ts">
+import { PALETTE } from '@/styles/palette'
 /**
  * 门店 / 总部用电安全与经营大屏
  *
@@ -339,7 +340,7 @@ const todos = computed(() => {
 })
 
 /* ---------- 图表 ---------- */
-const PALETTE = ['#2ee6d6', '#4dabf7', '#ffd43b', '#ff922b', '#ff6b6b', '#a78bfa', '#63e6be', '#74c0fc']
+const PALETTE = [PALETTE['2ee6d6'], PALETTE['4dabf7'], PALETTE['ffd43b'], PALETTE['ff922b'], PALETTE['ff6b6b'], PALETTE['a78bfa'], PALETTE['63e6be'], PALETTE['74c0fc']]
 
 function renderRing() {
   if (!ringRef.value) return
@@ -359,15 +360,15 @@ function renderRing() {
   // ECharts 画在 canvas 上，读不到 CSS 变量，颜色得从计算样式里取，
   // 否则浅色主题下圆心文字是近白色 —— 白字白底，等于看不见。
   const cs = getComputedStyle(ringRef.value)
-  const cTitle = cs.getPropertyValue('--scr-title').trim() || '#0f1c30'
-  const cDim = cs.getPropertyValue('--scr-text-dim').trim() || '#64748b'
+  const cTitle = cs.getPropertyValue('--scr-title').trim() || PALETTE['0f1c30']
+  const cDim = cs.getPropertyValue('--scr-text-dim').trim() || PALETTE['64748b']
   ringChart.setOption({
       title: {
         text: '暂无设备',
         subtext: '该门店尚未绑定网关或设备',
         left: 'center', top: '42%',
-        textStyle: { color: '#8fa3bd', fontSize: 20, fontWeight: 400 },
-        subtextStyle: { color: '#5f7899', fontSize: 13 }
+        textStyle: { color: PALETTE['8fa3bd'], fontSize: 20, fontWeight: 400 },
+        subtextStyle: { color: PALETTE['5f7899'], fontSize: 13 }
       },
       legend: { show: false },
       series: []
@@ -381,8 +382,8 @@ function renderRing() {
   // ECharts 画在 canvas 上，读不到 CSS 变量，颜色得从计算样式里取，
   // 否则浅色主题下圆心文字是近白色 —— 白字白底，等于看不见。
   const cs = getComputedStyle(ringRef.value)
-  const cTitle = cs.getPropertyValue('--scr-title').trim() || '#0f1c30'
-  const cDim = cs.getPropertyValue('--scr-text-dim').trim() || '#64748b'
+  const cTitle = cs.getPropertyValue('--scr-title').trim() || PALETTE['0f1c30']
+  const cDim = cs.getPropertyValue('--scr-text-dim').trim() || PALETTE['64748b']
   ringChart.setOption({
     tooltip: { trigger: 'item', formatter: '{b}: {c} 台 ({d}%)' },
     legend: {
@@ -424,7 +425,7 @@ function renderTrend() {
   // ECharts 画在 canvas 上读不到 CSS 变量，这里单独从计算样式取色；
   // cDim/cs 只在 renderRing 内定义，renderTrend 直接引用会报 cDim is not defined
   const cs = getComputedStyle(trendRef.value)
-  const cDim = cs.getPropertyValue('--scr-text-dim').trim() || '#64748b'
+  const cDim = cs.getPropertyValue('--scr-text-dim').trim() || PALETTE['64748b']
   trendChart.setOption({
     grid: { left: 44, right: 20, top: 24, bottom: 34 },
     tooltip: { trigger: 'axis' },
@@ -440,7 +441,7 @@ function renderTrend() {
     },
     series: [{
       type: 'line', data: ys, smooth: true, showSymbol: false,
-      lineStyle: { width: 2.5, color: cs.getPropertyValue('--scr-ok').trim() || '#0d9488' },
+      lineStyle: { width: 2.5, color: cs.getPropertyValue('--scr-ok').trim() || PALETTE['0d9488'] },
       areaStyle: {
         color: new echarts.graphic.LinearGradient(0, 0, 0, 1, [
           { offset: 0, color: 'rgba(46,230,214,.35)' },
@@ -505,19 +506,19 @@ onMounted(() => {
    主题切换靠 html.dark / html.light，与后台「设置」里那两种主题是同一套开关，
    所以后台切成浅色，电视上也是浅色，不需要单独再配一次。 */
 .screen-root {
-  --scr-bg-0: #eef2f8;
-  --scr-bg-1: #f7fafd;
+  --scr-bg-0: var(--color-palette-eef2f8);
+  --scr-bg-1: var(--color-palette-f7fafd);
   --scr-panel: rgba(255, 255, 255, 0.9);
   --scr-panel-2: rgba(248, 251, 255, 0.82);
   --scr-line: rgba(23, 54, 96, 0.12);
   --scr-line-strong: rgba(23, 54, 96, 0.22);
-  --scr-text: #16233a;
-  --scr-text-dim: #64748b;
-  --scr-title: #0f1c30;
-  --scr-ok: #0d9488;
-  --scr-warn: #b45309;
-  --scr-bad: #dc2626;
-  --scr-accent: #2563eb;
+  --scr-text: var(--color-palette-16233a);
+  --scr-text-dim: var(--color-palette-64748b);
+  --scr-title: var(--color-palette-0f1c30);
+  --scr-ok: var(--color-palette-0d9488);
+  --scr-warn: var(--color-palette-b45309);
+  --scr-bad: var(--color-palette-dc2626);
+  --scr-accent: var(--color-palette-2563eb);
   --scr-glow-a: rgba(37, 99, 235, 0.12);
   --scr-glow-b: rgba(13, 148, 136, 0.1);
   --scr-grid: rgba(23, 54, 96, 0.05);
@@ -543,19 +544,19 @@ onMounted(() => {
 
 /* 大屏色板 — 深色（黑灰，不是纯黑：纯黑在电视上会丢层次） */
 html.dark .screen-root {
-  --scr-bg-0: #0a0f18;
-  --scr-bg-1: #141b26;
+  --scr-bg-0: var(--color-palette-0a0f18);
+  --scr-bg-1: var(--color-palette-141b26);
   --scr-panel: rgba(26, 34, 47, 0.86);
   --scr-panel-2: rgba(20, 27, 38, 0.78);
   --scr-line: rgba(148, 171, 200, 0.16);
   --scr-line-strong: rgba(148, 171, 200, 0.28);
-  --scr-text: #e6edf6;
-  --scr-text-dim: #93a4bb;
-  --scr-title: #f2f6fb;
-  --scr-ok: #2ee6d6;
-  --scr-warn: #ffd43b;
-  --scr-bad: #ff6b6b;
-  --scr-accent: #4dabf7;
+  --scr-text: var(--color-palette-e6edf6);
+  --scr-text-dim: var(--color-palette-93a4bb);
+  --scr-title: var(--color-palette-f2f6fb);
+  --scr-ok: var(--color-palette-2ee6d6);
+  --scr-warn: var(--color-palette-ffd43b);
+  --scr-bad: var(--color-palette-ff6b6b);
+  --scr-accent: var(--color-palette-4dabf7);
   --scr-glow-a: rgba(77, 171, 247, 0.16);
   --scr-glow-b: rgba(46, 230, 214, 0.12);
   --scr-grid: rgba(148, 171, 200, 0.06);
@@ -581,7 +582,7 @@ html.dark .screen-root {
     linear-gradient(var(--scr-grid) 1px, transparent 1px),
     linear-gradient(90deg, var(--scr-grid) 1px, transparent 1px);
   background-size: 48px 48px;
-  mask-image: radial-gradient(circle at 50% 40%, #000 30%, transparent 78%);
+  mask-image: radial-gradient(circle at 50% 40%, var(--color-palette-000000) 30%, transparent 78%);
 }
 
 .deco-glow {

@@ -118,12 +118,12 @@ onMounted(async () => {
 
 .panel-title {
   font-weight: 600;
-  color: var(--text-primary, #17407f);
+  color: var(--text-primary, var(--color-palette-17407f));
 }
 
 .panel-count {
   font-size: 12px;
-  color: var(--text-secondary, #8a8a9e);
+  color: var(--text-secondary, var(--color-palette-8a8a9e));
 }
 
 .user-search {
@@ -136,11 +136,11 @@ onMounted(async () => {
   cursor: pointer;
 
   &:hover {
-    background: var(--el-fill-color-light, #f5f7fa);
+    background: var(--el-fill-color-light, var(--color-palette-f5f7fa));
   }
 
   &.active {
-    background: var(--el-color-primary-light-9, #ecf5ff);
+    background: var(--el-color-primary-light-9, var(--color-palette-ecf5ff));
   }
 }
 
@@ -149,12 +149,12 @@ onMounted(async () => {
   align-items: center;
   gap: 8px;
   font-size: 14px;
-  color: var(--text-primary, #17407f);
+  color: var(--text-primary, var(--color-palette-17407f));
 }
 
 .user-sub {
   margin-top: 4px;
   font-size: 12px;
-  color: var(--text-secondary, #8a8a9e);
+  color: var(--text-secondary, var(--color-palette-8a8a9e));
 }
 </style>

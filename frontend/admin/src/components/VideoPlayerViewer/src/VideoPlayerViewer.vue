@@ -47,7 +47,7 @@ const close = async () => {
         tabindex="0"
         title="关闭"
         aria-label="关闭"
-        class="w-44px h-44px color-[#fff] bg-[var(--el-text-color-regular)] rounded-full border-[#fff] flex justify-center items-center cursor-pointer absolute top-40px right-40px"
+        class="w-44px h-44px color-[var(--color-palette-ffffff)] bg-[var(--el-text-color-regular)] rounded-full border-[var(--color-palette-ffffff)] flex justify-center items-center cursor-pointer absolute top-40px right-40px"
         @click.stop="close"
         @keydown.enter.prevent="close"
         @keydown.space.prevent="close"

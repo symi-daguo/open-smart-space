@@ -102,12 +102,12 @@ const clearAll = () => emit('update:modelValue', [])
   align-items: center;
   justify-content: space-between;
   padding: 8px 12px;
-  background: var(--table-header-bg, #f7f7fa);
+  background: var(--table-header-bg, var(--color-palette-f7f7fa));
   border-radius: 8px;
 }
 .step-bar__tip {
   font-size: 13px;
-  color: var(--text-primary, #1c1b2e);
+  color: var(--text-primary, var(--color-palette-1c1b2e));
 }
 .room-card {
   margin-top: 12px;
@@ -135,7 +135,7 @@ const clearAll = () => emit('update:modelValue', [])
 }
 .cell-sub {
   font-size: 12px;
-  color: var(--text-secondary, #8a8a9e);
+  color: var(--text-secondary, var(--color-palette-8a8a9e));
   line-height: 18px;
 }
 .ml-6px {

@@ -193,7 +193,7 @@ defineExpose({ open })
 .col-title {
   font-size: 13px;
   font-weight: 600;
-  color: var(--text-primary, #17407f);
+  color: var(--text-primary, var(--color-palette-17407f));
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
@@ -201,15 +201,15 @@ defineExpose({ open })
 
 .col-sub {
   font-size: 12px;
-  color: var(--text-secondary, #8a8a9e);
+  color: var(--text-secondary, var(--color-palette-8a8a9e));
 }
 
 .pdf-frame {
   height: 68vh;
-  border: 1px solid var(--border-base, #e7e7ef);
+  border: 1px solid var(--border-base, var(--color-palette-e7e7ef));
   border-radius: 8px;
   overflow: hidden;
-  background: var(--surface-subtle, #f7f7fa);
+  background: var(--surface-subtle, var(--color-palette-f7f7fa));
 
   iframe {
     width: 100%;
@@ -226,7 +226,7 @@ defineExpose({ open })
   border-radius: 6px;
   background: var(--el-fill-color-lighter);
   font-size: 12px;
-  color: var(--text-regular, #4a4a5c);
+  color: var(--text-regular, var(--color-palette-4a4a5c));
 }
 
 .panel-col {
@@ -234,6 +234,6 @@ defineExpose({ open })
   max-height: 68vh;
   overflow: auto;
   padding-left: 16px;
-  border-left: 1px solid var(--border-base, #e7e7ef);
+  border-left: 1px solid var(--border-base, var(--color-palette-e7e7ef));
 }
 </style>

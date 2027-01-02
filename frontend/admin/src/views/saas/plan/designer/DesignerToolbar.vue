@@ -899,7 +899,7 @@ const openFloorSettings = () => {
   gap: 12px;
   padding: 12px 16px;
   background: var(--surface-card);
-  border-bottom: 1px solid var(--border-color, #ebeef5);
+  border-bottom: 1px solid var(--border-color, var(--color-palette-ebeef5));
 }
 
 .tb-left {
@@ -916,7 +916,7 @@ const openFloorSettings = () => {
 .t-name {
   font-size: 15px;
   font-weight: 600;
-  color: var(--text-primary, #1c1b2e);
+  color: var(--text-primary, var(--color-palette-1c1b2e));
   white-space: nowrap;
   overflow: hidden;
   text-overflow: ellipsis;
@@ -925,7 +925,7 @@ const openFloorSettings = () => {
 
 .t-sub {
   font-size: 12px;
-  color: var(--text-secondary, #8a8a9e);
+  color: var(--text-secondary, var(--color-palette-8a8a9e));
   white-space: nowrap;
 }
 
@@ -947,22 +947,22 @@ const openFloorSettings = () => {
 .zoom-text {
   min-width: 46px;
   font-size: 12px;
-  color: var(--text-secondary, #8a8a9e);
+  color: var(--text-secondary, var(--color-palette-8a8a9e));
   text-align: center;
 }
 
 .save-status {
   font-size: 12px;
-  color: var(--text-secondary, #8a8a9e);
+  color: var(--text-secondary, var(--color-palette-8a8a9e));
   white-space: nowrap;
 
   &.is-conflict,
   &.is-error {
-    color: var(--danger-text, #f56c6c);
+    color: var(--danger-text, var(--color-palette-f56c6c));
   }
 
   &.is-offline {
-    color: var(--warning-text, #e6a23c);
+    color: var(--warning-text, var(--color-palette-e6a23c));
   }
 }
 
@@ -1048,7 +1048,7 @@ const openFloorSettings = () => {
 
 .size-text {
   font-size: 12px;
-  color: var(--text-secondary, #8a8a9e);
+  color: var(--text-secondary, var(--color-palette-8a8a9e));
 }
 
 .hidden-preview {

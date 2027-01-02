@@ -91,7 +91,7 @@ const timeOf = (time?: string) => (time ? formatDate(time, 'HH:mm') : '—')
 <style lang="scss" scoped>
 .day-panel {
   height: 100%;
-  border: 1px solid var(--border-base, #e8e8ef);
+  border: 1px solid var(--border-base, var(--color-palette-e8e8ef));
   border-radius: 8px;
   padding: 12px;
   display: flex;
@@ -108,7 +108,7 @@ const timeOf = (time?: string) => (time ? formatDate(time, 'HH:mm') : '—')
 .day-title {
   font-size: 14px;
   font-weight: 600;
-  color: var(--text-primary, #17407f);
+  color: var(--text-primary, var(--color-palette-17407f));
 }
 
 .day-list {
@@ -121,10 +121,10 @@ const timeOf = (time?: string) => (time ? formatDate(time, 'HH:mm') : '—')
 }
 
 .day-item {
-  border: 1px solid var(--border-base, #eef0f5);
+  border: 1px solid var(--border-base, var(--color-palette-eef0f5));
   border-radius: 8px;
   padding: 12px 12px;
-  background: var(--container-bg, #fff);
+  background: var(--container-bg, var(--color-palette-ffffff));
 }
 
 .day-item-head {
@@ -137,7 +137,7 @@ const timeOf = (time?: string) => (time ? formatDate(time, 'HH:mm') : '—')
 .time {
   font-size: 14px;
   font-weight: 600;
-  color: var(--text-primary, #17407f);
+  color: var(--text-primary, var(--color-palette-17407f));
   font-variant-numeric: tabular-nums;
 }
 
@@ -155,12 +155,12 @@ const timeOf = (time?: string) => (time ? formatDate(time, 'HH:mm') : '—')
 
 .cell-main {
   font-weight: 500;
-  color: var(--text-primary, #17407f);
+  color: var(--text-primary, var(--color-palette-17407f));
 }
 
 .cell-sub {
   font-size: 12px;
-  color: var(--text-secondary, #8a8a9e);
+  color: var(--text-secondary, var(--color-palette-8a8a9e));
   margin-top: 4px;
 }
 

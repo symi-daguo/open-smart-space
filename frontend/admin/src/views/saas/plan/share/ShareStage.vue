@@ -217,7 +217,7 @@ defineExpose({ fit })
 /*
  * 舞台：不再铺自己的底色
  *
- * 原来 `background: var(--surface-page)`（#ebedf4 浅灰），而外层页面用的是
+ * 原来 `background: var(--surface-page)`（var(--color-palette-ebedf4) 浅灰），而外层页面用的是
  * `--surface-stage` —— 两个色不一样，于是画布区域就成了一块「宽屏灰框」。
  * 用户原话「不是完美融入到 web 底背景的，加载 web 界面也会出现，非常碍事」。
  *

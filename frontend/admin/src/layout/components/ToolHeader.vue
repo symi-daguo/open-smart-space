@@ -18,6 +18,7 @@ import { useDesign } from '@/hooks/web/useDesign'
 import { Icon } from '@/components/Icon'
 import { checkPermi } from '@/utils/permission'
 import { isHorizontalMenuLayout, isMixedNavLayout, isTwoColumnLayout } from '@/utils/layout'
+import { useMediaQuery } from '@/hooks/web/useMediaQuery'
 
 const { getPrefixCls, variables } = useDesign()
 
@@ -76,6 +77,7 @@ export default defineComponent({
     const { t } = useI18n()
     const { openSetting } = useSetting()
     const route = useRoute()
+    const isNarrow = useMediaQuery('(max-width: 1024px)')
     const isFmsRoute = computed(
       () => route.path === '/fms' || route.path.startsWith('/fms/')
     )
@@ -89,7 +91,6 @@ export default defineComponent({
         id={`${variables.namespace}-tool-header`}
         class={[
           prefixCls,
-          isFmsRoute.value ? 'has-fms-switch' : '',
           'h-[var(--top-tool-height)] relative px-[var(--top-tool-p-x)] flex items-center justify-between',
           'dark:bg-[var(--el-bg-color)]'
         ]}
@@ -105,7 +106,7 @@ export default defineComponent({
           </div>
         ) : undefined}
         <div class={`${prefixCls}__actions h-full flex items-center`}>
-          {isFmsRoute.value ? (
+          {!isNarrow.value && isFmsRoute.value ? (
             <span class={`${prefixCls}__fms`}>
               <FmsAccountSetSwitch />
             </span>
@@ -208,7 +209,7 @@ $prefix-cls: #{$namespace}-tool-header;
   // 深蓝顶栏上品牌主色焦点环不可见，改为白色内描边
   &__left > :deep(.header-action:focus-visible),
   &__actions > :deep(.header-action:focus-visible) {
-    outline: 2px solid #fff;
+    outline: 2px solid var(--color-palette-ffffff);
     outline-offset: -2px;
   }
 
@@ -306,46 +307,20 @@ $prefix-cls: #{$namespace}-tool-header;
     width: 100% !important;
   }
 
-  // 财务账套切换：1024 以下先收窄到 190px（与组件自身 lt-xl 一致），手机上再收到 140px，
-  // 保证 390 宽下与折叠/搜索/消息/助手/账号五类入口同时放得下，不裁切左侧边框
-  .#{$prefix-cls}__fms {
-    display: inline-flex;
-    flex: 0 1 190px;
-    min-width: 0;
-
-    > div {
-      width: 100% !important;
-      min-width: 0;
-      margin-right: 0 !important;
-    }
-
-    :deep(.el-select) {
-      width: 100% !important;
-    }
-  }
 }
 
-@media (width <= 640px) {
-  .#{$prefix-cls}__fms {
-    flex: 0 1 140px;
-  }
-}
-
-// 非财务账套页没有 140px 账套选择器占位，≤1024 操作项放大到 44×44 触控目标；
-// /fms 页面因账套选择器占位保留 36×36（DESIGN.md §16 EX-004）。
+// ≤1024px 账套选择器已移至页面筛选行，顶栏所有操作项统一 44×44 触控目标（含 /fms 页面）。
 @media (width <= 1024px) {
-  .#{$prefix-cls}:not(.has-fms-switch) {
-    .#{$prefix-cls}__left > :deep(.header-action),
-    .#{$prefix-cls}__actions > :deep(.header-action),
-    .#{$prefix-cls}__actions > :deep(.message.header-action) {
-      width: 44px;
-      height: 44px;
-    }
+  .#{$prefix-cls}__left > :deep(.header-action),
+  .#{$prefix-cls}__actions > :deep(.header-action),
+  .#{$prefix-cls}__actions > :deep(.message.header-action) {
+    width: 44px;
+    height: 44px;
+  }
 
-    .#{$prefix-cls}__actions > :deep(.v-user-info) {
-      min-width: 44px;
-      height: 44px;
-    }
+  .#{$prefix-cls}__actions > :deep(.v-user-info) {
+    min-width: 44px;
+    height: 44px;
   }
 }
 </style>

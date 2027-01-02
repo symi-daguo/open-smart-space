@@ -21,7 +21,7 @@
             <Icon
               icon="ic:round-drag-indicator"
               class="drag-icon cursor-move"
-              style="color: #8a909c"
+              style="color: var(--color-palette-8a909c)"
             />
           </el-tooltip>
           <el-tooltip content="删除">

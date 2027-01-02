@@ -66,6 +66,7 @@
   </el-scrollbar>
 </template>
 <script lang="ts" setup>
+import { PALETTE } from '@/styles/palette'
 import * as RedisApi from '@/api/infra/redis'
 import { RedisMonitorInfoVO } from '@/api/infra/redis/types'
 import type { EChartsOption } from 'echarts'
@@ -85,7 +86,7 @@ const usedmemoryEchartChika = reactive<EChartsOption>({
     left: 'center',
     show: true, // 是否显示标题,默认 true。
     textStyle: {
-      color: 'yellow', // 文字的颜色,默认 #333。
+      color: 'yellow', // 文字的颜色,默认 palette-333333。
       fontSize: 20 // 文字的字体大小,默认 15。
     }
   },
@@ -104,7 +105,7 @@ const usedmemoryEchartChika = reactive<EChartsOption>({
       max: 50,
       splitNumber: 10,
       //这是指针的颜色
-      color: '#F5C74E',
+      color: PALETTE['f5c74e'],
       radius: '85%',
       center: ['50%', '50%'],
       startAngle: 225,
@@ -114,9 +115,9 @@ const usedmemoryEchartChika = reactive<EChartsOption>({
         lineStyle: {
           // 属性lineStyle控制线条样式
           color: [
-            [0.2, '#7FFF00'],
-            [0.8, '#00FFFF'],
-            [1, '#FF0000']
+            [0.2, PALETTE['7fff00']],
+            [0.8, PALETTE['00ffff']],
+            [1, PALETTE['ff0000']]
           ],
           //width: 6 外框的大小（环的宽度）
           width: 10
@@ -128,7 +129,7 @@ const usedmemoryEchartChika = reactive<EChartsOption>({
         length: 5, // 属性length控制线长
         lineStyle: {
           // 属性lineStyle控制线条样式
-          color: '#76D9D7'
+          color: PALETTE['76d9d7']
         }
       },
       splitLine: {
@@ -136,11 +137,11 @@ const usedmemoryEchartChika = reactive<EChartsOption>({
         length: 20, // 属性length控制线长
         lineStyle: {
           // 属性lineStyle（详见lineStyle）控制线条样式
-          color: '#76D9D7'
+          color: PALETTE['76d9d7']
         }
       },
       axisLabel: {
-        color: '#76D9D7',
+        color: PALETTE['76d9d7'],
         distance: 15,
         fontSize: 15
       },
@@ -153,7 +154,7 @@ const usedmemoryEchartChika = reactive<EChartsOption>({
         fontWeight: 'normal',
         // 里面文字下的数值大小（50）
         fontSize: 15,
-        color: '#FFFFFF',
+        color: PALETTE['ffffff'],
         valueAnimation: true
       },
       progress: {
@@ -181,7 +182,7 @@ const commandStatsRefChika = reactive<EChartsOption>({
     bottom: 20,
     data: [] as any[],
     textStyle: {
-      color: '#a1a1a1'
+      color: PALETTE['a1a1a1']
     }
   },
   series: [

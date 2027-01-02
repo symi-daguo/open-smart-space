@@ -395,25 +395,25 @@ const submitForm = async () => {
   border-radius: 8px;
   font-size: 13px;
   background: var(--surface-subtle);
-  border: 1px dashed #d8d6f5;
-  color: var(--text-regular, #4a4a5c);
+  border: 1px dashed var(--color-palette-d8d6f5);
+  color: var(--text-regular, var(--color-palette-4a4a5c));
 }
 
 .banner-out,
 .banner-pickout {
   background: var(--state-warning-bg);
-  border-color: #fde3c4;
+  border-color: var(--color-palette-fde3c4);
 }
 
 .banner-transfer {
   background: var(--state-info-bg);
-  border-color: #d6e2fb;
+  border-color: var(--color-palette-d6e2fb);
 }
 
 .unit-hint {
   margin-left: 12px;
   font-size: 12px;
-  color: var(--text-secondary, #8a8a9e);
+  color: var(--text-secondary, var(--color-palette-8a8a9e));
 }
 
 .avail-hint {

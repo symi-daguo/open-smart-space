@@ -27,7 +27,7 @@ defineProps({
     display: inline-block;
     width: 3px;
     height: 14px;
-    //background-color: #105cfb;
+    //background-color: var(--color-palette-105cfb);
     background: var(--el-color-primary);
     border-radius: 5px;
     content: '';

@@ -2,6 +2,27 @@
 
 本项目遵循 [语义化版本](https://semver.org/lang/zh-CN/)。
 
+## 1.2.7 (2027-01-02)
+
+Web 界面规范化收口与全量五态覆盖。完成 v1.2.6 审查报告遗留的 5 项：全部 `.vue` 裸 hex 清零并建立 401 项 palette 同源 Token；`/fms` ≤1024px 账套选择器移入筛选行、顶栏操作项统一 44×44；≥2560 内容最大 2080px 居中；云端展示页强调色统一品牌主色 `#2157ac`；新增 `TableEmptyState` / `NetworkStatusBar` / `RouteErrorBoundary` / `uiFeedback` 五态基础设施，212 个 `<el-table>` 全量注入空插槽、156 个菜单路由逐条纳入覆盖矩阵。`DESIGN.md` 升级 v1.1，`scripts/check-ui-design.py` 扩展门禁并接入 CI。无新表、无新迁移、无新增依赖，全库仍 244 张表、MCP 工具 61 个。
+
+### 新增 / 优化
+- **颜色单一来源**：新增 `frontend/admin/src/styles/palette.ts` 与 `tokens.css --color-palette-*`（401 项一一对应、门禁校验），迁移 247 个 `.vue` 中 2110 处裸 hex；`main.ts` 注册 `$palette` 全局属性，`types/palette.d.ts` 提供模板类型；`src/**/*.vue` 裸 hex 计数 0。
+- **FMS 移动端**：新增 `useMediaQuery`；`ToolHeader.vue` 在 ≤1024px 不再挂载 FMS 账套选择器，顶栏全部操作项 44×44；`FmsAccountSetSwitch.vue` 增加 `variant: 'header' | 'filter'`，`AppView.vue` 在 FMS 路由窄屏时渲染「当前账套 + 会计期间」筛选行（下拉 44px）；桌面 >1024px 仍在顶栏显示。
+- **超宽屏最大宽**：`tokens.css` 新增 `--layout-content-max-width: 2080px`；`AppView.vue` 增加 `.v-app-view__inner`，≥2560 内容最大 2080px 居中，1920 及以下保持流体全宽。
+- **展示页主色统一**：`docs/showcase/index.html` 升 v1.2.7，强调色 `#2f5bea` → 品牌主色 `#2157ac`（按钮渐变 `#2b63b8 → #2157ac`、图标 / 阴影 / 选中态同步），暗色区焦点环保留 `#9bc0ff`；移动端卡片与页脚同步 44px / FMS 筛选行 / 五态描述与版本号。
+- **五态基础设施**：新增 `utils/uiFeedback.ts`（最近错误状态、按失败请求 URL 精确清除、`app:refresh-view` 事件）、`AppFeedback/NetworkStatusBar.vue`（离线 / 超时 / 无权限 / 错误 sticky 状态条，保留已加载内容并提供重新加载）、`AppFeedback/RouteErrorBoundary.vue`（渲染异常面板 + 重新加载 / 返回首页）、`TableEmptyState/index.vue`（全局注册，图标 + 原因 + 行动按钮，默认插槽保留业务化空态且错误态优先覆盖）。
+- **请求与权限联动**：`config/axios/service.ts` 上报 GET 失败 / 业务码 500·901 / HTTP 5xx / 业务与 HTTP 403 / timeout / 离线 Network Error，成功 GET 仅在 URL 匹配失败请求时清除错误；`permission.ts` 对已注册模块一级路径未授权访问重定向 `/403?from=<path>`；`AppView.vue` 挂载全局状态条 / 错误边界 / `v-loading` 文案并监听刷新事件重挂载当前页；中英文 403 文案补充管理员开通权限说明。
+- **全量表格与路由**：212 个 `<el-table>`（180 个 `.vue` 文件）全部注入 `<template #empty><TableEmptyState /></template>`，既有业务空态以默认插槽包裹；`components/Table/src/Table.vue` 与方案卡片 / 配材空态、聊天空态同步接入；输出 `docs/ui-audit/v1.2.7-five-state-matrix.md`（156 个菜单叶子路由 = 119 表格 + 37 非表格，逐条说明覆盖）。
+- **文档与门禁**：`DESIGN.md` v1.1 更新 Token Palette 规则、2560 最大宽、FMS 筛选行、五态契约与例外表（EX-003 / EX-007 解决、EX-004 收窄、EX-001 / EX-005 收敛为 palette 命名 Token）；同步 README、CHANGELOG、AGENTS、`docs/modules.md`、`docs/ui-navigation-standard.md`、`docs/ui-responsive-standard.md`、`docs/content-audit.md` 与 `docs/ui-audit/v1.2.7-design-standardization.md`；版本统一升至 **1.2.7**（`VERSION`、7 个前端 `package.json`、`backend/pom.xml`、`yudao-dependencies/pom.xml`、`application.yaml`、`AgentMcpService`、`docs/agent-mcp.md`、`docs/3d-space-package.md`、展示页）；`scripts/check-ui-design.py` 扩展 palette 同源、零裸 hex、全量表格五态、五态组件、FMS 响应式、2080 最大宽、403 重定向、五态矩阵、版本一致性与展示页主色校验。
+
+### 验证
+- **构建与本地栈**：`pnpm --dir frontend/admin build:prod` 成功；`mvn -o -B -DskipTests install` 24 模块 `BUILD SUCCESS`（JDK 25）；`bash deploy/local/verify.sh` 通过（四容器 healthy、244 张表、schema 0 diff、登录 / 品牌 / 内容门禁全 PASS）。
+- **系统 Chrome 全路由冒烟**（Playwright 1.65，`channel: chrome`，1440×900）：156 个菜单叶子路由中 145 个直接可达页面均 0 控制台错误 / 0 页面异常 / 0 HTTP 5xx / 0 横向溢出；`/stats/workbench` 按设计重定向 `/index`；10 个继续教育模块路由因板块关闭重定向 `/403`（权限守卫符合预期）。
+- **系统 Chrome 多视口与五态**：展示页 × 9 视口（1440/1280/1024/834/768/430/390/360 + 844×390 横屏）溢出 0、错误 0，菜单 Esc 归还焦点、灯箱焦点圈闭/Esc、Tab 方向键切换通过；展示页 `--blue=#2157ac`、暗色焦点环 `#9bc0ff`、按钮渐变 `#2b63b8 → #2157ac`；登录页与后台核心页 1440/1024/390 无溢出；`/fms` 390px 筛选行 366×44、下拉 306×44、顶栏 5 个可见操作项 44×44，1440px 顶栏保留选择器且无筛选行；2560px 内容最大 2080px 居中、1440px 流体。
+- **五态功能验证**：拦截列表接口 500 → 顶部错误条 + `TableEmptyState--error`，点击重新加载后恢复；业务码 403 → `forbidden` 状态条 + `TableEmptyState--forbidden`（返回首页 / 重新加载）；延迟 32s 触发超时 → 「数据请求超时」+ `TableEmptyState--timeout`；浏览器离线 → 断网条，恢复在线后自动清除；无权限账号访问 `/customer/channel` → `/403?from=/customer/channel`；未知模块路径保持 404。
+- **门禁**：`python3 scripts/check-ui-design.py --verbose` **56/56 PASS**；内容门禁、发布隐私门禁、许可证头门禁 0 命中（最终结果见发布前门禁记录）；`git diff --check` 0 问题。详细改前改后对照见 `docs/ui-audit/v1.2.7-design-standardization.md`。
+
 ## 1.2.6 (2027-01-02)
 
 Web 界面设计规范落地与展示页规范化。新增根目录 `DESIGN.md` 作为唯一设计契约，将视觉 Token 单一来源收敛为 `frontend/admin/src/styles/tokens.css` 并补齐语义层；修复历史暖米色表面 / 14px 圆角与全站品牌体系不一致、后台首屏语言与加载态无障碍、异常页文案与语义、展示页数据表口径过期（241 → 244）及触控 / 焦点 / 菜单 / 复制反馈等无障碍细节；新增 `scripts/check-ui-design.py` 设计契约门禁接入 CI。无新表、无新迁移、无新增依赖，全库仍 244 张表、MCP 工具 61 个。

@@ -160,6 +160,7 @@
 </template>
 
 <script setup lang="ts">
+import { PALETTE } from '@/styles/palette'
 import { computed, nextTick, onBeforeUnmount, onMounted, ref } from 'vue'
 import * as echarts from 'echarts'
 import { formatDate } from '@/utils/formatTime'
@@ -273,24 +274,24 @@ let trendChart: echarts.ECharts | null = null
 /**
  * 主题色：每次渲染前从 CSS 变量读当前主题的值。
  *
- * 原来写死 AXIS_COLOR='#909399' / SPLIT_COLOR='#f0f2f5'：
- * 浅色下没问题，深色下 #f0f2f5 的虚线在近黑底上接近纯白，像划痕；
- * 轴标签的 #909399 也偏暗。echarts 不认 `var(--x)`，只能运行时取。
+ * 原来写死 AXIS_COLOR='palette-909399' / SPLIT_COLOR='palette-f0f2f5'：
+ * 浅色下没问题，深色下 palette-f0f2f5 的虚线在近黑底上接近纯白，像划痕；
+ * 轴标签的 palette-909399 也偏暗。echarts 不认 `var(--x)`，只能运行时取。
  */
 const cssVar = (name: string, fallback: string) => {
   if (typeof window === 'undefined') return fallback
   const v = getComputedStyle(document.documentElement).getPropertyValue(name).trim()
   return v || fallback
 }
-let AXIS_COLOR = '#909399'
-let SPLIT_COLOR = '#f0f2f5'
-let AXIS_LINE = '#e4e7ed'
-let LEGEND_COLOR = '#606266'
+let AXIS_COLOR = PALETTE['909399']
+let SPLIT_COLOR = PALETTE['f0f2f5']
+let AXIS_LINE = PALETTE['e4e7ed']
+let LEGEND_COLOR = PALETTE['606266']
 const refreshThemeColors = () => {
-  AXIS_COLOR = cssVar('--el-text-color-secondary', '#909399')
-  SPLIT_COLOR = cssVar('--el-border-color-lighter', '#f0f2f5')
-  AXIS_LINE = cssVar('--el-border-color-light', '#e4e7ed')
-  LEGEND_COLOR = cssVar('--el-text-color-regular', '#606266')
+  AXIS_COLOR = cssVar('--el-text-color-secondary', PALETTE['909399'])
+  SPLIT_COLOR = cssVar('--el-border-color-lighter', PALETTE['f0f2f5'])
+  AXIS_LINE = cssVar('--el-border-color-light', PALETTE['e4e7ed'])
+  LEGEND_COLOR = cssVar('--el-text-color-regular', PALETTE['606266'])
 }
 
 /**
@@ -305,9 +306,9 @@ const projectChartHeight = computed(() => {
   // 每项 34px：条形 18px + 上下各 8px 留白，13px 字体不会碰到相邻行
   return `${Math.max(320, n * 34 + 40)}px`
 })
-/** 主色 #2157ac 系，浅色后台不用深色大屏配色 */
-const PRIMARY = '#2157ac'
-const PRIMARY_LIGHT = '#c6e2ff'
+/** 主色 palette-2157ac 系，浅色后台不用深色大屏配色 */
+const PRIMARY = PALETTE['2157ac']
+const PRIMARY_LIGHT = PALETTE['c6e2ff']
 
 const renderProjectChart = () => {
   refreshThemeColors()
@@ -384,16 +385,16 @@ const renderDomainChart = () => {
   domainChart.setOption(
     {
       color: [
-        '#2157ac',
-        '#79bbff',
-        '#36cfc9',
-        '#73d13d',
-        '#ffc53d',
-        '#ff9c6e',
-        '#f56c6c',
-        '#b37feb',
-        '#8c8c8c',
-        '#a0cfff'
+        PALETTE['2157ac'],
+        PALETTE['79bbff'],
+        PALETTE['36cfc9'],
+        PALETTE['73d13d'],
+        PALETTE['ffc53d'],
+        PALETTE['ff9c6e'],
+        PALETTE['f56c6c'],
+        PALETTE['b37feb'],
+        PALETTE['8c8c8c'],
+        PALETTE['a0cfff']
       ],
       tooltip: {
         trigger: 'item',
@@ -414,8 +415,8 @@ const renderDomainChart = () => {
           radius: ['46%', '68%'],
           center: ['50%', '43%'],
           avoidLabelOverlap: true,
-          // 描边用卡片底色：写死 #fff 时深色主题下扇区之间是亮白缝隙
-          itemStyle: { borderColor: cssVar('--el-bg-color', '#fff'), borderWidth: 2 },
+          // 描边用卡片底色：写死 palette-ffffff 时深色主题下扇区之间是亮白缝隙
+          itemStyle: { borderColor: cssVar('--el-bg-color', PALETTE['ffffff']), borderWidth: 2 },
           label: { show: false },
           labelLine: { show: false },
           emphasis: {
@@ -582,13 +583,13 @@ onBeforeUnmount(() => {
 
   &__text {
     font-size: 13px;
-    color: var(--el-text-color-secondary, #909399);
+    color: var(--el-text-color-secondary, var(--color-palette-909399));
   }
 
   &__sub {
     margin-left: 8px;
     font-size: 12px;
-    color: var(--el-text-color-placeholder, #a8abb2);
+    color: var(--el-text-color-placeholder, var(--color-palette-a8abb2));
   }
 }
 
@@ -634,12 +635,12 @@ onBeforeUnmount(() => {
   &__title {
     font-size: 15px;
     font-weight: 600;
-    color: var(--el-text-color-primary, #303133);
+    color: var(--el-text-color-primary, var(--color-palette-303133));
   }
 
   &__hint {
     font-size: 12px;
-    color: var(--el-text-color-placeholder, #a8abb2);
+    color: var(--el-text-color-placeholder, var(--color-palette-a8abb2));
   }
 
   &__tools {
@@ -656,7 +657,7 @@ onBeforeUnmount(() => {
     margin-top: 8px;
     font-size: 12px;
     line-height: 1.6;
-    color: var(--el-text-color-placeholder, #a8abb2);
+    color: var(--el-text-color-placeholder, var(--color-palette-a8abb2));
   }
 }
 
@@ -673,15 +674,15 @@ onBeforeUnmount(() => {
   display: flex;
   gap: 12px;
   padding: 12px 16px;
-  background: var(--el-color-warning-light-9, #fdf6ec);
-  border: 1px solid var(--el-color-warning-light-7, #faecd8);
+  background: var(--el-color-warning-light-9, var(--color-palette-fdf6ec));
+  border: 1px solid var(--el-color-warning-light-7, var(--color-palette-faecd8));
   border-radius: 8px;
 
   &__icon {
     flex: none;
     margin-top: 4px;
     font-size: 16px;
-    color: var(--el-color-warning, #e6a23c);
+    color: var(--el-color-warning, var(--color-palette-e6a23c));
   }
 
   &__body {
@@ -692,7 +693,7 @@ onBeforeUnmount(() => {
   &__title {
     font-size: 13px;
     font-weight: 600;
-    color: var(--el-color-warning-dark-2, #b88230);
+    color: var(--el-color-warning-dark-2, var(--color-palette-b88230));
   }
 
   &__item {
@@ -701,7 +702,7 @@ onBeforeUnmount(() => {
     gap: 12px;
     margin-top: 8px;
     font-size: 12px;
-    color: var(--el-text-color-regular, #606266);
+    color: var(--el-text-color-regular, var(--color-palette-606266));
   }
 
   &__name {
@@ -709,7 +710,7 @@ onBeforeUnmount(() => {
     max-width: 200px;
     overflow: hidden;
     font-weight: 500;
-    color: var(--el-text-color-primary, #303133);
+    color: var(--el-text-color-primary, var(--color-palette-303133));
     text-overflow: ellipsis;
     white-space: nowrap;
   }
@@ -718,14 +719,14 @@ onBeforeUnmount(() => {
     flex: 1;
     min-width: 0;
     overflow: hidden;
-    color: var(--el-text-color-secondary, #909399);
+    color: var(--el-text-color-secondary, var(--color-palette-909399));
     text-overflow: ellipsis;
     white-space: nowrap;
   }
 
   &__time {
     flex: none;
-    color: var(--el-text-color-placeholder, #a8abb2);
+    color: var(--el-text-color-placeholder, var(--color-palette-a8abb2));
     font-variant-numeric: tabular-nums;
   }
 }

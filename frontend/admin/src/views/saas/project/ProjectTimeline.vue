@@ -153,30 +153,30 @@ const unplanned = computed(() => timeline.value.unplanned)
 
 .project-title {
   font-weight: 600;
-  color: var(--symi-ink, #1f2937);
+  color: var(--symi-ink, var(--color-palette-1f2937));
 }
 
 .project-range {
   font-size: 12px;
-  color: var(--symi-muted, #6b7280);
+  color: var(--symi-muted, var(--color-palette-6b7280));
 }
 
 .muted {
-  color: var(--symi-muted, #6b7280);
+  color: var(--symi-muted, var(--color-palette-6b7280));
 }
 
 .track {
   position: relative;
   height: 18px;
   border-radius: 9px;
-  background: var(--symi-surface-2, #faf7f1);
-  border: 1px solid var(--symi-border, #e6dfd3);
+  background: var(--symi-surface-2, var(--color-palette-faf7f1));
+  border: 1px solid var(--symi-border, var(--color-palette-e6dfd3));
 }
 
 .track-fill {
   height: 100%;
   border-radius: 9px;
-  background: var(--symi-brand, #2157ac);
+  background: var(--symi-brand, var(--color-palette-2157ac));
 }
 
 .today-marker {
@@ -184,7 +184,7 @@ const unplanned = computed(() => timeline.value.unplanned)
   top: -3px;
   bottom: -3px;
   width: 2px;
-  background: #d97706;
+  background: var(--color-palette-d97706);
 }
 
 .empty {
@@ -195,7 +195,7 @@ const unplanned = computed(() => timeline.value.unplanned)
 
 .empty-text {
   font-size: 12px;
-  color: var(--symi-muted, #6b7280);
+  color: var(--symi-muted, var(--color-palette-6b7280));
 }
 
 .timeline-scroll {
@@ -215,15 +215,15 @@ const unplanned = computed(() => timeline.value.unplanned)
 
 .tl-stage {
   font-size: 13px;
-  color: var(--symi-ink, #1f2937);
+  color: var(--symi-ink, var(--color-palette-1f2937));
 }
 
 .tl-track {
   position: relative;
   min-height: 28px;
   border-radius: 8px;
-  background: var(--symi-surface-2, #faf7f1);
-  border: 1px solid var(--symi-border, #e6dfd3);
+  background: var(--symi-surface-2, var(--color-palette-faf7f1));
+  border: 1px solid var(--symi-border, var(--color-palette-e6dfd3));
 }
 
 .tl-bar {
@@ -233,7 +233,7 @@ const unplanned = computed(() => timeline.value.unplanned)
   min-width: 14px;
   border: none;
   border-radius: 7px;
-  background: var(--symi-brand, #2157ac);
+  background: var(--symi-brand, var(--color-palette-2157ac));
   cursor: pointer;
   padding: 0;
 
@@ -243,7 +243,7 @@ const unplanned = computed(() => timeline.value.unplanned)
   }
 
   &:focus-visible {
-    outline: 2px solid var(--symi-brand, #2157ac);
+    outline: 2px solid var(--symi-brand, var(--color-palette-2157ac));
     outline-offset: 2px;
   }
 }
@@ -251,13 +251,13 @@ const unplanned = computed(() => timeline.value.unplanned)
 .detail-title {
   font-weight: 600;
   margin-bottom: 8px;
-  color: var(--symi-ink, #1f2937);
+  color: var(--symi-ink, var(--color-palette-1f2937));
 }
 
 .detail-row {
   font-size: 13px;
   line-height: 1.8;
-  color: var(--symi-muted, #6b7280);
+  color: var(--symi-muted, var(--color-palette-6b7280));
 }
 
 .unplanned {
@@ -268,7 +268,7 @@ const unplanned = computed(() => timeline.value.unplanned)
 
 .unplanned-title {
   font-weight: 600;
-  color: var(--symi-ink, #1f2937);
+  color: var(--symi-ink, var(--color-palette-1f2937));
 }
 
 .unplanned-item {
@@ -278,7 +278,7 @@ const unplanned = computed(() => timeline.value.unplanned)
   gap: 8px 12px;
   min-height: 40px;
   font-size: 13px;
-  color: var(--symi-muted, #6b7280);
+  color: var(--symi-muted, var(--color-palette-6b7280));
   border: none;
   background: none;
   padding: 0;
@@ -286,19 +286,19 @@ const unplanned = computed(() => timeline.value.unplanned)
   width: fit-content;
 
   &:focus-visible {
-    outline: 2px solid var(--symi-brand, #2157ac);
+    outline: 2px solid var(--symi-brand, var(--color-palette-2157ac));
     outline-offset: 2px;
   }
 }
 
 .up-stage {
-  color: var(--symi-ink, #1f2937);
+  color: var(--symi-ink, var(--color-palette-1f2937));
 }
 
 .empty-block {
   padding: 40px 0;
   text-align: center;
-  color: var(--symi-muted, #6b7280);
+  color: var(--symi-muted, var(--color-palette-6b7280));
 }
 
 @media (prefers-reduced-motion: reduce) {

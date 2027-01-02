@@ -687,9 +687,9 @@ const sceneIcon = (name: any) => pickIcon(SCENE_ICONS, name, 'mdi:palette-swatch
   justify-content: center;
   width: 20px;
   height: 20px;
-  color: #ffffff;
-  background: color-mix(in srgb, var(--dp-accent) 88%, #000);
-  border: 1.5px solid #ffffff;
+  color: var(--color-palette-ffffff);
+  background: color-mix(in srgb, var(--dp-accent) 88%, var(--color-palette-000000));
+  border: 1.5px solid var(--color-palette-ffffff);
   border-radius: 999px;
   box-shadow: 0 1px 4px rgb(0 0 0 / 35%);
   transform: translate(-50%, -50%);
@@ -707,8 +707,8 @@ const sceneIcon = (name: any) => pickIcon(SCENE_ICONS, name, 'mdi:palette-swatch
  * 用两层实心外环（0 0 0 Npx）在纸面上也能印出来，比模糊阴影可靠。
  */
 .db__pin.is-on {
-  background: color-mix(in srgb, var(--dp-accent) 100%, #000);
-  border-color: color-mix(in srgb, var(--dp-accent) 40%, #fff);
+  background: color-mix(in srgb, var(--dp-accent) 100%, var(--color-palette-000000));
+  border-color: color-mix(in srgb, var(--dp-accent) 40%, var(--color-palette-ffffff));
   box-shadow:
     0 0 0 2.5px color-mix(in srgb, var(--dp-accent) 55%, transparent),
     0 0 0 4px color-mix(in srgb, var(--dp-accent) 18%, transparent),
@@ -779,9 +779,9 @@ const sceneIcon = (name: any) => pickIcon(SCENE_ICONS, name, 'mdi:palette-swatch
   font-style: normal;
   font-weight: 700;
   line-height: 13px;
-  color: #1f1f1f;
+  color: var(--color-palette-1f1f1f);
   text-align: center;
-  background: #ffffff;
+  background: var(--color-palette-ffffff);
   border-radius: 999px;
   box-shadow: 0 1px 2px rgb(0 0 0 / 30%);
 }
@@ -826,7 +826,7 @@ const sceneIcon = (name: any) => pickIcon(SCENE_ICONS, name, 'mdi:palette-swatch
   border-radius: 4px;
 
   &.is-on {
-    color: #ffffff;
+    color: var(--color-palette-ffffff);
     background: var(--dp-accent);
   }
 }
