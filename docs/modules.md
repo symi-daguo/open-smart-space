@@ -373,6 +373,14 @@ MCP 服务端把工具按板块归属，授权与开关取交集。完整协议�
 - **产品缺封面兜底**：复核产品列表 16 个缺封面产品全部显示占位图标（0 个 `<img>`、0 破图、0 图片 4xx/5xx），无外部图片 / 新依赖，UI 正常。
 - **验收**：真实无头 Chrome 24 路由 × 桌面 / 移动 48 次加载 0 console error / 0 pageerror / 0 4xx·5xx / 0 横向溢出；真实上传（点位图标 208 B，DB + blob 清理）、下载导出（设备点位表 CSV 2338 B / 39 行）、mock A 新窗口 URL 等于 `aiWebUrl`、确认弹窗取消不落库、MCP 授权回归均通过；详见 `CHANGELOG.md` 1.2.2。
 
+## 1.2.6 Web 界面设计规范落地与展示页规范化
+
+- **设计契约**：新增根目录 `DESIGN.md`（v1.0，覆盖设计原则、Token 三层、布局栅格、响应式设备矩阵、组件规范、页面模板、数据五态、文案术语、WCAG 2.2 AA、动效、主题、图标图片、工程质量、验收矩阵、交付文档、例外登记与变更记录），作为唯一设计契约；细化标准 `docs/ui-navigation-standard.md`、`docs/ui-responsive-standard.md` 继续作为测量记录。
+- **Token 单一来源**：`frontend/admin/src/styles/symi-tokens.css` 更名为 `tokens.css` 并补齐语义层（`--color-*` / `--text-*` / `--space-*` / `--radius-*` / `--shadow-*` / `--duration-*` / `--z-*` / 布局变量），浅色/深色与品牌白标自动继承；历史 `--symi-*` 保留为语义别名，修正暖米色表面（`#f5f2ec/#fffdf9`）与全站冷灰白卡片不一致、卡片圆角 14px 与 8px 混用；全局焦点环改用 `--color-focus-ring`。
+- **后台首屏与异常页**：`frontend/admin/index.html` 改为 `lang="zh-CN"`、`theme-color #2157ac`、加载态 `role="status"`/`aria-live="polite"`、品牌兜底色与 `prefers-reduced-motion` 停止旋转、`noscript` 提示；品牌配置加载后同步 `meta[name=theme-color]`；403/404/500 异常页改用语义 `h1`/`main`/`role="alert"` 与三段式指引文案；仅在 `/fms` 路由渲染账套选择器（释放非 FMS 页 140px 顶栏占位），非 FMS 页 ≤1024px 顶栏 44×44，登录页 ≤1024px 控件 44px 且最小字号 12px，弹窗/抽屉页脚与表单控件 ≤1024px 44px。
+- **云端展示页**：`docs/showcase/index.html` 版本更新为 v1.2.6、数据表口径 `241 → 244`；补齐触控目标 44px（菜单、按钮、复制、灯箱关闭）、场景自适应焦点环、移动导航点击外部/失焦关闭并归还焦点、复制命令 `aria-live` 反馈、灯箱 `aria-describedby`、Tab 面板 `tabindex` 与方向声明、页脚设计规范入口；展示页 token 镜像登记为 EX-002。
+- **门禁与验收**：新增 `scripts/check-ui-design.py` 并接入 `.github/workflows/ci.yml`，校验 `DESIGN.md` 章节、`tokens.css` 必有 token、VERSION/README/CHANGELOG/展示页版本一致、后台首屏无障碍与展示页 244 表口径；无新表、无新迁移、无新增依赖，全库 244 张表、MCP 工具 61 个。验收结果与改前改后对照见 `docs/ui-audit/v1.2.6-design-standardization.md`。
+
 ## 1.2.5 伙伴需求通用化补齐与宽屏响应式收口
 
 - **需求审查**：伙伴原始需求材料留在仓库外独立目录（不进仓库、不复制原始 CSV/身份信息），按 `docs/partner-requirements-matrix.md` 完成 53 条（C01–C28 / S1–S10 / SEG-001–003 / CUST-001–003 / X1–X9）与「板块 / 路由 / API / 表」的逐条匹配；基线已实现 4、部分 33、缺失 13、定制 3。

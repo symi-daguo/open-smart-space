@@ -306,7 +306,7 @@ const capabilityTags = ['客户管理', '方案报价', '项目交付', '知识�
 .zz-brand__name { font-size: 19px; font-weight: 700; letter-spacing: 0.02em; }
 .zz-brand__sub {
   margin-top: 4px;
-  font-size: 9px; letter-spacing: 0.22em; font-weight: 600;
+  font-size: 12px; letter-spacing: 0.22em; font-weight: 600;
   color: var(--zz-ink-2); opacity: 0.75;
 }
 .zz-auth__tools { display: flex; align-items: center; gap: 6px; color: var(--zz-ink); }
@@ -335,7 +335,7 @@ const capabilityTags = ['客户管理', '方案报价', '项目交付', '知识�
   border-radius: 999px;
   background: var(--zz-card-bg);
   backdrop-filter: blur(12px);
-  font-size: 11.5px; font-weight: 600; letter-spacing: 0.06em;
+  font-size: 12px; font-weight: 600; letter-spacing: 0.06em;
   color: var(--zz-ink-2);
 }
 .zz-hero__pulse {
@@ -378,7 +378,7 @@ const capabilityTags = ['客户管理', '方案报价', '项目交付', '知识�
   animation: zz-rise 0.7s cubic-bezier(0.2, 0.7, 0.2, 1) both;
 }
 .zz-tag__idx {
-  font-size: 10px; font-weight: 700; letter-spacing: 0.06em;
+  font-size: 12px; font-weight: 700; letter-spacing: 0.06em;
   color: var(--zz-primary); opacity: 0.85;
 }
 
@@ -389,7 +389,7 @@ const capabilityTags = ['客户管理', '方案报价', '项目交付', '知识�
 .zz-hub__meta {
   display: flex; align-items: center; justify-content: space-between;
   padding: 0 4px;
-  font-size: 10px; letter-spacing: 0.12em; font-weight: 600;
+  font-size: 12px; letter-spacing: 0.12em; font-weight: 600;
   color: var(--zz-ink-2); opacity: 0.7;
 }
 .zz-hub__meta span:first-child { display: inline-flex; align-items: center; gap: 7px; }
@@ -418,12 +418,12 @@ const capabilityTags = ['客户管理', '方案报价', '项目交付', '知识�
   border-bottom: 1px solid var(--zz-line);
 }
 .zz-card__eyebrow {
-  font-size: 10px; font-weight: 700; letter-spacing: 0.2em;
+  font-size: 12px; font-weight: 700; letter-spacing: 0.2em;
   color: var(--zz-ink-2); opacity: 0.8;
 }
 .zz-card__status {
   display: inline-flex; align-items: center; gap: 7px;
-  font-size: 11px; font-weight: 500; color: var(--zz-ink-2);
+  font-size: 12px; font-weight: 500; color: var(--zz-ink-2);
 }
 .zz-card__status i {
   width: 6px; height: 6px; border-radius: 50%;
@@ -442,7 +442,7 @@ const capabilityTags = ['客户管理', '方案报价', '项目交付', '知识�
   display: flex; align-items: center; justify-content: space-between; gap: 12px;
   padding-top: 14px;
   border-top: 1px solid var(--zz-line);
-  font-size: 10.5px;
+  font-size: 12px;
   color: var(--zz-ink-2); opacity: 0.78;
 }
 
@@ -452,10 +452,10 @@ const capabilityTags = ['客户管理', '方案报价', '项目交付', '知识�
   display: flex; align-items: center; justify-content: space-between;
   flex-wrap: wrap; gap: 6px 14px;
   padding: 16px clamp(24px, 4vw, 64px) 24px;
-  font-size: 11px;
+  font-size: 12px;
   color: var(--zz-ink-2);
 }
-.zz-auth__footer-mark { font-size: 9.5px; font-weight: 700; letter-spacing: 0.18em; opacity: 0.8; }
+.zz-auth__footer-mark { font-size: 12px; font-weight: 700; letter-spacing: 0.18em; opacity: 0.8; }
 
 
 /* Element Plus 控件与玻璃卡片融合（只改观感，不动逻辑） */
@@ -515,6 +515,11 @@ const capabilityTags = ['客户管理', '方案报价', '项目交付', '知识�
   .zz-auth__body { grid-template-columns: 1fr; padding-top: 24px; }
   .zz-hero { display: none; }
   .zz-auth__panel { min-height: 56vh; }
+}
+@media (max-width: 1024px) {
+  /* 平板 / 手机触控目标 ≥44px（DESIGN.md §4） */
+  .zz-card :deep(.el-input__wrapper) { min-height: 44px; }
+  .zz-card :deep(.el-button--primary) { min-height: 44px; }
 }
 @media (max-width: 640px) {
   .zz-auth__top { padding: 18px 18px 0; }

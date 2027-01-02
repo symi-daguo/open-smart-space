@@ -2,6 +2,26 @@
 
 本项目遵循 [语义化版本](https://semver.org/lang/zh-CN/)。
 
+## 1.2.6 (2027-01-02)
+
+Web 界面设计规范落地与展示页规范化。新增根目录 `DESIGN.md` 作为唯一设计契约，将视觉 Token 单一来源收敛为 `frontend/admin/src/styles/tokens.css` 并补齐语义层；修复历史暖米色表面 / 14px 圆角与全站品牌体系不一致、后台首屏语言与加载态无障碍、异常页文案与语义、展示页数据表口径过期（241 → 244）及触控 / 焦点 / 菜单 / 复制反馈等无障碍细节；新增 `scripts/check-ui-design.py` 设计契约门禁接入 CI。无新表、无新迁移、无新增依赖，全库仍 244 张表、MCP 工具 61 个。
+
+### 新增 / 优化
+- **设计契约（DESIGN.md v1.0）**：覆盖项目信息、设计原则、Token 三层（primitive → semantic → component）、颜色 / 字体 / 间距 / 圆角 / 阴影 / 动效 / 断点 / z-index、布局栅格、响应式设备矩阵、组件状态规范、页面模板、数据五态、文案术语、WCAG 2.2 AA 可访问性、主题、图标图片、工程质量、验收矩阵、交付文档、7 条例外登记与变更记录；声明 `tokens.css` 为 Token 单一来源，与 `docs/ui-navigation-standard.md`、`docs/ui-responsive-standard.md` 形成「契约 + 细化测量」两层。
+- **Token 单一来源**：`frontend/admin/src/styles/symi-tokens.css` 更名为 `tokens.css`，新增 `--color-*`、`--text-*`、`--font-*`、`--space-*`、`--radius-*`、`--shadow-*`、`--duration-*`、`--ease-*`、`--z-*`、`--layout-*` 语义 token；浅色 / 深色与品牌白标通过 `var(--brand-primary)` / `var(--surface-*)` 等自动继承；保留 `--symi-*` 为语义别名，旧暖米色 `#f5f2ec/#fffdf9` 与 14px 卡片圆角收敛到全站冷灰白表面与 8px 圆角；全局 `:focus-visible` 改为 `var(--color-focus-ring)`。
+- **后台首屏与异常页**：`frontend/admin/index.html` 改为 `lang="zh-CN"`、`color-scheme`、`theme-color #2157ac`、`viewport-fit=cover`；首屏加载态改用品牌 token 兜底色、`role="status"`/`aria-live="polite"` 与「正在加载页面…」文字、`prefers-reduced-motion` 停止旋转、`alt=""` 装饰 Logo 与 `noscript` 提示；品牌配置加载后同步 `meta[name=theme-color]`。403/404/500 异常页使用 `main` + `role="alert"` + 语义 `h1`，中英文文案补「发生了什么 / 怎么办」指引。
+- **云端展示页**：`docs/showcase/index.html` 升 v1.2.6，指标与启动清单数据表口径 241 → 244；根 `:root` 补 `--touch-min:44px`、`--focus-ring` 与深色区焦点环覆盖；菜单按钮 / 按钮 / 复制按钮 / 灯箱关闭等触控目标达到 44px；新增 `.sr-only` 与复制成功 `aria-live` 状态；移动导航支持点击外部 / 失焦 / 视口变宽自动收起并在 Esc 关闭时归还焦点；灯箱补 `aria-describedby`、Tab 面板补 `tabindex=0` 与 `aria-orientation="vertical"`；页脚新增设计规范入口。
+- **门禁与文档**：新增 `scripts/check-ui-design.py`（校验 DESIGN.md 必备章节、tokens.css 必有 token、旧 token 文件已移除、VERSION/README/CHANGELOG/展示页版本一致、后台首屏无障碍与展示页 244 表口径）并接入 `.github/workflows/ci.yml`；版本统一升至 **1.2.6**（`VERSION`、7 个前端 `package.json`、`backend/pom.xml`、`yudao-dependencies/pom.xml` revision、`application.yaml`、`AgentMcpService` 默认值、`docs/agent-mcp.md`、`docs/3d-space-package.md`、`docs/showcase/index.html`）；同步 README、AGENTS、`docs/modules.md`、`docs/content-audit.md`、`docs/ui-navigation-standard.md`、`docs/ui-responsive-standard.md` 与新增 `docs/ui-audit/v1.2.6-design-standardization.md`。
+
+- **响应式与触控收口**：`ToolHeader.vue` 仅在 `/fms` 路由渲染财务账套选择器（修复非 FMS 页空占位 140px 挤压顶栏），≤1024px 非 FMS 页 5 个顶栏操作项统一 44×44；`Login.vue` ≤1024px 登录按钮/输入框 44px 且 9 处 9–11.5px 小字号统一为 12px；`a11y-print.scss` 补 ≤1024px 弹窗/抽屉页脚按钮、输入框/选择器、关闭按钮 44px；无新增依赖、无业务逻辑变更。
+
+### 验证
+- **构建**：`pnpm --dir frontend/admin build:prod` 成功（Vite 8，10s 级）；`mvn -o -B -DskipTests install` 24 模块 `BUILD SUCCESS`（JDK 25）。
+- **本地栈**：`bash deploy/local/up.sh` 四容器 healthy；DB schema 扫描 148 个 DO / 244 张表 / 忽略表 0，PASS。
+- **系统 Chrome 自动化走查**（Playwright 1.65，`channel: chrome`）：展示页 × 9 视口（1440/1280/1024/834/768/430/390/360 + 844×390 横屏）溢出 0、错误 0，菜单 Esc 归还焦点、灯箱焦点圈闭/Esc、Tab 方向键、复制 `aria-live`、触控 44px 全通过；登录页 × 9 视口溢出 0、错误 0，≥1024 控件 40px、≤1024 控件 44px、最小字号 12px；后台 `/index`、`/customer/customer`、`/fms/receivable`、`/project/change-order` × 9 视口 36 次 + 403/404/500 × 3 视口 9 次共 45 次加载 HTTP 200、`scrollWidth-innerWidth=0`、控制台/页面错误 0；390 新建应收弹窗宽 366 居中（左右 12px）、关闭 48px、取消/保存与输入 44px。
+- **Token / 深色主题**：实测 `--color-primary #2157AC`、`--color-bg #ebedf4`、`--symi-surface #fff`、`--symi-radius 8px`；`html.dark` 下 `--color-surface #141414`、`--color-text #e5eaf3`。
+- **门禁**：`python3 scripts/check-ui-design.py --verbose` 35/35 PASS；内容门禁、发布隐私门禁、许可证头门禁 0 命中（最终结果见发布前门禁记录）；`git diff --check` 0 问题。详细问题清单与改前改后对照见 `docs/ui-audit/v1.2.6-design-standardization.md`。
+
 ## 1.2.5 (2026-12-31)
 
 伙伴业务需求通用化补齐与宽屏响应式收口。伙伴原始需求材料（2 份正式采集包 + 1 份未成包转录）始终保存在仓库外独立私有目录，未复制/未提交原始问卷、报价 CSV、联系人、电话或门店身份信息；在仓库外完成 53 条需求与「板块 / 路由 / API / 表」逐条匹配（基线：已实现 4、部分实现 33、缺失 13、定制 3），以通用化、脱敏方式补齐 P0 缺口：客户跟进记录与超期提醒、丢单原因结构化、应收台账与账龄、项目变更单与客户确认、方案另存为新方案、售后设备/保修/二次上门；修复环形图容器 0 高不绘制与窄屏表格滚动条可见性；新增宽屏/响应式量化标准与伙伴需求矩阵文档。新增幂等迁移 `1.2.5.sql`（新表 3 张，全库 241 → **244** 张表），无新增依赖，MCP 工具仍 61 个。

@@ -220,6 +220,10 @@ export const useBrandStore = defineStore('brand', () => {
     setCssVar('--color-success', colors.accent)
     setCssVar('--el-color-success', colors.accent)
     appStore.setAllColorRgbVars()
+
+    // 浏览器地址栏 / 状态栏主题色跟随品牌主色（与 index.html 静态兜底一致）
+    const themeMeta = document.querySelector<HTMLMetaElement>('meta[name="theme-color"]')
+    if (themeMeta) themeMeta.content = colors.primary
   }
 
   /**

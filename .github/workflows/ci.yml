@@ -23,6 +23,8 @@ jobs:
         run: python3 scripts/check-release-privacy.py
       - name: License header gate (AGPL self-owned sources)
         run: python3 scripts/check-license-headers.py
+      - name: UI design contract gate (DESIGN.md / tokens.css / showcase)
+        run: python3 scripts/check-ui-design.py --verbose
       - name: Python syntax
         run: python3 -m py_compile scripts/*.py scripts/space-package/*.py scripts/product-3d/*.py
       - name: Shell syntax

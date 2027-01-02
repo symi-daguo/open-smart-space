@@ -6,11 +6,13 @@
 
 **[在线浏览真实界面 →](https://www.cnsymi.cn/open-smart-space/)**　无需先部署，直接查看经营工作台（系统首页）、方案设计器、客户方案分享页、项目交付与移动端实拍。
 
-**版本 1.2.5** · 面向智能家居与门店连锁场景的开源一体化运营平台：客户、产品、方案设计与 3D 演示、3D 空间包、电子合同、项目施工、库存、采购、财务、售后、设备 IoT、知识库、Agent 授权、数据看板，以及可配置的白标品牌（另含可选教务 / 活动板块，默认关闭并排在侧栏底部）。
+**版本 1.2.6** · 面向智能家居与门店连锁场景的开源一体化运营平台：客户、产品、方案设计与 3D 演示、3D 空间包、电子合同、项目施工、库存、采购、财务、售后、设备 IoT、知识库、Agent 授权、数据看板，以及可配置的白标品牌（另含可选教务 / 活动板块，默认关闭并排在侧栏底部）。
 
 > 本仓库是**独立开源版本**：不以任何商业品牌作为默认值，不含第三方商业模块或个人 / 生产数据。
 > 默认品牌为中性占位「智能空间平台 / 平台」，可在后台「平台设置 → 品牌白标」中修改，产品代码不依赖任何品牌字面量。
 
+> **v1.2.6 Web 界面设计规范落地**：新增根目录 [`DESIGN.md`](DESIGN.md) 作为唯一设计契约，Token 单一来源收敛为 `frontend/admin/src/styles/tokens.css`（`--color-*` / `--space-*` / `--radius-*` / `--shadow-*` / `--duration-*` / `--z-*` 语义层，兼容 `--symi-*` 别名并跟随品牌白标与深色主题）；修复历史 `--symi-*` 暖米色表面与全站冷灰白卡片不一致、卡片圆角 14px 与 8px 混用的问题。后台首屏 `index.html` 改为 `lang="zh-CN"`、品牌色 `theme-color`、语义化加载状态与 `prefers-reduced-motion` 降级；403/404/500 异常页补语义标题与可执行指引；非财务页 ≤1024px 顶栏、登录页与弹窗/抽屉表单控件统一到 44px 触控目标（登录页最小字号 12px），并修复非 FMS 页空账套选择器占位 140px；云端展示页修正数据表口径 `241 → 244` 并补齐触控目标 44px、焦点环、移动菜单关闭归还焦点、复制命令 `aria-live` 与灯箱描述。新增 `scripts/check-ui-design.py` 设计契约门禁并接入 CI，防止文档、Token、版本与展示页再次漂移。无新表、无新迁移、无新增依赖，全库仍 **244** 张表、MCP 工具 61 个；详见 [`CHANGELOG.md`](CHANGELOG.md) 与 [`docs/ui-audit/v1.2.6-design-standardization.md`](docs/ui-audit/v1.2.6-design-standardization.md)。
+>
 > **v1.2.5 伙伴需求通用化补齐与宽屏响应式收口**：对伙伴提交的业务需求（原始材料留在仓库外独立目录，不进仓库）完成 53 条逐项「板块/路由/API/表」匹配矩阵，以通用化、脱敏方式补齐 P0 缺口：客户跟进记录与超期提醒、丢单原因结构化、应收台账（定金/进度/尾款 + 收款登记 + 账龄 5 桶）、项目变更单（增/减/换品牌 + 客户确认）、方案「另存为新方案」、售后工单挂设备/SN/保修期/二次上门，并修复工作台/售后/首页环形图容器高度为 0 不绘制的问题；窄屏表格横向滚动条常显；宽屏 2560/1920/1440/1024/768/390 复测无页面级横向溢出。新增幂等迁移 `1.2.5.sql`（新表 3 张：`crm_follow_record` / `fin_receivable_plan` / `prj_change_order`，全库 **244** 张表），无新增依赖，MCP 工具仍 61 个。详见 `CHANGELOG.md`、[`docs/partner-requirements-matrix.md`](docs/partner-requirements-matrix.md)、[`docs/ui-responsive-standard.md`](docs/ui-responsive-standard.md)。
 >
 > **v1.2.4 导航与顶栏 UI 重构**：参照上游 `yudao-ui-admin-vue3` 的 `header-action` 命中区与原生 button + ARIA 写法，修复右上角操作图标零间距/点击区过小/贴边问题（36×36 命中区、4px 间距、18px 图标、分隔线与用户区胶囊化），重排左侧导航层级（首页置顶、分组标题去图标并与一级菜单区分、二/三/四级 +24px 缩进、仅当前页高亮），补齐子菜单键盘与 ARIA 及移动端抽屉自动收起，量化标准见 [`docs/ui-navigation-standard.md`](docs/ui-navigation-standard.md)。无新表、无新迁移、无新增依赖。
@@ -39,7 +41,7 @@
 > v1.1.0 已提供：四组侧栏与折叠记忆；`⌘/Ctrl+K` 全局搜索（页面 + 客户 / 项目 / 产品 / 接待 / 任务，手机号脱敏）；工作台当前项目主卡、趋势 / 品类下钻、成员负荷；项目卡片总览、总览抽屉、任务看板与交付时间轴。
 
 [![License: AGPL v3](https://img.shields.io/badge/License-AGPL_v3-blue.svg)](LICENSE)
-[![Version](https://img.shields.io/badge/version-1.2.4-informational.svg)](CHANGELOG.md)
+[![Version](https://img.shields.io/badge/version-1.2.6-informational.svg)](CHANGELOG.md)
 
 ## 功能板块
 
@@ -136,6 +138,7 @@ v1.1.1 基线：
 ```
 open-smart-space/
 ├── README.md / LICENSE / NOTICE / CHANGELOG.md / VERSION
+├── DESIGN.md                            唯一 Web 界面设计契约（token / 组件 / 状态 / 可访问性 / 验收 / 例外）
 ├── AGENTS.md                            外部 Agent 接入与全板块操作手册（MCP 流程、3D 接管、资产边界与定制服务）
 ├── CODE_OF_CONDUCT.md / CONTRIBUTING.md / SECURITY.md
 ├── .gitattributes / .gitignore
@@ -162,10 +165,11 @@ open-smart-space/
 │   ├── 3d-space-package.md              3D 空间包（Home Package 1.0）：墙体/壳层扩展、导入校验、handoff 接管与定制说明
 │   ├── ui-navigation-standard.md        导航与顶栏 UI 标准（尺寸 / 层级 / 对比度 / ARIA / 响应式阈值与验收方法）
 │   ├── ui-responsive-standard.md        宽屏与响应式布局标准（断点 / 表格横滚 / 弹窗 / 图表 / 验收基线）
+│   ├── ui-audit/                        设计规范审查报告与改前改后对照（按版本归档）
 │   ├── partner-requirements-matrix.md   伙伴通用需求 × 平台能力对照与 v1.2.5 处置矩阵（脱敏）
 │   └── ha-digital-twin/                 数字孪生立项规格包（TwinManifest 0.2.0 Schema 与 UI 规格，已脱敏）
 ├── backend/                             后端（Maven 多模块，JDK 25，端口 48080）
-│   ├── pom.xml                          聚合根（revision = 1.2.5）
+│   ├── pom.xml                          聚合根（revision = 1.2.6）
 │   ├── LICENSE                          上游 ruoyi-vue-pro 的 MIT 许可
 │   ├── config/
 │   │   └── application-local.yaml.example   本地配置模板（仅占位，无密钥）

@@ -95,9 +95,9 @@ export default {
     message: 'Lock screen password error'
   },
   error: {
-    noPermission: `Sorry, you don't have permission to access this page.`,
-    pageError: 'Sorry, the page you visited does not exist.',
-    networkError: 'Sorry, the server reported an error.',
+    noPermission: `Your account does not have permission to access this page. Please contact an administrator or return to the home page.`,
+    pageError: 'Sorry, the page you visited does not exist or has been removed. Check the link or return to the home page.',
+    networkError: 'Sorry, the service is temporarily unavailable. Please try again later or return to the home page.',
     returnToHome: 'Return to home'
   },
   permission: {

@@ -30,7 +30,7 @@ select:focus-visible,
 textarea:focus-visible,
 .el-button:focus-visible,
 .el-input__wrapper:focus-within {
-  outline: 2px solid var(--el-color-primary, #409eff);
+  outline: 2px solid var(--color-focus-ring, var(--el-color-primary, #2157ac));
   outline-offset: 2px;
 }
 
@@ -99,5 +99,31 @@ body:not(.sp-scroll-open) {
     .no-print {
       display: none !important;
     }
+  }
+}
+
+/* 触控目标 ≥44px（DESIGN.md §4 / §5）：平板与手机上的弹窗、抽屉表单控件 */
+@media (max-width: 1024px) {
+  .el-dialog__footer .el-button,
+  .el-message-box__btns .el-button,
+  .el-drawer__footer .el-button {
+    min-height: var(--touch-min, 44px);
+  }
+
+  .el-dialog .el-input__wrapper,
+  .el-dialog .el-select__wrapper,
+  .el-drawer .el-input__wrapper,
+  .el-drawer .el-select__wrapper {
+    min-height: var(--touch-min, 44px);
+  }
+
+  .el-dialog__headerbtn,
+  .el-drawer__close-btn,
+  .el-message-box__headerbtn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: var(--touch-min, 44px);
+    height: var(--touch-min, 44px);
   }
 }

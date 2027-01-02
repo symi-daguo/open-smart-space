@@ -1,12 +1,13 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="zh-CN">
   <head>
     <meta charset="UTF-8" />
     <!-- 品牌图标：默认用中性的 SVG，运行时会被「品牌白标 → 标签图标」的配置覆盖 -->
     <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
     <meta http-equiv="X-UA-Compatible" content="IE=edge" />
-    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <meta name="theme-color" content="#1677ff" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+    <meta name="color-scheme" content="light dark" />
+    <meta name="theme-color" content="#2157ac" />
     <link rel="manifest" href="/manifest.webmanifest" />
     <meta
       name="keywords"
@@ -17,143 +18,160 @@
       content="智能家居全链路数字化平台：客户、方案报价、项目施工、库存采购、设备控制与数据看板"
     />
     <title>%VITE_APP_TITLE%</title>
+    <style>
+      /* 首屏加载骨架：只使用 DESIGN.md §2 语义 token 的兜底色，避免在品牌 CSS 加载前出现旧色板 */
+      html,
+      body {
+        margin: 0;
+        height: 100%;
+      }
+
+      body {
+        background: var(--surface-page, #ebedf4);
+      }
+
+      .app-loading {
+        display: flex;
+        width: 100%;
+        height: 100%;
+        min-height: 100dvh;
+        justify-content: center;
+        align-items: center;
+        flex-direction: column;
+        color: var(--text-primary, #17407f);
+        background: var(--surface-page, #ebedf4);
+      }
+
+      .app-loading .app-loading-wrap {
+        display: flex;
+        justify-content: center;
+        align-items: center;
+        flex-direction: column;
+        padding: 24px;
+        text-align: center;
+      }
+
+      .app-loading .app-loading-title {
+        margin-bottom: 30px;
+        font-size: 20px;
+        font-weight: 700;
+        text-align: center;
+      }
+
+      .app-loading .app-loading-logo {
+        width: 100px;
+        margin: 0 auto 15px;
+      }
+
+      .app-loading .app-loading-item {
+        position: relative;
+        display: inline-block;
+        width: 60px;
+        height: 60px;
+        vertical-align: middle;
+        border-radius: 50%;
+      }
+
+      .app-loading .app-loading-outter {
+        position: absolute;
+        width: 100%;
+        height: 100%;
+        border: 4px solid var(--brand-primary, #2157ac);
+        border-bottom: 0;
+        border-left-color: transparent;
+        border-radius: 50%;
+        animation: loader-outter 1s cubic-bezier(0.42, 0.61, 0.58, 0.41) infinite;
+      }
+
+      .app-loading .app-loading-inner {
+        position: absolute;
+        top: calc(50% - 20px);
+        left: calc(50% - 20px);
+        width: 40px;
+        height: 40px;
+        border: 4px solid #90abd6;
+        border-color: color-mix(in srgb, var(--brand-primary, #2157ac) 55%, #ffffff);
+        border-top-color: transparent;
+        border-right: 0;
+        border-radius: 50%;
+        animation: loader-inner 1s cubic-bezier(0.42, 0.61, 0.58, 0.41) infinite;
+      }
+
+      .app-loading .app-loading-status {
+        margin-top: 18px;
+        font-size: 14px;
+        color: var(--text-secondary, #666a7d);
+      }
+
+      .sr-only {
+        position: absolute;
+        width: 1px;
+        height: 1px;
+        padding: 0;
+        margin: -1px;
+        overflow: hidden;
+        clip: rect(0, 0, 0, 0);
+        white-space: nowrap;
+        border: 0;
+      }
+
+      @keyframes loader-outter {
+        0% {
+          transform: rotate(0deg);
+        }
+
+        100% {
+          transform: rotate(360deg);
+        }
+      }
+
+      @keyframes loader-inner {
+        0% {
+          transform: rotate(0deg);
+        }
+
+        100% {
+          transform: rotate(-360deg);
+        }
+      }
+
+      /* 尊重系统「减少动态效果」：停止旋转，保留静态加载标识与文字状态 */
+      @media (prefers-reduced-motion: reduce) {
+        .app-loading .app-loading-outter,
+        .app-loading .app-loading-inner {
+          animation: none;
+        }
+      }
+    </style>
   </head>
   <body>
     <div id="app">
-      <style>
-        .app-loading {
-          display: flex;
-          width: 100%;
-          height: 100%;
-          justify-content: center;
-          align-items: center;
-          flex-direction: column;
-          background: #eef4fd;
-        }
-
-        .app-loading .app-loading-wrap {
-          position: absolute;
-          top: 50%;
-          left: 50%;
-          display: flex;
-          -webkit-transform: translate3d(-50%, -50%, 0);
-          transform: translate3d(-50%, -50%, 0);
-          justify-content: center;
-          align-items: center;
-          flex-direction: column;
-        }
-
-        .app-loading .app-loading-title {
-          margin-bottom: 30px;
-          font-size: 20px;
-          font-weight: bold;
-          text-align: center;
-        }
-
-        .app-loading .app-loading-logo {
-          width: 100px;
-          margin: 0 auto 15px auto;
-        }
-
-        .app-loading .app-loading-item {
-          position: relative;
-          display: inline-block;
-          width: 60px;
-          height: 60px;
-          vertical-align: middle;
-          border-radius: 50%;
-        }
-
-        .app-loading .app-loading-outter {
-          position: absolute;
-          width: 100%;
-          height: 100%;
-          border: 4px solid #2d8cf0;
-          border-bottom: 0;
-          border-left-color: transparent;
-          border-radius: 50%;
-          animation: loader-outter 1s cubic-bezier(0.42, 0.61, 0.58, 0.41) infinite;
-        }
-
-        .app-loading .app-loading-inner {
-          position: absolute;
-          top: calc(50% - 20px);
-          left: calc(50% - 20px);
-          width: 40px;
-          height: 40px;
-          border: 4px solid #87bdff;
-          border-right: 0;
-          border-top-color: transparent;
-          border-radius: 50%;
-          animation: loader-inner 1s cubic-bezier(0.42, 0.61, 0.58, 0.41) infinite;
-        }
-
-        @-webkit-keyframes loader-outter {
-          0% {
-            -webkit-transform: rotate(0deg);
-            transform: rotate(0deg);
-          }
-
-          100% {
-            -webkit-transform: rotate(360deg);
-            transform: rotate(360deg);
-          }
-        }
-
-        @keyframes loader-outter {
-          0% {
-            -webkit-transform: rotate(0deg);
-            transform: rotate(0deg);
-          }
-
-          100% {
-            -webkit-transform: rotate(360deg);
-            transform: rotate(360deg);
-          }
-        }
-
-        @-webkit-keyframes loader-inner {
-          0% {
-            -webkit-transform: rotate(0deg);
-            transform: rotate(0deg);
-          }
-
-          100% {
-            -webkit-transform: rotate(-360deg);
-            transform: rotate(-360deg);
-          }
-        }
-
-        @keyframes loader-inner {
-          0% {
-            -webkit-transform: rotate(0deg);
-            transform: rotate(0deg);
-          }
-
-          100% {
-            -webkit-transform: rotate(-360deg);
-            transform: rotate(-360deg);
-          }
-        }
-      </style>
-      <div class="app-loading">
+      <div class="app-loading" role="status" aria-live="polite">
         <div class="app-loading-wrap">
           <div class="app-loading-title">
-            <img src="/logo-mark.png" data-brand-logo="mark" class="app-loading-logo" alt="Logo" />
-            <div class="app-loading-title">%VITE_APP_TITLE%</div>
+            <img src="/logo-mark.png" data-brand-logo="mark" class="app-loading-logo" alt="" />
+            <div class="app-loading-title-text">%VITE_APP_TITLE%</div>
           </div>
-          <div class="app-loading-item">
+          <div class="app-loading-item" aria-hidden="true">
             <div class="app-loading-outter"></div>
             <div class="app-loading-inner"></div>
           </div>
+          <div class="app-loading-status">正在加载页面…</div>
         </div>
       </div>
     </div>
+    <noscript>
+      <p style="padding: 24px; text-align: center; color: #17407f">
+        当前浏览器禁用了脚本，无法加载智能空间平台。请启用 JavaScript 后刷新页面。
+      </p>
+    </noscript>
     <script type="module" src="/src/main.ts"></script>
     <script>
-    if ("serviceWorker" in navigator) {
-      window.addEventListener("load", () => navigator.serviceWorker.register("/sw.js").catch(() => {}))
-    }
-  </script>
+      if ('serviceWorker' in navigator) {
+        window.addEventListener('load', () =>
+          navigator.serviceWorker.register('/sw.js').catch(() => {})
+        )
+      }
+    </script>
   </body>
 </html>

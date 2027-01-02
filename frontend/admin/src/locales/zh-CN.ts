@@ -95,9 +95,9 @@ export default {
     message: '锁屏密码错误'
   },
   error: {
-    noPermission: `抱歉，您无权访问此页面。`,
-    pageError: '抱歉，您访问的页面不存在。',
-    networkError: '抱歉，服务器报告错误。',
+    noPermission: `抱歉，当前账号无权访问此页面。请联系管理员开通权限，或返回首页。`,
+    pageError: '抱歉，您访问的页面不存在或已下线，请检查链接或返回首页。',
+    networkError: '抱歉，服务暂时不可用，请稍后重试或返回首页。',
     returnToHome: '返回首页'
   },
   permission: {

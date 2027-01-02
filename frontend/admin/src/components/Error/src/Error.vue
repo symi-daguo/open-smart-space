@@ -49,13 +49,31 @@ const btnClick = () => {
 </script>
 
 <template>
-  <div class="flex justify-center">
+  <main class="error-page flex justify-center" role="alert">
     <div class="text-center">
       <img :src="errorMap[type].url" alt="" width="350" />
-      <div class="text-14px text-[var(--el-color-info)]">{{ errorMap[type].message }}</div>
-      <div class="mt-20px">
+      <h1 class="error-page__message">{{ errorMap[type].message }}</h1>
+      <div class="error-page__actions">
         <el-button type="primary" @click="btnClick">{{ errorMap[type].buttonText }}</el-button>
       </div>
     </div>
-  </div>
+  </main>
 </template>
+
+<style lang="scss" scoped>
+.error-page {
+  padding: var(--space-8, 32px) var(--space-4, 16px);
+
+  &__message {
+    margin: 0;
+    font-size: var(--text-base, 14px);
+    font-weight: var(--font-weight-regular, 400);
+    line-height: var(--leading-normal, 1.6);
+    color: var(--color-text-secondary, var(--el-color-info));
+  }
+
+  &__actions {
+    margin-top: var(--space-5, 20px);
+  }
+}
+</style>

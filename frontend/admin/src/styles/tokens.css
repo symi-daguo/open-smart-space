@@ -1,0 +1,177 @@
+/*
+ * Open Smart Space 设计 Token 单一来源（等价 tokens.css）
+ *
+ * 契约：DESIGN.md §2。分三层：
+ *   1. 原始值：品牌白标运行时变量与 brand.css 的浅/深主题变量（--brand-* / --surface-* / --text-*）；
+ *   2. 语义层：本文件定义的 --color-* / --text-* / --space-* / --radius-* / --shadow-* / --duration-* / --z-*；
+ *   3. 组件层：组件内仅引用语义层；历史 --symi-* 保留为语义别名，不再新增裸色值或 px 魔法数字。
+ *
+ * 本文件只定义 token 与全局 utility，不写具体业务选择器（业务样式在组件 scoped 样式中维护）。
+ */
+
+:root {
+  /* ============ 2.1 颜色（语义层，自动跟随浅色 / 深色与品牌白标） ============ */
+  --color-bg: var(--surface-page, #ebedf4);
+  --color-surface: var(--surface-card, #ffffff);
+  --color-surface-2: var(--surface-subtle, #f7f7fa);
+  --color-surface-hover: var(--surface-hover, #fafafc);
+  --color-text: var(--text-primary, #17407f);
+  --color-text-regular: var(--text-regular, #4a4a5c);
+  --color-text-secondary: var(--text-secondary, #666a7d);
+  --color-text-muted: var(--text-placeholder, #a8a8b8);
+  --color-border: var(--border-base, #e7e7ef);
+  --color-border-subtle: var(--border-subtle, #f0f0f5);
+  --color-border-strong: var(--border-strong, #d8d8e4);
+
+  --color-primary: var(--brand-primary, #2157ac);
+  --color-primary-hover: var(--brand-primary-end, #2e6bd6);
+  --color-primary-foreground: #ffffff;
+  --color-accent: var(--brand-accent, #0fa99a);
+  --color-focus-ring: var(--el-color-primary, #2157ac);
+
+  --color-success: var(--el-color-success, #18a058);
+  --color-success-bg: var(--state-success-bg, #f0fbf5);
+  --color-success-foreground: var(--success-text, #047857);
+  --color-warning: var(--el-color-warning, #e6a23c);
+  --color-warning-bg: var(--state-warning-bg, #fffbeb);
+  --color-warning-foreground: var(--warning-text, #b45309);
+  --color-danger: var(--el-color-danger, #f56c6c);
+  --color-danger-bg: var(--state-danger-bg, #fef2f2);
+  --color-danger-foreground: var(--danger-text, #b91c1c);
+  --color-info: var(--el-color-info, #909399);
+  --color-info-bg: var(--state-info-bg, #eef2ff);
+  --color-info-foreground: var(--text-secondary, #666a7d);
+
+  /* ============ 2.2 字体与字号阶梯 ============ */
+  --font-sans: -apple-system, BlinkMacSystemFont, 'PingFang SC', 'Hiragino Sans GB',
+    'Microsoft YaHei', 'Noto Sans SC', 'Segoe UI', sans-serif;
+  --font-mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, 'Liberation Mono',
+    monospace;
+  --text-xs: 12px;
+  --text-sm: 13px;
+  --text-base: 14px;
+  --text-lg: 16px;
+  --text-xl: 20px;
+  --text-2xl: 24px;
+  --leading-tight: 1.3;
+  --leading-normal: 1.6;
+  --font-weight-regular: 400;
+  --font-weight-medium: 500;
+  --font-weight-semibold: 600;
+
+  /* ============ 2.3 间距（4 / 8 栅格） ============ */
+  --space-1: 4px;
+  --space-2: 8px;
+  --space-3: 12px;
+  --space-4: 16px;
+  --space-5: 20px;
+  --space-6: 24px;
+  --space-8: 32px;
+  --space-10: 40px;
+  --space-12: 48px;
+  --space-16: 64px;
+
+  /* ============ 2.4 圆角、边框、阴影 ============ */
+  --radius-sm: 6px;
+  --radius-md: 8px;
+  --radius-lg: 12px;
+  --radius-full: 9999px;
+  --border-width: 1px;
+  --shadow-1: 0 1px 2px rgba(28, 27, 46, 0.06), 0 6px 16px rgba(28, 27, 46, 0.07);
+  --shadow-2: 0 12px 32px rgba(28, 27, 46, 0.14);
+  --shadow-3: 0 24px 64px rgba(28, 27, 46, 0.22);
+
+  /* ============ 2.5 动效 ============ */
+  --duration-fast: 120ms;
+  --duration-base: 200ms;
+  --duration-slow: 320ms;
+  --ease-standard: cubic-bezier(0.2, 0, 0, 1);
+
+  /* ============ 2.6 断点（媒体查询需字面量；此处登记供脚本 / 文档核对） ============ */
+  --breakpoint-xs: 479px;
+  --breakpoint-sm: 767px;
+  --breakpoint-md: 1023px;
+  --breakpoint-lg: 1279px;
+  --breakpoint-xl: 1439px;
+  --breakpoint-2xl: 1440px;
+
+  /* ============ 2.7 层级（禁止随手写 9999） ============ */
+  --z-base: 0;
+  --z-sticky: 10;
+  --z-dropdown: 20;
+  --z-overlay: 30;
+  --z-modal: 40;
+  --z-toast: 50;
+  --z-tooltip: 60;
+
+  /* ============ 3. 布局骨架 ============ */
+  --layout-header-height: 50px;
+  --layout-sidebar-width: 220px;
+  --layout-sidebar-collapsed: 64px;
+  --content-padding: var(--app-content-padding, 20px);
+  --touch-min: 44px;
+
+  /* ============ 组件层兼容别名（v1.2.5 及以前代码使用的 --symi-*） ============ */
+  --symi-brand: var(--color-primary);
+  --symi-bg: var(--color-bg);
+  --symi-surface: var(--color-surface);
+  --symi-surface-2: var(--color-surface-2);
+  --symi-border: var(--color-border);
+  --symi-ink: var(--color-text-regular);
+  --symi-muted: var(--color-text-secondary);
+  --symi-radius: var(--radius-md);
+  --symi-shadow: var(--shadow-1);
+  --symi-brand-light: color-mix(in srgb, var(--symi-brand) 10%, transparent);
+}
+
+.dark {
+  --color-bg: var(--el-bg-color, #141414);
+  --color-surface: var(--el-bg-color, #141414);
+  --color-surface-2: var(--el-fill-color, #1d1e1f);
+  --color-surface-hover: var(--el-fill-color-light, #262727);
+  --color-text: var(--el-text-color-primary, #e5e7eb);
+  --color-text-regular: var(--el-text-color-regular, #cfd3dc);
+  --color-text-secondary: var(--el-text-color-secondary, #9ca3af);
+  --color-text-muted: var(--el-text-color-placeholder, #8d9095);
+  --color-border: var(--el-border-color, #414243);
+  --color-border-subtle: var(--el-border-color-lighter, #363637);
+  --color-border-strong: var(--el-border-color-darker, #58585b);
+  --color-focus-ring: var(--el-color-primary, #7aa7e8);
+  --color-primary-foreground: #ffffff;
+  --shadow-1: 0 8px 24px rgba(0, 0, 0, 0.45);
+  --shadow-2: 0 16px 40px rgba(0, 0, 0, 0.55);
+  --shadow-3: 0 28px 72px rgba(0, 0, 0, 0.65);
+  --symi-brand-light: color-mix(in srgb, var(--symi-brand) 22%, transparent);
+}
+
+/* ============ 通用 utility（只组合 token，不承载业务） ============ */
+.symi-surface-card {
+  background: var(--color-surface);
+  border: var(--border-width) solid var(--color-border);
+  border-radius: var(--radius-md);
+  box-shadow: var(--shadow-1);
+}
+
+.symi-hero-number {
+  color: var(--color-text);
+  font-size: var(--text-2xl);
+  font-weight: 700;
+  line-height: 1.2;
+  font-variant-numeric: tabular-nums;
+}
+
+.symi-muted-text {
+  color: var(--color-text-secondary);
+}
+
+/* 减弱动效：尊重系统「减少动态效果」偏好，不影响必要的状态反馈 */
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}

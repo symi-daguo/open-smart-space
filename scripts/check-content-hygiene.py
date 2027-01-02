@@ -60,6 +60,9 @@ SKIP_SUFFIXES = (
 DATE_SKIP_PREFIXES = (
     "backend/sql/init/04-seed.sql",
     "backend/sql/migrations/",
+    # 设计契约与版本审查报告需要记录生效/截止日期与验收日期，属于历史契约文档
+    "DESIGN.md",
+    "docs/ui-audit/",
 )
 # 唯一放行协议版本标识的文件（MCP 规范版本常量，协议协商必需）
 PROTOCOL_VERSION_FILES = {

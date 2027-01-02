@@ -1,4 +1,4 @@
-# 导航与顶栏 UI 标准（v1.2.4，v1.2.5 复核）
+# 导航与顶栏 UI 标准（v1.2.4，v1.2.6 复核）
 
 > 适用：`frontend/admin` 管理后台的顶部工具栏、左侧导航（含移动端抽屉）、面包屑。
 > 基线参考：上游 `yudaocode/yudao-ui-admin-vue3`（commit `5a0cb874`）的 `header-action` 命中区与原生 button + ARIA 写法；侧栏四分组层为本仓库保留的定制能力，按本文规范重写而非整包覆盖。
@@ -57,6 +57,7 @@
 
 - 宽屏（1440/1920/2560）、平板与手机的断点矩阵、表格横向滚动、弹窗/抽屉宽度、图表容器与验收基线见 `docs/ui-responsive-standard.md`。
 - v1.2.5 复测：新页面与客户/售后列表在 6 个断点无页面级横向溢出；390px 下列表横向滚动条常显（opacity 0.9）可横滚，环形图 canvas 正常绘制。
+- v1.2.6 复核：顶栏 36×36 命中区、4px 间距与 44px 侧栏一级菜单口径保持不变；全局焦点环改为 `var(--color-focus-ring)`，深色顶栏保持 2px 白色内描边；首屏、登录页与展示页遵循 `DESIGN.md` 的 reduced-motion / 44px 触控 / 语义标签要求（细节见 `docs/ui-audit/v1.2.6-design-standardization.md`）。
 
 ## 6. 上游对齐与本地化边界
 

@@ -1,5 +1,6 @@
 <script lang="tsx">
 import { defineComponent, computed } from 'vue'
+import { useRoute } from 'vue-router'
 import router from '@/router'
 import { Message } from '@/layout/components/Message'
 import { Collapse } from '@/layout/components/Collapse'
@@ -74,6 +75,10 @@ export default defineComponent({
   setup() {
     const { t } = useI18n()
     const { openSetting } = useSetting()
+    const route = useRoute()
+    const isFmsRoute = computed(
+      () => route.path === '/fms' || route.path.startsWith('/fms/')
+    )
     const showSidebarControl = computed(
       () => !isHorizontalMenuLayout(layout.value) || isMixedNavLayout(layout.value)
     )
@@ -84,6 +89,7 @@ export default defineComponent({
         id={`${variables.namespace}-tool-header`}
         class={[
           prefixCls,
+          isFmsRoute.value ? 'has-fms-switch' : '',
           'h-[var(--top-tool-height)] relative px-[var(--top-tool-p-x)] flex items-center justify-between',
           'dark:bg-[var(--el-bg-color)]'
         ]}
@@ -99,9 +105,11 @@ export default defineComponent({
           </div>
         ) : undefined}
         <div class={`${prefixCls}__actions h-full flex items-center`}>
-          <span class={`${prefixCls}__fms`}>
-            <FmsAccountSetSwitch />
-          </span>
+          {isFmsRoute.value ? (
+            <span class={`${prefixCls}__fms`}>
+              <FmsAccountSetSwitch />
+            </span>
+          ) : undefined}
           {hasTenantVisitPermission.value ? (
             <TenantVisit class="v-tool-header__tenant" />
           ) : undefined}
@@ -320,6 +328,24 @@ $prefix-cls: #{$namespace}-tool-header;
 @media (width <= 640px) {
   .#{$prefix-cls}__fms {
     flex: 0 1 140px;
+  }
+}
+
+// 非财务账套页没有 140px 账套选择器占位，≤1024 操作项放大到 44×44 触控目标；
+// /fms 页面因账套选择器占位保留 36×36（DESIGN.md §16 EX-004）。
+@media (width <= 1024px) {
+  .#{$prefix-cls}:not(.has-fms-switch) {
+    .#{$prefix-cls}__left > :deep(.header-action),
+    .#{$prefix-cls}__actions > :deep(.header-action),
+    .#{$prefix-cls}__actions > :deep(.message.header-action) {
+      width: 44px;
+      height: 44px;
+    }
+
+    .#{$prefix-cls}__actions > :deep(.v-user-info) {
+      min-width: 44px;
+      height: 44px;
+    }
   }
 }
 </style>
